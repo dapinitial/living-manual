@@ -984,7 +984,7 @@
     },
     {
      "title": "Put the truck in jack mode",
-     "text": "Park on flat ground, set the parking brake and chock the wheels. Raise the air suspension to Xtra level, then turn on jack mode so it does not adjust itself. That was all this truck needed, with all four wheels on the ground. Air suspension can lose height, so place jack stands under the frame as a backup. With steel springs, use a lift or a jack and stands. Let the exhaust cool completely.",
+     "text": "On this truck, the owner raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use a jack, jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. Let the exhaust cool completely.",
      "source": "owner",
      "danger": true,
      "shows": [
@@ -1118,7 +1118,7 @@
     }
    ],
    "videos": [],
-   "done": "Used motor from eBay for $70. The truck was in jack mode, with no lift or floor jack. It took 20 minutes including cleanup, and needed no coding."
+   "done": "Used motor from eBay for $70. The owner raised the air suspension to Xtra level, turned on jack mode and slid underneath. No jack, jack stands or wheel chocks. It took 20 minutes including cleanup, and needed no coding."
   },
   {
    "id": "hose-fix",
