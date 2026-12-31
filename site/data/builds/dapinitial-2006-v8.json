@@ -78,7 +78,8 @@
       },
       "note": "The cost is for the alternator part only.",
       "replaces": ["alternator"],
-      "parts": ["alternator-190"]
+      "parts": ["alternator-190"],
+      "job": "alternator"
     },
     {
       "id": "control-arms",

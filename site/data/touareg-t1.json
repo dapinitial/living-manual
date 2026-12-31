@@ -281,6 +281,36 @@
       "kind": "forum",
       "url": "https://www.clubtouareg.com/threads/oem-hitch-install.17009/",
       "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "ecar": {
+      "name": "eCarGuides, 2004 to 2006 Touareg V8 (AXQ) oil change",
+      "kind": "shop",
+      "url": "https://ecarguides.com/maintenance-guides/volkswagen-touareg-oil-change-diy-2004-2006-v8-axq-engine/",
+      "note": "Its last step resets the service light through a touchscreen menu, which does not match a 2006 dash."
+    },
+    "amsoil": {
+      "name": "AMSOIL lookup, 4.2 V8 AXQ",
+      "kind": "shop",
+      "url": "https://www.amsoil.com/lookup/auto-and-light-truck/2005/volkswagen/touareg/4-2l-8-cyl-engine-code-axq-u/",
+      "note": "Seen only in search results."
+    },
+    "cluboil": {
+      "name": "ClubTouareg, DIY oil change for the 4.2L V8",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/diy-oil-change-for-4-2l-v8.8063/page-5",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "clubalt": {
+      "name": "ClubTouareg, DIY T1 V8 alternator replacement",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/diy-t1-v8-alternator-replacement.60658/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "clubalt2": {
+      "name": "ClubTouareg, 2004 Touareg V8 alternator replacement",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/2004-touareg-v8-alternator-replacement.290705/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
     }
   },
   "torque": [
@@ -513,6 +543,50 @@
         }
       ],
       "note": "Tighten by hand. This is very little force."
+    },
+    {
+      "id": "oil-drain",
+      "name": "Oil drain plug, 4.2 V8 (AXQ)",
+      "also": "oil pan sump bolt",
+      "values": [
+        {
+          "nm": 50,
+          "written": "50 Nm (37 ft-lbs)",
+          "source": "ecar"
+        },
+        {
+          "nm": 50.2,
+          "written": "37 ft-lbs",
+          "source": "amsoil"
+        }
+      ],
+      "note": "Use a new plug and washer. The later V8 (BAR) uses a lower value."
+    },
+    {
+      "id": "oil-cap",
+      "name": "Oil filter housing cap, 4.2 V8 (AXQ)",
+      "also": "oil filter housing cover 36 mm",
+      "values": [
+        {
+          "nm": 25.8,
+          "written": "19 ft-lbs",
+          "source": "ecar"
+        }
+      ],
+      "note": "The guide also prints 50 Nm next to this value. That does not match: 19 lb ft is about 26 Nm. We use the lower one, because the guide repeats it in the steps."
+    },
+    {
+      "id": "oil-cap-drain",
+      "name": "Small drain plug in the oil filter cap",
+      "also": "oil filter housing 5 mm hex",
+      "values": [
+        {
+          "nm": 10,
+          "written": "10 Nm (7 ft-lbs)",
+          "source": "ecar"
+        }
+      ],
+      "note": "Use a new O-ring."
     }
   ],
   "facts": [
@@ -729,6 +803,18 @@
       "value": "330 x 28 mm",
       "also": "disc discs brakes diameter",
       "source": "ssp302"
+    },
+    {
+      "name": "Engine oil amount, 4.2 V8 (AXQ)",
+      "value": "7.5 liters (7.9 quarts) in one guide, 8 quarts in another",
+      "also": "capacity motor how much",
+      "source": "ecar"
+    },
+    {
+      "name": "Oil filter part number, 4.2 V8 (AXQ)",
+      "value": "079 115 561, or Mann HU 7005 X",
+      "also": "motor element",
+      "source": "ecar"
     }
   ],
   "tools": [
@@ -917,6 +1003,46 @@
       "pinch": "A 7/16 inch socket is close enough for the plastic 11 mm nuts.",
       "never": "Never let a tail light nut fall into the body.",
       "line": "For the tail lights and the bumper beam"
+    },
+    {
+      "id": "oil-tools",
+      "name": "36 mm socket, and 5 and 10 mm hex bits",
+      "also": "oil filter cap wrench allen",
+      "photo": "ratchet",
+      "line": "For the filter cap and the two drain plugs",
+      "use": [
+        "Use the 10 mm hex bit on the oil pan drain plug.",
+        "Use the 5 mm hex bit on the small plug in the filter cap.",
+        "Push the 36 mm socket all the way onto the filter cap so it does not slip."
+      ],
+      "pinch": "A 1-7/16 inch socket is very close to 36 mm.",
+      "never": "Never use pliers on the plastic filter cap."
+    },
+    {
+      "id": "drain-pan",
+      "name": "Two drain pans, a funnel and gloves",
+      "also": "oil catch pan bucket coolant",
+      "photo": null,
+      "line": "The engine holds about 8 quarts",
+      "use": [
+        "Put the big pan under the drain plug and the small one under the filter.",
+        "Pour the used oil into closed containers and take it to a parts store for recycling."
+      ],
+      "pinch": "Any clean tub that holds 10 quarts or more works.",
+      "never": "Never pour used oil or coolant on the ground."
+    },
+    {
+      "id": "breaker",
+      "name": "Breaker bar with a 19 mm socket",
+      "also": "belt tensioner serpentine",
+      "photo": "ratchet",
+      "line": "Turns the tensioner to loosen the belt",
+      "use": [
+        "Put the socket on the tensioner and pull slowly until the belt goes slack.",
+        "Slide the belt off one pulley, then let the bar back slowly."
+      ],
+      "pinch": "A long ratchet can work if there is room.",
+      "never": "Never let the tensioner snap back."
     }
   ],
   "parts": [
@@ -2729,6 +2855,205 @@
           "source": "practice",
           "torque": ["hitch-m12"],
           "tools": ["torque-big"]
+        }
+      ]
+    },
+    {
+      "id": "oil-change",
+      "name": "Oil and filter change",
+      "view": "bay-low",
+      "also": "motor engine oil service drain plug 5w40 5w-40 lube maintenance interval",
+      "line": "About 8 quarts, with the filter under the front of the engine",
+      "tools": ["jack", "torx", "oil-tools", "drain-pan", "torque-small", "torque-mid"],
+      "warn": "These steps are for the 2004 to 2006 V8 with engine code AXQ. The later V8 (BAR) uses different torque values. No owner has confirmed this job in the manual yet.",
+      "ways": [
+        {
+          "name": "Do it yourself",
+          "cost": "About $120 in parts and an hour",
+          "text": "The guide suggests every 5,000 miles, although the listed interval is 10,000 miles or one year.",
+          "source": "ecar"
+        },
+        {
+          "name": "Have it done",
+          "cost": "About $180 to $250",
+          "text": "The guide's prices for an independent shop and a dealer.",
+          "source": "ecar"
+        }
+      ],
+      "checks": [
+        {
+          "text": "The drain plug torque agrees in two places: 37 lb ft, or 50 Nm.",
+          "source": "amsoil"
+        },
+        {
+          "text": "The amount of oil does not agree. This guide says 7.5 liters (7.9 quarts). AMSOIL lists 8 quarts for a 2005 and 9.6 for a 2007. A ClubTouareg owner used 9 quarts in an 08. Go by the dipstick.",
+          "source": "cluboil"
+        },
+        {
+          "text": "Jack mode is described two ways. VW says to hold the lock button for 5 seconds. This guide and Eurowise say to hold the height control up for 10 seconds. Check that the dash shows it is on.",
+          "source": "ssp302"
+        }
+      ],
+      "videos": [],
+      "steps": [
+        {
+          "title": "Warm the engine",
+          "text": "Drive for about five minutes so the oil runs out easily. Park on flat ground and take off the oil fill cap.",
+          "source": "ecar"
+        },
+        {
+          "title": "Raise and support the front",
+          "text": "With air suspension, lower the truck all the way, then turn on jack mode: stand still with the ignition on and the parking brake set, and hold the lock button for more than 5 seconds. Chock the rear wheels, jack up the front and set it on stands. Never get under a truck that is only on a jack.",
+          "source": "practice",
+          "danger": true,
+          "tools": ["jack"]
+        },
+        {
+          "title": "Remove the cover under the engine",
+          "text": "T30 and T15 Torx screws hold it. Count them as they come out.",
+          "source": "ecar",
+          "tools": ["torx"]
+        },
+        {
+          "title": "Drain the oil",
+          "text": "Put the big pan under the drain plug. Remove the plug with a 10 mm hex bit and keep hold of it. The oil is hot. Let it drain for 15 minutes.",
+          "source": "ecar",
+          "danger": true,
+          "shows": ["oil-pan"],
+          "tools": ["oil-tools", "drain-pan"]
+        },
+        {
+          "title": "Drain the filter housing",
+          "text": "The filter cap is under the engine, ahead of the drain plug. Put the small pan under it. Remove the 5 mm plug in the cap and let it drain for a minute.",
+          "source": "ecar",
+          "shows": ["oil-filter"],
+          "tools": ["oil-tools", "drain-pan"]
+        },
+        {
+          "title": "Change the filter",
+          "text": "Unscrew the cap with the 36 mm socket. Pull out the old filter and the old O-ring. Fit the new O-ring, wipe a little oil on it, and push the new filter into the cap. Screw the cap on by hand first.",
+          "source": "ecar",
+          "shows": ["oil-filter"],
+          "torque": ["oil-cap", "oil-cap-drain"],
+          "tools": ["oil-tools", "torque-mid", "torque-small"]
+        },
+        {
+          "title": "Install the drain plug",
+          "text": "Use a new plug and washer. Start it by hand, then tighten it.",
+          "source": "ecar",
+          "shows": ["oil-pan"],
+          "torque": ["oil-drain"],
+          "tools": ["oil-tools", "torque-mid"]
+        },
+        {
+          "title": "Add oil",
+          "text": "Start with 7 liters of 5W-40 that meets VW 502 00. Look underneath for leaks before you put the cover back.",
+          "source": "ecar"
+        },
+        {
+          "title": "Check the level",
+          "text": "Refit the cover and lower the truck. Run the engine until it is warm, turn it off and wait five minutes. Add a quarter quart at a time until the dipstick reads between the marks.",
+          "source": "ecar"
+        }
+      ]
+    },
+    {
+      "id": "alternator",
+      "name": "Alternator",
+      "view": "bay-front",
+      "also": "charging battery light not charging generator voltage hitachi 190a water cooled serpentine belt",
+      "line": "On the passenger side, cooled by engine coolant",
+      "tools": ["breaker", "ratchet-38", "allen", "drain-pan"],
+      "warn": "This is a draft. It is put together from short pieces of ClubTouareg posts, and we have no torque values yet. dapinitial has done this job and will add tips. No owner has confirmed these steps yet.",
+      "ways": [
+        {
+          "name": "Stock alternator",
+          "cost": "Price varies",
+          "text": "Match the part number and compare the two side by side before you install it.",
+          "source": "clubalt2"
+        },
+        {
+          "name": "190 amp alternator",
+          "cost": "On dapinitial's 2006 V8",
+          "text": "A higher output alternator in the stock position.",
+          "source": "owner"
+        }
+      ],
+      "checks": [
+        {
+          "text": "One owner finished in two hours without taking the pulley off. Another needed 13.5 hours without a guide.",
+          "source": "clubalt"
+        },
+        {
+          "text": "Posts do not agree on the bit for the two mounting bolts. They mention both Allen and Torx. Look at yours before you start.",
+          "source": "clubalt"
+        }
+      ],
+      "videos": [],
+      "steps": [
+        {
+          "title": "Disconnect the battery",
+          "text": "The battery is under the driver's seat. Disconnect the negative cable first. The large cable on the alternator is always live until you do.",
+          "source": "practice",
+          "danger": true,
+          "shows": ["battery"]
+        },
+        {
+          "title": "Remove the passenger side air box",
+          "text": "It sits right above the alternator.",
+          "source": "clubalt",
+          "shows": ["air-boxes"]
+        },
+        {
+          "title": "Drain some coolant",
+          "text": "Let the engine cool completely. Coolant runs through this alternator, so drain the system to below it. Owners warn that it splashes unless you pull a lower hose first.",
+          "source": "clubalt",
+          "danger": true,
+          "shows": ["radiator"],
+          "tools": ["drain-pan"]
+        },
+        {
+          "title": "Take off the belt",
+          "text": "Take a photo of how the belt runs. Turn the tensioner beside the alternator with a 19 mm socket on a breaker bar and slide the belt off.",
+          "source": "clubalt",
+          "shows": ["drive-belt"],
+          "tools": ["breaker"]
+        },
+        {
+          "title": "Move the coolant pipe",
+          "text": "Unbolt the metal coolant pipe above the alternator and push it up out of the way.",
+          "source": "clubalt",
+          "shows": ["alternator"]
+        },
+        {
+          "title": "Unplug it and remove the two bolts",
+          "text": "Unplug the connector and remove the large cable. The two long mounting bolts come out from the front.",
+          "source": "clubalt",
+          "shows": ["alternator"],
+          "tools": ["ratchet-38", "allen"]
+        },
+        {
+          "title": "Work the old one out",
+          "text": "Owners call this the hardest part. It fits tightly in its bracket, so rock it and pry a little on each side.",
+          "source": "clubalt",
+          "takes": ["alternator"]
+        },
+        {
+          "title": "Fit the new one",
+          "text": "Compare the two first. If it will not slide in, loosen the long bolts slightly so the bushings can move. Put new O-rings on the coolant pipe, because the old ones harden with age.",
+          "source": "clubalt2",
+          "fits": ["alternator"]
+        },
+        {
+          "title": "Put it back together",
+          "text": "Reconnect the cable, connector, coolant pipe, belt and air box. Compare the belt to your photo. Fill the coolant, then connect the battery last.",
+          "source": "practice",
+          "shows": ["drive-belt"]
+        },
+        {
+          "title": "Check the charging",
+          "text": "Start the engine and look for leaks. The voltage at the battery should go up when the engine starts.",
+          "source": "practice"
         }
       ]
     }
