@@ -273,6 +273,12 @@
    "value": "Motor, gears, cam, arm",
    "also": "stepper servo shift center differential lock planetary clutch",
    "source": "ssp302"
+  },
+  {
+   "name": "Does a used transfer case motor need coding?",
+   "value": "Not on this truck",
+   "also": "vag com vagcom vcds coding code programming stepper servo shift v253 ebay",
+   "source": "owner"
   }
  ],
  "tools": [
@@ -654,7 +660,7 @@
     "name": "Transfer case stepper motor",
     "paid": 70,
     "quoted": 2500,
-    "note": "Used, from eBay. It worked without programming."
+    "note": "A used motor from eBay, installed in 20 minutes. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
    },
    {
     "name": "Alternator",
@@ -904,7 +910,7 @@
    "id": "transfer-motor",
    "name": "Transfer case motor",
    "view": "motor",
-   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042",
+   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming",
    "line": "The motor that shifts between high and low range",
    "tools": [
     "jack",
@@ -915,8 +921,8 @@
    "ways": [
     {
      "name": "Used motor",
-     "cost": "$70 on this truck",
-     "text": "Bought on eBay against a $2,500 shop quote. It worked without programming.",
+     "cost": "$70 and 20 minutes on this truck",
+     "text": "The owner was told a replacement motor had to be coded with VAG-COM. They bought a used one on eBay for $70, installed it in 20 minutes, and did not need to code it. It fixed the problem. A local shop had quoted $2,500.",
      "source": "owner"
     },
     {
@@ -1062,7 +1068,7 @@
     },
     {
      "title": "Clear the codes and test it",
-     "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. If it still faults, check the control module next. Several Cayenne owners needed no programming, but one was told the motor and module must be matched.",
+     "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on this truck needed no coding. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
      "source": "rennlow",
      "shows": [
       "shift-motor"

@@ -50,7 +50,7 @@ test('no part that comes down leaves the picture', async () => {
   for (const [, id, y] of src.matchAll(/part\('([\w-]+)', -?\d+, (-?\d+), -?\d+\)/g)) if (m.jobs.some((j) => j.steps.some((s) => [...(s.takes || []), ...(s.brings || [])].includes(id)))) assert.ok(Math.abs(+y) <= 200, `${id} moves ${y} mm`);
 });
 test('the transfer case motor is found by its names and by what goes wrong', () => {
-  for (const q of ['transfer case stepper motor', 'shift motor', 'servo motor', 'stuck in low range', 'V253', '0AD341601C']) assert.equal(find(m, q).jobs[0]?.id, 'transfer-motor', q);
+  for (const q of ['transfer case stepper motor', 'shift motor', 'servo motor', 'stuck in low range', 'V253', '0AD341601C', 'vag-com', 'coding']) assert.equal(find(m, q).jobs[0]?.id, 'transfer-motor', q);
   assert.equal(find(m, 'center bearing').jobs[0].id, 'center-bearing');
 });
 test('every part in the file is drawn, every drawn part is in the file, and each step has a torque wrench that reaches its value', async () => {
