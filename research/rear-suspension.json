@@ -106,6 +106,13 @@
       "url": "https://volkswagen-specs.com/touareg/2003-2010/torque-specs/",
       "read": "page",
       "covers": "Touareg 2003 to 2010. It does not say front or rear, or air or coil suspension."
+    },
+    "vw-book": {
+      "name": "Volkswagen of America, 2006 Touareg Quick Reference Specification Book, August 2006",
+      "kind": "factory",
+      "url": "https://www.scribd.com/document/991117466/D3E8018BB7E-2006-Volkswagen-Touareg-7L-Platform",
+      "read": "picture",
+      "covers": "2006 Touareg (7L), V6 and V8, with separate tables for air springs. Read from a copy that someone uploaded to Scribd. It gives no bolt sizes or counts for the rear suspension."
     }
   },
   "joints": [
@@ -125,11 +132,16 @@
             "value": "60 Nm",
             "source": "vwmanual-strut",
             "where": "Tightening torques, strut to the body"
+          },
+          {
+            "value": "60 Nm",
+            "source": "vw-book",
+            "where": "page 46, Air Spring Damper"
           }
         ]
       },
       "status": "needs-person",
-      "open": "Thread size and part number. Confirm that 60 Nm is for these four bolts on a truck with air suspension, and whether they thread into the body or the upper crossmember (7L0-512-369-B)."
+      "open": "Thread size and part number, and whether the bolts thread into the body or the upper crossmember (7L0-512-369-B). The torque is settled."
     },
     {
       "name": "Rear air strut, bottom to the knuckle",
@@ -159,6 +171,11 @@
             "value": "90 Nm, then 90 degrees",
             "source": "vwmanual-strut",
             "where": "Tightening torques, strut to bearing housing"
+          },
+          {
+            "value": "90 Nm, then 90 degrees",
+            "source": "vw-book",
+            "where": "page 46, Air Spring Damper"
           }
         ],
         "singleUse": [
@@ -170,7 +187,7 @@
         ]
       },
       "status": "needs-person",
-      "open": "Thread size. Only one source gives the torque, and it does not say air or coil suspension. The knuckle itself is settled: Arnott figures A and C show it, and the manual copy says bearing housing."
+      "open": "Thread size. The torque is settled. The book prints \"use new bolt and nut\" on the coil strut table on page 45, not on the air spring table."
     },
     {
       "name": "Rear air strut, top mount to the air spring",
@@ -420,10 +437,24 @@
             "source": "vpg-arms",
             "where": "rear drawing with the arms and knuckle, number 4"
           }
+        ],
+        "torque": [
+          {
+            "value": "150 Nm, then 90 degrees",
+            "source": "vw-book",
+            "where": "page 46, Wheel Bearing Housing and Rear Drive Axle. The book says control arm and does not say which one."
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use a new bolt and nut",
+            "source": "vw-book",
+            "where": "page 46, Wheel Bearing Housing and Rear Drive Axle. The book says control arm and does not say which one."
+          }
         ]
       },
       "status": "needs-person",
-      "open": "Torque, and a source for the size that someone has read"
+      "open": "Whether this value is for the lower arm, the upper arms or all of them, and a source for the size that someone has read. The book also says to fasten it in unloaded position: confirm what that means for ride height."
     },
     {
       "name": "Rear toe link to the subframe, offset bolt that sets toe",
@@ -493,10 +524,24 @@
             "source": "vpg-arms",
             "where": "rear drawing with the arms and knuckle, number 26, marked To Knuckle"
           }
+        ],
+        "torque": [
+          {
+            "value": "150 Nm, then 90 degrees",
+            "source": "vw-book",
+            "where": "page 45, Decouplable Stabilizer Bar, tie rod to wheel bearing housing"
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use new nuts and bolts",
+            "source": "vw-book",
+            "where": "page 45, Decouplable Stabilizer Bar, tie rod to wheel bearing housing"
+          }
         ]
       },
       "status": "needs-person",
-      "open": "Thread size and torque"
+      "open": "Thread size. The value is in the table for trucks with the sway bar that disconnects, so confirm it is the same on other trucks."
     },
     {
       "name": "Rear sway bar link, lower end with a through bolt",
@@ -571,10 +616,24 @@
             "source": "vpg-axles",
             "where": "drawing, number 2"
           }
+        ],
+        "torque": [
+          {
+            "value": "500 Nm",
+            "source": "vw-book",
+            "where": "page 46, Rear Drive Axle, for 17, 18 and 19 inch wheels"
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use a new nut",
+            "source": "vw-book",
+            "where": "page 46, Rear Drive Axle, for 17, 18 and 19 inch wheels"
+          }
         ]
       },
       "status": "needs-person",
-      "open": "Size, torque and whether the nut is single-use"
+      "open": "Thread size"
     },
     {
       "name": "Rear axle shaft to the rear differential",
@@ -591,10 +650,17 @@
             "source": "vpg-axles",
             "where": "drawing, number 3"
           }
+        ],
+        "torque": [
+          {
+            "value": "50 Nm, then 90 degrees",
+            "source": "vw-book",
+            "where": "page 46, Rear Drive Axle"
+          }
         ]
       },
       "status": "needs-person",
-      "open": "Size, count and torque"
+      "open": "Thread size and count"
     },
     {
       "name": "Rear subframe to the body",
@@ -613,10 +679,24 @@
             "source": "vpg-frame",
             "where": "drawing, number 3"
           }
+        ],
+        "torque": [
+          {
+            "value": "120 Nm, then 180 degrees",
+            "source": "vw-book",
+            "where": "page 45, Subframe and Drive Shaft"
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use new bolts",
+            "source": "vw-book",
+            "where": "page 45, Subframe and Drive Shaft"
+          }
         ]
       },
       "status": "needs-person",
-      "open": "Size, torque and a confirmed count"
+      "open": "Thread size and a confirmed count"
     }
   ],
   "unmatched": [
@@ -709,6 +789,24 @@
       "source": "vwspecs",
       "where": "Suspension section",
       "why": "Rejected. The page marks some values as estimates and gives two different thread sizes for the same nuts."
+    },
+    {
+      "name": "Crossmember to body, 90 Nm then 90 degrees, new bolts",
+      "partNumber": "",
+      "size": "",
+      "count": "",
+      "source": "vw-book",
+      "where": "page 45, Subframe and Drive Shaft",
+      "why": "The manual has no separate rear crossmember. Best guess: 7L0-512-369-B, above the rear struts."
+    },
+    {
+      "name": "Rear sway bar that disconnects: link to bar 100 Nm, bar to subframe 50 Nm, link to knuckle 100 Nm",
+      "partNumber": "",
+      "size": "",
+      "count": "",
+      "source": "vw-book",
+      "where": "page 45, Decouplable Stabilizer Bar",
+      "why": "These are for the optional sway bar that disconnects. The book has no rear table for the standard bar, so do not use them for it."
     }
   ],
   "tips": [
@@ -740,19 +838,17 @@
   ],
   "videos": [],
   "ask": [
-    "VW manual: what are the torque values for the rear upper arms, lower arms and toe links, at the subframe and at the knuckle?",
-    "VW manual: what are the size, count and torque of the rear subframe to body bolts (N 909 763 02)?",
-    "VW manual: what are the torque values for the rear axle shaft hub nut (WHT 006 779) and the inner joint bolts (N 909 911 02), and how many inner bolts are there on each side?",
-    "With air suspension, is the rear strut 60 Nm at the top and 90 Nm plus 90 degrees at the bottom?",
+    "VW manual: what are the torque values for the rear upper arms, lower arms and toe links at the subframe, and does 150 Nm plus 90 degrees apply to every arm at the knuckle?",
     "On the truck: does one bolt hold both the bottom of the rear strut and the lower end of the sway bar link?",
     "On the truck: do the rear upper arms bolt to the subframe? This manual says they join the knuckle to the body, but the parts catalog says suspension crossmember.",
     "On the truck: how many offset bolts does each rear lower arm have? The drawing shows one, and a bolt kit has four offset bolts.",
     "On the truck: what thread and length are the four bolts at the top of each rear strut?",
-    "Open https://www.pelicanparts.com/techarticles/Porsche-Cayenne/83-SUSPEN-Rear_Link_Replacement/83-SUSPEN-Rear_Link_Replacement.htm and paste the torque step: which end of the toe link gets 150 Nm plus 90 degrees, and which link gets 90 Nm plus 90 degrees?",
     "Watch https://clip.africa.com/how-to-disassemble-an-air-strut-spring-from-a-porsche-cayenne-vw-touareg-audi-q7-diy-dan and say whether it shows a rear strut, and at what time. We did not watch it.",
     "Open https://www.arnotteurope.com/?p=788 and find the rear air spring video for the 2004 to 2010 Touareg. At what times does it show the top and bottom bolts? We did not open it.",
     "Open https://manualzz.com/doc/11473921/volkswagen-touareg-rear-suspension-repair-manual and read out the years it covers and the torque table. The site refuses automated reading.",
     "Buy a day pass at https://vw-us.erwin-store.com, or use a printed VW manual, and read out the rear suspension torque values with the page and edition.",
-    "Check in a parts catalog: are the rear sway bar links 7L0 505 465 D (left) and 7L0 505 466 D (right)? The numbers came from an AI answer, which is not a source."
+    "Check in a parts catalog: are the rear sway bar links 7L0 505 465 D (left) and 7L0 505 466 D (right)? The numbers came from an AI answer, which is not a source.",
+    "VW manual: what are the torque values for the standard rear sway bar and its links?",
+    "On the truck: how many bolts hold the rear subframe to the body, and how many hold each rear axle shaft to the differential?"
   ]
 }
