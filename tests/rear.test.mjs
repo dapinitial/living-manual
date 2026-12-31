@@ -80,3 +80,64 @@ test('the spare tire lies in the middle of the well, with the tools on the passe
   const size = spare.getSize(new THREE.Vector3());
   assert.ok(size.x > 580 && size.x < 700, 'about as wide as the photos show beside the well');
 });
+
+// Points on one part, driver's side only, in the model's own millimeters.
+const points = (id) => {
+  const out = [];
+  parts.get(id).traverse((o) => {
+    if (!o.isMesh) return;
+    const at = o.geometry.attributes.position;
+    for (let i = 0; i < at.count; i++) {
+      const p = new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
+      if (p.x > 0) out.push(p);
+    }
+  });
+  return out;
+};
+
+test('each side has two rear upper arms, one ahead of the strut and one behind it, as the parts catalog draws them', () => {
+  const strut = parts.get('rear-struts').userData;
+  const axis = new THREE.Line3(...strut.line);
+  const near = new THREE.Vector3();
+  const sides = { ahead: 0, behind: 0 };
+  for (const p of points('rear-upper-arms')) {
+    axis.closestPointToPoint(p, true, near);
+    assert.ok(p.distanceTo(near) > 60, `an arm runs through the strut at ${p.toArray().map(Math.round)}`);
+    if (p.x < near.x + 40 && p.x > near.x - 40) sides[p.z > near.z ? 'ahead' : 'behind']++;
+  }
+  assert.ok(sides.ahead > 20 && sides.behind > 20, JSON.stringify(sides));
+});
+
+test('the rear upper arms reach from the knuckle to the subframe', () => {
+  const arms = points('rear-upper-arms');
+  const closest = (id, keep) => {
+    const others = points(id).filter(keep);
+    return (list) => Math.min(...list.map((p) => Math.min(...others.map((q) => p.distanceTo(q)))));
+  };
+  const middle = parts.get('rear-struts').userData.line[0].z;
+  const high = (p) => p.y > 120;
+  for (const [name, list] of [
+    ['front arm', arms.filter((p) => p.z > middle)],
+    ['rear arm', arms.filter((p) => p.z < middle)],
+  ]) {
+    assert.ok(closest('subframe-rear', high)(list.filter((p) => p.x < 500)) < 12, `${name} at the subframe`);
+    assert.ok(closest('rear-knuckles', high)(list.filter((p) => p.x > 650)) < 12, `${name} at the knuckle`);
+  }
+});
+
+test('four bolts hold the top of each rear strut, two at each end of its mount, as Arnott shows', () => {
+  const { bolts, line } = parts.get('rear-struts').userData;
+  assert.equal(bolts.length, 4);
+  const z = bolts.map((b) => b.getWorldPosition(new THREE.Vector3()).z);
+  assert.equal(z.filter((v) => v > line[0].z + 70).length, 2);
+  assert.equal(z.filter((v) => v < line[0].z - 70).length, 2);
+});
+
+test('the manual says where the rear upper arms go, and what is still open about the strut', () => {
+  const about = (id) => m.parts.find((p) => p.id === id).about;
+  assert.match(about('rear-upper-arms'), /Two on each side.*subframe/);
+  assert.doesNotMatch(about('rear-lower-arms'), /Carry the rear air struts/);
+  assert.match(about('rear-struts'), /[Ff]our bolts/);
+  assert.match(about('rear-struts'), /not confirmed/);
+  assert.ok(m.corrections.some((c) => c.hash === 'diagram/rear-suspension'));
+});

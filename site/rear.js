@@ -1,6 +1,8 @@
 // rear.js: the back of the truck. Millimeters, same axes as driveline.js.
 // The layout, the parts of the differential lock and the size of the air tanks come from VW Self-Study Program 302.
 // The muffler and hitch follow a hitch maker's installation photos. Every other size and position is an estimate.
+import { AXLE } from './corners.js';
+
 const PI = Math.PI;
 
 // 4.8 and 5.2 liters. The length follows from the volume once a radius is chosen.
@@ -19,6 +21,12 @@ export function buildRear(THREE, k) {
 
   // the frame that carries the rear differential and the suspension arms
   const frame = part('subframe-rear', 0, -200, 0);
+  const ear = S();
+  ear.moveTo(-58, -44);
+  ear.lineTo(-20, -44);
+  ear.lineTo(24, -10);
+  ear.absarc(0, 0, 26, -0.4, PI * 0.75, false);
+  ear.closePath();
   for (const s of [-1, 1]) {
     pipe(
       frame,
@@ -44,6 +52,24 @@ export function buildRear(THREE, k) {
       add(frame, rod(13, 78), m.zinc, s * x, y, z);
     }
   }
+  // the brackets that hold the inner ends of the rear upper arms
+  for (const s of [-1, 1])
+    for (const [from, to] of [
+      [-830, AXLE.rear + 150],
+      [-1100, AXLE.rear - 64],
+    ]) {
+      pipe(
+        frame,
+        m.paint,
+        [
+          [s * 376, -58, from],
+          [s * 372, 80, (from + to) / 2],
+          [s * 400, 176, to],
+        ],
+        17,
+      );
+      for (const z of [-30, 30]) add(frame, extrude(ear, 7, 1), m.paint, s * 440, 205, to + z).scale.x = s;
+    }
   pipe(
     frame,
     m.paint,

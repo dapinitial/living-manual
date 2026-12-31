@@ -492,8 +492,8 @@ export function buildCorners(THREE, k) {
       w,
       [
         [766, 60, 0],
-        [742, 120, 0],
-        [716, 168, 0],
+        [748, 128, 8],
+        [716, 198, 18],
       ],
       22,
       m.cast,
@@ -509,7 +509,7 @@ export function buildCorners(THREE, k) {
       m.cast,
     );
     add(w, rod(26, 34), m.cast, 752, -152, 0);
-    add(w, rod(22, 34), m.cast, 712, 172, 0);
+    add(w, rod(22, 66).rotateX(PI / 2), m.cast, 712, 205, 20); // the front and rear upper arms bolt to its two faces
   });
 
   // a wishbone seen from above: one ball joint outside, two bushings inside, open in the middle
@@ -570,7 +570,6 @@ export function buildCorners(THREE, k) {
   const FRONT_LOW = { out: 748, inn: 372, reach: [-185, 165], y: -150, rise: -34, wide: 84, thick: 40, window: 190 };
   const FRONT_UP = { out: 650, inn: 455, reach: [-112, 112], y: 352, rise: -26, wide: 46, thick: 24, window: 176 };
   const REAR_LOW = { out: 752, inn: 372, reach: [-150, 200], y: -124, rise: -40, wide: 88, thick: 38, window: 150 };
-  const REAR_UP = { out: 712, inn: 440, reach: [-120, 90], y: 205, rise: -8, wide: 48, thick: 24, window: 130 };
   const lowArm = (metal) => (w) => {
     wishbone(w, FRONT_LOW, metal, false);
     joint(w, 748, -190, 0, 24, false);
@@ -600,6 +599,46 @@ export function buildCorners(THREE, k) {
     };
   slide(corner('arm-frame-bolts', 60, front, pivots(FRONT_LOW, 21, true), -110), 190);
   slide(corner('arm-mount-bolts', 60, front, pivots(FRONT_UP, 16, false), 110), 150);
+  // one of the two upper arms at the back: a flat bar with a raised rim and a bushing at each end. z is where it sits at the
+  // subframe and at the knuckle, and dip is how far its middle hangs down.
+  const upperLink = (w, { z: [inner, outer], dip, tall }) => {
+    const long = Math.hypot(712 - 440, outer - inner),
+      g = new THREE.Group();
+    g.userData = w.userData;
+    g.position.set(440, 205, inner);
+    g.rotation.y = Math.atan2(inner - outer, 712 - 440);
+    w.add(g);
+    const outline = (half, from, to) => {
+      const s = S();
+      s.moveTo(from, half);
+      s.quadraticCurveTo(long / 2, half - dip * 2, to, half);
+      s.lineTo(to, -half);
+      s.quadraticCurveTo(long / 2, -half - dip * 2, from, -half);
+      s.closePath();
+      return s;
+    };
+    const rim = outline(tall / 2, 12, long - 12);
+    rim.holes.push(outline(tall / 2 - 7, 34, long - 34));
+    add(g, extrude(rim, 24, 2, 24), m.cast);
+    add(g, extrude(outline(tall / 2 - 5, 30, long - 30), 8, 1, 24), m.cast);
+    const sleeve = (r0, r1, half) =>
+      spin(
+        [
+          [r0, -half],
+          [r1, -half],
+          [r1, half],
+          [r0, half],
+          [r0, -half],
+        ],
+        40,
+      );
+    for (const x of [0, long]) {
+      add(g, sleeve(17, 29, 20), m.cast, x);
+      add(g, sleeve(8, 18, 24), m.bush, x);
+      add(g, rod(7, 92).rotateX(PI / 2), m.zinc, x);
+      for (const s of [-1, 1]) add(g, extrude(hex(21), 12, 1.5), m.zinc, x, 0, s * 32);
+    }
+  };
   corner(
     'rear-lower-arms',
     60,
@@ -615,8 +654,8 @@ export function buildCorners(THREE, k) {
     60,
     rear,
     (w) => {
-      wishbone(w, REAR_UP, m.cast);
-      joint(w, 712, 196, 0, 18);
+      upperLink(w, { z: [150, 84], dip: 34, tall: 46 });
+      upperLink(w, { z: [-64, -44], dip: 0, tall: 34 });
     },
     110,
   );
@@ -675,7 +714,53 @@ export function buildCorners(THREE, k) {
       add(lean, rod(5, 40), m.zinc, Math.cos(t) * 66, long + 8, Math.sin(t) * 66);
       return add(lean, flat(extrude(hex(16), 10, 1.2)), m.zinc, Math.cos(t) * 66, long + 28, Math.sin(t) * 66);
     });
-  const strut = (w, spec, bolted = true) => {
+  // The top of a rear strut: a cast cap with a pin at the front and back, and a clamp over each pin with a bolt on either side.
+  const rearMount = (lean, long) => {
+    const bolts = [];
+    add(
+      lean,
+      new THREE.LatheGeometry(
+        [
+          [0, long - 24],
+          [80, long - 24],
+          [82, long - 8],
+          [62, long + 2],
+          [44, long + 16],
+          [20, long + 24],
+          [0, long + 25],
+        ].map(([r, y]) => new THREE.Vector2(r, y)),
+        56,
+      ),
+      m.cast,
+    );
+    add(lean, rod(13, 250).rotateX(PI / 2), m.cast, 0, long, 0);
+    for (let i = 0; i < 4; i++) {
+      const t = PI / 4 + (i * PI) / 2;
+      add(lean, flat(extrude(hex(13), 9, 1)), m.zinc, Math.cos(t) * 64, long + 5, Math.sin(t) * 64);
+    }
+    for (const end of [-1, 1]) {
+      const z = end * 108,
+        clamp = S();
+      clamp.moveTo(-46, 20);
+      clamp.lineTo(-46, 12);
+      clamp.lineTo(-24, 12);
+      clamp.absarc(0, 0, 25, PI * 0.84, PI * 2.16, false);
+      clamp.lineTo(46, 12);
+      clamp.lineTo(46, 20);
+      clamp.lineTo(18, 20);
+      clamp.absarc(0, 0, 18, PI * 2.1, PI * 0.9, true);
+      clamp.lineTo(-18, 20);
+      clamp.closePath();
+      add(lean, extrude(clamp, 30, 1.5, 24), m.zinc, 0, long, z);
+      add(lean, rod(17, 32).rotateX(PI / 2), m.rubber, 0, long, z);
+      for (const x of [-36, 36]) {
+        add(lean, rod(5, 46), m.zinc, x, long + 24, z);
+        bolts.push(add(lean, flat(extrude(hex(16), 10, 1.2)), m.zinc, x, long + 7, z)); // the heads face down, toward you
+      }
+    }
+    return bolts;
+  };
+  const strut = (w, spec, mount) => {
     const { lean, long } = leaning(w, spec);
     const turned = (points) =>
       new THREE.LatheGeometry(
@@ -692,7 +777,7 @@ export function buildCorners(THREE, k) {
     cheek.closePath();
     hole(cheek, 0, 0, 9);
     for (const s of [-1, 1]) add(lean, extrude(cheek, 9, 1.5), m.black, 0, 0, s * 47);
-    if (bolted) footBolt(lean);
+    if (mount) footBolt(lean);
     const base = 225,
       can = long - 190,
       boot = [[0, base]];
@@ -733,8 +818,8 @@ export function buildCorners(THREE, k) {
       ]),
       m.rubber,
     );
-    add(lean, disc(82, 0, 18), m.cast, 0, long - 12, 0);
-    if (bolted) topBolts(lean, long);
+    const held = mount?.(lean, long);
+    if (!mount) add(lean, disc(82, 0, 18), m.cast, 0, long - 12, 0);
     pipe(
       lean,
       m.hose,
@@ -746,8 +831,9 @@ export function buildCorners(THREE, k) {
       4,
       24,
     );
+    return held;
   };
-  corner('struts', 130, front, (w) => strut(w, FRONT_STRUT, false));
+  corner('struts', 130, front, (w) => strut(w, FRONT_STRUT));
   slide(
     corner('strut-bolts-lower', 60, front, (w) => footBolt(leaning(w, FRONT_STRUT).lean)),
     190,
@@ -779,7 +865,16 @@ export function buildCorners(THREE, k) {
     },
     80,
   );
-  corner('rear-struts', 130, rear, (w) => strut(w, { foot: [600, -146], top: [540, 440], z: 40 }));
+  const REAR_STRUT = { foot: [600, -146], top: [540, 440], z: 40 };
+  let clamps;
+  const back = corner('rear-struts', 130, rear, (w) => {
+    const held = strut(w, REAR_STRUT, rearMount);
+    clamps ??= held;
+  });
+  back.userData.bolts = clamps;
+  back.userData.line = [REAR_STRUT.foot, REAR_STRUT.top].map(
+    ([x, y]) => new THREE.Vector3(x, y, AXLE.rear + REAR_STRUT.z),
+  );
 
   // steering, sway bar and the shafts to the wheels
   const boot = (w, x, y, z, dir, big, small, len, tilt = 0) => {

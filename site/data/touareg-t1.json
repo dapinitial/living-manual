@@ -463,6 +463,18 @@
       "kind": "shop",
       "url": "https://www.tirerack.com/tires/vredestein-space-master",
       "note": "Seen in search results."
+    },
+    "vpgrear": {
+      "name": "VW Parts Giant, 2006 Touareg rear suspension drawing",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/rear-suspension-components",
+      "note": "A parts catalog. It gives names, part numbers and places, and no torque values."
+    },
+    "arnottrear": {
+      "name": "Arnott, rear air spring installation manual A-2523",
+      "kind": "maker",
+      "url": "https://images.carid.com/arnott/suspension-systems/pdf/a-2523-installation-instructions.pdf",
+      "note": "Covers the 2004 to 2010 Touareg. It shows the bolts and gives no torque values."
     }
   },
   "torque": [
@@ -2048,8 +2060,8 @@
     {
       "id": "rear-upper-arms",
       "name": "Rear upper control arms",
-      "about": "Join the top of the knuckle to the body. Not checked against photos yet.",
-      "source": "automoli",
+      "about": "Two on each side, one ahead of the air strut and one behind it. They join the top of the knuckle to the subframe. The parts catalog lists each one with its own bolts. Their exact lengths are estimates.",
+      "source": "vpgrear",
       "also": "suspension wishbone bushings",
       "view": "rear",
       "zone": "inside"
@@ -2057,7 +2069,7 @@
     {
       "id": "rear-lower-arms",
       "name": "Rear lower control arms",
-      "about": "Carry the rear air struts. Not checked against photos yet.",
+      "about": "Join the bottom of the knuckle to the subframe. Not checked against photos yet.",
       "source": "automoli",
       "also": "suspension wishbone bushings",
       "view": "rear",
@@ -2075,8 +2087,8 @@
     {
       "id": "rear-struts",
       "name": "Rear air struts",
-      "about": "An air spring and a shock absorber in one unit. Not checked against photos yet.",
-      "source": "automoli",
+      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom. We have not confirmed whether the bottom bolts to the knuckle or to the lower arm.",
+      "source": "arnottrear",
       "also": "air suspension shock airbag bag spring",
       "view": "rear",
       "zone": "inside"
@@ -5512,6 +5524,22 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2026-12-31",
+      "name": "Rear upper control arms",
+      "hash": "diagram/rear-suspension",
+      "was": "One wide arm on each side, joined to the body.",
+      "now": "Two separate arms on each side, joined to the subframe.",
+      "source": "vpgrear"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Top of the rear air struts",
+      "hash": "diagram/rear-suspension",
+      "was": "A round plate with three bolts.",
+      "now": "A mount held by four bolts, two at each end.",
+      "source": "arnottrear"
+    },
     {
       "date": "2026-12-31",
       "name": "Winch mounting bolts",
