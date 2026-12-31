@@ -32,6 +32,7 @@ const views = [
   'winch',
   'well',
   'manifold',
+  'cargo',
 ];
 
 test('the corners stay out of the driveline jobs and show on the whole truck', () => {
@@ -51,6 +52,11 @@ test('a close look at the brakes or suspension takes the wheel off, unless the w
     assert.equal(hiddenCorner({ id: 'tires', zone: 'wheel' }, v, ['tires']), false);
     assert.equal(hiddenCorner({ id: 'rotors', zone: 'inside' }, v, []), false);
   }
+});
+
+test('the cargo area view shows the battery the charger is wired to, and no other engine part', () => {
+  assert.equal(hiddenCorner({ id: 'battery', zone: 'engine' }, 'cargo', ['ecoflow']), false);
+  assert.equal(hiddenCorner({ id: 'block', zone: 'engine' }, 'cargo', ['ecoflow']), true);
 });
 
 test('an aftermarket part knows which stock part it replaces', () => {

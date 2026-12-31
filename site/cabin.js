@@ -2,6 +2,15 @@
 // The parking brake and the chassis switches come from VW Self-Study Program 302. Every size and position is an estimate.
 const PI = Math.PI;
 
+// The panels beside the cargo floor, from photos: they start at the floor's edge and lean out toward the windows. The sizes are estimates.
+export const CARGO = { foot: 566, floor: 266, long: 740, tall: 470, mid: -1570, lean: 0.27 };
+// a point on the driver's side panel at this height, moved off its surface into the cargo area
+export const wallAt = (y, z, off = 0) => [
+  CARGO.foot + (y - CARGO.floor) * Math.tan(CARGO.lean) - off * Math.cos(CARGO.lean),
+  y + off * Math.sin(CARGO.lean),
+  z,
+];
+
 export function buildCabin(THREE, k) {
   const { part, add, extrude, round, pipe, mat, m } = k;
   const leather = mat(0x3a3836, 0, 0.8),
@@ -65,6 +74,27 @@ export function buildCabin(THREE, k) {
     pad(rear, w, 120, 450, x, 385, -560, -0.08);
     pad(rear, w, 600, 110, x, 720, -850, -0.3);
     pad(rear, 230, 130, 74, x, 1070, -962, -0.2);
+  }
+
+  const sides = part('cargo-sides', 0, 300, 0);
+  for (const s of [-1, 1]) {
+    const fix = (geo, material, x, y, z) => {
+      const o = add(sides, geo, material, s * (CARGO.foot + x), CARGO.floor + y, z);
+      o.rotation.z = -s * CARGO.lean;
+      return o;
+    };
+    const up = CARGO.tall / 2,
+      out = up * Math.sin(CARGO.lean) + 7 * Math.cos(CARGO.lean);
+    fix(
+      extrude(round(CARGO.long, CARGO.tall, 26), 14, 3).rotateY(PI / 2),
+      dark,
+      out,
+      up * Math.cos(CARGO.lean),
+      CARGO.mid,
+    );
+    // the tie-down ring near the back of each panel
+    const ring = new THREE.TorusGeometry(20, 4, 10, 32).rotateY(PI / 2);
+    fix(ring, m.steel, 70 * Math.sin(CARGO.lean) - 5, 70, -1840);
   }
 
   // the outer two rear seats, wired like the front ones

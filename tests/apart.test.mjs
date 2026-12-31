@@ -106,6 +106,31 @@ test('the EcoFlow charger sits in the driver side rear wall, and its cable runs 
   assert.match(change.note, /driver's seat/);
 });
 
+test('the charger lies flat on the driver side cargo panel, and its cable stays clear of the rear strut', () => {
+  const panel = parts.get('cargo-sides'),
+    ray = new THREE.Raycaster();
+  assert.ok(panel, 'there is a wall to mount it on');
+  const unit = box('ecoflow'),
+    middle = unit.getCenter(new THREE.Vector3());
+  ray.set(new THREE.Vector3(0, middle.y, middle.z), new THREE.Vector3(1, 0, 0));
+  const wall = ray.intersectObject(panel, true)[0].point.x;
+  assert.ok(
+    wall - middle.x > 10 && wall - middle.x < 30,
+    `${(wall - middle.x).toFixed(0)} mm from the panel to its middle`,
+  );
+  const strut = box('rear-struts');
+  parts.get('ecoflow-cable').traverse((o) => {
+    if (!o.isMesh) return;
+    const at = o.geometry.getAttribute('position'),
+      v = new THREE.Vector3();
+    for (let i = 0; i < at.count; i++) {
+      v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
+      const inside = v.z > strut.min.z && v.z < strut.max.z && v.x > 500 && v.y < strut.max.y;
+      assert.ok(!inside, `the cable is in the strut at ${v.toArray().map(Math.round)}`);
+    }
+  });
+});
+
 test('the camera frames an assembly by its middle and its size', () => {
   const parts = new THREE.Box3(new THREE.Vector3(1, 0, 2), new THREE.Vector3(3, 2, 6));
   const { x, y, z, r } = frameOf(parts);

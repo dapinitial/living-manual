@@ -54,6 +54,7 @@ const SEEN = [
   'manifold',
   'apart',
   'well',
+  'cargo',
 ]; // views that look at the corners or the engine
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
@@ -174,6 +175,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         apart: { at: [0, 0, 0], r: 4, a: 0.7, e: 0.25, ghost: 1 }, // a diagram moves the camera to fit its own parts
         manifold: { at: [0, 0.4, 2.0], r: 3.2, a: 0.98, e: 0.3, ghost: 1 },
         cabin: { at: [0, 0.4, 0.1], r: 6, a: 2.5, e: 0.42, ghost: 1 },
+        cargo: { at: [0.4, 0.38, -0.8], r: 4.6, a: 3.95, e: 0.5, ghost: 1 }, // from the passenger side, at the driver's side wall
         locker: { at: [0.1, 0.06, -0.96], r: 1.35, a: 0.75, e: 0.12, ghost: 1 },
         valve: { at: [0.92, 0.12, 1.96], r: 0.75, a: 1.25, e: 0.1, ghost: 1 },
         wheel: { at: [0.8, 0, 1.86], r: 3.2, a: 0.95, e: 0.04, ghost: 1 },
@@ -595,7 +597,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       });
       const covers = coversOf(manual.parts, ids);
       // the cabin shows only what is inside the doors
-      if (mode === 'cabin')
+      const indoors = ['cabin', 'cargo'].includes(mode);
+      if (indoors)
         each((id, p) => {
           if (!corners.has(id) && !p.hot) p.gone = 1;
         });
@@ -605,7 +608,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       for (const part of zoned)
         live.get(part.id).to.gone = +(
           !fits(part.id, ids, wearing, swaps) ||
-          (part.buried && mode !== 'cabin' && !ids.includes(part.id)) ||
+          (part.buried && !indoors && !ids.includes(part.id)) ||
           (hiddenCorner(part, mode, ids, covers) && !seen.has(part.zone))
         );
       if (isNew && ids.includes('hoses'))

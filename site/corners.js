@@ -17,6 +17,7 @@ const SHOWN = {
   winch: ['engine', 'winch'],
   manifold: [],
   cabin: ['cabin'],
+  cargo: ['cabin', 'battery'],
   wheel: ['wheel', 'inside'],
   valve: ['wheel', 'inside'],
   front: ['inside'],
@@ -75,7 +76,8 @@ export function rideRow({ wheel, inner, outer, top, foot, share }, higher) {
 
 export const hiddenCorner = (part, view, ids, covers = new Set(), pointed = ids) => {
   if (!part.zone || pointed.includes(part.id)) return false;
-  return covers.has(part.id) || !(ids.includes(part.id) || (SHOWN[view] || []).includes(part.zone));
+  const shown = SHOWN[view] || []; // zones, or a single part by its id
+  return covers.has(part.id) || (![part.zone, part.id].some((x) => shown.includes(x)) && !ids.includes(part.id));
 };
 
 // how far a part slides out when you ask about it: 1 is all the way, as when the truck is taken apart

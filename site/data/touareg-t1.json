@@ -3716,6 +3716,15 @@
       "zone": "cabin"
     },
     {
+      "id": "cargo-sides",
+      "name": "Cargo side panels",
+      "about": "The panels on each side of the cargo floor, with a tie-down ring near the back. The shape is drawn from photos and has not been measured.",
+      "source": "sparephotos",
+      "also": "trunk hatch interior trim side wall quarter",
+      "view": "cargo",
+      "zone": "cabin"
+    },
+    {
       "id": "dashboard",
       "name": "Dashboard and gauges",
       "about": "The shape is an estimate.",
@@ -3763,10 +3772,10 @@
     {
       "id": "ecoflow",
       "name": "EcoFlow 800W alternator charger",
-      "about": "Charges a power station from the alternator while you drive. 242 x 194 x 35 mm, about 2.3 kg. On this truck it is on the driver's side wall of the cargo area, above the rear wheel. The exact spot is an estimate.",
+      "about": "Charges a power station from the alternator while you drive. 242 x 194 x 35 mm, about 2.3 kg. On this truck it is flat against the driver's side wall of the cargo area, by the rear wheel, and its cable runs to the fuse and the battery. The exact spot is an estimate.",
       "source": "ecoflow",
       "also": "dc dc charger power station camping electrical hatch",
-      "view": "cabin",
+      "view": "cargo",
       "zone": "cabin",
       "behind": [
         "body-shell",
@@ -3790,7 +3799,7 @@
       "about": "The 6 AWG cable that comes with the charger, 5 m long. It runs under the seats, under the side rail by the doors, and under the carpet. The path is drawn from the owner's description, and where the black wire is fastened has not been confirmed.",
       "source": "owner",
       "also": "ecoflow wire wiring gauge power",
-      "view": "cabin",
+      "view": "cargo",
       "zone": "cabin",
       "behind": [
         "body-shell",
@@ -3814,7 +3823,7 @@
       "about": "In the fuse cable that connects to the battery's positive terminal, under the driver's seat. The exact spot is an estimate.",
       "source": "ecoflow",
       "also": "ecoflow 125 amp fuse battery",
-      "view": "cabin",
+      "view": "cargo",
       "zone": "cabin",
       "behind": [
         "body-shell",
@@ -5899,6 +5908,9 @@
         },
         {
           "part": "seat-heaters"
+        },
+        {
+          "part": "cargo-sides"
         },
         {
           "part": "seats-rear"
