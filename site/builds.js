@@ -41,13 +41,13 @@ export function conflicts(changes) {
 export const doneBy = (jobId, builds) => allChanges(builds).filter((x) => x.change.job === jobId && x.change.did);
 
 // a build file of your own, ready to fill in and send. Costs and stories stay with the person they belong to.
-export function draft(changes, base) {
+export function draft(changes, base, paint = '') {
   return {
     id: 'your-github-name-your-truck',
     name: 'Your truck',
     by: 'your-github-name',
     base,
-    vehicle: { generation: 't1', year: 0, engine: '', engineCode: '', market: '' },
+    vehicle: { generation: 't1', year: 0, engine: '', engineCode: '', market: '', paint },
     options: [],
     changes: changes.map(({ key, change }) => {
       const { cost, did, note, ...facts } = change;
@@ -95,3 +95,13 @@ export function fits(id, asked, worn, swaps) {
   }
   return swaps.has(id) ? fitted.has(id) : !replaced.has(id);
 }
+
+// each factory color can be found in the search box by its name or its code
+export const paintFacts = (paints) =>
+  paints.map((p) => ({
+    name: `${p.name} paint code`,
+    value: p.code,
+    also: `${p.code} color colour palette touch up exterior${p.name.includes('Grey') ? ' gray' : ''}`,
+    source: 'paintshop',
+    view: 'outside',
+  }));

@@ -9,6 +9,7 @@ import {
   draft,
   keyOf,
   modified,
+  paintFacts,
   vehicleName,
   worn,
 } from './builds.js';
@@ -66,6 +67,11 @@ const known = new Set(allChanges(builds).map((x) => keyOf(x.build, x.change)));
 let picked = store.get(`manual-picked-${m.machine.id}`, []).filter((k) => known.has(k));
 let truck = store.get(`manual-truck-${m.machine.id}`, 'stock');
 if (truck !== 'stock' && truck !== 'mine' && !by(builds, truck)) truck = 'stock';
+m.facts.push(...paintFacts(m.paints));
+let paint = store.get(`manual-paint-${m.machine.id}`, m.paints[0].id);
+if (!by(m.paints, paint)) paint = m.paints[0].id;
+// an owner's truck keeps its own color; stock and your build take the one you choose
+const paintOf = (id) => by(m.paints, by(builds, id)?.vehicle.paint || paint);
 const got = new Set(store.get(`manual-got-${m.machine.id}`, []));
 
 const photo = (t) => `media/tools/${look === 'real' ? '' : `${look}/`}${t.photo}.jpg`;
@@ -182,7 +188,7 @@ function results(q) {
     );
   panel.replaceChildren(...out);
   panel.scrollTop = 0;
-  world?.look(r.parts[0]?.view || r.jobs[0]?.view || 'find');
+  world?.look(r.parts[0]?.view || r.jobs[0]?.view || r.facts[0]?.view || 'find');
   world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
 }
 
@@ -487,7 +493,7 @@ function setTruck(id) {
   truck = id;
   store.set(`manual-truck-${m.machine.id}`, id);
   world?.wear(worn(changesOf(truck, builds, picked)));
-  world?.paint(by(builds, id)?.vehicle.paint?.color);
+  world?.paint(paintOf(id).color);
 }
 function pick(keys, on) {
   picked = on ? [...new Set([...picked, ...keys])] : picked.filter((k) => !keys.includes(k));
@@ -583,7 +589,7 @@ function buildActions(changes) {
   const said = h('p', { class: 'src', role: 'status' });
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(draft(changes, m.machine.id), null, 2));
+      await navigator.clipboard.writeText(JSON.stringify(draft(changes, m.machine.id, paint), null, 2));
       said.textContent = 'Copied. CONTRIBUTING.md on GitHub explains how to send it in.';
     } catch {
       said.textContent = 'Your browser blocked the copy.';
@@ -623,19 +629,71 @@ function build(id) {
             ),
           )
         : null,
-      by(builds, id)?.vehicle.paint ? h('p', {}, `Paint: ${by(builds, id).vehicle.paint.name}.`) : null,
+      by(builds, id)?.vehicle.paint ? h('p', {}, `Paint: ${paintOf(id).name}, code ${paintOf(id).code}.`) : null,
       by(builds, id)?.options ? h('p', {}, `Factory options: ${by(builds, id).options.join(', ')}.`) : null,
       conflicts(changes).map(([a, b]) =>
         h('p', { class: 'warn' }, `${a.change.name} and ${b.change.name} replace the same part. Choose one.`),
       ),
       id === 'stock' ? null : h('div', { class: 'go' }, buildActions(changes)),
     ),
+    ...(by(builds, id) ? [] : palette()),
     ...(id === 'stock' ? stockFacts() : []),
     ...systems.flatMap((s) => [h('h2', {}, s), ...changes.filter((x) => x.change.system === s).map(changeRow)]),
     ...(rest.length ? [h('h2', {}, 'Add from other builds'), ...rest.map(changeRow)] : []),
   );
   world?.look('outside');
   world?.show([]);
+}
+function choosePaint(id) {
+  paint = id;
+  store.set(`manual-paint-${m.machine.id}`, id);
+  world?.paint(paintOf(truck).color);
+}
+function palette() {
+  const said = h('p', { 'aria-live': 'polite' });
+  const say = () => {
+    said.textContent = `${paintOf(truck).name}, code ${paintOf(truck).code}.`;
+  };
+  const row = h(
+    'div',
+    { class: 'paints', role: 'group', 'aria-label': 'Paint color' },
+    m.paints.map((p) => {
+      const chip = h('button', {
+        type: 'button',
+        title: p.name,
+        'aria-label': p.name,
+        'aria-pressed': String(p.id === paint),
+        onclick: () => {
+          choosePaint(p.id);
+          for (const b of row.children) b.setAttribute('aria-pressed', String(b === chip));
+          say();
+        },
+      });
+      chip.style.setProperty('--paint', p.color);
+      return chip;
+    }),
+  );
+  say();
+  return [
+    h('h2', {}, `${m.machine.year} paint colors`),
+    row,
+    said,
+    h(
+      'p',
+      { class: 'soft' },
+      'The colors on screen are matched by eye. Check the code on the label in the back of your truck before you buy paint.',
+    ),
+    source('paintlist'),
+    source('paintshop'),
+  ];
+}
+function paintPicker() {
+  const select = h(
+    'select',
+    { onchange: (e) => choosePaint(e.target.value) },
+    m.paints.map((p) => h('option', { value: p.id, selected: p.id === paint }, p.name)),
+  );
+  return h('label', { class: 'truck' }, 'Paint', select);
 }
 function truckPicker() {
   const ids = ['stock', ...builds.map((b) => b.id), 'mine'];
@@ -662,7 +720,11 @@ function route() {
   } else {
     body.dataset.view = 'home';
     panel.replaceChildren();
-    homeTruck.replaceChildren(truckPicker(), h('a', { href: `#build/${truck}` }, 'See what is on it'));
+    homeTruck.replaceChildren(
+      truckPicker(),
+      ...(by(builds, truck) ? [] : [paintPicker()]),
+      h('a', { href: `#build/${truck}` }, 'See what is on it'),
+    );
     if (document.activeElement !== input) input.value = '';
     world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : around, true);
     world?.show([]);

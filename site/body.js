@@ -911,7 +911,7 @@ export function buildBody(THREE, k) {
     14,
   );
 
-  // the bars slide on low tracks; these are pushed to the back, where the owner keeps them
+  // the bars slide on low tracks; these are pushed together at the back, where they make one shape in the wind
   const bars = part('cross-bars', 0, 1150, 0);
   const roofAt = (x, z) => {
     const s = find((q) => roofZ(q), 0, 9, z);
@@ -925,13 +925,16 @@ export function buildBody(THREE, k) {
       9,
       60,
     );
-  for (const z of [-820, -1310]) {
+  for (const z of [-1196, -1292]) {
     const y = roofAt(566, z);
     for (const side of [1, -1]) {
-      const foot = add(bars, extrude(round(170, 66, 26), 44, 12), trim, side * 566, y + 36, z);
+      const foot = add(bars, extrude(round(94, 62, 24), 44, 12), trim, side * 566, y + 36, z);
       foot.rotation.y = PI / 2;
     }
-    const top = steps(-566, 566, 20).map((x) => [x, y + 62 + 22 * (1 - (x / 566) ** 2), z]);
-    pipe(bars, trim, top, 17, 40);
+    const top = steps(-566, 566, 20).map((x) => [x, 62 + 22 * (1 - (x / 566) ** 2), 0]);
+    // flat and wide, like a wing
+    const wing = pipe(bars, trim, top, 17, 40);
+    wing.position.set(0, y, z);
+    wing.scale.z = 2.5;
   }
 }

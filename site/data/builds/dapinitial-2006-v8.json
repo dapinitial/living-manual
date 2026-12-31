@@ -13,10 +13,7 @@
     "engine": "4.2 V8",
     "engineCode": "",
     "market": "United States",
-    "paint": {
-      "name": "Offroad Grey",
-      "color": "#4a5255"
-    }
+    "paint": "offroad-grey"
   },
   "options": [
     "Air suspension",

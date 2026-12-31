@@ -8,6 +8,68 @@
     "base": "Stock",
     "generation": "t1"
   },
+  "paints": [
+    {
+      "id": "reflex-silver",
+      "name": "Reflex Silver",
+      "code": "LA7W / 8E",
+      "color": "#9aa1a5"
+    },
+    {
+      "id": "offroad-grey",
+      "name": "Offroad Grey",
+      "code": "LD7U / M3",
+      "color": "#4a5255"
+    },
+    {
+      "id": "black",
+      "name": "Black",
+      "code": "L041 / A1",
+      "color": "#0b0c0e"
+    },
+    {
+      "id": "campanella-white",
+      "name": "Campanella White",
+      "code": "LR9A / R6",
+      "color": "#dfe0da"
+    },
+    {
+      "id": "blue-silver",
+      "name": "Blue Silver",
+      "code": "LB5S / 5A",
+      "color": "#808c99"
+    },
+    {
+      "id": "shadow-blue",
+      "name": "Shadow Blue",
+      "code": "LD5Q / P6",
+      "color": "#1b2a46"
+    },
+    {
+      "id": "venetian-green",
+      "name": "Venetian Green",
+      "code": "LD6W / E5",
+      "color": "#1a332d"
+    },
+    {
+      "id": "reed-green",
+      "name": "Reed Green",
+      "code": "LD6X / M6",
+      "color": "#80877a"
+    },
+    {
+      "id": "wheat-beige",
+      "name": "Wheat Beige",
+      "code": "LD1W / D1",
+      "color": "#a3937a"
+    },
+    {
+      "id": "colorado-red",
+      "name": "Colorado Red",
+      "code": "LB3Y / Q7",
+      "color": "#6b1118"
+    }
+  ],
   "scene": "driveline",
   "try": [
     "center support bearing",
@@ -329,6 +391,18 @@
       "kind": "reference",
       "url": "https://wiki.ross-tech.com/wiki/index.php/VW_Touareg_(7L)",
       "note": ""
+    },
+    "paintshop": {
+      "name": "AutomotiveTouchup, 2006 Touareg paint codes",
+      "kind": "shop",
+      "url": "https://www.automotivetouchup.com/touch-up-paint/volkswagen/2006/touareg/",
+      "note": "A paint shop's list. It also has colors that no 2006 Touareg color list shows, so only the ten below are used."
+    },
+    "paintlist": {
+      "name": "AutoPadre, 2006 Touareg colors",
+      "kind": "reference",
+      "url": "https://autopadre.com/colors/volkswagen-touareg",
+      "note": "CarsDirect, CarSpecs and Cars.com list the same ten colors."
     }
   },
   "torque": [
@@ -2331,7 +2405,7 @@
     {
       "id": "cross-bars",
       "name": "Sliding roof cross bars",
-      "about": "Two bars that slide along low tracks on the roof. Drawn slid to the back. Some trucks have long side rails instead.",
+      "about": "Two bars that slide along low tracks on the roof. Drawn slid together at the back. Some trucks have long side rails instead.",
       "source": "owner",
       "also": "rack rails roof rack cargo box crossbars",
       "view": "outside",

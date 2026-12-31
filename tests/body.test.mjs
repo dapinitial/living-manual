@@ -36,6 +36,8 @@ test('the face is upright and the lamps wrap around the corners, as in the photo
     .filter((b) => b.max.x - b.min.x > 1000);
   assert.equal(bars.length, 2);
   for (const b of bars) assert.ok(b.max.z < -700, 'the cross bars are slid to the back');
+  const gap = Math.max(bars[0].min.z, bars[1].min.z) - Math.min(bars[0].max.z, bars[1].max.z);
+  assert.ok(gap >= 0 && gap < 25, `the bars sit together, ${gap.toFixed(0)} mm apart`);
 });
 
 test('the wheels turn inside the arches and nothing pokes through the body', () => {

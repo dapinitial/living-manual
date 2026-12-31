@@ -11,10 +11,11 @@ import {
   draft,
   fits,
   modified,
+  paintFacts,
   swapsOf,
   worn,
 } from '../site/builds.js';
-import { kept } from '../site/search.js';
+import { find, kept } from '../site/search.js';
 
 const data = new URL('../site/data/', import.meta.url);
 const read = (file) => JSON.parse(fs.readFileSync(new URL(file, data)));
@@ -42,7 +43,11 @@ test('every change is complete and only names parts and jobs the manual has', ()
     assert.ok(b.name && b.by, b.id);
     assert.ok(generationIds.has(b.vehicle.generation) && b.vehicle.engine && b.vehicle.market, `${b.id}: vehicle`);
     assert.ok(b.vehicle.year >= 2002 && b.vehicle.year <= 2026, `${b.id}: year`);
-    if (b.vehicle.paint) assert.match(b.vehicle.paint.color, /^#[0-9a-f]{6}$/, `${b.id}: paint`);
+    if (b.vehicle.paint)
+      assert.ok(
+        manual.paints.some((p) => p.id === b.vehicle.paint),
+        `${b.id}: paint`,
+      );
     if (b.profile) assert.ok(b.profile.name && b.profile.url.startsWith('https://'), `${b.id}: profile`);
     assert.equal(b.base, manual.machine.id, b.id);
     assert.equal(new Set(b.changes.map((c) => c.id)).size, b.changes.length, `${b.id} repeats a change ID`);
@@ -118,4 +123,18 @@ test("a factory option shows on the owner's truck and not on stock", () => {
     assert.equal(fits(id, [], on, swaps), true, id);
     assert.equal(fits(id, [], worn([]), swaps), false, id);
   }
+});
+
+test('every 2006 paint has its own name, code and color, and can be found by either', () => {
+  assert.equal(manual.paints.length, 10);
+  for (const key of ['id', 'name', 'code', 'color'])
+    assert.equal(new Set(manual.paints.map((p) => p[key])).size, 10, key);
+  for (const p of manual.paints)
+    assert.match(`${p.code} ${p.color}`, /^L[A-Z0-9]{3} \/ [A-Z0-9]{2} #[0-9a-f]{6}$/, p.id);
+  const all = { ...manual, facts: [...manual.facts, ...paintFacts(manual.paints)] };
+  for (const f of paintFacts(manual.paints)) assert.ok(manual.sources[f.source], f.name);
+  assert.equal(find(all, 'offroad grey').facts[0].value, 'LD7U / M3');
+  assert.equal(find(all, 'offroad gray').facts[0].value, 'LD7U / M3');
+  assert.equal(find(all, 'LD7U').facts.length, 1);
+  assert.equal(find(all, 'paint colors').facts.length, 10);
 });
