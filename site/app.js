@@ -1,0 +1,150 @@
+// app.js: one search box over one machine. It knows nothing about the car: everything it says comes from the manual file.
+import { find, standing, both, pull, kept, numbers } from './search.js';
+import { stage } from './stage.js';
+import { LOOKS } from './looks.js';
+
+const $ = (s, at = document) => at.querySelector(s);
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'class') el.className = v; else if (k in el && k !== 'list') el[k] = v; else el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false)); return el;
+}
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
+
+const m = await (await fetch('data/touareg-t1.json')).json();
+document.title = `${m.machine.name} · The living manual`;
+const by = (list, id) => list.find((x) => x.id === id);
+const panel = $('.panel'), input = $('#q'), sheet = $('.sheet'), body = document.body;
+let look = LOOKS.includes(store.get('manual-look')) ? store.get('manual-look') : 'line', unit = store.get('manual-unit', 'nm'), tab = 'tools', world = null;
+const got = new Set(store.get(`manual-got-${m.machine.id}`, []));
+
+const photo = (t) => `media/tools/${look === 'real' ? '' : `${look}/`}${t.photo}.jpg`;
+document.body.dataset.look = look; $('.name').textContent = m.machine.name; $('.what').textContent = `${m.machine.year} ${m.machine.code}, ${m.machine.engine}`;
+
+const source = (id, said) => { const s = m.sources[id]; return h('p', { class: 'src' }, said ? `${said}. ` : '', s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name) : s.name); };
+const STATE = { none: 'No source yet', disagree: 'Sources disagree. Check the factory manual.', unchecked: 'Not checked against the factory manual', maker: 'From the maker of this part', agree: 'Owners agree. Not checked against the factory manual.', checked: 'Factory value' };
+const number = (nm) => { const v = both(nm); return h('span', { class: 'big' }, v[unit], h('small', {}, unit === 'nm' ? 'Nm' : 'lb ft')); };
+
+function torqueRow(t) {
+  const state = standing(t, m.sources), nums = [];
+  numbers(t).forEach((nm, i) => { if (i) nums.push(h('span', { class: 'or' }, 'or')); nums.push(number(nm)); });
+  return h('div', { class: 'row' }, h('b', {}, t.name), t.values.length ? h('div', { class: 'nums' }, nums) : null,
+    h('p', { class: `state${state === 'disagree' || state === 'none' ? ' bad' : ''}` }, STATE[state]), t.note ? h('p', {}, t.note) : null, t.values.map((v) => source(v.source, v.written)));
+}
+const toolRow = (t) => h('button', { type: 'button', class: 'row', onclick: () => openTool(t) }, h('b', {}, t.name), h('p', {}, t.line || t.use[0]));
+const jobRow = (j) => h('button', { type: 'button', class: 'row', onclick: () => { tab = 'tools'; location.hash = `job/${j.id}`; } }, h('b', {}, j.name), h('p', {}, `${j.line}. ${j.steps.length} steps, ${j.tools.length} tools.`));
+const partRow = (p) => h('button', { type: 'button', class: 'row', onclick: () => { world?.show([p.id]); } }, h('b', {}, p.name), h('p', {}, p.about));
+const factRow = (f) => h('div', { class: 'row' }, h('b', {}, f.name), h('div', { class: 'big' }, f.value), source(f.source, f.page ? `Page ${f.page}` : ''));
+
+function results(q) {
+  body.dataset.view = 'find';
+  const r = find(m, q), out = [];
+  const add = (title, list, row) => { if (list.length) out.push(h('h2', {}, title), ...list.map(row)); };
+  // the best kind of answer first: a number when one was asked for, otherwise the job
+  const wantsNumber = /torque|spec|tight|nm\b|bolt|plug/i.test(q);
+  if (!wantsNumber) add('Jobs', r.jobs, jobRow);
+  add('Facts', r.facts, factRow); add('Torque', r.torque, torqueRow);
+  if (wantsNumber) add('Jobs', r.jobs, jobRow);
+  add('Tools', r.tools, toolRow); add('Parts', r.parts, partRow);
+  if (!r.count) out.push(h('div', { class: 'empty' }, h('p', { class: 'big' }, 'Nothing on that yet.'), h('p', {}, 'Try one word, like “plug”, “filter” or “carbon”.')));
+  panel.replaceChildren(...out); panel.scrollTop = 0;
+  world?.look('find'); world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
+}
+
+function openTool(t) {
+  const tip = (name, d) => { const f = h('figure', {}); f.innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="56" fill="#b9bbb8"/><path d="${d}" fill="#131415"/></svg>`; f.append(name); return f; };
+  const poly = (n, f) => 'M' + Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = f(a, i); return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`; }).join('L') + 'Z';
+  const pic = h('div', { class: 'pic' }, h('img', { src: photo(t), alt: t.name }));
+  if (t.tips) pic.append(h('div', { class: 'tips' }, tip('Hex, 6 flats', poly(6, () => 36)), tip('Torx, 6 soft points', poly(120, (a) => 31 + 5.5 * Math.cos(6 * a))), tip('Triple square, 12 sharp points', poly(24, (_, i) => (i % 2 ? 29.3 : 36)))));
+  const say = h('div', { class: 'say' }, h('h2', {}, t.name), t.line ? h('p', { class: 'soft' }, t.line) : null,
+    h('h3', {}, 'How to use it'), h('ol', {}, t.use.map((x) => h('li', {}, x))), h('h3', {}, 'In a pinch'), h('p', {}, t.pinch), h('p', { class: 'never' }, h('br'), t.never));
+  if (t.sum) {
+    const big = t.id === 'torque-big', out = h('output', {}), a = h('input', { type: 'range', min: big ? 40 : 5, max: big ? 200 : 25, step: 1, value: big ? 120 : 10 }), b = h('input', { type: 'range', min: 10, max: 60, step: 1, value: big ? 50 : 20 });
+    const la = h('span', {}), lb = h('span', {}), work = () => { const p = pull(+a.value, b.value / 100), v = both(+a.value); la.textContent = `Torque: ${v.nm} Nm, ${v.lb} lb ft`; lb.textContent = `Handle length: ${b.value} cm`; out.textContent = `Pull to ${p.kg} kg, or ${p.lb} lb`; };
+    a.oninput = b.oninput = work; work();
+    say.append(h('div', { class: 'sum' }, h('h3', {}, 'With a luggage scale'), h('label', {}, la, a), h('label', {}, lb, b), out, h('p', { class: 'src' }, 'Measure from the centre of the bolt to the hook. Pull at a right angle.')));
+  }
+  sheet.replaceChildren(h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => sheet.close() }, '×'), h('div', { class: 'in' }, pic, say));
+  sheet.showModal(); sheet.scrollTop = 0;
+}
+sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+function job(j, n) {
+  body.dataset.view = 'job'; input.value = '';
+  const go = (t, i = 0) => { tab = t; const next = `job/${j.id}${t === 'steps' ? `/${i + 1}` : ''}`; if (location.hash.slice(1) === next) route(); else location.hash = next; };
+  if (n != null) tab = 'steps'; else if (tab === 'steps') tab = 'tools';
+  const names = { ...(j.ways ? { ways: 'Which fix?' } : {}), tools: 'Lay it out', steps: 'Steps', torque: 'Torque', watch: 'Watch' }, list = [...new Set(j.steps.flatMap((s) => s.torque || []))];
+  const tabs = h('div', { class: 'tabs', role: 'tablist' }, Object.entries(names).filter(([k]) => k !== 'watch' || j.videos.length).map(([k, v]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => go(k) }, v)));
+  const view = h('div', { class: 'job' }, h('h1', {}, j.name), h('p', { class: 'warn' }, j.warn), tabs);
+  if (tab === 'ways' && !j.ways) tab = 'tools';
+  const still = () => (m.scene ? world?.pose(j.steps, -1) : world?.job([], []));
+  if (tab === 'ways') { view.append(...j.ways.map((w) => h('div', { class: 'row' }, h('b', {}, w.name), h('div', { class: 'cost' }, w.cost), h('p', {}, w.text), source(w.source)))); world?.look('engine'); still(); }
+  else if (tab === 'tools') {
+    const count = h('p', { class: 'count' }), say = () => { const n2 = j.tools.filter((t) => got.has(t)).length; count.textContent = n2 === j.tools.length ? 'All of it is on the bench. Go.' : `${n2} of ${j.tools.length} on the bench`; }; say();
+    view.append(count, h('div', { class: 'mat' }, j.tools.map((id) => {
+      const t = by(m.tools, id), box = h('div', { class: `tool${got.has(id) ? ' got' : ''}` });
+      box.append(h('button', { type: 'button', class: 'open', onclick: () => openTool(t) }, h('img', { src: photo(t), alt: '', loading: 'lazy' }), h('b', {}, t.name)),
+        h('label', { class: 'have' }, h('input', { type: 'checkbox', checked: got.has(id), onchange: (e) => { got[e.target.checked ? 'add' : 'delete'](id); box.classList.toggle('got', e.target.checked); store.set(`manual-got-${m.machine.id}`, [...got]); say(); } }), 'Got it'));
+      return box;
+    })), h('div', { class: 'go' }, h('button', { type: 'button', class: 'next', onclick: () => go('steps') }, 'Start the job')));
+    world?.look(j.car ? 'car' : 'engine'); still();
+  } else if (tab === 'steps') {
+    const i = Math.min(Math.max(n ?? 0, 0), j.steps.length - 1), s = j.steps[i];
+    view.append(h('div', { class: 'step' }, h('p', { class: 'n' }, `Step ${i + 1} of ${j.steps.length}`), h('h3', {}, s.title), s.danger ? h('p', { class: 'stop' }, 'Do not skip this one.') : null, h('p', {}, s.text), source(s.source),
+      s.tools?.length ? h('div', { class: 'uses' }, s.tools.map((id) => h('button', { type: 'button', onclick: () => openTool(by(m.tools, id)) }, by(m.tools, id).name))) : null,
+      h('div', { class: 'go' }, h('button', { type: 'button', disabled: i === 0, onclick: () => go('steps', i - 1) }, 'Back'), h('button', { type: 'button', class: 'next', disabled: i === j.steps.length - 1, onclick: () => go('steps', i + 1) }, i === j.steps.length - 1 ? 'That is the job' : j.steps[i + 1].title)),
+      (s.torque || []).map((id) => torqueRow(by(m.torque, id)))));
+    world?.look(j.car ? 'car' : 'engine');
+    if (m.scene) world?.pose(j.steps, i); else if (s.back) world?.job([], j.steps.slice(0, i).flatMap((x) => x.takes || []), true); else world?.job(j.steps.slice(0, i).flatMap((x) => x.takes || []), [...(s.takes || [])], false, s.shows || []);
+  } else if (tab === 'torque') { view.append(...(list.length ? list.map((id) => torqueRow(by(m.torque, id))) : [h('p', {}, 'Nothing to torque here.')])); world?.look('engine'); still(); }
+  else view.append(...j.videos.map((v) => h('a', { class: 'row', href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener' }, h('b', {}, v.title), h('p', {}, `${v.by}, on YouTube`))));
+  const top = panel.dataset.job === `${j.id}/${tab}` ? panel.scrollTop : 0; panel.dataset.job = `${j.id}/${tab}`;
+  panel.replaceChildren(view); panel.scrollTop = tab === 'steps' ? 0 : top;
+  if (tab === 'steps' && matchMedia('(max-width: 760px)').matches) panel.scrollTop = $('.step', view).offsetTop - 8;
+}
+
+const money = (n) => `$${n.toLocaleString('en-US')}`;
+function build() {
+  body.dataset.view = 'build'; input.value = ''; const k = kept(m.build.saved);
+  panel.replaceChildren(h('div', { class: 'job' }, h('h1', {}, `${money(k.kept)} kept`), h('p', { class: 'soft' }, `${money(k.quoted)} quoted by shops. ${money(k.paid)} spent. ${k.hours} hours of quoted labor not counted, because nobody gave a rate.`), source(m.build.source)),
+    ...m.build.saved.map((x) => h('div', { class: 'row' }, h('b', {}, x.name), h('div', { class: 'cost' }, `${money(x.paid)}, not ${money(x.quoted)}`), x.shopHours ? h('p', {}, `${x.ownHours} hours at home. The shop said ${x.shopHours}.`) : null, h('p', {}, x.note))),
+    h('h2', {}, 'On this truck'), h('ul', { class: 'has' }, m.build.has.map((x) => h('li', {}, x))));
+  panel.scrollTop = 0; world?.look('find'); world?.show(['upper', 'lower']);
+}
+
+function route() {
+  const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
+  else if (kind === 'build' && m.build) build();
+  else if (kind === 'find' && a) { if (input.value.trim() !== a) input.value = a; results(a); }
+  else { body.dataset.view = 'home'; panel.replaceChildren(); if (document.activeElement !== input) input.value = ''; world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : 'home'); world?.show([]); }
+  $('.apart')?.toggleAttribute('hidden', body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
+}
+const ask = (q) => { const t = q.trim().replaceAll('/', ' '); history.replaceState(null, '', t ? `#find/${encodeURIComponent(t)}` : '#'); route(); };
+input.addEventListener('input', () => ask(input.value));
+$('.ask').addEventListener('submit', (e) => { e.preventDefault(); input.blur(); });
+addEventListener('hashchange', route);
+addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== input && !sheet.open) { e.preventDefault(); input.focus(); } if (e.key === 'Escape' && !sheet.open && body.dataset.view !== 'home') { input.blur(); location.hash = ''; } });
+$('.home').addEventListener('click', (e) => { e.preventDefault(); input.blur(); location.hash = ''; });
+if (m.build) $('.try').append(h('button', { type: 'button', class: 'kept', onclick: () => { location.hash = 'build'; } }, `${money(kept(m.build.saved).kept)} kept on this truck`));
+$('.try').append(...m.try.map((q) => h('button', { type: 'button', onclick: () => { input.value = q; ask(q); } }, q)));
+const units = () => document.querySelectorAll('[data-unit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.unit === unit)));
+document.querySelectorAll('[data-unit]').forEach((b) => b.addEventListener('click', () => { unit = b.dataset.unit; store.set('manual-unit', unit); units(); route(); })); units();
+const looks = () => document.querySelectorAll('button[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
+document.querySelectorAll('button[data-look]').forEach((b) => b.addEventListener('click', () => { look = document.body.dataset.look = b.dataset.look; store.set('manual-look', look); looks(); world?.style(look); route(); })); looks();
+// walk round it, or see through it
+const inside = h('button', { type: 'button', class: 'in', 'aria-pressed': 'false', onclick: () => { const on = inside.getAttribute('aria-pressed') !== 'true'; inside.setAttribute('aria-pressed', String(on)); world?.look(on ? 'inside' : 'home'); } }, 'See inside');
+body.append(h('div', { class: 'round', role: 'group', 'aria-label': 'Walk round the car' }, (m.scene ? [['From below', 0.95, -0.5], ['Straight up', 0, -1.45], ['Side', Math.PI / 2, -0.06], ['Front', 0.12, -0.2], ['Rear', Math.PI - 0.12, -0.2]] : [['Front', 0, 0.08], ['Side', Math.PI / 2, 0.05], ['Back', Math.PI, 0.1], ['Top', Math.PI / 2, 1.45], ['Under', Math.PI / 2, -1.2]]).map(([n, a, e]) => h('button', { type: 'button', onclick: () => world?.turn(a, e) }, n)), m.scene ? false : inside));
+const slide = h('input', { type: 'range', min: 0, max: 100, value: 0, 'aria-label': 'Take it apart', oninput: (e) => world?.apart(e.target.value / 100) });
+body.append(h('label', { class: 'apart', hidden: true }, h('span', {}, 'Take it apart', h('small', {}, m.scene ? 'Shapes from pictures. Not measured yet.' : 'Main sizes from Audi. Shapes by eye.')), slide));
+route();
+
+// the words work without the 3D; the 3D joins when it is ready
+try {
+  world = await stage($('.stage'), m, { style: look, name: (id) => by(m.parts, id)?.name, pick: (id) => { input.value = by(m.parts, id).name; ask(input.value); }, tag: $('.tag'), calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  body.dataset.ready = '1'; route();
+} catch (e) { console.warn('No 3D here:', e.message); body.dataset.ready = 'flat'; }
+window.__manual = { world: () => world };

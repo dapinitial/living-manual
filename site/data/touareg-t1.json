@@ -1,0 +1,848 @@
+{
+ "machine": {
+  "id": "touareg-t1",
+  "name": "VW Touareg",
+  "year": "2006",
+  "code": "T1 (7L)",
+  "engine": "V8"
+ },
+ "scene": "driveline",
+ "try": [
+  "center support bearing",
+  "jxb",
+  "torque specs",
+  "hose fix"
+ ],
+ "sources": {
+  "jxbvideo": {
+   "name": "JXB Performance, install video",
+   "kind": "maker",
+   "url": "https://www.youtube.com/watch?v=37znicXFa_U",
+   "note": "Tools and torque are printed on the picture."
+  },
+  "jxb": {
+   "name": "JXB Performance, product page",
+   "kind": "maker",
+   "url": "https://www.jxbperformance.com/products/p/cayenne-touareg-driveshaft-center-support-bearing-carrier-upgrade",
+   "note": ""
+  },
+  "eurowise": {
+   "name": "Eurowise, product page",
+   "kind": "shop",
+   "url": "https://shop.eurowise.com/products/ewor30110",
+   "note": ""
+  },
+  "clubdiy": {
+   "name": "ClubTouareg, DIY: Driveshaft R & R, page 6",
+   "kind": "forum",
+   "url": "https://www.clubtouareg.com/threads/diy-driveshaft-r-r.39579/page-6",
+   "note": ""
+  },
+  "clubswap": {
+   "name": "ClubTouareg, Replace your failing bearing support",
+   "kind": "forum",
+   "url": "https://www.clubtouareg.com/threads/replace-your-failing-bearing-support.191458/",
+   "note": ""
+  },
+  "clubtalk": {
+   "name": "ClubTouareg, Drive shaft center bearing",
+   "kind": "forum",
+   "url": "https://www.clubtouareg.com/threads/drive-shaft-center-bearing.288873/",
+   "note": ""
+  },
+  "pelican": {
+   "name": "Pelican Parts, reader comment",
+   "kind": "forum",
+   "url": "https://www.pelicanparts.com/techarticles/Volkswagen_Touareg/08-SUSPEN-Prop_Shaft_Replacement/08-SUSPEN-Prop_Shaft_Replacement.htm",
+   "note": "Seen in search results only: the page would not open for us."
+  },
+  "rennlist": {
+   "name": "Rennlist, Jimi-Fix illustrated",
+   "kind": "forum",
+   "url": "https://rennlist.com/forums/cayenne-diy/1074732-955-957-cayenne-diy-jimi-fix-for-driveshaft-center-bearing-support-illustrated.html",
+   "note": ""
+  },
+  "rennclamp": {
+   "name": "Rennlist, clamping center support",
+   "kind": "forum",
+   "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/709171-eps-drive-shaft-clamping-center-support-thoughts.html",
+   "note": ""
+  },
+  "uro": {
+   "name": "URO Parts, bearing kit instructions",
+   "kind": "maker",
+   "url": "https://images.carid.com/uro-parts/items/pdf/955421020sup-installation-instructions.pdf",
+   "note": ""
+  },
+  "owner": {
+   "name": "The owner's own figures",
+   "kind": "owner",
+   "url": "",
+   "note": ""
+  },
+  "practice": {
+   "name": "General workshop practice",
+   "kind": "practice",
+   "url": "",
+   "note": "Written for this manual. Not from an RS4 document."
+  }
+ },
+ "torque": [
+  {
+   "id": "clamp",
+   "name": "Carrier clamp bolts, 5 mm Allen",
+   "also": "jxb carrier halves allen",
+   "values": [
+    {
+     "nm": 10,
+     "written": "10 Nm",
+     "source": "jxbvideo"
+    }
+   ],
+   "note": "Swap sides as you tighten, so they do not bind. A small gap between the bushings is normal."
+  },
+  {
+   "id": "shoulder",
+   "name": "Shoulder bolts, carrier to brace, 13 mm",
+   "also": "jxb damper",
+   "values": [
+    {
+     "nm": 19,
+     "written": "19 Nm",
+     "source": "jxbvideo"
+    }
+   ],
+   "note": "For the JXB carrier only."
+  },
+  {
+   "id": "brace",
+   "name": "Tunnel brace to body, six 16 mm bolts",
+   "also": "bracket crossmember cross mount",
+   "values": [
+    {
+     "nm": 60,
+     "written": "60 Nm",
+     "source": "clubdiy"
+    },
+    {
+     "nm": 60,
+     "written": "60 Nm",
+     "source": "pelican"
+    }
+   ],
+   "note": "The maker shows the 16 mm socket for these bolts, but no number."
+  },
+  {
+   "id": "carrier-old",
+   "name": "Factory carrier to brace, two 13 mm bolts",
+   "also": "center bearing bracket original",
+   "values": [
+    {
+     "nm": 20,
+     "written": "20 Nm",
+     "source": "clubdiy"
+    }
+   ],
+   "note": "Only if the factory carrier goes back in."
+  }
+ ],
+ "facts": [
+  {
+   "id": "why",
+   "name": "Why it fails",
+   "value": "5° out of line",
+   "source": "jxb",
+   "page": "",
+   "also": "cause misalignment guibo center support bearing"
+  },
+  {
+   "id": "bolts",
+   "name": "Brace bolts",
+   "value": "2 front, 2 middle, 2 rear",
+   "source": "clubswap",
+   "page": "",
+   "also": "six 16 mm where tunnel brace"
+  }
+ ],
+ "tools": [
+  {
+   "id": "jack",
+   "name": "Floor jack and stands, or a lift",
+   "also": "jack stands lift axle",
+   "photo": "jack",
+   "use": [
+    "Flat, hard ground. Chock the other wheels.",
+    "Lift at the marked point only.",
+    "Set the stand, lower on to it, then push the car. It must not move."
+   ],
+   "pinch": "Nothing. Borrow stands, or book an hour on a shop lift.",
+   "never": "Never go under a car held by a jack, bricks or wood blocks."
+  },
+  {
+   "id": "ratchet",
+   "name": "Ratchet with 13 and 16 mm sockets",
+   "also": "13mm 16mm socket extension thin wall",
+   "photo": "ratchet",
+   "use": [
+    "Build the shortest stack that reaches.",
+    "Start every bolt with your fingers.",
+    "Let the joint bend as little as you can: it steals grip."
+   ],
+   "pinch": "A bit holder and a small spanner over it. Slow, but it fits where a ratchet will not.",
+   "never": "Never start a bolt with the ratchet. That is how threads cross.",
+   "line": "Thin-walled sockets fit better beside the carrier"
+  },
+  {
+   "id": "allen",
+   "name": "5 mm Allen bit",
+   "also": "hex key allen 5mm",
+   "photo": "bits",
+   "line": "For the two clamp bolts",
+   "use": [
+    "Push it fully home before you turn.",
+    "Work up through the access holes in the brace.",
+    "Turn one side a little, then the other."
+   ],
+   "pinch": "An L-shaped 5 mm key. Finish with the torque wrench when you can.",
+   "never": "Never pull one side tight first. The halves tilt and the bolts bind."
+  },
+  {
+   "id": "blade",
+   "name": "Utility knife and pliers",
+   "also": "razor blade knife cut rubber pliers",
+   "photo": "blade",
+   "line": "A new blade, and a spare",
+   "use": [
+    "Cut the rubber all the way round, close to the metal frame.",
+    "Pull the strip away with the pliers as you go.",
+    "Cut away from your hand. The rubber lets go suddenly."
+   ],
+   "pinch": "Any sharp, stiff blade. A dull one is how people get hurt.",
+   "never": "Never cut down to bare metal on the bearing. The last layer of rubber stays."
+  },
+  {
+   "id": "cutter",
+   "name": "Cut-off tool, or a hacksaw blade",
+   "also": "body saw sawzall cutoff wheel grinder hacksaw",
+   "photo": "cutter",
+   "line": "Opens the old frame so the shaft can stay in",
+   "use": [
+    "Eyes and ears covered. Lay a wet rag over the shaft and the plastic behind.",
+    "Pull the frame forward, clear of the bearing.",
+    "Cut one side, then the other. Let it cool before you hold it."
+   ],
+   "pinch": "A hacksaw blade with tape round one end. Slow, but no sparks.",
+   "never": "Never let the disc touch the shaft. A nick there can crack or shake."
+  },
+  {
+   "id": "torque-small",
+   "name": "Small torque wrench",
+   "also": "torque wrench 1/4 3/8 click low range 5 25 nm",
+   "photo": "torque",
+   "use": [
+    "Unlock the handle and wind it to the number.",
+    "Hold the grip, not the head. Pull slowly and squarely.",
+    "Stop at the first click. A second click is over-tight.",
+    "Wind it back to its lowest mark before you put it away."
+   ],
+   "pinch": "A luggage scale. Hook it on the ratchet handle and pull square to it. The sum is below. Many parts shops also lend torque wrenches.",
+   "never": "Never undo a bolt with it. It ruins the setting.",
+   "sum": true,
+   "line": "5 to 25 Nm, for small bolts in aluminium"
+  },
+  {
+   "id": "torque-big",
+   "name": "Big torque wrench",
+   "also": "torque wrench 1/2 click 40 200 nm brace 60",
+   "photo": "torque",
+   "use": [
+    "Wind it to the number.",
+    "Start all six bolts by hand, then snug them evenly.",
+    "Stop at the first click."
+   ],
+   "pinch": "The luggage scale and a long bar, for getting home only. Check it with a real wrench the same day.",
+   "never": "Never stand on it, and never use it to break a bolt loose.",
+   "sum": true,
+   "line": "40 to 200 Nm, for the six brace bolts"
+  }
+ ],
+ "parts": [
+  {
+   "id": "bearing",
+   "name": "Center support bearing",
+   "about": "Holds the middle of the driveshaft. The JXB carrier clamps round this one, so it stays.",
+   "source": "jxbvideo",
+   "also": "centre carrier bearing cardan"
+  },
+  {
+   "id": "rubber",
+   "name": "Factory rubber",
+   "about": "The thin rubber between bearing and frame. This is what tears.",
+   "source": "eurowise",
+   "also": "bushing torn center support"
+  },
+  {
+   "id": "frame",
+   "name": "Factory carrier frame",
+   "about": "The metal ring and foot round the rubber. It has to be cut to come off.",
+   "source": "jxbvideo",
+   "also": "bracket ring"
+  },
+  {
+   "id": "old-bolts",
+   "name": "Two 13 mm bolts",
+   "about": "Hold the factory carrier to the brace.",
+   "source": "jxbvideo",
+   "also": "screws carrier bolt"
+  },
+  {
+   "id": "brace",
+   "name": "Factory tunnel brace",
+   "about": "The steel bridge under the shaft.",
+   "source": "jxbvideo",
+   "also": "crossmember bracket"
+  },
+  {
+   "id": "brace-bolts",
+   "name": "Six 16 mm bolts",
+   "about": "Hold the brace to the body: two front, two middle, two rear.",
+   "source": "clubswap",
+   "also": "screws brace bolt"
+  },
+  {
+   "id": "jxb-brace",
+   "name": "JXB tunnel brace",
+   "about": "Optional. Its access holes let you clamp the carrier without lowering the shaft.",
+   "source": "jxb",
+   "also": "upgrade aftermarket"
+  },
+  {
+   "id": "lower",
+   "name": "JXB carrier, lower half",
+   "about": "Bolts to the brace on the bench. Text faces the front.",
+   "source": "jxbvideo",
+   "also": "upgrade aftermarket carrier"
+  },
+  {
+   "id": "upper",
+   "name": "JXB carrier, upper half",
+   "about": "Goes over the bearing first. Text faces the front.",
+   "source": "jxbvideo",
+   "also": "upgrade aftermarket carrier"
+  },
+  {
+   "id": "bush-low",
+   "name": "Clamping bushing, lower",
+   "about": "Street is softer and quieter. Track is about twice as stiff.",
+   "source": "jxb",
+   "also": "jxb street track polyurethane"
+  },
+  {
+   "id": "bush-up",
+   "name": "Clamping bushing, upper",
+   "about": "Sits in the upper half, over the bearing.",
+   "source": "jxbvideo",
+   "also": "jxb street track polyurethane"
+  },
+  {
+   "id": "dampers",
+   "name": "Four isolation dampers",
+   "about": "Two below the brace, two above it. They keep the hum out of the cabin.",
+   "source": "jxbvideo",
+   "also": "jxb rubber washers"
+  },
+  {
+   "id": "shoulder-bolts",
+   "name": "Shoulder bolts and washers",
+   "about": "Go up through the brace and the dampers, and screw into the lower half.",
+   "source": "jxbvideo",
+   "also": "jxb screws fender washer"
+  },
+  {
+   "id": "clamp-bolts",
+   "name": "Two Allen clamp bolts",
+   "about": "Pull the two halves together.",
+   "source": "jxbvideo",
+   "also": "jxb screws"
+  },
+  {
+   "id": "hoses",
+   "name": "Heater hose ring",
+   "about": "Eight 1 inch pieces of 5/8 inch hose, tied round the bearing.",
+   "source": "rennlist",
+   "also": "jimi fix zip ties"
+  },
+  {
+   "id": "shaft-front",
+   "name": "Driveshaft, front half",
+   "about": "Runs from the transfer case to the bearing.",
+   "source": "jxbvideo",
+   "also": "propshaft cardan prop"
+  },
+  {
+   "id": "joint",
+   "name": "Joint behind the bearing",
+   "about": "Where the two halves of the shaft meet.",
+   "source": "uro",
+   "also": "cv joint boot"
+  },
+  {
+   "id": "shaft-rear",
+   "name": "Driveshaft, rear half",
+   "about": "Runs back to the rear differential.",
+   "source": "jxbvideo",
+   "also": "propshaft cardan prop"
+  },
+  {
+   "id": "flex",
+   "name": "Flex disc",
+   "about": "The rubber coupling at the front. JXB found old ones often run smoother than new.",
+   "source": "jxb",
+   "also": "guibo giubo coupling"
+  },
+  {
+   "id": "transfer",
+   "name": "Transfer case",
+   "about": "Sends drive to both ends of the truck. Shape simplified.",
+   "source": "jxbvideo",
+   "also": ""
+  },
+  {
+   "id": "diff",
+   "name": "Rear differential",
+   "about": "Shape simplified.",
+   "source": "practice",
+   "also": "locker rear diff"
+  },
+  {
+   "id": "exhaust",
+   "name": "Exhaust",
+   "about": "Close beside the brace, and hot. Shape simplified.",
+   "source": "jxbvideo",
+   "also": "pipes"
+  },
+  {
+   "id": "tank",
+   "name": "Plastic beside the shaft",
+   "about": "Plastic parts sit close to where you cut. Shape simplified.",
+   "source": "jxbvideo",
+   "also": ""
+  },
+  {
+   "id": "body",
+   "name": "Body",
+   "about": "What the brace bolts up into.",
+   "source": "jxbvideo",
+   "also": "floor crossmember"
+  }
+ ],
+ "build": {
+  "source": "owner",
+  "saved": [
+   {
+    "name": "Intake manifold rebuilt",
+    "paid": 700,
+    "quoted": 4400,
+    "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines."
+   },
+   {
+    "name": "Control arms and tie rods",
+    "paid": 800,
+    "quoted": 4000,
+    "note": "All uppers and lowers, from Eurowise."
+   },
+   {
+    "name": "Timing and water pump",
+    "paid": 1000,
+    "quoted": 3800,
+    "note": "Under $1,000 in parts and help, counted here as the full $1,000."
+   },
+   {
+    "name": "Brakes",
+    "paid": 600,
+    "quoted": 3200,
+    "note": "EBC Yellowstuff pads and OEM rotors. The quote was $800 a wheel, counted here as four wheels."
+   },
+   {
+    "name": "Transfer case stepper motor",
+    "paid": 70,
+    "quoted": 2500,
+    "note": "A used one from eBay. It worked without programming."
+   },
+   {
+    "name": "Alternator",
+    "paid": 400,
+    "quoted": 1000,
+    "ownHours": 4,
+    "shopHours": 21,
+    "note": "Part prices only."
+   }
+  ],
+  "has": [
+   "JXB center support bearing carrier",
+   "12K Apex winch behind the bumper, synthetic line through the lower grille",
+   "Magnetic VW emblem that lifts off to reach the winch controls",
+   "Air suspension with Eurowise protection",
+   "Rear locking differential",
+   "265/65R18 Pirelli Scorpion All Terrain Plus",
+   "Tow package, hitch and brake controller",
+   "190A alternator, new battery, 800W EcoFlow alternator charger",
+   "Braided steel brake lines",
+   "Lock box where the spare was, beside the air compressor"
+  ]
+ },
+ "jobs": [
+  {
+   "id": "center-bearing",
+   "name": "Center support bearing, JXB carrier",
+   "also": "centre carrier bearing driveshaft propshaft cardan thump knock clunk vibration jxb support 7l cayenne 955 957",
+   "line": "The well-known one. The shaft stays in",
+   "tools": [
+    "jack",
+    "ratchet",
+    "blade",
+    "cutter",
+    "allen",
+    "torque-small",
+    "torque-big"
+   ],
+   "warn": "Follows the maker's own video, using its optional brace. Shapes are drawn from its pictures and have not been measured on a truck yet.",
+   "ways": [
+    {
+     "name": "JXB carrier",
+     "cost": "From $299.99",
+     "text": "Clamps round the bearing you have. The shaft stays in the truck.",
+     "source": "jxb"
+    },
+    {
+     "name": "With its brace, or without",
+     "cost": "About 1 hour, or 1.5 to 2",
+     "text": "First-timer times from a seller. Without the extra brace, the front of the shaft has to come down.",
+     "source": "eurowise"
+    },
+    {
+     "name": "Hose and zip ties",
+     "cost": "A piece of heater hose",
+     "text": "The “Jimi fix”. Some owners swear by it. One reported a slight vibration at 65 mph, and others will not have it on their truck.",
+     "source": "clubtalk"
+    },
+    {
+     "name": "Press in a new bearing",
+     "cost": "Shaft out, press needed",
+     "text": "The proper answer if the bearing itself is noisy. The shaft must go back together on its marks.",
+     "source": "uro"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Make sure it is this",
+     "text": "Thumping under the floor when you pull away points to torn rubber. A chirp like a bird points to the bearing itself, and this carrier reuses that bearing.",
+     "source": "rennclamp",
+     "shows": [
+      "bearing",
+      "rubber"
+     ]
+    },
+    {
+     "title": "Up, level, and staying up",
+     "text": "Flat ground, wheels chocked, on stands or a lift. Air suspension can move the truck by itself: follow the jacking steps in your owner's manual first. Let the exhaust go cold.",
+     "source": "practice",
+     "danger": true,
+     "tools": [
+      "jack"
+     ],
+     "shows": [
+      "exhaust"
+     ]
+    },
+    {
+     "title": "Two 13 mm bolts",
+     "text": "They hold the old carrier to the brace. Take them out first.",
+     "source": "jxbvideo",
+     "takes": [
+      "old-bolts"
+     ],
+     "tools": [
+      "ratchet"
+     ]
+    },
+    {
+     "title": "Six 16 mm bolts, brace off",
+     "text": "Take out all six and lower the brace. Keep the bolts: they go back in.",
+     "source": "jxbvideo",
+     "takes": [
+      "brace-bolts",
+      "brace"
+     ],
+     "tools": [
+      "ratchet"
+     ]
+    },
+    {
+     "title": "Cut the rubber",
+     "text": "Run the blade all the way round until the metal frame is free of the bearing.",
+     "source": "jxbvideo",
+     "takes": [
+      "rubber"
+     ],
+     "tools": [
+      "blade"
+     ]
+    },
+    {
+     "title": "Cut the frame off",
+     "text": "Pull it forward, clear of the bearing. Cut both sides and take it out in two pieces. Shield the plastic beside it from sparks.",
+     "source": "jxbvideo",
+     "danger": true,
+     "takes": [
+      "frame"
+     ],
+     "shows": [
+      "tank"
+     ],
+     "tools": [
+      "cutter"
+     ]
+    },
+    {
+     "title": "Trim, but leave the last layer",
+     "text": "Cut the leftover rib flush with the base layer of rubber. Do not go down to bare metal.",
+     "source": "jxbvideo",
+     "shows": [
+      "bearing"
+     ],
+     "tools": [
+      "blade"
+     ]
+    },
+    {
+     "title": "On the bench: lower half to brace",
+     "text": "Two dampers go up through the big recessed holes, two go on top facing down. The shoulder bolts pass through and screw into the lower half. Flat side of the brace and the text both face the front.",
+     "source": "jxbvideo",
+     "brings": [
+      "jxb-brace",
+      "lower",
+      "bush-low",
+      "dampers",
+      "shoulder-bolts"
+     ],
+     "torque": [
+      "shoulder"
+     ],
+     "tools": [
+      "ratchet",
+      "torque-small"
+     ]
+    },
+    {
+     "title": "Upper half over the bearing",
+     "text": "Bushing in, text to the front. Slide it over the top.",
+     "source": "jxbvideo",
+     "brings": [
+      "upper",
+      "bush-up"
+     ],
+     "fits": [
+      "upper",
+      "bush-up"
+     ]
+    },
+    {
+     "title": "Bring the brace up and clamp it",
+     "text": "Lift the lower half to meet the upper. Turn the two Allen bolts through the access holes, a little on each side in turn.",
+     "source": "jxbvideo",
+     "brings": [
+      "clamp-bolts"
+     ],
+     "fits": [
+      "jxb-brace",
+      "lower",
+      "bush-low",
+      "dampers",
+      "shoulder-bolts",
+      "clamp-bolts"
+     ],
+     "torque": [
+      "clamp"
+     ],
+     "tools": [
+      "allen",
+      "torque-small"
+     ]
+    },
+    {
+     "title": "Six bolts back in",
+     "text": "Start all six by hand before you tighten any.",
+     "source": "jxbvideo",
+     "fits": [
+      "brace-bolts"
+     ],
+     "torque": [
+      "brace"
+     ],
+     "tools": [
+      "ratchet",
+      "torque-big"
+     ]
+    },
+    {
+     "title": "Drive it, then look again",
+     "text": "Listen on a gentle hill, where it used to thump. Then check all the bolts once more.",
+     "source": "practice",
+     "shows": [
+      "shaft-front",
+      "shaft-rear"
+     ]
+    }
+   ],
+   "videos": [
+    {
+     "id": "37znicXFa_U",
+     "title": "The maker, step by step",
+     "by": "JXB Performance"
+    },
+    {
+     "id": "5lKjvOC879M",
+     "title": "Fitted to a VW Touareg, 31 minutes",
+     "by": "EuroMotive"
+    },
+    {
+     "id": "nadGj_fLZPM",
+     "title": "T1 Touareg and Cayenne, carrier upgrade",
+     "by": "WeAudiHere"
+    }
+   ]
+  },
+  {
+   "id": "hose-fix",
+   "name": "Center support bearing, hose fix",
+   "also": "jimi fix zip tie heater hose carrier bearing driveshaft cheap pinch",
+   "line": "What works in a pinch. Owners argue about it",
+   "tools": [
+    "jack",
+    "ratchet",
+    "blade",
+    "torque-small",
+    "torque-big"
+   ],
+   "warn": "An owner's fix, not a factory repair. It does nothing for a noisy bearing.",
+   "ways": [
+    {
+     "name": "JXB carrier",
+     "cost": "From $299.99",
+     "text": "Clamps round the bearing you have. The shaft stays in the truck.",
+     "source": "jxb"
+    },
+    {
+     "name": "With its brace, or without",
+     "cost": "About 1 hour, or 1.5 to 2",
+     "text": "First-timer times from a seller. Without the extra brace, the front of the shaft has to come down.",
+     "source": "eurowise"
+    },
+    {
+     "name": "Hose and zip ties",
+     "cost": "A piece of heater hose",
+     "text": "The “Jimi fix”. Some owners swear by it. One reported a slight vibration at 65 mph, and others will not have it on their truck.",
+     "source": "clubtalk"
+    },
+    {
+     "name": "Press in a new bearing",
+     "cost": "Shaft out, press needed",
+     "text": "The proper answer if the bearing itself is noisy. The shaft must go back together on its marks.",
+     "source": "uro"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Up, level, and staying up",
+     "text": "Flat ground, wheels chocked, on stands or a lift. Air suspension can move the truck by itself: follow the jacking steps in your owner's manual first. Let the exhaust go cold.",
+     "source": "practice",
+     "danger": true,
+     "tools": [
+      "jack"
+     ],
+     "shows": [
+      "exhaust"
+     ]
+    },
+    {
+     "title": "Brace off",
+     "text": "Two 13 mm bolts, then six 16 mm. Lower the brace and keep every bolt.",
+     "source": "jxbvideo",
+     "takes": [
+      "old-bolts",
+      "brace-bolts",
+      "brace"
+     ],
+     "tools": [
+      "ratchet"
+     ]
+    },
+    {
+     "title": "Clear out the torn rubber",
+     "text": "Cut away what is loose. The metal frame stays on the shaft this time.",
+     "source": "practice",
+     "takes": [
+      "rubber"
+     ],
+     "tools": [
+      "blade"
+     ]
+    },
+    {
+     "title": "Make the hose ring",
+     "text": "Cut eight 1 inch pieces of 5/8 inch heater hose. Tie them side by side into a chain, round the bearing. Keep it even.",
+     "source": "rennlist",
+     "brings": [
+      "hoses"
+     ],
+     "tools": [
+      "blade"
+     ]
+    },
+    {
+     "title": "Frame over the ring",
+     "text": "Slide the frame over the hoses and tie each piece to it. Do not pull it too tight: one owner got slight vibration that way.",
+     "source": "rennlist",
+     "fits": [
+      "hoses"
+     ],
+     "shows": [
+      "frame"
+     ]
+    },
+    {
+     "title": "Outer six bolts first",
+     "text": "Then the two 13 mm bolts. In that order the brace does not twist the frame.",
+     "source": "rennlist",
+     "fits": [
+      "brace",
+      "brace-bolts",
+      "old-bolts"
+     ],
+     "torque": [
+      "brace",
+      "carrier-old"
+     ],
+     "tools": [
+      "ratchet",
+      "torque-small",
+      "torque-big"
+     ]
+    }
+   ],
+   "videos": [
+    {
+     "id": "8iOVZmNL5is",
+     "title": "Cayenne 955/957, the Jimi fix",
+     "by": "regular mechanic"
+    },
+    {
+     "id": "eCTit6usGLQ",
+     "title": "Touareg driveshaft bearing for free",
+     "by": "Joshua Vallem"
+    }
+   ]
+  }
+ ]
+}

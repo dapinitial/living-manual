@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The living manual</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="manual.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-view="home">
+  <canvas class="stage" aria-label="The machine in 3D. Drag to turn it." role="img"></canvas>
+  <p class="tag" aria-hidden="true"></p>
+  <header>
+    <a class="home" href="#"><b class="name"></b> <span class="what"></span></a>
+    <div class="looks units" role="group" aria-label="How it is drawn"><button type="button" data-look="line">Outline</button><button type="button" data-look="simple">Simple</button><button type="button" data-look="real">Real</button></div>
+    <div class="units" role="group" aria-label="Torque unit"><button type="button" data-unit="nm">Nm</button><button type="button" data-unit="lb">lb ft</button></div>
+  </header>
+  <main>
+    <form class="ask" role="search">
+      <label class="sr" for="q">Search the manual</label>
+      <input id="q" type="search" placeholder="What are you fixing?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <p class="try"></p>
+    </form>
+    <section class="panel" aria-live="polite"></section>
+  </main>
+  <dialog class="sheet"></dialog>
+</body>
+</html>

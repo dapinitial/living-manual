@@ -1,0 +1,107 @@
+// stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
+import * as THREE from './vendor/three/three.module.min.js';
+import { buildDriveline } from './driveline.js';
+import { pose, fresh } from './pose.js';
+import { drawn } from './looks.js';
+
+// a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
+function studio() {
+  const s = new THREE.Scene(), lamp = (w, h, x, y, z, power) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power * 1.03), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.background = new THREE.Color(0.2, 0.21, 0.23); lamp(9, 14, 0, 7, 0, 3.2); lamp(14, 1.6, 9, 2.6, 0, 2.4); lamp(14, 1.6, -9, 2.6, 0, 1.6); lamp(5, 2, 0, 2.4, 10, 1.5);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(20, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.1, 0.1, 0.12) })); ground.rotation.x = -Math.PI / 2; ground.position.y = -2; s.add(ground); return s;
+}
+const HOT = new THREE.Color(0xff4a12);
+export async function stage(canvas, manual, { name, pick, tag, calm, style = 'line' }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const bare = true, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, bare ? 0.02 : 0.05, bare ? 20 : 60);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio(), 0.02).texture; scene.environmentIntensity = 1;
+  const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(3, 6, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(-5, 3, -4); scene.add(rim);
+
+  if (bare) { scene.environmentRotation.x = Math.PI; key.position.set(-1.2, -4, 2.4); key.intensity = 1.5; rim.position.set(3, -1, -3); const top = new THREE.DirectionalLight(0xffffff, 1.6); top.position.set(1.5, 4, 2); scene.add(top); }   // the lamps lie on the shop floor
+
+  // the car, set to its real length, on its wheels, nose to +z
+  const car = new THREE.Group(); scene.add(car);
+  const ghost = { value: 0 }, skins = []; const length = [0, 0, 0];
+  const shade = document.createElement('canvas'); shade.width = shade.height = 256; const c2 = shade.getContext('2d'), gr = c2.createRadialGradient(128, 128, 20, 128, 128, 126);
+  gr.addColorStop(0, 'rgba(20,20,20,.62)'); gr.addColorStop(0.55, 'rgba(20,20,20,.34)'); gr.addColorStop(1, 'rgba(20,20,20,0)'); c2.fillStyle = gr; c2.fillRect(0, 0, 256, 256);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shade), transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; floor.visible = !bare; scene.add(floor);
+
+  const { root, parts } = buildDriveline(THREE), engine = new THREE.Group(); engine.add(root); root.scale.setScalar(0.001);
+  if (!bare) engine.position.set(0, 0.36, 1.42); scene.add(engine);
+  const live = new Map();
+  for (const [id, g] of parts) {        // each part owns its materials, so one can glow or fade alone
+    const own = new Map(); g.traverse((o) => { if (o.isMesh) { if (!own.has(o.material)) own.set(o.material, o.material.clone()); o.material = own.get(o.material); } });
+    live.set(id, { g, mats: [...own.values()].map((s) => ((s.userData.own = s.color.clone()), s)), out: 0, gone: 0, hot: 0, to: { out: 0, gone: 0, hot: 0 } });
+  }
+
+  const added = fresh(manual.jobs), removed = new Set(manual.jobs.flatMap((j) => (j.steps.some((x) => x.brings) ? j.steps.flatMap((x) => x.takes || []) : [])));
+  for (const id of added) { const p = live.get(id); p.gone = p.to.gone = 1; }
+  const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
+  const VIEWS = bare ? { home: { at: [0, -0.02, 0.04], r: 3.5, a: 0.95, e: -0.5, ghost: 1 }, find: { ...near, r: 1.5 }, engine: near, car: near, inside: near } : { home: { at: [0, 0.62, 0], r: 8.4, a: 0.72, e: 0.13, ghost: 0 }, car: { at: [0, 0.6, 0], r: 7.6, a: 0.95, e: 0.12, ghost: 0 }, inside: { at: [0, 0.62, 0.25], r: 6.4, a: 0.72, e: 0.32, ghost: 1 }, find: { at: [0, 0.72, 1.36], r: 3.5, a: 0.66, e: 0.5, ghost: 1 }, engine: { at: [0, 0.76, 1.38], r: 2.9, a: 0.62, e: 0.52, ghost: 1 } };
+  const now = bare ? { x: 0, y: 0, z: 0, r: 4, a: 0.6, e: -0.4, ghost: 1 } : { x: 0, y: 0.62, z: 0, r: 9.4, a: 0.3, e: 0.13, ghost: 0 }, to = { ...now, r: 8.4, a: 0.72 }, NEAR = bare ? 0.4 : 1.3, FAR = bare ? 6 : 12;
+  const pen = drawn(THREE, renderer); let mode = '', open = 0, openTo = 0, slow = 0, w = 0, hgt = 0, side = 0, drop = 0;
+  const wake = () => { slow = 0; if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+  let running = false, last = 0;
+
+  function fit() {
+    w = canvas.clientWidth; hgt = canvas.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, hgt, false); camera.aspect = w / hgt; wake();
+  }
+  function draw(away) {
+    if (style === 'real') { renderer.autoClear = true; renderer.render(scene, camera); return; }
+    const simple = style === 'simple' ? 1 : 0, inside = engine.visible; renderer.autoClear = false; renderer.clear();
+    if (simple && !bare) { car.visible = engine.visible = false; renderer.render(scene, camera); car.visible = true; engine.visible = inside; }
+    if (!bare) pen.draw(scene, camera, car, [engine, floor], { simple, soft: 1, fill: Math.max(0, 1 - now.ghost * 1.4), line: 1 - now.ghost * 0.8, away });
+    if (inside) pen.draw(scene, camera, engine, [car, floor], { simple, soft: 0, fill: Math.min(1, now.ghost * 1.6), line: Math.min(1, now.ghost * 1.6), fine: bare ? 0.16 : 1, away });
+  }
+  function frame(t) {
+    const dt = Math.min(0.05, (t - last) / 1000); last = t; const e1 = calm ? 1 : 1 - Math.exp(-dt * 4.2); let far = 0;
+    const ease = (o, k2, v) => { const g = v - o[k2]; o[k2] = Math.abs(g) < 1e-4 ? v : o[k2] + g * e1; far = Math.max(far, Math.abs(v - o[k2])); };
+    for (const k2 of Object.keys(now)) ease(now, k2, to[k2]);
+    const box = { open }; ease(box, 'open', openTo); open = box.open; ghost.value = now.ghost;
+    for (const s of skins) s.depthWrite = now.ghost < 0.02; floor.material.opacity = 1 - now.ghost * 0.8; engine.visible = now.ghost > 0.02;
+    if (bare) live.get('body').to.gone = +(to.e > 0.08);   // from above, the floor would hide the work
+    for (const p of live.values()) {
+      for (const k2 of ['out', 'gone', 'hot']) ease(p, k2, p.to[k2]);
+      const o = p.g.userData.off, far2 = Math.max(p.out, open) + p.gone * 0.5; p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
+      p.g.visible = p.gone < 0.98;
+      for (const s of p.mats) { s.userData.hot = p.hot; s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82); s.emissive.copy(HOT); s.emissiveIntensity = p.hot * 0.1; const clear = p.gone > 0.01; if (s.transparent !== clear) { s.transparent = clear; s.needsUpdate = true; } s.opacity = 1 - p.gone; }
+    }
+    // the model sits in the part of the screen the words leave free
+    const phone = w <= 760, home = mode === 'home' || mode === 'inside'; const box2 = { side, drop }; ease(box2, 'side', home || phone ? 0 : 0.2); ease(box2, 'drop', home ? (phone ? 0.06 : 0.1) : phone ? 0.25 : 0); side = box2.side; drop = box2.drop;
+    camera.setViewOffset(w, hgt, -w * side, hgt * drop, w, hgt);
+    const wide = Math.max(1, (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) / (camera.aspect * (home || phone ? 1 : 0.62))), r = now.r * wide * (1 + open * 0.55), lift = open * 0.14;
+    camera.position.set(now.x + Math.sin(now.a) * Math.cos(now.e) * r, now.y + Math.sin(now.e) * r, now.z + Math.cos(now.a) * Math.cos(now.e) * r); camera.lookAt(now.x, now.y + lift, now.z);
+    draw(r);
+    slow = far < 4e-4 ? slow + 1 : 0; if (slow > 3) running = false; else requestAnimationFrame(frame);
+  }
+  const look = (v) => { if (mode === v) return; mode = v; const s = VIEWS[v]; [to.x, to.y, to.z] = s.at; Object.assign(to, { r: s.r, e: s.e, ghost: s.ghost }); to.a = s.a + Math.round((now.a - s.a) / (Math.PI * 2)) * Math.PI * 2; wake(); };
+  const each = (f) => { for (const [id, p] of live) f(id, p.to); wake(); };
+
+  // drag to turn, wheel or pinch to come closer, tap a part to ask about it
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector2(), fingers = new Map(); let moved = 0, gap = 0;
+  const hit = (e) => { if (now.ghost < 0.5) return null; pt.set(e.clientX / w * 2 - 1, 1 - e.clientY / hgt * 2); ray.setFromCamera(pt, camera); return ray.intersectObject(root, true).find((x) => { const p = live.get(x.object.userData.part); return p && p.to.gone < 0.5; })?.object.userData.part; };
+  canvas.addEventListener('pointerdown', (e) => { fingers.set(e.pointerId, e); moved = 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    const was = fingers.get(e.pointerId);
+    if (!was) { const id = e.pointerType === 'mouse' ? hit(e) : null; tag.classList.toggle('on', !!id); if (id) { tag.textContent = name(id); tag.style.transform = `translate(${Math.min(e.clientX + 14, w - 190)}px, ${e.clientY + 16}px)`; } return; }
+    const dx = e.clientX - was.clientX, dy = e.clientY - was.clientY; moved += Math.abs(dx) + Math.abs(dy); fingers.set(e.pointerId, e);
+    if (fingers.size === 2) { const [p, q] = [...fingers.values()], g = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); if (gap) to.r = Math.min(FAR, Math.max(NEAR, to.r * gap / g)); gap = g; }
+    else { to.a -= dx * 0.006; to.e = Math.min(1.5, Math.max(-1.5, to.e + dy * 0.005)); } wake();
+  });
+  const up = (e) => { const tap = fingers.has(e.pointerId) && moved < 6 && e.type === 'pointerup'; fingers.delete(e.pointerId); gap = 0; if (tap) { const id = hit(e); if (id) pick(id); } };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => tag.classList.remove('on'));
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); to.r = Math.min(FAR, Math.max(NEAR, to.r * Math.exp(e.deltaY * 0.0012))); wake(); }, { passive: false });
+  new ResizeObserver(fit).observe(canvas); fit();
+
+  return {
+    look, turn(a, e) { to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2; to.e = e; wake(); }, style(v) { style = v; wake(); }, apart(v) { openTo = v; wake(); },
+    // a new part takes the place of the old ones it replaces
+    show(ids) { const isNew = ids.some((id) => added.has(id)); each((id, p) => { p.out = 0; p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +added.has(id); p.hot = ids.includes(id) ? 1 : 0; }); if (isNew && ids.includes('hoses')) for (const [id, p] of live) if (added.has(id)) p.to.gone = +(id !== 'hoses'); else p.to.gone = +(id === 'rubber'); else if (isNew) live.get('hoses').to.gone = 1; },
+    // what only surrounds the job stays out of the way until a step points at it
+    pose(steps, i) { const at = pose(steps, i); each((id, p) => Object.assign(p, at.get(id) ?? { gone: added.has(id) ? 1 : 0, out: 0, hot: 0 })); if (i >= 0) for (const id of steps[i].shows || []) if (live.has(id)) live.get(id).to.hot = 1; for (const id of ['exhaust', 'tank']) live.get(id).to.gone = +!live.get(id).to.hot; wake(); },
+    job(gone, taking, back, shows = []) { each((id, p) => { p.gone = gone.includes(id) ? 1 : 0; p.out = !back && taking.includes(id) ? 1 : 0; p.hot = (!back && taking.includes(id)) || shows.includes(id) ? 1 : 0; }); },
+    still: () => !running, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, car: length }),
+  };
+}

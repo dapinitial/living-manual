@@ -1,0 +1,51 @@
+// The Touareg's file: same rules as every machine, plus parts that go on the truck as well as come off it, and money that adds up.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { find, standing, kept, numbers } from '../site/search.js';
+import { pose, fresh } from '../site/pose.js';
+
+const at = new URL('../site/', import.meta.url), m = JSON.parse(fs.readFileSync(new URL('data/touareg-t1.json', at)));
+const ids = (l) => new Set(l.map((x) => x.id)), job = (id) => m.jobs.find((j) => j.id === id);
+
+test('every value, step, way and saving names a source the manual lists', () => {
+  for (const t of m.torque) for (const v of t.values) assert.ok(m.sources[v.source], t.id);
+  for (const j of m.jobs) { for (const s of j.steps) assert.ok(m.sources[s.source], s.title); for (const w of j.ways) assert.ok(m.sources[w.source], w.name); }
+  for (const f of m.facts) assert.ok(m.sources[f.source], f.name);
+  assert.ok(m.sources[m.build.source]);
+});
+test('jobs only name parts, tools and torques that exist, and every tool has its picture in all three looks', () => {
+  const tools = ids(m.tools), torque = ids(m.torque), parts = ids(m.parts);
+  for (const j of m.jobs) { for (const t of j.tools) assert.ok(tools.has(t), t); for (const s of j.steps) { for (const p of ['takes', 'brings', 'fits', 'shows'].flatMap((k) => s[k] || [])) assert.ok(parts.has(p), `${j.id}: ${p}`); for (const t of s.torque || []) assert.ok(torque.has(t), t); for (const t of s.tools || []) assert.ok(j.tools.includes(t), `${t} is used but not laid out`); } }
+  for (const t of m.tools) { assert.ok(t.use.length && t.pinch && t.never, t.id); for (const l of ['', 'line/', 'simple/']) assert.ok(fs.existsSync(new URL(`media/tools/${l}${t.photo}.jpg`, at)), `${l}${t.photo}`); }
+});
+test('a maker speaks for its own part; owners who agree are said to agree; neither is called a factory check', () => {
+  const src = { a: { kind: 'forum' }, b: { kind: 'forum' }, k: { kind: 'maker' }, f: { kind: 'factory' } };
+  assert.equal(standing({ values: [{ nm: 60, source: 'a' }, { nm: 60, source: 'b' }] }, src), 'agree'); assert.equal(standing({ values: [{ nm: 60, source: 'a' }] }, src), 'unchecked');
+  assert.equal(standing({ values: [{ nm: 60, source: 'a' }, { nm: 90, source: 'b' }] }, src), 'disagree'); assert.equal(standing({ values: [{ nm: 10, source: 'k' }] }, src), 'maker');
+  assert.equal(standing(m.torque.find((t) => t.id === 'brace'), m.sources), 'agree'); assert.equal(standing(m.torque.find((t) => t.id === 'clamp'), m.sources), 'maker');
+});
+test('a part comes off, a new part waits, then it is on the truck', () => {
+  const steps = [{ takes: ['old', 'bolt'] }, { brings: ['new'] }, { fits: ['new'] }, { fits: ['bolt'] }], p = (i) => pose(steps, i);
+  assert.deepEqual(p(-1).get('new'), { gone: 1, out: 0, hot: 0 }); assert.equal(p(-1).get('old'), undefined);
+  assert.deepEqual(p(0).get('old'), { gone: 0, out: 1, hot: 1 }); assert.deepEqual(p(1).get('old'), { gone: 1, out: 0, hot: 0 });
+  assert.deepEqual(p(1).get('new'), { gone: 0, out: 1, hot: 1 }); assert.deepEqual(p(2).get('new'), { gone: 0, out: 0, hot: 1 }); assert.deepEqual(p(3).get('new'), { gone: 0, out: 0, hot: 0 });
+  assert.equal(p(2).get('bolt').gone, 1); assert.deepEqual(p(3).get('bolt'), { gone: 0, out: 0, hot: 1 });
+});
+test('at the end of each job every bolt is back and nothing is left hanging', () => {
+  for (const j of m.jobs) { const end = pose(j.steps, j.steps.length - 1), added = fresh(m.jobs.filter((x) => x === j)); for (const id of added) assert.deepEqual([end.get(id).gone, end.get(id).out], [0, 0], `${j.id}: ${id}`); assert.equal(end.get('brace-bolts').gone, 0, j.id); }
+});
+test('the money adds up from the owner\'s own figures, and hours are never turned into dollars', () => {
+  const k = kept(m.build.saved); assert.deepEqual(k, { paid: 3570, quoted: 18900, kept: 15330, hours: 17 });
+});
+test('the search finds the job by what it is called and by what it feels like', () => {
+  for (const q of ['center support bearing', 'carrier bearing', 'driveshaft thump', 'jxb', 'cardan']) assert.equal(find(m, q).jobs[0]?.id, 'center-bearing', q);
+  assert.equal(find(m, 'jimi fix').jobs[0].id, 'hose-fix'); assert.ok(find(m, 'torque').torque.length === m.torque.length);
+});
+test('sources that agree show one number; sources that differ show each', () => {
+  assert.deepEqual(numbers({ values: [{ nm: 60 }, { nm: 60 }] }), [60]); assert.deepEqual(numbers({ values: [{ nm: 60 }, { nm: 90 }] }), [60, 90]); assert.deepEqual(numbers({ values: [] }), []);
+});
+test('no part that comes down leaves the picture', async () => {
+  const src = fs.readFileSync(new URL('driveline.js', at), 'utf8');
+  for (const [, id, y] of src.matchAll(/part\('([\w-]+)', -?\d+, (-?\d+), -?\d+\)/g)) if (m.jobs.some((j) => j.steps.some((s) => [...(s.takes || []), ...(s.brings || [])].includes(id)))) assert.ok(Math.abs(+y) <= 200, `${id} moves ${y} mm`);
+});
