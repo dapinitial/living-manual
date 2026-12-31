@@ -1,6 +1,8 @@
 // engine.js: the 4.2 V8, its gearbox and what sits around it. Millimeters, same axes as driveline.js.
 // Bore, stroke, the 90 degree V, five valves per cylinder and what the timing belt drives come from VW Self-Study Program 341.
-// Every other size and position is an estimate until one is measured or photographed.
+// Every other size and position is an estimate until one is measured or photographed. The manifold is in intake.js.
+import { buildIntake } from './intake.js';
+
 const PI = Math.PI;
 
 // The path of a belt around its pulleys, in order. inside: the pulley is inside the loop. Otherwise the back of the belt runs over it.
@@ -136,8 +138,8 @@ export function buildEngine(THREE, k) {
       const crown = add(b, new THREE.CylinderGeometry(42.25, 42.25, 48, 48), alu, 0, y, z);
       crown.userData.crown = true;
       for (const dy of [8, 14, 20])
-        add(b, new THREE.TorusGeometry(42.3, 1.1, 8, 48).rotateX(PI / 2), m.steel, 0, y + dy, z);
-      add(b, extrude(round(26, 116, 10), 18, 3), m.steel, 0, y - 78, z);
+        add(b, new THREE.TorusGeometry(42.3, 1.1, 6, 36).rotateX(PI / 2), m.steel, 0, y + dy, z);
+      add(b, extrude(round(26, 116, 10), 18, 3, 8), m.steel, 0, y - 78, z);
       add(b, wheel(38, 20, 26), m.steel, 0, y - 142, z);
     }
   });
@@ -167,7 +169,7 @@ export function buildEngine(THREE, k) {
       add(b, along(12, 400), m.steel, x, y, MID);
       for (const [i, z] of CYL.entries())
         for (let j = 0; j < lobes; j++) {
-          const lobe = add(b, extrude(round(32, 46, 15), 11, 1.5), m.steel, x, y, z + (j - (lobes - 1) / 2) * 24);
+          const lobe = add(b, extrude(round(32, 46, 15), 11, 1.5, 7), m.steel, x, y, z + (j - (lobes - 1) / 2) * 24);
           lobe.rotation.z = i * 2.2 + (first ? 0.6 : 0);
         }
       add(b, wheel(27, 12, 0), m.cast, x, y, 12);
@@ -214,39 +216,30 @@ export function buildEngine(THREE, k) {
     }
   });
 
-  // fuel, air and exhaust
+  // fuel, air and exhaust. The rail is one steel loop: along both banks, and across the front above the vacuum units
   banks('injectors', 200, (b) => {
-    add(b, along(9, 340), m.steel, -112, 330, MID);
+    pipe(
+      b,
+      m.steel,
+      [
+        [-88, 356, 20],
+        [-88, 356, 200],
+        [-88, 356, 376],
+        [-104, 354, 404],
+        [-150, 336, 412],
+        [-274, 274, 412],
+      ],
+      7,
+      70,
+    );
     for (const z of CYL) {
-      const i = add(b, rod(7, 58), red, -92, 312, z);
-      i.rotation.z = 0.75;
+      const i = add(b, rod(7, 52), red, -84, 326, z);
+      i.rotation.z = 0.12;
     }
+    for (const z of [44, 356]) add(b, new THREE.SphereGeometry(8, 18, 12), m.black, -100, 366, z); // the covers snap on here
   });
-  const intake = inLine('intake-manifold', 0, 330, 0);
-  add(intake, extrude(round(150, 74, 30), 330, 8), magnesium, 0, 262, MID + 8);
-  for (const side of [-1, 1])
-    for (const z of CYL)
-      pipe(
-        intake,
-        magnesium,
-        [
-          [side * 158, 256, z + (side < 0 ? 18 : 0)],
-          [side * 138, 318, z + 6],
-          [side * 70, 362, z + (side < 0 ? 26 : -8)],
-          [side * -20, 356, z + (side < 0 ? 26 : -8)],
-          [side * -72, 300, z + (side < 0 ? 26 : -8)],
-        ],
-        21,
-        36,
-      );
-  for (const side of [-1, 1]) {
-    add(intake, along(26, 40), m.black, side * 58, 246, 392);
-    add(intake, along(5, 46), m.steel, side * 58, 246, 420);
-  }
-  const throttle = inLine('throttle', 0, 220, 240);
-  add(throttle, wheel(46, 52, 36), alu, 0, 300, 408);
-  add(throttle, extrude(round(52, 74, 8), 40, 3), m.plastic, 62, 300, 408);
-  add(throttle, wheel(36, 3), copper, 0, 300, 408).rotation.x = 0.3;
+  buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, MID });
+  // air goes in at the front corners and back along both sides to the throttle
   const air = part('air-boxes', 0, 220, 260);
   for (const side of [-1, 1]) {
     add(air, extrude(round(190, 150, 24), 250, 10), cover, side * 370, 330, 2090);
@@ -255,20 +248,33 @@ export function buildEngine(THREE, k) {
       air,
       m.rubber,
       [
-        [side * 280, 372, 2060],
-        [side * 190, 400, 2070],
-        [side * 80, 416, 2060],
-        [side * 14, 410, 2020],
+        [side * 350, 374, 1968],
+        [side * 346, 392, 1900],
+        [side * 342, 448, 1800],
+        [side * 336, 452, 1620],
+        [side * 262, 440, 1486],
+        [side * 120, 380, 1424],
+        [0, 342, 1420],
       ],
-      32,
-      40,
+      29,
+      60,
     );
   }
+  pipe(
+    air,
+    m.rubber,
+    [
+      [0, 342, 1400],
+      [0, 340, 1440],
+      [0, 337, 1478],
+    ],
+    47,
+    12,
+  );
   const maf = part('air-meters', 0, 260, 300);
   for (const side of [-1, 1]) {
-    const tube = add(maf, along(40, 60), m.plastic, side * 262, 378, 2062);
-    tube.rotation.y = PI / 2;
-    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 262, 424, 2062);
+    add(maf, along(37, 52), m.plastic, side * 349, 380, 1932);
+    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 349, 424, 1932);
   }
   banks('exhaust-manifolds', -120, (b, side) => {
     for (const z of CYL) {
@@ -515,13 +521,13 @@ export function buildEngine(THREE, k) {
   add(filter, rod(38, 96), m.black, 172, -76, 330);
   add(filter, extrude(hex(36), 12, 2).rotateX(PI / 2), m.black, 172, -128, 330);
   add(filter, extrude(round(80, 46, 10), 86, 4), alu, 146, -18, 330);
-  const top = inLine('engine-cover', 0, 520, 0);
-  add(top, extrude(round(300, 22, 9), 360, 5), cover, 0, 408, MID);
-  add(top, flat(extrude(round(120, 60, 28), 8, 2)), magnesium, 0, 422, MID + 40);
-  for (const side of [-1, 1]) {
-    const wing = add(top, extrude(round(150, 14, 6), 370, 4), cover, side * 246, 340, MID);
-    wing.rotation.z = (-side * PI) / 4;
-  }
+  // a black cover over each bank, with a strip of perforated metal along it; the manifold shows between them
+  banks('engine-cover', 420, (b) => {
+    add(b, extrude(round(168, 14, 6), 404, 4), cover, 12, 424, MID);
+    const strip = round(30, 300, 6);
+    for (let i = 0; i < 20; i++) for (const x of [-8, 0, 8]) hole(strip, x, -138 + i * 14.5, 2.6);
+    add(b, flat(extrude(strip, 2.4, 0.4, 5)), alu, -38, 433, MID);
+  });
 
   // gearbox
   const flex = inLine('flexplate', 0, 0, -60);
@@ -619,8 +625,8 @@ export function buildEngine(THREE, k) {
     }
   }
   const coolant = part('coolant-tank', 160, 200, 0);
-  add(coolant, extrude(round(130, 150, 34), 170, 14), tankMat, 420, 360, 1890);
-  add(coolant, rod(30, 24), m.black, 420, 446, 1890);
+  add(coolant, extrude(round(130, 150, 34), 170, 14), tankMat, 446, 360, 1890);
+  add(coolant, rod(30, 24), m.black, 446, 446, 1890);
   const battery = part('battery', 160, 200, 0);
   add(battery, extrude(round(175, 180, 8), 340, 4), m.black, 400, 110, 180);
   for (const z of [50, 310]) add(battery, rod(9, 20), m.steel, 450, 208, z);

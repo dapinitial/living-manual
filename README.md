@@ -24,6 +24,8 @@ Corrections, tips, links and builds are welcome. [CONTRIBUTING.md](CONTRIBUTING.
 - `site/data/builds/`: one file for each truck that is not stock
 - `site/builds.js`: how changes from different builds are mixed
 - `site/driveline.js`, `corners.js`, `engine.js`, `rear.js`, `body.js` and `cabin.js`: the 3D parts, in millimeters, listed by part ID
+- `site/intake.js` and `winch.js`: the intake manifold with its vacuum parts, and the winch
+- `site/callouts.js`: the numbers around a parts diagram
 - `site/shifter.js`: the transfer case motor and the parts around it
 - `site/pose.js`: which parts are removed or installed at each step
 - `site/looks.js`: the Outline, Simple and Real drawing styles

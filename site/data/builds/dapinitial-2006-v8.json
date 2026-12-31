@@ -58,8 +58,12 @@
         "paid": 700,
         "quoted": 4400
       },
-      "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines.",
-      "on": ["intake-manifold"]
+      "note": "CNC aluminum flanges for the flap shafts, aluminum vacuum pod arms, new flaps, solenoids, gaskets and vacuum lines. The manifold is finished in blue.",
+      "parts": ["flap-flanges-cnc", "pod-arms-alu"],
+      "replaces": ["flap-flanges", "pod-arms"],
+      "finish": {
+        "intake-manifold": "#66768c"
+      }
     },
     {
       "id": "timing-water-pump",
@@ -150,8 +154,9 @@
       "id": "winch",
       "kind": "mod",
       "system": "Recovery and towing",
-      "name": "12K Apex winch behind the bumper",
-      "note": "Synthetic line through the lower grille. A magnetic VW emblem lifts off to reach the winch controls."
+      "name": "12K Apex winch on a Eurowise mount, behind the bumper",
+      "note": "Synthetic line through the lower grille. A magnetic VW emblem lifts off to reach the winch controls.",
+      "parts": ["winch", "winch-mount"]
     },
     {
       "id": "towing",

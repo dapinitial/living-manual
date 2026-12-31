@@ -11,7 +11,10 @@ const SHOWN = {
   back: ['wheel', 'inside', 'back', 'lock'],
   tank: ['back', 'lock'],
   locker: ['lock'],
-  outside: ['wheel', 'back', 'shell'],
+  outside: ['wheel', 'back', 'shell', 'winch'],
+  'outside-back': ['wheel', 'back', 'shell', 'winch'],
+  winch: ['engine', 'winch'],
+  manifold: [],
   cabin: ['cabin'],
   wheel: ['wheel', 'inside'],
   valve: ['wheel', 'inside'],
@@ -24,6 +27,44 @@ const SHOWN = {
   'bay-top': ['engine'],
   under: ['engine'],
 };
+// what an open panel lets you see
+const BEHIND = { hood: ['engine'], liftgate: ['cabin'], glass: ['cabin'], door: ['cabin'] };
+export const zonesBehind = (open) => new Set(open.flatMap((name) => BEHIND[name.split('-')[0]]));
+
+// How each part follows when the body goes up or down on its air suspension. The body is the part that stays put here, and the
+// wheel moves away from it. An arm turns around its inner end, and a strut gets longer or shorter.
+const WHEEL = { wheel: true };
+const arm = (inner, outer) => ({ inner, outer });
+const strut = (top, foot, share) => ({ top, foot, share });
+export const RIDE = {
+  ...Object.fromEntries(
+    'tires tires-at wheels center-caps valve-stems valve-caps wheel-bolts rotors calipers pads pads-ebc knuckles rear-knuckles'
+      .split(' ')
+      .map((id) => [id, WHEEL]),
+  ),
+  'brake-hoses': arm(575, 785),
+  'brake-hoses-steel': arm(575, 785),
+  'lower-arms': arm(372, 748),
+  'lower-arms-ew': arm(372, 748),
+  'upper-arms': arm(455, 650),
+  'upper-arms-ew': arm(455, 650),
+  'rear-lower-arms': arm(372, 752),
+  'rear-upper-arms': arm(440, 712),
+  'rear-links': arm(372, 730),
+  'axle-shafts': arm(170, 745),
+  'tie-rods': arm(345, 728),
+  struts: strut(520, -166, 0.64),
+  'rear-struts': strut(440, -146, 0.6),
+  'sway-links': strut(-118, 72, 0.4),
+};
+// how far a point at x and y moves up, as kx * x + ky * y + c, when the body is this much higher than usual
+export function rideRow({ wheel, inner, outer, top, foot, share }, higher) {
+  if (wheel) return [0, 0, -higher];
+  if (inner != null) return [-higher / (outer - inner), 0, (higher * inner) / (outer - inner)];
+  const k = (higher * share) / (top - foot);
+  return [0, k, -k * top];
+}
+
 export const hiddenCorner = (part, view, ids, covers = new Set(), pointed = ids) => {
   if (!part.zone || pointed.includes(part.id)) return false;
   return covers.has(part.id) || !(ids.includes(part.id) || (SHOWN[view] || []).includes(part.zone));

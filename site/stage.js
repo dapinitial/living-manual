@@ -1,7 +1,7 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
 import { fits, swapsOf } from './builds.js';
-import { coversOf, hiddenCorner, liftOf } from './corners.js';
+import { coversOf, hiddenCorner, liftOf, RIDE, rideRow, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { drawn } from './looks.js';
 import { fresh, pose } from './pose.js';
@@ -47,7 +47,10 @@ const SEEN = [
   'tank',
   'locker',
   'outside',
+  'outside-back',
   'cabin',
+  'winch',
+  'manifold',
 ]; // views that look at the corners or the engine
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
@@ -100,7 +103,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   floor.visible = !bare;
   scene.add(floor);
 
-  const { root, parts } = buildDriveline(THREE),
+  const { root, parts, hinges } = buildDriveline(THREE),
     engine = new THREE.Group();
   engine.add(root);
   root.scale.setScalar(0.001);
@@ -123,7 +126,9 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       out: 0,
       gone: 0,
       hot: 0,
-      to: { out: 0, gone: 0, hot: 0 },
+      away: 0, // how far it has moved to its place in a parts diagram
+      ride: RIDE[id],
+      to: { out: 0, gone: 0, hot: 0, away: 0 },
     });
   }
 
@@ -157,6 +162,9 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         back: { at: [0, 0.06, -1.3], r: 4, a: 3.75, e: -0.2, ghost: 1 },
         tank: { at: [0, 0.12, -0.45], r: 2.9, a: 0.85, e: 0.32, ghost: 1 },
         outside: { at: [0, 0.3, 0.4], r: 10.2, a: 0.72, e: 0.2, ghost: 1 },
+        'outside-back': { at: [0, 0.3, 0.4], r: 10.2, a: 2.6, e: 0.2, ghost: 1 },
+        winch: { at: [0, 0.3, 2.55], r: 2.5, a: 0.5, e: 0.22, ghost: 1 },
+        manifold: { at: [0, 0.4, 2.0], r: 3.2, a: 0.98, e: 0.3, ghost: 1 },
         cabin: { at: [0, 0.4, 0.1], r: 6, a: 2.5, e: 0.42, ghost: 1 },
         locker: { at: [0.1, 0.06, -0.96], r: 1.35, a: 0.75, e: 0.12, ghost: 1 },
         valve: { at: [0.92, 0.12, 1.96], r: 0.75, a: 1.25, e: 0.1, ghost: 1 },
@@ -180,6 +188,32 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     to = { ...now, r: 8.4, a: 0.72 },
     NEAR = bare ? 0.4 : 1.3,
     FAR = bare ? 13 : 12;
+  // the hood, doors and liftgate: 0 is shut, 1 is open. higher is how far the body is above its usual height, in millimeters
+  const swings = new Map([...hinges].map(([id, h]) => [id, { ...h, open: 0, to: 0 }]));
+  const height = { higher: 0, to: 0, was: 0 },
+    row = new THREE.Matrix4();
+  // a parts diagram moves each piece to its own place, and tells follow() where to put the numbers
+  let laid = [],
+    follow = null,
+    shown = [];
+  const anchor = new THREE.Vector3();
+  // the point on a shape nearest its middle, so a number's line ends on the part and not in the gap of a curved one
+  const centerOf = (geo) => {
+    geo.computeBoundingBox();
+    const middle = geo.boundingBox.getCenter(new THREE.Vector3()),
+      best = new THREE.Vector3(),
+      p = new THREE.Vector3(),
+      { position } = geo.attributes;
+    let near = Infinity;
+    for (let i = 0; i < position.count; i++) {
+      const d = p.fromBufferAttribute(position, i).distanceToSquared(middle);
+      if (d < near) {
+        near = d;
+        best.copy(p);
+      }
+    }
+    return best;
+  };
   const pen = drawn(THREE, renderer);
   let mode = '',
     whole = true,
@@ -260,16 +294,30 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ghost.value = now.ghost;
     for (const s of skins) s.depthWrite = now.ghost < 0.02;
     floor.material.opacity = 1 - now.ghost * 0.8;
+    for (const s of swings.values()) {
+      ease(s, 'open', s.to);
+      for (const g of s.groups) g.rotation[s.axis] = s.angle * s.open;
+    }
+    ease(height, 'higher', height.to);
+    root.position.y = height.higher * 0.001;
     engine.visible = now.ghost > 0.02;
-    if (bare) live.get('body').to.gone = +(to.e > 0.08); // from above, the floor would hide the work
+    if (bare && !laid.length) live.get('body').to.gone = +(to.e > 0.08); // from above, the floor would hide the work
     for (const p of live.values()) {
-      for (const k2 of ['out', 'gone', 'hot']) ease(p, k2, p.to[k2]);
+      for (const k2 of ['out', 'gone', 'hot', 'away']) ease(p, k2, p.to[k2]);
       const o = p.g.userData.off,
         far2 = Math.max(p.out, open) + p.gone * 0.5;
       p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
+      if (p.place) p.g.position.addScaledVector(p.place, p.away);
+      const wide = far2 + p.away * (p.spread || 0);
       for (const wing of p.g.userData.wings || []) {
-        wing.g.position.x = wing.x * far2;
-        wing.g.position.y = (wing.y || 0) * far2;
+        wing.g.position.x = wing.x * wide;
+        wing.g.position.y = (wing.y || 0) * wide;
+        if (!p.ride || (!height.higher && !height.was)) continue;
+        const [kx, ky, c] = rideRow(p.ride, height.higher);
+        wing.g.matrixAutoUpdate = false;
+        wing.g.updateMatrix();
+        wing.g.matrix.multiply(row.set(1, 0, 0, 0, kx, 1 + ky, 0, c, 0, 0, 1, 0, 0, 0, 0, 1));
+        wing.g.matrixWorldNeedsUpdate = true;
       }
       p.g.visible =
         p.gone <
@@ -291,12 +339,13 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         s.opacity = 1 - p.gone;
       }
     }
+    height.was = height.higher;
     // the model sits in the part of the screen the words leave free
     const phone = w <= 760,
       home = whole || mode === 'inside';
     const box2 = { side, drop };
     ease(box2, 'side', home || phone ? 0 : 0.2);
-    ease(box2, 'drop', home ? (phone ? 0.06 : 0.1) : phone ? 0.25 : 0);
+    ease(box2, 'drop', home ? (phone ? 0.02 : 0.1) : phone ? 0.25 : 0);
     side = box2.side;
     drop = box2.drop;
     camera.setViewOffset(w, hgt, -w * side, hgt * drop, w, hgt);
@@ -305,7 +354,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
-      close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode === 'outside' ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
+      close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
       r = now.r * wide * close * (1 + open * 0.55),
       lift = open * 0.14;
     camera.position.set(
@@ -315,6 +364,13 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     );
     camera.lookAt(now.x, now.y + lift, now.z);
     draw(r);
+    if (follow && laid.length)
+      follow(
+        laid.map(({ mesh, at }) => {
+          mesh.localToWorld(anchor.copy(at)).project(camera);
+          return { x: ((anchor.x + 1) / 2) * w, y: ((1 - anchor.y) / 2) * hgt };
+        }),
+      );
     slow = far < 4e-4 ? slow + 1 : 0;
     if (slow > 3) running = false;
     else requestAnimationFrame(frame);
@@ -324,7 +380,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (mode === v && whole === full) return;
     mode = v;
     whole = full;
-    scene.environmentRotation.x = v === 'outside' ? 0 : Math.PI; // the lamps hang overhead for the body, and lie on the floor for the work below
+    scene.environmentRotation.x = v.startsWith('outside') ? 0 : Math.PI; // the lamps hang overhead for the body, and lie on the floor for the work below
     const s = VIEWS[v];
     [to.x, to.y, to.z] = s.at;
     Object.assign(to, { r: s.r, e: s.e, ghost: s.ghost });
@@ -344,7 +400,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     wake();
   };
   const each = (f) => {
-    for (const [id, p] of live) f(id, p.to);
+    laid = [];
+    for (const [id, p] of live) {
+      p.to.away = 0;
+      f(id, p.to);
+    }
     wake();
   };
 
@@ -437,6 +497,53 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     // a new part takes the place of the old ones it replaces
     wear(worn) {
       wearing = worn;
+      for (const [id, p] of live)
+        for (const s of p.mats)
+          if (s.userData.finish) {
+            s.userData.plain ??= s.userData.own.getHex();
+            s.userData.own.set(worn.finish?.[id] ?? s.userData.plain);
+          }
+      wake();
+    },
+    // open or shut any of the hinges; the 3D then shows what is behind them
+    open(ids, on) {
+      for (const id of ids) swings.get(id).to = +on;
+      if (mode.startsWith('outside')) this.show();
+      wake();
+    },
+    isOpen: (ids) => ids.every((id) => swings.get(id).to === 1),
+    // how much higher the body stands than usual, in millimeters
+    raise(mm) {
+      height.to = mm;
+      wake();
+    },
+    // lay out the parts of a diagram: each item names a part and where it goes
+    diagram(items) {
+      each((_, p) => {
+        Object.assign(p, { gone: 1, out: 0, hot: 0 });
+      });
+      for (const { part, away, spread = 0 } of items) {
+        const p = live.get(part);
+        Object.assign(p.to, { gone: 0, away: 1 });
+        p.place = new THREE.Vector3(...away);
+        p.spread = spread;
+        let first = null;
+        p.g.traverse((o) => {
+          if (!first && o.isMesh) first = o;
+        });
+        laid.push({ mesh: first, at: centerOf(first.geometry) });
+      }
+    },
+    spreadOut(v) {
+      for (const p of live.values()) if (p.place && p.to.gone < 1) p.to.away = v;
+      wake();
+    },
+    point(id) {
+      for (const [x, p] of live) p.to.hot = +(x === id);
+      wake();
+    },
+    follow(f) {
+      follow = f;
     },
     // the owner's color, or the plain silver of the stock truck
     paint(color) {
@@ -444,7 +551,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         for (const s of p.mats) if (s.userData.paint) s.userData.own.set(color || s.userData.paint);
       wake();
     },
-    show(ids) {
+    show(ids = shown) {
+      shown = ids;
       const isNew = ids.some((id) => added.has(id) && !wearing.fitted.has(id));
       const isOld = ids.some((id) => wearing.replaced.has(id)); // asking about a stock part shows the stock truck
       const off = (id) => (added.has(id) ? isOld || !wearing.fitted.has(id) : !isOld && wearing.replaced.has(id));
@@ -461,8 +569,15 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         each((id, p) => {
           if (!corners.has(id) && !p.hot) p.gone = 1;
         });
+      const seen = mode.startsWith('outside')
+        ? zonesBehind([...swings].filter(([, s]) => s.to).map(([id]) => id))
+        : new Set();
       for (const part of zoned)
-        live.get(part.id).to.gone = +(!fits(part.id, ids, wearing, swaps) || hiddenCorner(part, mode, ids, covers));
+        live.get(part.id).to.gone = +(
+          !fits(part.id, ids, wearing, swaps) ||
+          (part.buried && mode !== 'cabin' && !ids.includes(part.id)) ||
+          (hiddenCorner(part, mode, ids, covers) && !seen.has(part.zone))
+        );
       if (isNew && ids.includes('hoses'))
         for (const [id, p] of live)
           if (added.has(id)) p.to.gone = +(id !== 'hoses');

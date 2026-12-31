@@ -28,6 +28,9 @@ const views = [
   'cabin',
   'tank',
   'locker',
+  'outside-back',
+  'winch',
+  'manifold',
 ];
 
 test('the corners stay out of the driveline jobs and show on the whole truck', () => {
@@ -70,7 +73,10 @@ test('only one of two parts that share a place is ever on the truck', () => {
 test('every corner part says where to look from and names a source', () => {
   assert.ok(corner.length >= 25);
   for (const p of corner) {
-    assert.ok(['wheel', 'inside', 'engine', 'back', 'lock', 'lock-inside', 'shell', 'cabin'].includes(p.zone), p.id);
+    assert.ok(
+      ['wheel', 'inside', 'engine', 'back', 'lock', 'lock-inside', 'shell', 'cabin', 'winch'].includes(p.zone),
+      p.id,
+    );
     assert.ok(views.includes(p.view), p.id);
     assert.ok(m.sources[p.source], p.id);
   }

@@ -22,6 +22,7 @@ export function worn(changes) {
   return {
     fitted: new Set(changes.flatMap((x) => x.change.parts || [])),
     replaced: new Set(changes.flatMap((x) => x.change.replaces || [])),
+    finish: Object.assign({}, ...changes.map((x) => x.change.finish)), // stock parts the owner painted
   };
 }
 
@@ -104,4 +105,25 @@ export const paintFacts = (paints) =>
     also: `${p.code} color colour palette touch up exterior${p.name.includes('Grey') ? ' gray' : ''}`,
     source: 'paintshop',
     view: 'outside',
+  }));
+
+// the five heights of the air suspension, so the search box finds them
+export const levelFacts = (levels) =>
+  levels.map(({ id, name, mm, speed, source, page }) => ({
+    name: `${name}, ground clearance`,
+    value: `${mm} mm (${(mm / 25.4).toFixed(1)} in)`,
+    note: speed,
+    also: 'air suspension ride height raise lower lift adjust levels',
+    level: id,
+    view: 'outside',
+    source,
+    page,
+  }));
+
+// a numbered diagram for the truck on screen: a part the owner replaced gives its number to the new one
+export const diagramParts = (diagram, { fitted, replaced }) =>
+  diagram.items.map((item, i) => ({
+    ...item,
+    n: i + 1,
+    part: item.or && fitted.has(item.or) && replaced.has(item.part) ? item.or : item.part,
   }));

@@ -40,7 +40,7 @@ You are responsible for what you submit. Check every value before you open the p
 1. On the site, choose "My build", pick changes from other builds, and select "Copy my build file".
 2. Save it as `site/data/builds/<your-github-name>-<your-truck>.json` and add its ID to `index.json`.
 3. Fill in `vehicle` with the generation, year, engine, engine code, market and `paint` (an ID from `paints` in the vehicle file). A job counts as confirmed on your truck only if you write in `did` how you did it.
-4. List only what is different from stock. `replaces` names the stock parts that come off, and `parts` names the ones that go on. Set `kind` to `mod`, `repair`, or `option` for something the factory fitted, such as heated rear seats.
+4. List only what is different from stock. `replaces` names the stock parts that come off, and `parts` names the ones that go on. `finish` gives a painted or coated part its color, by part ID. Set `kind` to `mod`, `repair`, or `option` for something the factory fitted, such as heated rear seats.
 5. Add your own costs and notes if you want to. In `did`, write only what you did yourself.
 
 ## What happens to a pull request

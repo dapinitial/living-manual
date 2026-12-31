@@ -1,6 +1,7 @@
 // body.js: the outside of the truck. Millimeters, same axes as driveline.js.
 // VW publishes 4,754 x 1,928 x 1,726 mm and the wheelbase. Every curve between those points is drawn by eye from photos of
-// 2004 to 2006 trucks. The body is two shells: the lower one up to the belt line, and the cabin with its windows above it.
+// 2004 to 2006 trucks. The body is two skins: the lower one up to the belt line, and the cabin with its windows above it.
+// The hood, the doors and the liftgate are cut out of those skins, so each one opens and leaves a real hole.
 import { badge } from './corners.js';
 
 const PI = Math.PI;
@@ -38,6 +39,25 @@ function curve(points) {
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 const column = (rows, i) => curve(rows.map((r) => [r[0], r[i]]));
 const mix = (a, b, t) => a + (b - a) * t;
+
+// Cut a flat piece along the line where f is zero. A corner is a list of numbers, and every number is carried to the new corners.
+export function split(piece, f) {
+  const inside = [],
+    outside = [],
+    at = piece.map(f);
+  for (let i = 0; i < piece.length; i++) {
+    const j = (i + 1) % piece.length,
+      [a, b] = [at[i], at[j]];
+    (a >= 0 ? inside : outside).push(piece[i]);
+    if (a >= 0 !== b >= 0) {
+      const t = a / (a - b),
+        corner = piece[i].map((v, n) => mix(v, piece[j][n], t));
+      inside.push(corner);
+      outside.push(corner);
+    }
+  }
+  return [inside, outside].map((x) => (x.length > 2 ? x : null));
+}
 
 // The corners seen from above: s, distance from the middle, distance back from the bumper. s = 6 is the edge of the wheel arch.
 const NOSE_PLAN = [
@@ -377,7 +397,7 @@ export function buildBody(THREE, k) {
     chrome = mat(0xd4d8da, 0.85, 0.18);
   paint.userData.paint = '#9aa1a5'; // stage.js puts the owner's color here
 
-  const mesh = (g, rows, material) => {
+  const skin = (rows) => {
     const cols = rows[0].length,
       index = [];
     for (let i = 0; i + 1 < rows.length; i++)
@@ -397,7 +417,92 @@ export function buildBody(THREE, k) {
         const n = new THREE.Vector3(0, normal.getY(i), normal.getZ(i)).normalize();
         normal.setXYZ(i, n.x, n.y, n.z);
       }
-    return add(g, geo, material);
+    return geo;
+  };
+  const mesh = (g, rows, material) => add(g, skin(rows), material);
+  // The same skin, cut into panels. marks gives each corner two extra numbers, u and v, that the cuts can use.
+  // Each cut says where it applies (every test at or above zero) and who gets that piece: a list of [group, material, how far
+  // inside the paint], or nothing for a hole. What no cut takes goes to rest.
+  const U = 6,
+    V = 7;
+  const carve = (rows, marks, cuts, rest) => {
+    const geo = skin(rows),
+      { position, normal } = geo.attributes,
+      flatMarks = marks.flat(),
+      { array } = geo.index;
+    const corner = (i) => {
+      const p = [position.getX(i), position.getY(i), position.getZ(i)],
+        n = [normal.getX(i), normal.getY(i), normal.getZ(i)],
+        middle = [0, 300, Math.min(2300, Math.max(-1500, p[2]))],
+        out = p.reduce((sum, v, j) => sum + (v - middle[j]) * n[j], 0) < 0 ? -1 : 1;
+      return [...p, ...n.map((v) => v * out), ...flatMarks[i]];
+    };
+    // each triangle has to turn the same way its shading faces, or the paint is lit from the inside
+    const outward = ([a, b, c]) => {
+      const [u, w] = [b, c].map((p) => [p[0] - a[0], p[1] - a[1], p[2] - a[2]]);
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      return n[0] * a[3] + n[1] * a[4] + n[2] * a[5] < 0 ? [a, c, b] : [a, b, c];
+    };
+    let left = [];
+    for (let i = 0; i < array.length; i += 3) left.push(outward([array[i], array[i + 1], array[i + 2]].map(corner)));
+    const build = (pieces, owners) => {
+      if (!pieces.length) return;
+      for (const [g, material, deep = 0] of owners) {
+        const p = [],
+          n = [];
+        for (const piece of pieces)
+          for (let i = 1; i + 1 < piece.length; i++)
+            for (const c of [piece[0], piece[i], piece[i + 1]]) {
+              p.push(c[0] - c[3] * deep, c[1] - c[4] * deep, c[2] - c[5] * deep);
+              n.push(c[3], c[4], c[5]);
+            }
+        const out = new THREE.BufferGeometry();
+        out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+        out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+        add(g, out, material);
+      }
+    };
+    for (const { where, to = [] } of cuts) {
+      const taken = [];
+      const next = [];
+      for (const piece of left) {
+        let inside = piece;
+        for (const f of where) {
+          const [yes, no] = split(inside, f);
+          if (no) next.push(no);
+          inside = yes;
+          if (!inside) break;
+        }
+        if (inside) taken.push(inside);
+      }
+      left = next;
+      build(taken, to);
+    }
+    build(left, rest);
+  };
+  // A panel that swings: everything put in the group turns around the hinge. Pieces from several parts can share one hinge.
+  const hinges = new Map();
+  const HINGE = {
+    hood: { at: [0, 790, 1300], axis: 'x', angle: -0.95 },
+    'door-front-left': { at: [884, 0, 1212], axis: 'y', angle: -1.08 },
+    'door-front-right': { at: [-884, 0, 1212], axis: 'y', angle: 1.08 },
+    'door-rear-left': { at: [892, 0, 196], axis: 'y', angle: -1.08 },
+    'door-rear-right': { at: [-892, 0, 196], axis: 'y', angle: 1.08 },
+    liftgate: { at: [0, 1188, -1560], axis: 'x', angle: 1.32 },
+    glass: { at: [0, 1150, -1604], axis: 'x', angle: 0.95 },
+  };
+  const hang = (g, name) => {
+    const { at, axis, angle } = HINGE[name],
+      pivot = new THREE.Group(),
+      inner = new THREE.Group();
+    pivot.userData = inner.userData = { id: g.userData.id };
+    pivot.position.set(...at);
+    inner.position.set(...at.map((v) => -v));
+    pivot.add(inner);
+    g.add(pivot);
+    if (!hinges.has(name)) hinges.set(name, { axis, angle, groups: [] });
+    hinges.get(name).groups.push(pivot);
+    return inner;
   };
 
   // Surfaces to draw on. Each takes two coordinates and how far to stand off the paint. A negative s is the passenger's side.
@@ -481,8 +586,45 @@ export function buildBody(THREE, k) {
     place(add(g, badge(THREE, r * 0.98, 7), chrome), on, a, b, 15).userData.badge = true;
   };
 
-  // the lower shell, closer together where it curves the most
-  const shell = part('body-shell', 0, 700, 0);
+  const shell = part('body-shell', 0, 700, 0),
+    hoodPart = part('hood', 0, 900, 0),
+    doorsPart = part('doors', 0, 700, 0),
+    gatePart = part('liftgate', 0, 700, -500),
+    glass = part('glass', 0, 1000, 0),
+    hatchGlass = part('liftgate-glass', 0, 700, -900);
+  const lid = hang(hoodPart, 'hood'),
+    gate = hang(gatePart, 'liftgate'),
+    hatch = hang(hang(hatchGlass, 'liftgate'), 'glass');
+  const GAP = 2.5; // half of the gap around each panel
+  // the doors: where the front and back edges run, in z at each height on the lower skin and in s on the cabin
+  const frontEdge = (y) => 1235 - Math.max(0, y - 560) * 0.16;
+  const backEdge = curve([
+    [-64, -530],
+    [0, -524],
+    [100, -541],
+    [200, -573],
+    [270, -608],
+    [380, -662],
+    [500, -700],
+    [640, -712],
+    [764, -716],
+  ]);
+  const SILL = -64,
+    PILLAR = 205;
+  const DOORS = [1, -1].flatMap((side) => {
+    const word = side > 0 ? 'left' : 'right';
+    return [
+      { name: `door-front-${word}`, side, front: frontEdge, back: () => PILLAR, s: [2.62, 4], glass: [2.76, 3.93] },
+      { name: `door-rear-${word}`, side, front: () => PILLAR, back: backEdge, s: [4, 5.04], glass: [4.07, 4.97] },
+    ].map((d) => ({ ...d, g: hang(doorsPart, d.name), window: hang(glass, d.name) }));
+  });
+  // the liftgate: straight up between the tail lamps, then out to the corners of the rear window
+  const gateEdge = (y) => 2.6 + Math.max(0, y - 668) * 0.0095;
+  const GATE_LOW = 272,
+    GATE_TOP = 6.95;
+  const inTail = (v) => (v[U] === 99 ? -1 : gateEdge(v[1]) - Math.abs(v[U]));
+
+  // the lower skin, closer together where it curves the most
   const half = [
     ...steps(0, 5.9, 34).map(atNose),
     ...steps(0, PI, 36).map((a) => atSide(FRONT + Math.cos(a) * ARCH)),
@@ -490,17 +632,45 @@ export function buildBody(THREE, k) {
     ...steps(0, PI, 36).map((a) => atSide(REAR + Math.cos(a) * ARCH)),
     ...steps(5.9, 0, 34).map(atTail),
   ];
+  const tailMark = half.map((st, i) => (st.tail ? steps(5.9, 0, 34)[i - (half.length - 35)] : 99));
   const levels = [...steps(0, 0.88, 20), 0.91, 0.94, 0.965, 0.985, 1];
   // one skin all the way around, from the tail to the nose and back, so no seam shows down the middle
   const lap = (stops) => [...stops.toReversed().map((at) => [at, -1]), ...stops.slice(1).map((at) => [at, 1])];
-  mesh(
-    shell,
-    lap(half).map(([st, side]) => {
+  const doorCut = ({ side, front, back }, e) => [
+    (v) => v[0] * side - 500,
+    (v) => front(v[1]) - e - v[2],
+    (v) => v[2] - back(v[1]) - e,
+    (v) => v[1] - SILL - e,
+  ];
+  const lowerRows = lap(half.map((st, i) => ({ st, mark: tailMark[i] })));
+  carve(
+    lowerRows.map(([{ st }, side]) => {
       const low = bottom(st.z),
         high = belt(st.z);
       return levels.map((v) => flip(lower(st, Math.max(low, mix(sill(st.z), high, v))), side));
     }),
-    paint,
+    lowerRows.map(([{ mark }, side]) => levels.map((v) => [mark === 99 ? 99 : mark * side, v])),
+    [
+      ...DOORS.flatMap((d) => [
+        {
+          where: doorCut(d, GAP),
+          to: [
+            [d.g, paint],
+            [d.g, trim, 46],
+          ],
+        },
+        { where: doorCut(d, -GAP) },
+      ]),
+      {
+        where: [(v) => inTail(v) - 0.008, (v) => v[1] - GATE_LOW - GAP],
+        to: [
+          [gate, paint],
+          [gate, trim, 44],
+        ],
+      },
+      { where: [(v) => inTail(v) + 0.008, (v) => v[1] - GATE_LOW + GAP] },
+    ],
+    [[shell, paint]],
   );
   // the liner over each wheel reaches the sheet metal, is open at the bottom and has a wall behind the tire
   for (const side of [1, -1])
@@ -522,17 +692,89 @@ export function buildBody(THREE, k) {
       add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * 636, 0, z0);
     }
   const acrossTruck = steps(-1, 1, 28);
-  mesh(
-    shell,
+  // the top of the lower skin: the hood in front, a ledge around the cabin, and nothing where the cabin stands
+  const cabinSide = (z) => baseX(find((s) => baseZ(s), 0, 9, z));
+  const noseEdge = curve(
+    steps(0, 5.9, 40)
+      .map((s) => lower(atNose(s), belt(atNose(s).z)))
+      .map(([x, , z]) => [x, z]),
+  );
+  const HOOD = 0.92,
+    COWL = 1302;
+  const inHood = (e) => [
+    (v) => v[2] - COWL - e,
+    (v) => HOOD - Math.abs(v[U]) - e / 850,
+    (v) => noseEdge(Math.abs(v[0])) - 14 - e - v[2],
+  ];
+  carve(
     half.map((st) => acrossTruck.map((q) => flip(deck(st, Math.abs(q)), q))),
-    paint,
+    half.map(() => acrossTruck.map((q) => [q, 0])),
+    [
+      {
+        where: inHood(GAP),
+        to: [
+          [lid, paint],
+          [lid, trim, 20],
+        ],
+      },
+      { where: inHood(-GAP) },
+      { where: [(v) => v[2] + 1900, (v) => 1284 - v[2], (v) => cabinSide(v[2]) - 8 - Math.abs(v[0])] },
+      {
+        where: [(v) => 782 - Math.abs(v[0]), (v) => -1690 - v[2]],
+        to: [[gate, paint]],
+      },
+    ],
+    [[shell, paint]],
   );
   // the cabin and the roof
   const around = [...steps(0, 2.5, 16), ...steps(2.6, 6.6, 34), ...steps(6.7, 9, 16)];
-  mesh(
-    shell,
-    lap(around).map(([s, side]) => steps(0, 1, 12).map((t) => flip(cabin(s, t), side))),
-    paint,
+  const S = (v) => Math.abs(v[U]);
+  const between = (a, b) => [(v) => S(v) - a, (v) => b - S(v)];
+  const upright = (a, b) => [(v) => v[V] - a, (v) => b - v[V]];
+  const onSide = (side) => (v) => v[U] * side;
+  // the black around the side windows narrows toward the back
+  const quarter = (v) => 6.42 - (v[V] - 0.1) * 0.44 - S(v);
+  const cabinRows = lap(around);
+  carve(
+    cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => flip(cabin(s, t), side))),
+    cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => [s * side, t])),
+    [
+      { where: [(v) => 2.17 - S(v), ...upright(0.04, 0.94)] },
+      { where: [(v) => S(v) - 7.08, ...upright(0.11, 0.89)] },
+      { where: [...between(5.12, 6.3), ...upright(0.13, 0.89), (v) => quarter(v) - 0.09] },
+      ...DOORS.flatMap((d) => {
+        const mine = onSide(d.side),
+          [a, b] = d.s;
+        return [
+          { where: [mine, ...between(d.glass[0] + 0.02, d.glass[1] - 0.02), ...upright(0.1, 0.89)] },
+          {
+            where: [mine, ...between(Math.max(2.72, a + 0.01), b - 0.01), ...upright(0.07, 0.92)],
+            to: [
+              [d.g, trim],
+              [d.g, trim, 26],
+            ],
+          },
+          {
+            where: [mine, ...between(a + 0.01, b - 0.01), ...upright(0, 0.965)],
+            to: [
+              [d.g, paint],
+              [d.g, trim, 26],
+            ],
+          },
+          { where: [mine, ...between(a - 0.01, b + 0.01), ...upright(0, 0.975)] },
+        ];
+      }),
+      { where: [...between(5.05, 6.6), ...upright(0.08, 0.92), quarter], to: [[shell, trim]] },
+      {
+        where: [(v) => S(v) - GATE_TOP - 0.008],
+        to: [
+          [gate, paint],
+          [gate, trim, 26],
+        ],
+      },
+      { where: [(v) => S(v) - GATE_TOP + 0.008] },
+    ],
+    [[shell, paint]],
   );
   mesh(
     shell,
@@ -542,9 +784,80 @@ export function buildBody(THREE, k) {
     }),
     paint,
   );
+  // the edges you see when a panel is open: a strip from the paint toward the inside
+  const edge = (g, points, deep, material = trim) =>
+    mesh(
+      g,
+      points.map(({ p, n }) => [p.toArray(), p.clone().addScaledVector(n, -deep).toArray()]),
+      material,
+    );
+  for (const d of DOORS) {
+    const on = flank(d.side),
+      up = windows(d.side),
+      loop = (e, w) => [
+        ...steps(SILL + e, 748, 18).map((y) => on(d.front(y) - e, y)),
+        ...steps(0, 0.97 - w, 10).map((t) => up(d.s[0] + w, t)),
+        ...steps(d.s[0] + w, d.s[1] - w, 10).map((s) => up(s, 0.97 - w)),
+        ...steps(0.97 - w, 0, 10).map((t) => up(d.s[1] - w, t)),
+        ...steps(748, SILL + e, 18).map((y) => on(d.back(y) + e, y)),
+        ...steps(d.back(SILL) + e, d.front(SILL) - e, 14).map((z) => on(z, SILL + e)),
+      ];
+    edge(d.g, loop(GAP, 0.01), 46);
+    edge(shell, loop(-GAP, -0.005), 74);
+  }
+  for (const [g, e, deep] of [
+    [gate, GAP, 44],
+    [shell, -GAP, 60],
+  ])
+    edge(
+      g,
+      [
+        ...steps(752, GATE_LOW + e, 16).map((y) => tail(-gateEdge(y) + e / 400, y)),
+        ...steps(-2.6 + e / 400, 2.6 - e / 400, 20).map((s) => tail(s, GATE_LOW + e)),
+        ...steps(GATE_LOW + e, 752, 16).map((y) => tail(gateEdge(y) - e / 400, y)),
+      ],
+      deep,
+    );
+  for (const side of [1, -1]) {
+    edge(
+      lid,
+      steps(COWL + GAP, 2560, 24).map((z) => hood(side)(z, HOOD - 0.003)),
+      20,
+    );
+    edge(
+      shell,
+      steps(COWL - GAP, 2560, 24).map((z) => hood(side)(z, HOOD + 0.003)),
+      46,
+    );
+  }
+  edge(
+    lid,
+    steps(-HOOD, HOOD, 24).map((q) => hood(Math.sign(q) || 1)(COWL + GAP, Math.abs(q))),
+    20,
+  );
+  // the inner fenders, from the edge of the hood opening down past the wheel
+  for (const side of [1, -1])
+    mesh(
+      shell,
+      steps(1256, 2330, 12).map((z) => {
+        const [x, y] = hood(side)(z, HOOD + 0.01).p.toArray();
+        return [
+          [x, y - 40, z],
+          [side * 640, 452, z],
+          [side * 604, 400, z],
+          [side * 590, 60, z],
+        ];
+      }),
+      paint,
+    );
+  // plain floors and a wall behind the engine, so an open panel never shows the ground through the truck
+  const slab = (w, tall, deep, x, y, z) => add(shell, new THREE.BoxGeometry(w, tall, deep), trim, x, y, z);
+  slab(1520, 560, 8, 0, 440, 1252);
+  slab(1500, 8, 2150, 0, 178, 180);
+  slab(1270, 8, 1000, 0, 262, -1440);
   // a lip over the rear window
   line(
-    shell,
+    gate,
     backlight,
     steps(-1.9, 1.9, 24).map((s) => [s, 0.98]),
     paint,
@@ -554,17 +867,6 @@ export function buildBody(THREE, k) {
 
   for (const side of [1, -1]) {
     const on = flank(side);
-    const gap = (points) => line(shell, on, points, trim, 2.6, 0.5, 70);
-    gap(steps(-64, 742, 16).map((y) => [1235 - Math.max(0, y - 560) * 0.16, y]));
-    gap(steps(-64, 748, 16).map((y) => [205, y]));
-    gap([
-      [-770, 764],
-      [-748, 640],
-      [-712, 500],
-      [-660, 380],
-      [-610, 270],
-    ]);
-    gap(steps(1235, -545, 20).map((z) => [z, -64]));
     panel(
       shell,
       on,
@@ -579,22 +881,30 @@ export function buildBody(THREE, k) {
       30,
       2,
     );
-    const strip = [
-      [1395, -34],
-      [-535, -34],
-      [-535, 4],
-      [1395, 4],
-    ];
-    panel(shell, on, strip, chrome, 9, 30, 3);
-    for (const y of [-34, 4])
-      line(
-        shell,
-        on,
-        [1395, 700, 0, -535].map((z) => [z, y]),
-        chrome,
-        6,
-        4,
-      );
+    // the chrome strip is in three pieces, so two of them go with the doors
+    for (const [g, a, b] of [
+      [shell, 1395, 1240],
+      [DOORS.find((d) => d.side === side).g, 1230, 210],
+      [DOORS.findLast((d) => d.side === side).g, 200, -520],
+    ]) {
+      const strip = [
+        [a, -34],
+        [b, -34],
+        [b, 4],
+        [a, 4],
+      ];
+      panel(g, on, strip, chrome, 9, 14, 3);
+      for (const y of [-34, 4])
+        line(
+          g,
+          on,
+          steps(a, b, 3).map((z) => [z, y]),
+          chrome,
+          6,
+          4,
+          30,
+        );
+    }
     // the lip around each wheel
     for (const z0 of [FRONT, REAR])
       line(
@@ -606,19 +916,11 @@ export function buildBody(THREE, k) {
         0,
         80,
       );
-    for (const z of [330, -590]) {
-      place(add(shell, extrude(round(150, 58, 28), 4, 1), trim), on, z, 628, 1);
-      place(add(shell, extrude(round(196, 26, 12), 20, 7), paint), on, z, 636, 24);
+    for (const [i, z] of [330, -590].entries()) {
+      const { g } = DOORS.filter((d) => d.side === side)[i];
+      place(add(g, extrude(round(150, 58, 28), 4, 1), trim), on, z, 628, 1);
+      place(add(g, extrude(round(196, 26, 12), 20, 7), paint), on, z, 636, 24);
     }
-    // where the hood meets the fender
-    line(
-      shell,
-      hood(side),
-      steps(1290, 2560, 26).map((z) => [z, 0.92]),
-      trim,
-      2.4,
-      0.5,
-    );
   }
   frame(
     shell,
@@ -723,16 +1025,33 @@ export function buildBody(THREE, k) {
       place(add(heads, new THREE.TorusGeometry(r, 5, 12, 48), chrome), nose, s * side, y, 9);
       place(add(heads, new THREE.SphereGeometry(r * 0.68, 32, 20), bulb), nose, s * side, y, 2).scale.z = 0.5;
     }
-    const cluster = mirror([
-      [1.32, 506],
-      [4.72, 516],
-      [4.62, 664],
-      [1.46, 656],
-    ]);
-    panel(tails, tail, cluster, red, 6, 36, 8);
-    frame(tails, tail, cluster, red, 7, 1);
+    // the lamp is in two pieces: the inner one is on the liftgate
+    const onGate = hang(tails, 'liftgate');
+    for (const [g, cluster] of [
+      [
+        onGate,
+        [
+          [1.32, 506],
+          [2.56, 509],
+          [2.56, 659],
+          [1.46, 656],
+        ],
+      ],
+      [
+        tails,
+        [
+          [2.64, 509],
+          [4.72, 516],
+          [4.62, 664],
+          [2.64, 659],
+        ],
+      ],
+    ]) {
+      panel(g, tail, mirror(cluster), red, 6, 22, 8);
+      frame(g, tail, mirror(cluster), red, 6, 1);
+    }
     panel(
-      tails,
+      onGate,
       tail,
       mirror([
         [1.62, 522],
@@ -759,28 +1078,17 @@ export function buildBody(THREE, k) {
       14,
       2,
     );
-    // the side of the liftgate
-    line(
-      shell,
-      tail,
-      steps(272, 750, 16).map((y) => [side * (2.6 - (y > 660 ? (y - 660) * 0.001 : 0)), y]),
-      trim,
-      3,
-      1,
-    );
   }
 
   // the back: liftgate, plate, badges and the dark lower bumper
-  const gate = (points, r = 3) => line(shell, tail, points, trim, r, 1);
-  gate(steps(-2.6, 2.6, 24).map((s) => [s, 272]));
   const recess = [
     [-0.8, 322],
     [0.8, 322],
     [0.8, 448],
     [-0.8, 448],
   ];
-  panel(shell, tail, recess, trim, 2);
-  place(add(shell, extrude(round(305, 110, 8), 4, 1), plate), tail, 0, 384, 6);
+  panel(gate, tail, recess, trim, 2);
+  place(add(gate, extrude(round(305, 110, 8), 4, 1), plate), tail, 0, 384, 6);
   panel(
     shell,
     tail,
@@ -795,7 +1103,7 @@ export function buildBody(THREE, k) {
     50,
     4,
   );
-  emblem(shell, tail, 0, 588, 60);
+  emblem(gate, tail, 0, 588, 60);
   const word = (text, x0, y0, size) => {
     [...text].forEach((c, i) => {
       for (const stroke of LETTERS[c]) {
@@ -803,7 +1111,7 @@ export function buildBody(THREE, k) {
           const x = x0 - (i * 1.32 + u) * size * 0.86;
           return [Math.sign(x) * find((s) => tailPlan.x(s), 6, 0, Math.abs(x)), y0 + v * size];
         });
-        for (let j = 0; j + 1 < points.length; j++) line(shell, tail, [points[j], points[j + 1]], chrome, 2.6, 2, 2);
+        for (let j = 0; j + 1 < points.length; j++) line(gate, tail, [points[j], points[j + 1]], chrome, 2.6, 2, 2);
       }
     });
   };
@@ -813,12 +1121,13 @@ export function buildBody(THREE, k) {
   // 2,230 mm across both mirrors
   const mirrors = part('mirrors', 0, 700, 0);
   for (const s of [-1, 1]) {
-    const cup = add(mirrors, extrude(round(212, 158, 52), 92, 34), paint, s * 1007, 850, 950);
+    const arm = hang(mirrors, s > 0 ? 'door-front-left' : 'door-front-right');
+    const cup = add(arm, extrude(round(212, 158, 52), 92, 34), paint, s * 1007, 850, 950);
     cup.rotation.y = s * 0.1;
-    add(mirrors, extrude(round(178, 124, 40), 6, 2), glassMat, s * 1004, 850, 902).rotation.y = s * 0.1;
-    add(mirrors, extrude(round(190, 22, 10), 84, 8), trim, s * 1006, 774, 950).rotation.y = s * 0.1;
+    add(arm, extrude(round(178, 124, 40), 6, 2), glassMat, s * 1004, 850, 902).rotation.y = s * 0.1;
+    add(arm, extrude(round(190, 22, 10), 84, 8), trim, s * 1006, 774, 950).rotation.y = s * 0.1;
     pipe(
-      mirrors,
+      arm,
       trim,
       [
         [s * 850, 768, 985],
@@ -830,7 +1139,6 @@ export function buildBody(THREE, k) {
     );
   }
 
-  const glass = part('glass', 0, 1000, 0);
   panel(
     glass,
     windshield,
@@ -846,7 +1154,7 @@ export function buildBody(THREE, k) {
     10,
   );
   panel(
-    glass,
+    hatch,
     backlight,
     [
       [-1.95, 0.1],
@@ -861,24 +1169,13 @@ export function buildBody(THREE, k) {
   );
   for (const side of [1, -1]) {
     const on = windows(side);
-    const opening = [
-      [2.72, 0.07],
-      [6.42, 0.1],
-      [6.06, 0.92],
-      [2.72, 0.92],
-    ];
-    panel(glass, on, opening, trim, 1.5, 40, 10);
-    for (const [a, b, c = a, d = b] of [
-      [2.76, 3.93],
-      [4.07, 4.93],
-      [5.09, 6.36, 5.09, 6.02],
-    ])
+    const pane = (g, a, b, low, c = a, d = b) =>
       panel(
-        glass,
+        g,
         on,
         [
           [a, 0.09],
-          [b, b > 6 ? 0.12 : 0.09],
+          [b, low],
           [d, 0.9],
           [c, 0.9],
         ],
@@ -887,7 +1184,46 @@ export function buildBody(THREE, k) {
         24,
         10,
       );
-    frame(glass, on, opening, chrome, 5, 3);
+    pane(glass, 5.1, 6.36, 0.12, 5.1, 6.02);
+    const mine = DOORS.filter((d) => d.side === side);
+    for (const d of mine) pane(d.window, ...d.glass, 0.09);
+    // the chrome around the windows, in one piece per door
+    for (const [g, a, b] of [
+      [mine[0].window, 2.72, 3.985],
+      [mine[1].window, 4.015, 5.025],
+    ])
+      for (const t of [0.07, 0.92])
+        line(
+          g,
+          on,
+          steps(a, b, 8).map((s) => [s, t + (t < 0.5 ? (s - 2.72) * 0.008 : 0)]),
+          chrome,
+          5,
+          3,
+          40,
+        );
+    line(
+      mine[0].window,
+      on,
+      steps(0.07, 0.92, 6).map((t) => [2.72, t]),
+      chrome,
+      5,
+      3,
+      24,
+    );
+    line(
+      glass,
+      on,
+      [
+        ...steps(5.055, 6.36, 8).map((s) => [s, 0.07 + (s - 2.72) * 0.008]),
+        ...steps(0.14, 0.88, 8).map((t) => [6.42 - (t - 0.1) * 0.44, t]),
+        ...steps(6.0, 5.055, 6).map((s) => [s, 0.92]),
+      ],
+      chrome,
+      5,
+      3,
+      80,
+    );
   }
   // wipers
   for (const [a, b] of [
@@ -903,7 +1239,7 @@ export function buildBody(THREE, k) {
       12,
     );
   line(
-    glass,
+    hatch,
     backlight,
     steps(0, 1.1, 8).map((s) => [-s, 0.16]),
     trim,
@@ -937,4 +1273,5 @@ export function buildBody(THREE, k) {
     wing.position.set(0, y, z);
     wing.scale.z = 2.5;
   }
+  return hinges;
 }

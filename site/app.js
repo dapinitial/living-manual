@@ -5,14 +5,17 @@ import {
   changesOf,
   confirmedOn,
   conflicts,
+  diagramParts,
   doneBy,
   draft,
   keyOf,
+  levelFacts,
   modified,
   paintFacts,
   vehicleName,
   worn,
 } from './builds.js';
+import { callouts } from './callouts.js';
 import { LOOKS } from './looks.js';
 import { both, find, kept, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
@@ -67,7 +70,9 @@ const known = new Set(allChanges(builds).map((x) => keyOf(x.build, x.change)));
 let picked = store.get(`manual-picked-${m.machine.id}`, []).filter((k) => known.has(k));
 let truck = store.get(`manual-truck-${m.machine.id}`, 'stock');
 if (truck !== 'stock' && truck !== 'mine' && !by(builds, truck)) truck = 'stock';
-m.facts.push(...paintFacts(m.paints));
+m.facts.push(...paintFacts(m.paints), ...levelFacts(m.levels));
+const usual = m.levels.find((l) => l.usual);
+let level = usual.id;
 let paint = store.get(`manual-paint-${m.machine.id}`, m.paints[0].id);
 if (!by(m.paints, paint)) paint = m.paints[0].id;
 // an owner's truck keeps its own color; stock and your build take the one you choose
@@ -139,8 +144,8 @@ const jobRow = (j) =>
     h('b', {}, j.name),
     h('p', {}, `${j.line}. ${j.steps.length} steps, ${j.tools.length} tools.`),
   );
-const partRow = (p) =>
-  h(
+const partRow = (p) => {
+  const row = h(
     'button',
     {
       type: 'button',
@@ -153,12 +158,62 @@ const partRow = (p) =>
     h('b', {}, p.name),
     h('p', {}, p.about),
   );
+  return p.opens ? h('div', { class: 'opens' }, row, swing(p.opens, 'Open it', 'Close it')) : row;
+};
+// a button that opens or shuts part of the body; turn faces the camera to it
+function swing(ids, open, shut = open, turn = null) {
+  const button = h('button', {
+    type: 'button',
+    class: 'see',
+    onclick: () => {
+      const on = !world?.isOpen(ids);
+      world?.open(ids, on);
+      if (on && turn) world?.turn(...turn);
+      say();
+    },
+  });
+  const say = () => {
+    const on = !!world?.isOpen(ids);
+    button.textContent = on ? shut : open;
+    if (open === shut) button.setAttribute('aria-pressed', String(on));
+  };
+  say();
+  return button;
+}
+const diagramOf = (id) => m.diagrams.find((d) => d.items.some((i) => i.part === id || i.or === id));
+const diagramRow = (d) =>
+  h(
+    'a',
+    { class: 'row', href: `#diagram/${d.id}` },
+    h('b', {}, `${d.name}, taken apart`),
+    h('p', {}, `${d.items.length} numbered parts, pulled apart in 3D.`),
+  );
+function setLevel(id) {
+  level = id;
+  world?.raise(by(m.levels, id).mm - usual.mm);
+}
 const factRow = (f) =>
   h(
     'div',
     { class: 'row' },
     h('b', {}, f.name),
     h('div', { class: 'big' }, f.value),
+    f.note ? h('p', {}, f.note) : null,
+    f.level
+      ? h(
+          'button',
+          {
+            type: 'button',
+            class: 'see',
+            onclick: () => {
+              world?.look('outside');
+              world?.show([]);
+              setLevel(f.level);
+            },
+          },
+          'Show this height',
+        )
+      : null,
     source(f.source, f.page ? `Page ${f.page}` : ''),
   );
 
@@ -172,6 +227,8 @@ function results(q) {
   // the best kind of answer first: a number when one was asked for, otherwise the job
   const wantsNumber = /torque|spec|tight|nm\b|bolt|plug/i.test(q);
   if (!wantsNumber) add('Jobs', r.jobs, jobRow);
+  const drawn = [...new Set(r.parts.slice(0, 1).map((p) => diagramOf(p.id)))].filter(Boolean);
+  add('Parts diagram', drawn, diagramRow);
   add('Facts', r.facts, factRow);
   add('Torque', r.torque, torqueRow);
   if (wantsNumber) add('Jobs', r.jobs, jobRow);
@@ -529,6 +586,9 @@ function changeRow({ key, build, change }) {
     change.note ? h('p', {}, change.note) : null,
     truck === 'mine' ? h('p', { class: 'src' }, `From ${build.name}`) : null,
     job ? h('p', {}, h('a', { href: `#job/${job.id}` }, `Do this job: ${job.name}`)) : null,
+    seen.length && diagramOf(seen[0].id)
+      ? h('p', {}, h('a', { href: `#diagram/${diagramOf(seen[0].id).id}` }, 'See the parts diagram'))
+      : null,
     seen.length
       ? h('button', { type: 'button', class: 'see', onclick: () => showPart(seen) }, 'Show it on the truck')
       : null,
@@ -644,6 +704,48 @@ function build(id) {
   world?.look('outside');
   world?.show([]);
 }
+// one assembly pulled apart, with a number on every piece and the same numbers in the list
+const layer = callouts((id) => choosePiece(id));
+let choosePiece = () => {};
+function diagram(d) {
+  body.dataset.view = 'diagram';
+  input.value = '';
+  const items = diagramParts(d, worn(changesOf(truck, builds, picked)));
+  const rows = items.map((i) => {
+    const p = by(m.parts, i.part);
+    return h(
+      'button',
+      { type: 'button', class: 'row piece', 'data-part': i.part, onclick: () => choosePiece(i.part) },
+      h('span', { class: 'no' }, i.n),
+      h('span', {}, h('b', {}, p.name, i.count > 1 ? h('small', {}, ` x ${i.count}`) : null), h('p', {}, p.about)),
+    );
+  });
+  choosePiece = (id) => {
+    const on = rows.find((r) => r.dataset.part === id);
+    if (!on) return;
+    for (const r of rows) r.setAttribute('aria-pressed', String(r === on));
+    on.scrollIntoView({ block: 'nearest' });
+    layer.point(id);
+    world?.point(id);
+  };
+  panel.replaceChildren(
+    h(
+      'div',
+      { class: 'job' },
+      truckPicker('diagram', d.id),
+      h('h1', {}, d.name),
+      h('p', {}, d.about),
+      h('p', { class: 'soft' }, d.missing),
+      source(d.source),
+    ),
+    ...rows,
+  );
+  panel.scrollTop = 0;
+  slide.value = 100;
+  layer.set(items);
+  world?.look(d.view);
+  world?.diagram(items);
+}
 function choosePaint(id) {
   paint = id;
   store.set(`manual-paint-${m.machine.id}`, id);
@@ -695,13 +797,18 @@ function paintPicker() {
   );
   return h('label', { class: 'truck' }, 'Paint', select);
 }
-function truckPicker() {
+// on a diagram, changing trucks stays on the diagram
+function truckPicker(page = 'build', at = '') {
   const ids = ['stock', ...builds.map((b) => b.id), 'mine'];
   const select = h(
     'select',
     {
       onchange: (e) => {
-        location.hash = `build/${e.target.value}`;
+        if (page === 'build') location.hash = `build/${e.target.value}`;
+        else {
+          setTruck(e.target.value);
+          diagram(by(m.diagrams, at));
+        }
       },
     },
     ids.map((id) => h('option', { value: id, selected: id === truck }, truckName(id))),
@@ -709,10 +816,20 @@ function truckPicker() {
   return h('label', { class: 'truck' }, 'Truck', select);
 }
 
+function levelPicker() {
+  const select = h(
+    'select',
+    { onchange: (e) => setLevel(e.target.value) },
+    m.levels.map((l) => h('option', { value: l.id, selected: l.id === level }, `${l.name}, ${l.mm} mm`)),
+  );
+  return h('label', { class: 'truck' }, 'Ride height', select);
+}
+
 let around = 'outside'; // every truck opens with its body on
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
+  else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a));
   else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
   else if (kind === 'find' && a) {
     if (input.value.trim() !== a) input.value = a;
@@ -723,13 +840,18 @@ function route() {
     homeTruck.replaceChildren(
       truckPicker(),
       ...(by(builds, truck) ? [] : [paintPicker()]),
+      levelPicker(),
       h('a', { href: `#build/${truck}` }, 'See what is on it'),
     );
     if (document.activeElement !== input) input.value = '';
     world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : around, true);
     world?.show([]);
   }
-  $('.apart')?.toggleAttribute('hidden', body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
+  const onDiagram = body.dataset.view === 'diagram';
+  if (!onDiagram) layer.set([]);
+  $('.apart')?.toggleAttribute('hidden', !onDiagram && (body.dataset.view !== 'job' || !!by(m.jobs, a)?.car));
+  openers.hidden = around !== 'outside';
+  openers.replaceChildren(...OPENERS.map(([name, ids, turn]) => swing(ids, name, name, turn)));
 }
 const ask = (q) => {
   const t = q.trim().replaceAll('/', ' ');
@@ -823,6 +945,15 @@ const arounds = h(
     ),
   ),
 );
+// what opens, on the home page
+const DOORS = by(m.parts, 'doors').opens;
+const OPENERS = [
+  ['Hood', ['hood'], [0.62, 0.36]],
+  ['Doors', DOORS, [1.05, 0.22]],
+  ['Rear hatch', ['liftgate'], [2.55, 0.16]],
+  ['Hatch glass', ['glass'], [2.55, 0.3]],
+];
+const openers = h('div', { class: 'arounds openers', role: 'group', 'aria-label': 'Open the truck' });
 // walk round it, or see through it
 const inside = h(
   'button',
@@ -859,6 +990,7 @@ body.append(
         ]
     ).map(([n, a, e]) => h('button', { type: 'button', onclick: () => world?.turn(a, e) }, n)),
     m.scene ? arounds : inside,
+    openers,
   ),
 );
 const slide = h('input', {
@@ -867,8 +999,10 @@ const slide = h('input', {
   max: 100,
   value: 0,
   'aria-label': 'Take it apart',
-  oninput: (e) => world?.apart(e.target.value / 100),
+  oninput: (e) =>
+    body.dataset.view === 'diagram' ? world?.spreadOut(e.target.value / 100) : world?.apart(e.target.value / 100),
 });
+body.append(layer.svg);
 body.append(
   h(
     'label',
@@ -900,6 +1034,7 @@ try {
     builds,
     name: (id) => by(m.parts, id)?.name,
     pick: (id) => {
+      if (body.dataset.view === 'diagram') return choosePiece(id);
       input.value = by(m.parts, id).name;
       ask(input.value);
     },
@@ -907,6 +1042,16 @@ try {
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
   setTruck(truck);
+  world.follow((points) => {
+    const phone = innerWidth <= 760,
+      words = panel.getBoundingClientRect();
+    layer.draw(points, {
+      left: phone ? 8 : words.right + 24,
+      top: phone ? 60 : 84,
+      right: innerWidth - 8,
+      bottom: (phone ? words.top - 44 : innerHeight - 70) - 8,
+    });
+  });
   body.dataset.ready = '1';
   route();
 } catch (e) {

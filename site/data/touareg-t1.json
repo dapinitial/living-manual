@@ -403,6 +403,42 @@
       "kind": "reference",
       "url": "https://autopadre.com/colors/volkswagen-touareg",
       "note": "CarsDirect, CarSpecs and Cars.com list the same ten colors."
+    },
+    "intakephotos": {
+      "name": "The owner's photos of the intake manifold",
+      "kind": "photo",
+      "url": "",
+      "note": "Taken with the manifold on and off the truck. Not included in this manual."
+    },
+    "intakedraw": {
+      "name": "Parts drawings sent in by the owner",
+      "kind": "reference",
+      "url": "",
+      "note": "Exploded drawings of 4.2 V8 intake manifolds. Not included in this manual. One of them shows a later manifold."
+    },
+    "gruven": {
+      "name": "AudiWorld, billet intake manifold linkages for the 40-valve 4.2 V8",
+      "kind": "forum",
+      "url": "https://www.audiworld.com/forums/a8-s8-d2-platform-discussion-8/gruvenparts-com-billet-intake-manifold-linkages-oil-cooler-tubes-more-a8-2888108/",
+      "note": "Written by a company that sells the parts. It lists the 2003 and later Touareg V8."
+    },
+    "flapfix": {
+      "name": "AudiWorld, intake manifold fix for stuck flap pivots",
+      "kind": "forum",
+      "url": "https://www.audiworld.com/forums/a8-s8-d2-platform-discussion-8/40v-intake-manifold-fix-stuck-sluggish-flap-pivots-no-broken-parts-2801728/page2/",
+      "note": "An owner of an Audi A8 with the same engine family. Not a Touareg."
+    },
+    "apexwinch": {
+      "name": "Badland Apex 12,000 lb winch, owner's manual, item 56385 (PDF)",
+      "kind": "maker",
+      "url": "https://manuals.harborfreight.com/manuals/56000-56999/56385-193175513984.pdf",
+      "note": ""
+    },
+    "ewwinch": {
+      "name": "Eurowise, winch mount for the 2002 to 2010 Touareg and Cayenne",
+      "kind": "shop",
+      "url": "https://shop.eurowise.com/",
+      "note": "Details seen only in search results. We could not open the page."
     }
   },
   "torque": [
@@ -718,6 +754,42 @@
         }
       ],
       "note": "For trucks built from May 2005."
+    },
+    {
+      "id": "winch-feet",
+      "name": "Winch to its mount, M10 bolts",
+      "also": "apex badland recovery",
+      "values": [
+        {
+          "nm": 40.7,
+          "written": "30 ft-lb, the low end of 30 to 33",
+          "source": "apexwinch"
+        },
+        {
+          "nm": 44.7,
+          "written": "33 ft-lb, the high end of 30 to 33",
+          "source": "apexwinch"
+        }
+      ],
+      "note": "Eight M10 x 30 mm bolts, grade 8.8. The mount has to be rated for at least 12,000 lb."
+    },
+    {
+      "id": "winch-fairlead",
+      "name": "Winch fairlead, M12 bolts",
+      "also": "apex badland recovery rope guide",
+      "values": [
+        {
+          "nm": 71.9,
+          "written": "53 ft-lb, the low end of 53 to 57",
+          "source": "apexwinch"
+        },
+        {
+          "nm": 77.3,
+          "written": "57 ft-lb, the high end of 53 to 57",
+          "source": "apexwinch"
+        }
+      ],
+      "note": "Two M12 x 40 mm bolts, grade 8.8."
     }
   ],
   "facts": [
@@ -976,6 +1048,27 @@
       "value": "In the driver's footwell",
       "also": "obd obd2 diagnostic port vcds vag-com dlc connector",
       "source": "rosswiki"
+    },
+    {
+      "name": "Winch pull on each layer of rope",
+      "value": "12,000 lb on the first layer, 9,517 on the second, 7,885 on the third and 6,732 on the fourth",
+      "also": "apex badland capacity rating",
+      "source": "apexwinch",
+      "page": 2
+    },
+    {
+      "name": "Winch battery and cables",
+      "value": "At least 650 CCA, with 2 AWG cables",
+      "also": "apex badland electrical amps",
+      "source": "apexwinch",
+      "page": 2
+    },
+    {
+      "name": "How long to run the winch",
+      "value": "45 seconds at full load, then rest it for 14 minutes 15 seconds",
+      "also": "apex badland duty cycle",
+      "source": "apexwinch",
+      "page": 2
     }
   ],
   "tools": [
@@ -1767,7 +1860,21 @@
         "cam-covers",
         "coils",
         "head-gaskets",
-        "pistons"
+        "pistons",
+        "manifold-bolts",
+        "flap-shafts",
+        "flap-seals",
+        "flap-flanges",
+        "flap-flanges-cnc",
+        "flap-levers",
+        "vacuum-pods",
+        "pod-arms",
+        "pod-arms-alu",
+        "vacuum-solenoids",
+        "check-valve",
+        "vacuum-lines",
+        "vacuum-elbows",
+        "throttle-gasket"
       ]
     },
     {
@@ -1814,7 +1921,21 @@
         "injectors",
         "throttle",
         "spark-plugs",
-        "exhaust-manifolds"
+        "exhaust-manifolds",
+        "manifold-bolts",
+        "flap-shafts",
+        "flap-seals",
+        "flap-flanges",
+        "flap-flanges-cnc",
+        "flap-levers",
+        "vacuum-pods",
+        "pod-arms",
+        "pod-arms-alu",
+        "vacuum-solenoids",
+        "check-valve",
+        "vacuum-lines",
+        "vacuum-elbows",
+        "throttle-gasket"
       ]
     },
     {
@@ -1840,7 +1961,21 @@
         "injectors",
         "throttle",
         "spark-plugs",
-        "exhaust-manifolds"
+        "exhaust-manifolds",
+        "manifold-bolts",
+        "flap-shafts",
+        "flap-seals",
+        "flap-flanges",
+        "flap-flanges-cnc",
+        "flap-levers",
+        "vacuum-pods",
+        "pod-arms",
+        "pod-arms-alu",
+        "vacuum-solenoids",
+        "check-valve",
+        "vacuum-lines",
+        "vacuum-elbows",
+        "throttle-gasket"
       ]
     },
     {
@@ -1863,7 +1998,21 @@
         "camshafts",
         "intake-manifold",
         "injectors",
-        "throttle"
+        "throttle",
+        "manifold-bolts",
+        "flap-shafts",
+        "flap-seals",
+        "flap-flanges",
+        "flap-flanges-cnc",
+        "flap-levers",
+        "vacuum-pods",
+        "pod-arms",
+        "pod-arms-alu",
+        "vacuum-solenoids",
+        "check-valve",
+        "vacuum-lines",
+        "vacuum-elbows",
+        "throttle-gasket"
       ]
     },
     {
@@ -1921,7 +2070,7 @@
     {
       "id": "injectors",
       "name": "Fuel injectors and rails",
-      "about": "Spray fuel into the intake ports, one for each cylinder.",
+      "about": "Spray fuel into the intake ports, one for each cylinder. The rail is one steel loop around the manifold.",
       "source": "ssp341",
       "also": "fuel rail",
       "view": "bay-top",
@@ -1934,15 +2083,29 @@
         "coolant-tank",
         "engine-cover",
         "intake-manifold",
-        "throttle"
+        "throttle",
+        "manifold-bolts",
+        "flap-shafts",
+        "flap-seals",
+        "flap-flanges",
+        "flap-flanges-cnc",
+        "flap-levers",
+        "vacuum-pods",
+        "pod-arms",
+        "pod-arms-alu",
+        "vacuum-solenoids",
+        "check-valve",
+        "vacuum-lines",
+        "vacuum-elbows",
+        "throttle-gasket"
       ]
     },
     {
       "id": "intake-manifold",
       "name": "Intake manifold",
-      "about": "Four magnesium pieces bolted and bonded together. Vacuum units change the length of the runners in three stages. VW replaces it as one piece.",
+      "about": "Four magnesium pieces bolted and bonded together. Vacuum units change the length of the runners in three stages. VW replaces it as one piece. The shape is drawn from the owner's photos and has not been measured.",
       "source": "ssp341",
-      "also": "variable runner vacuum solenoid",
+      "also": "variable runner plenum",
       "view": "bay-top",
       "zone": "engine",
       "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
@@ -1950,9 +2113,180 @@
     {
       "id": "throttle",
       "name": "Throttle body",
-      "about": "Meters the air going into the manifold. The two intake tubes join just before it.",
+      "about": "Meters the air going into the manifold. It bolts to the back of the manifold, and the two intake tubes join just before it.",
       "source": "ssp341",
       "also": "throttle valve",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "manifold-gaskets",
+      "name": "Intake manifold gaskets",
+      "about": "One for each bank, between the manifold and the cylinder head. The shape is an estimate.",
+      "source": "intakedraw",
+      "also": "seal vacuum leak",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "intake-manifold",
+        "injectors",
+        "throttle"
+      ]
+    },
+    {
+      "id": "manifold-bolts",
+      "name": "Intake manifold bolts",
+      "about": "They hold the manifold to both cylinder heads. The number of bolts drawn here is an estimate.",
+      "source": "intakedraw",
+      "also": "screw torx",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "injectors"]
+    },
+    {
+      "id": "throttle-gasket",
+      "name": "Throttle body gasket",
+      "about": "Seals the throttle body to the back of the manifold.",
+      "source": "intakedraw",
+      "also": "seal",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "flap-shafts",
+      "name": "Intake flap shafts",
+      "about": "Two long plastic shafts inside the manifold. Each one turns eight flaps, and the flaps decide if the air takes the long way or the short way.",
+      "source": "intakephotos",
+      "also": "intake manifold flaps runner",
+      "view": "bay-top",
+      "zone": "engine",
+      "lift": 1,
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "intake-manifold",
+        "injectors"
+      ]
+    },
+    {
+      "id": "flap-seals",
+      "name": "Flap shaft seals and O-rings",
+      "about": "Each shaft has an O-ring behind its flange and a seal around the shaft.",
+      "source": "intakephotos",
+      "also": "intake manifold vacuum leak",
+      "view": "bay-front",
+      "zone": "engine",
+      "lift": 1,
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "flap-flanges",
+      "name": "Flap shaft flanges",
+      "about": "Cast flanges that hold the two shafts in the front of the manifold. Two bolts each.",
+      "source": "intakephotos",
+      "also": "intake manifold bearing pivot",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "flap-flanges-cnc",
+      "name": "Flap shaft flanges, CNC aluminum",
+      "about": "Machined from solid aluminum in place of the cast ones. Drawn from the owner's photos and not measured.",
+      "source": "intakephotos",
+      "also": "intake manifold custom billet bearing pivot",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "flap-levers",
+      "name": "Flap levers",
+      "about": "Black plastic levers on the ends of the shafts. A seller of replacements says the plastic breaks and leaves the flaps stuck, which causes a rough idle and a loss of power.",
+      "source": "gruven",
+      "also": "intake manifold pivot broken stuck",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "vacuum-pods",
+      "name": "Vacuum pods",
+      "about": "Two round vacuum units on the front of the manifold. Each one pulls a lever that turns a set of flaps.",
+      "source": "intakephotos",
+      "also": "intake manifold actuator diaphragm unit",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "pod-arms",
+      "name": "Vacuum pod arms",
+      "about": "Black plastic arms with a ball joint at the end, between each vacuum pod and its lever.",
+      "source": "intakephotos",
+      "also": "intake manifold linkage rod",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "pod-arms-alu",
+      "name": "Vacuum pod arms, aluminum",
+      "about": "Aluminum arms with a ball joint at each end, in place of the plastic ones.",
+      "source": "intakephotos",
+      "also": "intake manifold custom billet linkage rod",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "vacuum-solenoids",
+      "name": "Intake solenoid valves",
+      "about": "Two electric valves. Each one sends vacuum to one vacuum pod.",
+      "source": "intakephotos",
+      "also": "intake manifold changeover valve pierburg n156",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "check-valve",
+      "name": "Vacuum check valve",
+      "about": "Lets air through one way only, so the pods keep their vacuum. One side is black and the other is white.",
+      "source": "intakephotos",
+      "also": "intake manifold one way non return",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "vacuum-lines",
+      "name": "Intake vacuum lines",
+      "about": "Rubber lines between the manifold, the check valve, the solenoid valves and the vacuum pods. The routes are drawn from photos.",
+      "source": "intakephotos",
+      "also": "hose tube vacuum leak",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "vacuum-elbows",
+      "name": "Vacuum line elbows",
+      "about": "Four right-angle rubber connectors, one at each end of the two lines that go to the vacuum pods. The one in the owner's photo is marked AEM, which is a heat-resistant rubber.",
+      "source": "intakedraw",
+      "also": "hose connector bend rubber boot vacuum leak",
       "view": "bay-front",
       "zone": "engine",
       "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
@@ -2183,9 +2517,9 @@
     },
     {
       "id": "engine-cover",
-      "name": "Engine cover",
-      "about": "Three plastic covers on top of the engine.",
-      "source": "practice",
+      "name": "Engine covers",
+      "about": "A black plastic cover over each bank of cylinders, with a strip of perforated metal. The intake manifold shows between them.",
+      "source": "intakephotos",
       "also": "beauty cover trim",
       "view": "bay",
       "zone": "engine"
@@ -2353,9 +2687,69 @@
       "name": "Body panels",
       "about": "Drawn to the length, width and height VW gives. The curves between are drawn by eye from photos of 2004 to 2006 trucks.",
       "source": "vwnews",
-      "also": "doors hood fender roof liftgate mirror bumper outside exterior",
+      "also": "fender roof quarter panel bumper outside exterior",
       "view": "outside",
       "zone": "shell"
+    },
+    {
+      "id": "hood",
+      "name": "Hood",
+      "about": "Opens at the front. The hinges and the angle are estimates.",
+      "source": "practice",
+      "also": "bonnet engine bay",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["hood"]
+    },
+    {
+      "id": "doors",
+      "name": "Doors",
+      "about": "Four doors, hinged at the front. The angle is an estimate.",
+      "source": "practice",
+      "also": "front rear side door",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["door-front-left", "door-front-right", "door-rear-left", "door-rear-right"]
+    },
+    {
+      "id": "liftgate",
+      "name": "Rear hatch",
+      "about": "Opens up from the roof, with the glass in it. The angle is an estimate.",
+      "source": "practice",
+      "also": "liftgate tailgate trunk boot",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "liftgate-glass",
+      "name": "Hatch glass",
+      "about": "Opens on its own, so you can reach in without lifting the whole hatch.",
+      "source": "practice",
+      "also": "rear window liftgate tailgate",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["glass"]
+    },
+    {
+      "id": "winch",
+      "name": "Badland Apex winch",
+      "about": "Rated for 12,000 lb. Drawn to the sizes in its manual: 590 x 169.5 x 253 mm. It carries 80 ft of 3/8 in synthetic rope. Where it sits behind the bumper is an estimate.",
+      "source": "apexwinch",
+      "also": "harbor freight recovery synthetic rope 12k",
+      "view": "winch",
+      "zone": "winch",
+      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"]
+    },
+    {
+      "id": "winch-mount",
+      "name": "Winch mount, Eurowise",
+      "about": "A welded plate of 3/8 in steel that sits behind the bumper. The seller says the fan shroud needs a small trim. The shape is an estimate until we have photos.",
+      "source": "ewwinch",
+      "also": "bumper bracket plate t1",
+      "view": "winch",
+      "zone": "winch",
+      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"]
     },
     {
       "id": "mirrors",
@@ -2371,7 +2765,7 @@
       "name": "Windows and windshield",
       "about": "The shape is an estimate.",
       "source": "practice",
-      "also": "windscreen window rear glass",
+      "also": "windscreen window side glass",
       "view": "outside",
       "zone": "shell"
     },
@@ -2427,7 +2821,8 @@
       "source": "practice",
       "also": "heated seat element cold weather package warm",
       "view": "cabin",
-      "zone": "cabin"
+      "zone": "cabin",
+      "buried": true
     },
     {
       "id": "seat-heaters-rear",
@@ -2436,7 +2831,8 @@
       "source": "owner",
       "also": "heated rear seats back seat element winter cold weather package warm",
       "view": "cabin",
-      "zone": "cabin"
+      "zone": "cabin",
+      "buried": true
     },
     {
       "id": "seats-rear",
@@ -3452,6 +3848,146 @@
       "years": "2002 to 2008",
       "codes": ["AYH", "BLE", "BKW", "BWF"],
       "source": "wiki"
+    }
+  ],
+  "levels": [
+    {
+      "id": "loading",
+      "name": "Loading level",
+      "mm": 160,
+      "speed": "Under 5 km/h (about 3 mph)",
+      "source": "ssp302",
+      "page": 16
+    },
+    {
+      "id": "high-speed",
+      "name": "High speed level",
+      "mm": 190,
+      "speed": "Over 125 km/h (about 78 mph)",
+      "source": "ssp302",
+      "page": 16
+    },
+    {
+      "id": "street",
+      "name": "Street level",
+      "mm": 215,
+      "speed": "Under 80 km/h (about 50 mph)",
+      "usual": true,
+      "source": "ssp302",
+      "page": 16
+    },
+    {
+      "id": "off-road",
+      "name": "Off-road level",
+      "mm": 240,
+      "speed": "Under 40 km/h (about 25 mph)",
+      "source": "ssp302",
+      "page": 16
+    },
+    {
+      "id": "xtra",
+      "name": "Xtra level",
+      "mm": 300,
+      "speed": "Under 25 km/h (about 15 mph)",
+      "source": "ssp302",
+      "page": 16
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "intake-manifold",
+      "name": "Intake manifold",
+      "view": "manifold",
+      "also": "intake manifold vacuum",
+      "about": "Every piece on the front and back of the manifold, pulled apart. Drawn for this manual from the owner's photos and two parts drawings.",
+      "missing": "Not drawn yet: the purge valve, the secondary air valves and the vacuum tanks.",
+      "source": "intakephotos",
+      "items": [
+        {
+          "part": "intake-manifold",
+          "count": 1,
+          "away": [0, 0, 0]
+        },
+        {
+          "part": "injectors",
+          "count": 1,
+          "away": [0, 215, 0]
+        },
+        {
+          "part": "manifold-bolts",
+          "count": 10,
+          "away": [0, 0, 0],
+          "spread": 1
+        },
+        {
+          "part": "manifold-gaskets",
+          "count": 2,
+          "away": [0, -150, 0],
+          "spread": 0.6
+        },
+        {
+          "part": "throttle-gasket",
+          "count": 1,
+          "away": [0, 0, -75]
+        },
+        {
+          "part": "throttle",
+          "count": 1,
+          "away": [0, 0, -170]
+        },
+        {
+          "part": "flap-shafts",
+          "count": 2,
+          "away": [0, -270, 60]
+        },
+        {
+          "part": "flap-seals",
+          "count": 2,
+          "away": [0, 0, 60]
+        },
+        {
+          "part": "flap-flanges",
+          "count": 2,
+          "away": [0, 0, 130],
+          "or": "flap-flanges-cnc"
+        },
+        {
+          "part": "flap-levers",
+          "count": 2,
+          "away": [0, 0, 200]
+        },
+        {
+          "part": "pod-arms",
+          "count": 2,
+          "away": [0, 0, 270],
+          "or": "pod-arms-alu"
+        },
+        {
+          "part": "vacuum-pods",
+          "count": 2,
+          "away": [0, 0, 345]
+        },
+        {
+          "part": "vacuum-solenoids",
+          "count": 2,
+          "away": [0, -190, 310]
+        },
+        {
+          "part": "check-valve",
+          "count": 1,
+          "away": [0, 200, 330]
+        },
+        {
+          "part": "vacuum-lines",
+          "count": 1,
+          "away": [0, 0, 470]
+        },
+        {
+          "part": "vacuum-elbows",
+          "count": 4,
+          "away": [0, 0, 590]
+        }
+      ]
     }
   ]
 }

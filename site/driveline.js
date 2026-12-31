@@ -7,6 +7,7 @@ import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
 import { buildRear } from './rear.js';
 import { buildShifter } from './shifter.js';
+import { buildWinch } from './winch.js';
 
 export function buildDriveline(THREE) {
   const root = new THREE.Group(),
@@ -42,14 +43,14 @@ export function buildDriveline(THREE) {
     return o;
   };
   const S = () => new THREE.Shape(),
-    extrude = (s, depth, bevel = 1, seg = 20) => {
+    extrude = (s, depth, bevel = 1, seg = 12) => {
       const g = new THREE.ExtrudeGeometry(s, {
         depth: depth - bevel * 2,
         bevelEnabled: bevel > 0,
         bevelSize: bevel,
         bevelThickness: bevel,
         bevelOffset: -bevel,
-        bevelSegments: 3,
+        bevelSegments: bevel > 2 ? 3 : bevel > 1 ? 2 : 1, // a small edge needs few facets
         curveSegments: seg,
       });
       g.translate(0, 0, -depth / 2 + bevel);
@@ -689,7 +690,8 @@ export function buildDriveline(THREE) {
   buildCorners(THREE, kit);
   buildEngine(THREE, kit);
   buildRear(THREE, kit);
-  buildBody(THREE, kit);
+  const hinges = buildBody(THREE, kit);
+  buildWinch(THREE, kit);
   buildCabin(THREE, kit);
-  return { root, parts };
+  return { root, parts, hinges };
 }
