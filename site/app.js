@@ -18,6 +18,7 @@ import {
   worn,
 } from './builds.js';
 import { callouts } from './callouts.js';
+import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
 import { both, find, kept, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
@@ -219,6 +220,57 @@ const factRow = (f) =>
     source(f.source, f.page ? `Page ${f.page}` : ''),
   );
 
+// every page ends with a way to correct it
+function fill(...kids) {
+  panel.replaceChildren(...kids);
+  const words = ['h1', '.step h3, .step h2'].map((q) => $(q, panel)?.textContent).filter(Boolean);
+  const where = words.join(', ') || input.value.trim() || 'Living Manual';
+  const out = (form, text) =>
+    h('a', { href: reportLink(form, where, location.hash), target: '_blank', rel: 'noopener' }, text);
+  panel.append(
+    h(
+      'p',
+      { class: 'help' },
+      out('fix', 'Report a mistake'),
+      out('tip', 'Share a tip'),
+      h('a', { href: '#needed' }, 'What we still need'),
+      h('a', { href: '#corrections' }, 'Corrections'),
+    ),
+  );
+}
+function plainPage(...kids) {
+  body.dataset.view = 'find';
+  input.value = '';
+  fill(...kids);
+  panel.scrollTop = 0;
+  world?.look('truck');
+  world?.show([]);
+}
+const neededPage = () =>
+  plainPage(
+    h('h1', {}, 'What we still need'),
+    ...needed(m, builds).flatMap((g) => [
+      h('h2', {}, `${g.name} (${g.items.length})`),
+      h('p', { class: 'soft' }, g.about),
+      ...g.items.map((i) => h('a', { class: 'row', href: `#${encodeURI(i.hash)}` }, h('b', {}, i.name))),
+    ]),
+  );
+const correctionsPage = () =>
+  plainPage(
+    h('h1', {}, 'Corrections'),
+    h('p', { class: 'soft' }, 'What we had wrong or could not confirm, what it says now, and how we know.'),
+    ...m.corrections.map((c) =>
+      h(
+        'div',
+        { class: 'row' },
+        h('b', {}, h('a', { href: `#${encodeURI(c.hash)}` }, c.name)),
+        h('p', {}, `Before: ${c.was}`),
+        h('p', {}, `Now: ${c.now}`),
+        source(c.source, c.date),
+      ),
+    ),
+  );
+
 function results(q) {
   body.dataset.view = 'find';
   const r = find(m, q),
@@ -248,7 +300,7 @@ function results(q) {
         h('p', {}, 'Try one word, like “bearing”, “brace” or “torque”.'),
       ),
     );
-  panel.replaceChildren(...out);
+  fill(...out);
   panel.scrollTop = 0;
   world?.look(r.parts[0]?.view || r.jobs[0]?.view || r.facts[0]?.view || 'find');
   world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
@@ -540,7 +592,7 @@ function job(stock, n) {
     );
   const top = panel.dataset.job === `${j.id}/${tab}` ? panel.scrollTop : 0;
   panel.dataset.job = `${j.id}/${tab}`;
-  panel.replaceChildren(view);
+  fill(view);
   panel.scrollTop = tab === 'steps' ? 0 : top;
   toStep();
 }
@@ -688,7 +740,7 @@ function build(id) {
         ? 'Start from stock, then add changes from any build below. Your list is saved in this browser only.'
         : `${vehicleName(by(builds, id).vehicle, m.generations)}. ${modified(changes).length} changes from stock.`;
   const rest = allChanges(builds).filter((x) => id === 'mine' && !picked.includes(x.key));
-  panel.replaceChildren(
+  fill(
     h(
       'div',
       { class: 'job' },
@@ -787,10 +839,10 @@ function diagram(d, n) {
     d.source ? source(d.source) : null,
     d.job ? h('p', {}, h('a', { href: `#job/${d.job}` }, `Repair steps: ${by(m.jobs, d.job).name}`)) : null,
   ];
-  if (at == null) panel.replaceChildren(h('div', { class: 'job' }, ...head, ...about.filter(Boolean)), ...rows);
+  if (at == null) fill(h('div', { class: 'job' }, ...head, ...about.filter(Boolean)), ...rows);
   else {
     const last = at === items.length - 1;
-    panel.replaceChildren(
+    fill(
       h(
         'div',
         { class: 'job' },
@@ -834,7 +886,7 @@ function diagram(d, n) {
 function assemblies() {
   body.dataset.view = 'find';
   input.value = '';
-  panel.replaceChildren(h('h2', {}, 'Take it apart'), ...m.diagrams.map(diagramRow));
+  fill(h('h2', {}, 'Take it apart'), ...m.diagrams.map(diagramRow));
   panel.scrollTop = 0;
   world?.look('truck');
   world?.show([]);
@@ -924,6 +976,8 @@ function route() {
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
   else if (kind === 'apart') assemblies();
+  else if (kind === 'needed') neededPage();
+  else if (kind === 'corrections') correctionsPage();
   else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
   else if (kind === 'find' && a) {
     if (input.value.trim() !== a) input.value = a;
@@ -937,6 +991,7 @@ function route() {
       levelPicker(),
       h('a', { href: `#build/${truck}` }, 'See what is on it'),
       h('a', { href: '#apart' }, 'Take it apart'),
+      h('a', { href: '#needed' }, 'What we still need'),
     );
     if (document.activeElement !== input) input.value = '';
     world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : around, true);

@@ -961,3 +961,22 @@ a.row:hover b {
   font-weight: 600;
   color: var(--ink);
 }
+/* the links that end every page */
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 28px 0 0;
+  padding: 14px 0;
+  border-top: 1.5px solid var(--line);
+  font-size: 15px;
+}
+.help a {
+  padding: 6px 0;
+  color: var(--soft);
+  text-underline-offset: 3px;
+}
+.row b a {
+  color: inherit;
+  text-underline-offset: 3px;
+}

@@ -2745,7 +2745,7 @@
     {
       "id": "alternator",
       "name": "Stock alternator",
-      "about": "VW mounted it high on the Touareg so the truck can cross water 500 mm deep. The side it sits on is an estimate.",
+      "about": "On the passenger side. VW mounted it high on the Touareg so the truck can cross water 500 mm deep. The exact position is an estimate.",
       "source": "ssp341",
       "also": "charging generator",
       "view": "bay-front",
@@ -5509,6 +5509,32 @@
         }
       ],
       "bolts": "none"
+    }
+  ],
+  "corrections": [
+    {
+      "date": "2026-12-31",
+      "name": "Winch mounting bolts",
+      "hash": "diagram/winch",
+      "was": "Eight bolts, with 41 and 45 Nm shown as two different answers.",
+      "now": "Four are drawn, because the manual shows four holes in the base. 41 to 45 Nm is one range from one manual.",
+      "source": "apexwinch"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Alternator",
+      "hash": "job/alternator",
+      "was": "The side it sits on was an estimate, and the steps came only from forum posts.",
+      "now": "It is on the passenger side. An owner reached it with the engine in the truck.",
+      "source": "owner"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Rear air tank",
+      "hash": "diagram/spare-well",
+      "was": "Drawn high at the side of the cargo area.",
+      "now": "It sits in the spare tire well.",
+      "source": "owner"
     }
   ]
 }
