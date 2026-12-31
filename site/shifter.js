@@ -42,7 +42,7 @@ export function buildShifter(THREE, k, tc) {
   // the strap around the motor: two feet, two bolts into the case
   const holder = turned(part('motor-holder', -90, -70, 30)); put(holder, spin([[31.2, -90], [34, -90], [36, -94], [34, -98], [33, -101], [34, -104], [36, -108], [34, -112], [31.2, -112]]), m.zinc, 0, 0, 0);
   for (const [x, y] of [[-38, -40], [-47, 24]]) {
-    put(holder, extrude(arm(x, y, 11, 9, 4.4), 3.5, 0.6), m.zinc, 0, 0, -88); put(holder, extrude(circle(8.4), 2.4, 0.4), m.zinc, x, y, -91); put(holder, extrude(hex(13), 7, 1), m.zinc, x, y, -95.5);
+    put(holder, extrude(arm(x, y, 11, 9, 4.4), 3.5, 0.6), m.zinc, 0, 0, -88); put(holder, extrude(circle(6.6), 2, 0.4), m.zinc, x, y, -90.8); put(holder, extrude(hex(10), 5.6, 0.9), m.zinc, x, y, -94.5);
     put(pad, new THREE.CylinderGeometry(9, 12, 84, 28).rotateX(PI / 2), m.cast, x - 1, y, -44); put(pad, extrude(round(26, 12, 4), 80, 1), m.cast, x - 14, y, -42);
   }
   const plugs = turned(part('motor-plugs', -110, 30, -30)); for (const [x, w] of [[26, 20], [51, 16]]) { put(plugs, extrude(round(w, 20, 4), 34, 1.4), black, x, 56, -112); put(plugs, extrude(round(w - 5, 14, 5), 10, 1), black, x, 56, -133); put(plugs, extrude(round(9, 4, 1.5), 22, 0.6), black, x, 68, -114); pipe(plugs, black, [[x, 56, -134], [x + 2, 62, -165], [x + 14, 92, -178], [x + 20, 130, -150]], w / 4, 40); }

@@ -593,7 +593,7 @@
   {
    "id": "motor-holder",
    "name": "Motor strap",
-   "about": "Holds the round end of the motor. Two bolts go into the transfer case.",
+   "about": "Holds the round end of the motor. Two bolts, smaller than the motor bolts, go into the transfer case.",
    "source": "shopcopy-off",
    "also": "holder bracket clamp stepper servo",
    "view": "motor"
@@ -977,7 +977,7 @@
     },
     {
      "title": "Remove the motor strap",
-     "text": "Remove the two bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
+     "text": "Remove the two smaller bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
      "source": "shopcopy-off",
      "takes": [
       "motor-holder"
