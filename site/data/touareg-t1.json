@@ -475,6 +475,12 @@
       "kind": "maker",
       "url": "https://images.carid.com/arnott/suspension-systems/pdf/a-2523-installation-instructions.pdf",
       "note": "Covers the 2004 to 2010 Touareg. It shows the bolts and gives no torque values."
+    },
+    "vpgbar": {
+      "name": "VW Parts Giant, 2006 Touareg sway bar drawing",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/stabilizer-bar-components",
+      "note": "A parts catalog. It gives names, part numbers and places, and no torque values."
     }
   },
   "torque": [
@@ -2022,6 +2028,24 @@
       "zone": "inside"
     },
     {
+      "id": "rear-sway-bar",
+      "name": "Rear sway bar",
+      "about": "Ties the two rear wheels together to reduce body roll. It crosses behind the subframe, and clamps with rubber bushings hold it there. Its exact shape is an estimate.",
+      "source": "vpgbar",
+      "also": "anti-roll stabilizer suspension",
+      "view": "rear",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-sway-links",
+      "name": "Rear sway bar links",
+      "about": "Join the ends of the rear sway bar to the bottom of the air struts. The catalog lists the same bolt for the link and the strut, so they are drawn sharing one. That is not confirmed on a truck.",
+      "source": "vpgbar",
+      "also": "anti-roll stabilizer end drop link suspension",
+      "view": "rear",
+      "zone": "inside"
+    },
+    {
       "id": "rear-axle-shafts",
       "name": "Rear axle shafts",
       "about": "Carry power from the rear differential to the rear wheels. Not checked against photos yet.",
@@ -2060,7 +2084,7 @@
     {
       "id": "rear-upper-arms",
       "name": "Rear upper control arms",
-      "about": "Two on each side, one ahead of the air strut and one behind it. They join the top of the knuckle to the subframe. The parts catalog lists each one with its own bolts. Their exact lengths are estimates.",
+      "about": "Two on each side: a curved one ahead of the air strut and a straight one behind it. They join the top of the knuckle to the subframe. The parts catalog lists each one with its own bolts. Their exact lengths are estimates.",
       "source": "vpgrear",
       "also": "suspension wishbone bushings",
       "view": "rear",
@@ -2078,7 +2102,7 @@
     {
       "id": "rear-links",
       "name": "Rear toe links",
-      "about": "Keep the rear wheels pointed straight. Not checked against photos yet.",
+      "about": "Keep the rear wheels pointed straight. We placed them ahead of the axle shafts from photos, and their exact position is an estimate.",
       "source": "automoli",
       "also": "suspension tie rod alignment",
       "view": "rear",
@@ -2087,7 +2111,7 @@
     {
       "id": "rear-struts",
       "name": "Rear air struts",
-      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom to an ear on the knuckle. Which side of the axle shaft it stands on is an estimate.",
+      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom to an ear on the knuckle. It stands behind the axle shaft.",
       "source": "arnottrear",
       "also": "air suspension shock airbag bag spring",
       "view": "rear",
@@ -5268,6 +5292,12 @@
         },
         {
           "part": "rear-upper-arms"
+        },
+        {
+          "part": "rear-sway-bar"
+        },
+        {
+          "part": "rear-sway-links"
         },
         {
           "part": "rear-links"

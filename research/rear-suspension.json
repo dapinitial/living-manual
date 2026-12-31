@@ -500,7 +500,7 @@
     },
     {
       "name": "Rear sway bar link, lower end with a through bolt",
-      "holds": [],
+      "holds": ["rear-sway-links", "rear-struts"],
       "found": {
         "count": [
           {
@@ -523,12 +523,11 @@
         ]
       },
       "status": "needs-person",
-      "open": "Size, torque and what it bolts to. The bolt and nut have the same part numbers as the bottom of the strut, so one bolt may hold both. The manual has no part for the rear sway bar links.",
-      "missing": ["Rear sway bar links", "Rear sway bar"]
+      "open": "Size, torque and what it bolts to. The bolt and nut have the same part numbers as the bottom of the strut, so one bolt may hold both. The manual has no part for the rear sway bar links."
     },
     {
       "name": "Rear sway bar link, stud end to the sway bar",
-      "holds": [],
+      "holds": ["rear-sway-links", "rear-sway-bar"],
       "found": {
         "count": [
           {
@@ -546,12 +545,11 @@
         ]
       },
       "status": "needs-person",
-      "open": "Size and torque. The manual has no parts for the rear sway bar or its links.",
-      "missing": ["Rear sway bar links", "Rear sway bar"]
+      "open": "Size and torque. The manual has no parts for the rear sway bar or its links."
     },
     {
       "name": "Rear sway bar clamps to the subframe",
-      "holds": ["subframe-rear"],
+      "holds": ["rear-sway-bar", "subframe-rear"],
       "found": {},
       "status": "not-found",
       "open": "Everything. The drawing shows the clamp (7L0-511-418, number 3) but no bolt."
@@ -755,7 +753,6 @@
     "Open https://www.arnotteurope.com/?p=788 and find the rear air spring video for the 2004 to 2010 Touareg. At what times does it show the top and bottom bolts? We did not open it.",
     "Open https://manualzz.com/doc/11473921/volkswagen-touareg-rear-suspension-repair-manual and read out the years it covers and the torque table. The site refuses automated reading.",
     "Buy a day pass at https://vw-us.erwin-store.com, or use a printed VW manual, and read out the rear suspension torque values with the page and edition.",
-    "On the truck: is the bottom of the rear strut ahead of the axle shaft or behind it, and where does the rear sway bar run?",
     "Check in a parts catalog: are the rear sway bar links 7L0 505 465 D (left) and 7L0 505 466 D (right)? The numbers came from an AI answer, which is not a source."
   ]
 }

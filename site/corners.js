@@ -61,6 +61,7 @@ export const RIDE = {
   struts: strut(520, -166, 0.64),
   'strut-bolts-lower': strut(520, -166, 0.64),
   'rear-struts': strut(440, -92, 1),
+  'rear-sway-links': strut(110, -92, 1),
   'sway-links': strut(-118, 72, 0.4),
   'sway-link-bolts': strut(-118, 72, 0.4),
 };
@@ -492,8 +493,8 @@ export function buildCorners(THREE, k) {
       w,
       [
         [766, 60, 0],
-        [748, 128, 14],
-        [716, 198, 32],
+        [748, 128, -22],
+        [716, 198, -52],
       ],
       22,
       m.cast,
@@ -501,9 +502,9 @@ export function buildCorners(THREE, k) {
     limb(
       w,
       [
-        [762, -20, -50],
-        [742, -34, -110],
-        [730, -40, -140],
+        [762, -20, 20],
+        [748, -32, 36],
+        [732, -40, 46],
       ],
       17,
       m.cast,
@@ -513,16 +514,16 @@ export function buildCorners(THREE, k) {
     limb(
       w,
       [
-        [764, -84, 10],
-        [730, -96, 70],
-        [672, -96, 106],
-        [604, -92, 109],
+        [764, -84, -10],
+        [730, -96, -70],
+        [672, -96, -106],
+        [604, -92, -109],
       ],
       16,
       m.cast,
     );
-    add(w, rod(27, 22).rotateX(PI / 2), m.cast, 600, -92, 109);
-    add(w, rod(22, 108).rotateX(PI / 2), m.cast, 712, 205, 34); // the front and rear upper arms bolt to its two faces
+    add(w, rod(27, 22).rotateX(PI / 2), m.cast, 600, -92, -109);
+    add(w, rod(22, 85).rotateX(PI / 2), m.cast, 712, 205, -52); // the front and rear upper arms bolt to its two faces
   });
 
   // a wishbone seen from above: one ball joint outside, two bushings inside, open in the middle
@@ -667,8 +668,8 @@ export function buildCorners(THREE, k) {
     60,
     rear,
     (w) => {
-      upperLink(w, { z: [176, 112], dip: 34, tall: 46 });
-      upperLink(w, { z: [-64, -44], dip: 0, tall: 34 });
+      upperLink(w, { z: [20, 10], dip: 34, tall: 46 });
+      upperLink(w, { z: [-230, -115], dip: 0, tall: 34 });
     },
     110,
   );
@@ -676,16 +677,16 @@ export function buildCorners(THREE, k) {
     limb(
       w,
       [
-        [372, -60, -205],
-        [550, -52, -180],
-        [730, -40, -142],
+        [372, -60, 75],
+        [550, -52, 69],
+        [730, -40, 62],
       ],
       13,
       m.cast,
     );
     for (const [x, y, z] of [
-      [372, -60, -205],
-      [730, -40, -142],
+      [372, -60, 75],
+      [730, -40, 62],
     ])
       add(
         w,
@@ -799,8 +800,9 @@ export function buildCorners(THREE, k) {
         m.black,
       );
       add(lean, rod(17, 58).rotateZ(PI / 2), m.black, -34, 66, 0);
-      add(lean, rod(8, 112).rotateX(PI / 2), m.zinc, 0, 0, 10);
-      for (const z of [-38, 58]) add(lean, extrude(hex(21), 12, 1.5), m.zinc, 0, 0, z);
+      // one long bolt: its head is against the ear on the knuckle, and its nut is on the far side of the sway bar link
+      add(lean, rod(7, 146).rotateX(PI / 2), m.zinc, 0, 0, 14);
+      for (const z of [-56, 80]) add(lean, extrude(hex(21), 12, 1.5), m.zinc, 0, 0, z);
     } else {
       const cheek = S();
       cheek.moveTo(-24, -26);
@@ -900,7 +902,7 @@ export function buildCorners(THREE, k) {
     },
     80,
   );
-  const REAR_STRUT = { foot: [600, -92], top: [540, 440], z: 70 };
+  const REAR_STRUT = { foot: [600, -92], top: [540, 440], z: -70 };
   let clamps;
   const back = corner('rear-struts', 130, rear, (w) => {
     const held = strut(w, REAR_STRUT, rearMount);
@@ -910,6 +912,55 @@ export function buildCorners(THREE, k) {
   back.userData.line = [REAR_STRUT.foot, REAR_STRUT.top].map(
     ([x, y]) => new THREE.Vector3(x, y, AXLE.rear + REAR_STRUT.z),
   );
+
+  // the rear sway bar crosses behind the subframe, and a link on each side runs down to the bolt at the bottom of the strut
+  const REAR = AXLE.rear;
+  const rearBar = part('rear-sway-bar', 0, 90, -120);
+  const half = [
+    [495, 108, REAR - 62],
+    [478, 112, REAR - 130],
+    [452, 104, REAR - 215],
+    [400, 96, REAR - 250],
+    [300, 95, REAR - 252],
+  ];
+  pipe(rearBar, m.black, [...half.map(([x, y, z]) => [-x, y, z]), ...half.reverse()], 13, 140);
+  for (const s of [-1, 1]) {
+    add(rearBar, rod(22, 44).rotateZ(PI / 2), m.rubber, s * 300, 95, REAR - 252);
+    add(rearBar, arc(22, 27, 0, PI * 2, 30), m.zinc, s * 300, 95, REAR - 252);
+    add(rearBar, across(extrude(hex(26), 14, 1.5)), m.black, s * 492, 108, REAR - 66);
+  }
+  corner('rear-sway-links', 90, rear, (w) => {
+    limb(
+      w,
+      [
+        [586, -86, -20],
+        [545, -50, -30],
+        [522, 20, -36],
+        [515, 98, -44],
+      ],
+      9,
+      m.steel,
+    );
+    add(
+      w,
+      spin(
+        [
+          [9, -19],
+          [25, -19],
+          [25, 19],
+          [9, 19],
+          [9, -19],
+        ],
+        40,
+      ),
+      m.black,
+      600,
+      -92,
+      -21,
+    );
+    add(w, new THREE.SphereGeometry(17, 28, 18), m.black, 515, 108, -44);
+    add(w, rod(6, 34).rotateZ(PI / 2), m.zinc, 505, 108, -58);
+  });
 
   // steering, sway bar and the shafts to the wheels
   const boot = (w, x, y, z, dir, big, small, len, tilt = 0) => {

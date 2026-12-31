@@ -155,12 +155,34 @@ test('the bottom of each rear strut bolts to an ear on the knuckle, clear of the
   assert.ok(Math.abs(row[1] * foot.y + row[2] + 85) < 0.01, 'the bottom stays with the wheel when the body rises');
 });
 
+test('from front to back: toe link, axle shaft, strut, sway bar', () => {
+  const z = (id) => box(id).getCenter(new THREE.Vector3()).z;
+  const [foot] = parts.get('rear-struts').userData.line;
+  assert.ok(z('rear-links') > AXLE.rear + 30, 'the toe link is ahead of the shaft');
+  assert.ok(foot.z < AXLE.rear - 30, 'the strut is behind it');
+  assert.ok(box('rear-sway-bar').min.z < AXLE.rear - 200, 'the bar crosses at the back');
+});
+
+test('each rear sway bar link joins the bar to the bolt at the bottom of the strut', () => {
+  const near = (a, b) => {
+    const others = points(b);
+    return Math.min(...points(a).map((p) => Math.min(...others.map((q) => p.distanceTo(q)))));
+  };
+  assert.ok(near('rear-sway-links', 'rear-sway-bar') < 8, 'the bar');
+  assert.ok(near('rear-sway-links', 'rear-struts') < 8, 'the strut');
+  for (const id of ['rear-upper-arms', 'rear-axle-shafts', 'rear-struts', 'subframe-rear'])
+    assert.ok(near('rear-sway-bar', id) > 3, `the bar runs through ${id}`);
+  assert.ok(near('rear-sway-links', 'rear-axle-shafts') > 3, 'the link runs through the shaft');
+  assert.match(m.parts.find((p) => p.id === 'rear-sway-links').about, /not confirmed/);
+  assert.equal(find(m, 'rear sway bar').parts[0].id, 'rear-sway-bar');
+});
+
 test('the manual says where the rear upper arms go, and what is still open about the strut', () => {
   const about = (id) => m.parts.find((p) => p.id === id).about;
   assert.match(about('rear-upper-arms'), /Two on each side.*subframe/);
   assert.doesNotMatch(about('rear-lower-arms'), /Carry the rear air struts/);
   assert.match(about('rear-struts'), /[Ff]our bolts/);
   assert.match(about('rear-struts'), /bottom.*knuckle/);
-  assert.match(about('rear-struts'), /estimate/);
+  assert.match(about('rear-struts'), /behind the axle shaft/);
   assert.ok(m.corrections.some((c) => c.hash === 'diagram/rear-suspension'));
 });

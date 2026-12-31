@@ -55,8 +55,8 @@ export function buildRear(THREE, k) {
   // the brackets that hold the inner ends of the rear upper arms
   for (const s of [-1, 1])
     for (const [from, to] of [
-      [-830, AXLE.rear + 176],
-      [-1100, AXLE.rear - 64],
+      [-885, AXLE.rear + 20],
+      [-1125, AXLE.rear - 230],
     ]) {
       pipe(
         frame,
