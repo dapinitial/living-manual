@@ -1,0 +1,49 @@
+# How to contribute
+
+You can help without writing code. [Open an issue](https://github.com/dapinitial/living-manual/issues/new/choose) to report a mistake, share a tip, or send a link to a part, a video or a post.
+
+To make the change yourself, open a pull request. You can do it by hand or with Claude Code.
+
+## Set up
+
+1. Install Node 22 or later.
+2. Fork the repo on GitHub, then clone your fork.
+3. Run `npm ci` to install the code checker. The site itself has no dependencies.
+4. Run `npm start` and open http://localhost:4500.
+
+## Use your own Claude
+
+Open Claude Code in your clone. It reads `CLAUDE.md` automatically, so it already knows the rules. Then tell it what you know, for example:
+
+> I replaced the front control arms on my 2005 V8. Interview me about the tools, bolt sizes and steps, add it as a job, and open a pull request.
+
+You are responsible for what you submit. Check every value before you open the pull request.
+
+## Add a torque value or a fact
+
+1. Add the source to `sources` with a name, a `kind` and a link. The kinds are `factory`, `maker`, `shop`, `forum`, `copy`, `owner`, `photo`, `practice` and `notes`.
+2. Add the value with that source. If a value is already there and yours is different, keep both.
+
+## Add a job
+
+1. List its tools, including a `pinch` option and a `never` warning for any new tool.
+2. Write the steps. Each step names its source. `takes` removes parts, `brings` shows a new part, and `fits` installs it.
+3. Every bolt that comes off must go back on by the last step. A test checks this.
+
+## Add a 3D part
+
+1. Give it an ID in `parts`, then draw it with the same ID in `site/driveline.js` or `site/shifter.js`.
+2. Say in `about` whether it was measured or drawn from photos.
+
+## Add your truck
+
+1. On the site, choose "My build", pick changes from other builds, and select "Copy my build file".
+2. Save it as `site/data/builds/<your-github-name>-<your-truck>.json` and add its ID to `index.json`.
+3. List only what is different from stock. `replaces` names the stock parts that come off, and `parts` names the ones that go on.
+4. Add your own costs and notes if you want to. In `did`, write only what you did yourself.
+
+## What happens to a pull request
+
+1. Automatic checks run the formatter, the linter and the tests.
+2. A person reviews it. Nothing goes live without that review.
+3. Once merged, it is live within a minute.

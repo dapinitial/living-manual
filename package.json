@@ -2,6 +2,9 @@
   "name": "living-manual",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node tools/serve.mjs",
     "check": "biome check --error-on-warnings .",

@@ -1,0 +1,21 @@
+name: Share a tip or a link
+description: A part, a video, a forum post, or something you learned doing the job.
+labels: [tip]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which job or part is it for?
+    validations:
+      required: true
+  - type: textarea
+    id: tip
+    attributes:
+      label: Your tip or link
+    validations:
+      required: true
+  - type: input
+    id: truck
+    attributes:
+      label: Your truck
+      description: Year and engine, for example "2005 V8". Do not include your VIN or plate.

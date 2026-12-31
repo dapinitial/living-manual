@@ -1,0 +1,24 @@
+name: Something is wrong
+description: Report a wrong value, step, part or shape.
+labels: [fix]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The job, step or part.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and what should it say?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know?
+      description: A link, a manual page, or "I did this on my truck".
+    validations:
+      required: true

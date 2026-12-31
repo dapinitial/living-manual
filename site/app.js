@@ -1,5 +1,6 @@
 // app.js: one search box over one machine. It knows nothing about the car: everything it says comes from the manual file.
 
+import { allChanges, changesOf, conflicts, doneBy, draft, keyOf, worn } from './builds.js';
 import { LOOKS } from './looks.js';
 import { both, find, kept, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
@@ -37,6 +38,11 @@ const store = {
 const m = await (await fetch('data/touareg-t1.json')).json();
 document.title = `${m.machine.name} · The living manual`;
 const by = (list, id) => list.find((x) => x.id === id);
+const builds = await Promise.all(
+  (await (await fetch('data/builds/index.json')).json()).map(async (id) =>
+    (await fetch(`data/builds/${id}.json`)).json(),
+  ),
+);
 const panel = $('.panel'),
   input = $('#q'),
   sheet = $('.sheet'),
@@ -45,6 +51,10 @@ let look = LOOKS.includes(store.get('manual-look')) ? store.get('manual-look') :
   unit = store.get('manual-unit', 'nm'),
   tab = 'tools',
   world = null;
+const known = new Set(allChanges(builds).map((x) => keyOf(x.build, x.change)));
+let picked = store.get(`manual-picked-${m.machine.id}`, []).filter((k) => known.has(k));
+let truck = store.get(`manual-truck-${m.machine.id}`, 'stock');
+if (truck !== 'stock' && truck !== 'mine' && !by(builds, truck)) truck = 'stock';
 const got = new Set(store.get(`manual-got-${m.machine.id}`, []));
 
 const photo = (t) => `media/tools/${look === 'real' ? '' : `${look}/`}${t.photo}.jpg`;
@@ -302,7 +312,9 @@ function job(j, n) {
     'div',
     { class: 'job' },
     h('h1', {}, j.name),
-    j.done ? h('blockquote', { class: 'done' }, h('b', {}, 'Done on this truck'), h('p', {}, j.done)) : null,
+    doneBy(j.id, builds).map((x) =>
+      h('blockquote', { class: 'done' }, h('b', {}, `Done on ${x.build.name}`), h('p', {}, x.change.did)),
+    ),
     h('p', { class: 'warn' }, j.warn),
     tabs,
   );
@@ -449,54 +461,152 @@ function job(j, n) {
 }
 
 const money = (n) => `$${n.toLocaleString('en-US')}`;
-function build() {
+const truckName = (id) => (id === 'stock' ? 'Stock' : id === 'mine' ? 'My build' : by(builds, id).name);
+function setTruck(id) {
+  truck = id;
+  store.set(`manual-truck-${m.machine.id}`, id);
+  world?.wear(worn(changesOf(truck, builds, picked)));
+}
+function pick(keys, on) {
+  picked = on ? [...new Set([...picked, ...keys])] : picked.filter((k) => !keys.includes(k));
+  store.set(`manual-picked-${m.machine.id}`, picked);
+}
+function costLines({ cost }) {
+  if (!cost) return [];
+  return [
+    h('div', { class: 'cost' }, `${money(cost.paid)} spent, ${money(cost.quoted)} quoted`),
+    cost.shopHours ? h('p', {}, `${cost.ownHours} hours at home. The shop quoted ${cost.shopHours}.`) : null,
+  ];
+}
+function changeRow({ key, build, change }) {
+  const job = change.job && by(m.jobs, change.job);
+  const box = h('input', {
+    type: 'checkbox',
+    checked: picked.includes(key),
+    onchange: (e) => {
+      pick([key], e.target.checked);
+      if (truck === 'mine') route();
+    },
+  });
+  return h(
+    'div',
+    { class: 'row' },
+    h('b', {}, change.name),
+    costLines(change),
+    change.note ? h('p', {}, change.note) : null,
+    truck === 'mine' ? h('p', { class: 'src' }, `From ${build.name}`) : null,
+    job ? h('p', {}, h('a', { href: `#job/${job.id}` }, `Do this job: ${job.name}`)) : null,
+    (change.links || []).map((l) =>
+      h('p', { class: 'src' }, h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.name)),
+    ),
+    h('label', { class: 'have' }, box, 'In my build'),
+  );
+}
+function savings(changes) {
+  const costs = changes.map((x) => x.change.cost).filter(Boolean);
+  if (!costs.length) return null;
+  const k = kept(costs);
+  const hours = k.hours
+    ? ` This does not include ${k.hours} hours of labor savings, because the shops did not quote an hourly rate.`
+    : '';
+  return h(
+    'p',
+    { class: 'soft' },
+    `${money(k.kept)} saved: ${money(k.quoted)} quoted by shops, ${money(k.paid)} spent.${hours}`,
+  );
+}
+function buildActions(changes) {
+  if (truck !== 'mine') {
+    const start = () => {
+      pick(
+        changes.map((x) => x.key),
+        true,
+      );
+      location.hash = 'build/mine';
+    };
+    return h('button', { type: 'button', class: 'next', onclick: start }, 'Copy all to my build');
+  }
+  if (!changes.length) return null;
+  const said = h('p', { class: 'src', role: 'status' });
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(draft(changes, m.machine.id), null, 2));
+      said.textContent = 'Copied. CONTRIBUTING.md on GitHub explains how to send it in.';
+    } catch {
+      said.textContent = 'Your browser blocked the copy.';
+    }
+  };
+  return h('div', {}, h('button', { type: 'button', class: 'next', onclick: copy }, 'Copy my build file'), said);
+}
+function build(id) {
   body.dataset.view = 'build';
   input.value = '';
-  const k = kept(m.build.saved);
+  setTruck(id);
+  const changes = changesOf(truck, builds, picked);
+  const systems = [...new Set(changes.map((x) => x.change.system))];
+  const intro =
+    id === 'stock'
+      ? 'The truck as VW built it. Every build starts here.'
+      : id === 'mine'
+        ? 'Start from stock, then add changes from any build below. Your list is saved in this browser only.'
+        : `${changes.length} changes from stock.`;
+  const rest = allChanges(builds).filter((x) => id === 'mine' && !picked.includes(x.key));
   panel.replaceChildren(
     h(
       'div',
       { class: 'job' },
-      h('h1', {}, `${money(k.kept)} saved`),
-      h(
-        'p',
-        { class: 'soft' },
-        `${money(k.quoted)} quoted by shops, ${money(k.paid)} spent. This does not include ${k.hours} hours of labor savings, because the shops did not quote an hourly rate.`,
+      truckPicker(),
+      h('h1', {}, truckName(id)),
+      h('p', {}, intro),
+      savings(changes),
+      by(builds, id)?.profile
+        ? h(
+            'p',
+            { class: 'src' },
+            h(
+              'a',
+              { href: by(builds, id).profile.url, target: '_blank', rel: 'noopener' },
+              by(builds, id).profile.name,
+            ),
+          )
+        : null,
+      by(builds, id)?.options ? h('p', {}, `Factory options: ${by(builds, id).options.join(', ')}.`) : null,
+      conflicts(changes).map(([a, b]) =>
+        h('p', { class: 'warn' }, `${a.change.name} and ${b.change.name} replace the same part. Choose one.`),
       ),
-      source(m.build.source),
+      id === 'stock' ? null : h('div', { class: 'go' }, buildActions(changes)),
     ),
-    ...m.build.saved.map((x) =>
-      h(
-        'div',
-        { class: 'row' },
-        h('b', {}, x.name),
-        h('div', { class: 'cost' }, `${money(x.paid)} spent, ${money(x.quoted)} quoted`),
-        x.shopHours ? h('p', {}, `${x.ownHours} hours at home. The shop quoted ${x.shopHours}.`) : null,
-        h('p', {}, x.note),
-      ),
-    ),
-    h('h2', {}, 'On this truck'),
-    h(
-      'ul',
-      { class: 'has' },
-      m.build.has.map((x) => h('li', {}, x)),
-    ),
+    ...systems.flatMap((s) => [h('h2', {}, s), ...changes.filter((x) => x.change.system === s).map(changeRow)]),
+    ...(rest.length ? [h('h2', {}, 'Add from other builds'), ...rest.map(changeRow)] : []),
   );
-  panel.scrollTop = 0;
   world?.look('find');
-  world?.show(['upper', 'lower']);
+  world?.show([]);
+}
+function truckPicker() {
+  const ids = ['stock', ...builds.map((b) => b.id), 'mine'];
+  const select = h(
+    'select',
+    {
+      onchange: (e) => {
+        location.hash = `build/${e.target.value}`;
+      },
+    },
+    ids.map((id) => h('option', { value: id, selected: id === truck }, truckName(id))),
+  );
+  return h('label', { class: 'truck' }, 'Truck', select);
 }
 
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
-  else if (kind === 'build' && m.build) build();
+  else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
   else if (kind === 'find' && a) {
     if (input.value.trim() !== a) input.value = a;
     results(a);
   } else {
     body.dataset.view = 'home';
     panel.replaceChildren();
+    homeTruck.replaceChildren(truckPicker(), h('a', { href: `#build/${truck}` }, 'See what is on it'));
     if (document.activeElement !== input) input.value = '';
     world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : 'home');
     world?.show([]);
@@ -529,20 +639,8 @@ $('.home').addEventListener('click', (e) => {
   input.blur();
   location.hash = '';
 });
-if (m.build)
-  $('.try').append(
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'kept',
-        onclick: () => {
-          location.hash = 'build';
-        },
-      },
-      `${money(kept(m.build.saved).kept)} saved on this truck`,
-    ),
-  );
+const homeTruck = h('div', { class: 'which' });
+$('.try').before(homeTruck);
 $('.try').append(
   ...m.try.map((q) =>
     h(
@@ -559,31 +657,29 @@ $('.try').append(
   ),
 );
 const units = () =>
-  document
-    .querySelectorAll('[data-unit]')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.unit === unit)));
-document.querySelectorAll('[data-unit]').forEach((b) =>
+  document.querySelectorAll('[data-unit]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.unit === unit));
+  });
+for (const b of document.querySelectorAll('[data-unit]'))
   b.addEventListener('click', () => {
     unit = b.dataset.unit;
     store.set('manual-unit', unit);
     units();
     route();
-  }),
-);
+  });
 units();
 const looks = () =>
-  document
-    .querySelectorAll('button[data-look]')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
-document.querySelectorAll('button[data-look]').forEach((b) =>
+  document.querySelectorAll('button[data-look]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.look === look));
+  });
+for (const b of document.querySelectorAll('button[data-look]'))
   b.addEventListener('click', () => {
     look = document.body.dataset.look = b.dataset.look;
     store.set('manual-look', look);
     looks();
     world?.style(look);
     route();
-  }),
-);
+  });
 looks();
 // walk round it, or see through it
 const inside = h(
@@ -664,6 +760,7 @@ try {
     tag: $('.tag'),
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
+  setTruck(truck);
   body.dataset.ready = '1';
   route();
 } catch (e) {

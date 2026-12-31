@@ -372,7 +372,10 @@ export function buildDriveline(THREE) {
       lip.quadraticCurveTo(124, out, 114, out);
       lip.lineTo(62, out);
       if (s > 0) lip.lineTo(-62, out);
-      else lip.bezierCurveTo(34, out, 30, 82, 0, 82), lip.bezierCurveTo(-30, 82, -34, out, -62, out);
+      else {
+        lip.bezierCurveTo(34, out, 30, 82, 0, 82);
+        lip.bezierCurveTo(-30, 82, -34, out, -62, out);
+      }
       lip.lineTo(-114, out);
       lip.quadraticCurveTo(-124, out, -124, out - 10);
       lip.closePath();

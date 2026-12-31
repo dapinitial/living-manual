@@ -98,9 +98,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
         o.material = own.get(o.material);
       }
     });
+    for (const material of own.values()) material.userData.own = material.color.clone();
     live.set(id, {
       g,
-      mats: [...own.values()].map((s) => ((s.userData.own = s.color.clone()), s)),
+      mats: [...own.values()],
       out: 0,
       gone: 0,
       hot: 0,
@@ -116,6 +117,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
     const p = live.get(id);
     p.gone = p.to.gone = 1;
   }
+  let wearing = { fitted: new Set(), replaced: new Set() }; // the build on screen; empty is stock
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
   const VIEWS = bare
     ? {
@@ -380,11 +382,16 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
       wake();
     },
     // a new part takes the place of the old ones it replaces
+    wear(worn) {
+      wearing = worn;
+    },
     show(ids) {
-      const isNew = ids.some((id) => added.has(id));
+      const isNew = ids.some((id) => added.has(id) && !wearing.fitted.has(id));
+      const isOld = ids.some((id) => wearing.replaced.has(id)); // asking about a stock part shows the stock truck
+      const off = (id) => (added.has(id) ? isOld || !wearing.fitted.has(id) : !isOld && wearing.replaced.has(id));
       each((id, p) => {
         p.out = 0;
-        p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +added.has(id);
+        p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +off(id);
         p.hot = ids.includes(id) ? 1 : 0;
         if (mode === 'motor' && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
       });

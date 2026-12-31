@@ -660,9 +660,6 @@ body:not([data-view="home"]) .round {
 .has li {
   padding: 5px 0;
 }
-.try .kept {
-  font-weight: 600;
-}
 @media (max-width: 760px) {
   body[data-view="build"] .panel {
     top: 122px;
@@ -742,4 +739,45 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
 }
 .job .done p {
   margin: 0;
+}
+
+/* which truck is on screen */
+.which {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: 18px;
+}
+.truck {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+.truck select {
+  font: 500 20px / 1 var(--cond);
+  color: var(--ink);
+  background: var(--lift);
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  min-height: 44px;
+  max-width: 260px;
+  padding: 0 34px 0 12px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    right 17px center,
+    right 11px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.job > .truck {
+  margin-bottom: 12px;
+}
+body:not([data-view="home"]) .which {
+  display: none;
 }

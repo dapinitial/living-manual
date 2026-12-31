@@ -4,7 +4,8 @@
     "name": "VW Touareg",
     "year": "2006",
     "code": "T1 (7L)",
-    "engine": "V8"
+    "engine": "V8",
+    "base": "Stock"
   },
   "scene": "driveline",
   "try": ["center support bearing", "transfer case motor", "jxb", "torque specs", "hose fix"],
@@ -222,7 +223,7 @@
           "source": "notes"
         }
       ],
-      "note": "The bolts take a 10 mm socket, confirmed on this truck. Both values are high for the thread size that usually means, so confirm the torque in the VW manual."
+      "note": "The bolts take a 10 mm socket, confirmed on dapinitial's 2006 V8. Both values are high for the thread size that usually means, so confirm the torque in the VW manual."
     },
     {
       "id": "shift-holder",
@@ -281,7 +282,7 @@
     },
     {
       "name": "Does a used transfer case motor need coding?",
-      "value": "Not on this truck",
+      "value": "Not on dapinitial's 2006 V8",
       "also": "vag com vagcom vcds coding code programming stepper servo shift v253 ebay",
       "source": "owner"
     },
@@ -333,7 +334,7 @@
       ],
       "pinch": "A wobble extension in place of the universal joint.",
       "never": "Never start a bolt with the ratchet. You can cross-thread it.",
-      "line": "The setup used on this truck, with 10 mm and 8 mm sockets"
+      "line": "The setup used on dapinitial's 2006 V8, with 10 mm and 8 mm sockets"
     },
     {
       "id": "allen",
@@ -494,14 +495,14 @@
     {
       "id": "bush-low",
       "name": "Clamping bushing, lower",
-      "about": "The Street version is softer and quieter. The Track version is about twice as stiff. This truck has the Street version.",
+      "about": "The Street version is softer and quieter. The Track version is about twice as stiff.",
       "source": "jxb",
       "also": "jxb street track polyurethane"
     },
     {
       "id": "bush-up",
       "name": "Clamping bushing, upper",
-      "about": "Sits in the upper half, over the bearing. This truck has the Street version.",
+      "about": "Sits in the upper half, over the bearing.",
       "source": "jxbvideo",
       "also": "jxb street track polyurethane"
     },
@@ -654,61 +655,6 @@
       "view": "motor"
     }
   ],
-  "build": {
-    "source": "owner",
-    "saved": [
-      {
-        "name": "Intake manifold rebuilt",
-        "paid": 700,
-        "quoted": 4400,
-        "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines."
-      },
-      {
-        "name": "Control arms and tie rods",
-        "paid": 800,
-        "quoted": 4000,
-        "note": "All uppers and lowers, from Eurowise."
-      },
-      {
-        "name": "Timing and water pump",
-        "paid": 1000,
-        "quoted": 3800,
-        "note": "Under $1,000 for parts and help. Counted here as $1,000."
-      },
-      {
-        "name": "Brakes",
-        "paid": 600,
-        "quoted": 3200,
-        "note": "EBC Yellowstuff pads and OEM rotors. The quote was $800 per wheel. Counted here for four wheels."
-      },
-      {
-        "name": "Transfer case stepper motor",
-        "paid": 70,
-        "quoted": 2500,
-        "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
-      },
-      {
-        "name": "Alternator",
-        "paid": 400,
-        "quoted": 1000,
-        "ownHours": 4,
-        "shopHours": 21,
-        "note": "Part prices only."
-      }
-    ],
-    "has": [
-      "JXB center support bearing carrier with Street bushings",
-      "12K Apex winch behind the bumper, synthetic line through the lower grille",
-      "Magnetic VW emblem that lifts off to reach the winch controls",
-      "Air suspension with Eurowise protection",
-      "Rear locking differential",
-      "265/65R18 Pirelli Scorpion All Terrain Plus",
-      "Tow package, hitch and brake controller",
-      "190A alternator, new battery, 800W EcoFlow alternator charger",
-      "Braided steel brake lines",
-      "Lock box in place of the spare tire, next to the air compressor"
-    ]
-  },
   "jobs": [
     {
       "id": "center-bearing",
@@ -752,7 +698,7 @@
         },
         {
           "title": "Raise and support the truck",
-          "text": "The owner of this truck did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
+          "text": "The owner of dapinitial's 2006 V8 did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
           "source": "practice",
           "danger": true,
           "tools": ["jack"],
@@ -850,8 +796,7 @@
           "title": "T1 Touareg and Cayenne, carrier upgrade",
           "by": "WeAudiHere"
         }
-      ],
-      "done": "The owner installed the JXB carrier with the Street bushings, and did it without jack stands. They just used the air suspension's Xtra level for room to work."
+      ]
     },
     {
       "id": "transfer-motor",
@@ -860,11 +805,11 @@
       "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension without a jack no jack",
       "line": "The motor that shifts between high and low range",
       "tools": ["ratchet-38", "torque-mid"],
-      "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. The owner confirmed the socket sizes on this truck.",
+      "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. The socket sizes were confirmed on dapinitial's 2006 V8.",
       "ways": [
         {
           "name": "Used motor",
-          "cost": "$70 and 20 minutes on this truck, including cleanup",
+          "cost": "$70 and 20 minutes on dapinitial's 2006 V8, including cleanup",
           "text": "The owner was told a replacement motor had to be coded with VAG-COM. They bought a used one on eBay for $70, installed it in 20 minutes, and did not need to code it. It fixed the problem. A local shop had quoted $2,500.",
           "source": "owner"
         },
@@ -902,7 +847,7 @@
         },
         {
           "title": "Put the truck in jack mode",
-          "text": "The owner of this truck was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
+          "text": "The owner of dapinitial's 2006 V8 was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
           "source": "owner",
           "danger": true,
           "shows": ["transfer"]
@@ -980,13 +925,12 @@
         },
         {
           "title": "Clear the codes and test it",
-          "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on this truck needed no coding. Some notes suggest running the VCDS basic settings if you have it. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
+          "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on dapinitial's 2006 V8 needed no coding. Some notes suggest running the VCDS basic settings if you have it. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
           "source": "rennlow",
           "shows": ["shift-motor"]
         }
       ],
-      "videos": [],
-      "done": "The owner was able to do this without a jack. They raised the air suspension to Xtra level, turned on jack mode and slid underneath, with no jack stands or wheel chocks. The used motor cost $70 on eBay. The job took 20 minutes including cleanup, and needed no coding."
+      "videos": []
     },
     {
       "id": "hose-fix",

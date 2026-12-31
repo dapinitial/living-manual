@@ -8,18 +8,21 @@ An interactive 3D repair manual. Search for a job, see the tools you need, and f
 
 ## Getting started
 
-Run `npm start` and open http://localhost:4500. Run `npm test` to run the tests. There are no dependencies to install.
+Run `npm start` and open http://localhost:4500. The site has no dependencies. To check your changes, run `npm ci` once, then `npm run check` and `npm test`.
 
-## Contribution rules
+## Stock and builds
 
-- Do not guess values. Every value must list its source.
-- If sources disagree, show both values. Do not average them.
-- Only values from a factory source are marked as checked. Cite the manual, page and year, but do not copy its pages or drawings.
-- Only submit photos you took yourself.
+The manual starts with the truck as VW built it. A build lists what one owner changed. The first is [dapinitial's 2006 V8](site/data/builds/dapinitial-2006-v8.json). You can start from stock, copy a build, or pick single changes from several.
+
+## Contribute
+
+Corrections, tips, links and builds are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how, including how to use your own Claude. [CLAUDE.md](CLAUDE.md) has the rules every contribution must follow.
 
 ## Project structure
 
 - `site/data/touareg-t1.json`: torque values, tools, jobs, steps, parts and sources
+- `site/data/builds/`: one file for each truck that is not stock
+- `site/builds.js`: how changes from different builds are mixed
 - `site/driveline.js`: the 3D parts, in millimeters, listed by part ID
 - `site/shifter.js`: the transfer case motor and the parts around it
 - `site/pose.js`: which parts are removed or installed at each step

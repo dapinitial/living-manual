@@ -4,21 +4,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { fresh, pose } from '../site/pose.js';
-import { find, kept, numbers, standing } from '../site/search.js';
+import { find, numbers, standing } from '../site/search.js';
 
 const at = new URL('../site/', import.meta.url),
   m = JSON.parse(fs.readFileSync(new URL('data/touareg-t1.json', at)));
-const ids = (l) => new Set(l.map((x) => x.id)),
-  job = (id) => m.jobs.find((j) => j.id === id);
+const ids = (l) => new Set(l.map((x) => x.id));
 
-test('every value, step, way and saving names a source the manual lists', () => {
+test('every value, step, way and step names a source the manual lists', () => {
   for (const t of m.torque) for (const v of t.values) assert.ok(m.sources[v.source], t.id);
   for (const j of m.jobs) {
     for (const s of j.steps) assert.ok(m.sources[s.source], s.title);
     for (const w of j.ways) assert.ok(m.sources[w.source], w.name);
   }
   for (const f of m.facts) assert.ok(m.sources[f.source], f.name);
-  assert.ok(m.sources[m.build.source]);
 });
 test('jobs only name parts, tools and torques that exist, and every tool has its picture in all three looks', () => {
   const tools = ids(m.tools),
@@ -104,10 +102,6 @@ test('at the end of each job every bolt is back and nothing is left hanging', ()
       if (/bolts|plugs|holder/.test(id) && id !== 'old-bolts')
         assert.deepEqual([p.gone, p.out], [0, 0], `${j.id}: ${id}`);
   }
-});
-test("the money adds up from the owner's own figures, and hours are never turned into dollars", () => {
-  const k = kept(m.build.saved);
-  assert.deepEqual(k, { paid: 3570, quoted: 18900, kept: 15330, hours: 17 });
 });
 test('the search finds the job by what it is called and by what it feels like', () => {
   for (const q of ['center support bearing', 'carrier bearing', 'driveshaft thump', 'jxb', 'cardan'])

@@ -1,0 +1,132 @@
+{
+  "id": "dapinitial-2006-v8",
+  "name": "dapinitial's 2006 V8",
+  "by": "dapinitial",
+  "profile": {
+    "name": "dapinitial on ClubTouareg",
+    "url": "https://www.clubtouareg.com/members/dapinitial.237451/"
+  },
+  "base": "touareg-t1",
+  "options": ["Air suspension", "Rear locking differential"],
+  "changes": [
+    {
+      "id": "jxb-carrier",
+      "kind": "mod",
+      "system": "Driveline",
+      "name": "JXB center support bearing carrier, Street bushings",
+      "job": "center-bearing",
+      "replaces": ["rubber", "frame", "old-bolts", "brace"],
+      "parts": ["jxb-brace", "lower", "upper", "bush-low", "bush-up", "dampers", "shoulder-bolts", "clamp-bolts"],
+      "did": "The owner installed the JXB carrier with the Street bushings, and did it without jack stands. They just used the air suspension's Xtra level for room to work.",
+      "note": "The 3D model shows it with JXB's optional tunnel brace."
+    },
+    {
+      "id": "transfer-motor",
+      "kind": "repair",
+      "system": "Driveline",
+      "name": "Transfer case stepper motor, used",
+      "job": "transfer-motor",
+      "did": "The owner was able to do this without a jack. They raised the air suspension to Xtra level, turned on jack mode and slid underneath, with no jack stands or wheel chocks. The used motor cost $70 on eBay. The job took 20 minutes including cleanup, and needed no coding.",
+      "cost": {
+        "paid": 70,
+        "quoted": 2500
+      },
+      "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
+    },
+    {
+      "id": "intake-manifold",
+      "kind": "repair",
+      "system": "Engine",
+      "name": "Intake manifold rebuilt",
+      "cost": {
+        "paid": 700,
+        "quoted": 4400
+      },
+      "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines."
+    },
+    {
+      "id": "timing-water-pump",
+      "kind": "repair",
+      "system": "Engine",
+      "name": "Timing and water pump",
+      "cost": {
+        "paid": 1000,
+        "quoted": 3800
+      },
+      "note": "Under $1,000 for parts and help. Counted here as $1,000."
+    },
+    {
+      "id": "alternator",
+      "kind": "mod",
+      "system": "Electrical",
+      "name": "190A alternator, new battery, 800W EcoFlow alternator charger",
+      "cost": {
+        "paid": 400,
+        "quoted": 1000,
+        "ownHours": 4,
+        "shopHours": 21
+      },
+      "note": "The cost is for the alternator part only."
+    },
+    {
+      "id": "control-arms",
+      "kind": "repair",
+      "system": "Suspension",
+      "name": "Control arms and tie rods",
+      "cost": {
+        "paid": 800,
+        "quoted": 4000
+      },
+      "note": "All uppers and lowers, from Eurowise."
+    },
+    {
+      "id": "air-protection",
+      "kind": "mod",
+      "system": "Suspension",
+      "name": "Eurowise air suspension protection"
+    },
+    {
+      "id": "brakes",
+      "kind": "repair",
+      "system": "Brakes",
+      "name": "Brakes",
+      "cost": {
+        "paid": 600,
+        "quoted": 3200
+      },
+      "note": "EBC Yellowstuff pads and OEM rotors. The quote was $800 per wheel. Counted here for four wheels."
+    },
+    {
+      "id": "brake-lines",
+      "kind": "mod",
+      "system": "Brakes",
+      "name": "Braided steel brake lines"
+    },
+    {
+      "id": "tires",
+      "kind": "mod",
+      "system": "Wheels",
+      "name": "265/65R18 Pirelli Scorpion All Terrain Plus"
+    },
+    {
+      "id": "winch",
+      "kind": "mod",
+      "system": "Recovery and towing",
+      "name": "12K Apex winch behind the bumper",
+      "note": "Synthetic line through the lower grille. A magnetic VW emblem lifts off to reach the winch controls."
+    },
+    {
+      "id": "towing",
+      "kind": "mod",
+      "system": "Recovery and towing",
+      "name": "Tow package, hitch and brake controller"
+    },
+    {
+      "id": "lock-box",
+      "kind": "mod",
+      "system": "Body and interior",
+      "name": "Lock box in place of the spare tire",
+      "note": "Next to the air compressor."
+    }
+  ]
+}
