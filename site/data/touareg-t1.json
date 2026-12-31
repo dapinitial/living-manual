@@ -133,10 +133,10 @@
       "note": "Check which revision fits your truck before you buy."
     },
     "ssp302": {
-      "name": "VW Self-Study Program 302",
+      "name": "VW Self-Study Program 302, Touareg chassis and four-wheel drive",
       "kind": "factory",
-      "url": "",
-      "note": "A diagram of the center differential lock. It gives no torque values."
+      "url": "https://www.volkspage.net/technik/ssp/ssp/SSP_302.PDF",
+      "note": "Written by VW for its technicians when the Touareg came out. It gives no torque values."
     },
     "photos": {
       "name": "Photos of the motor on a truck",
@@ -245,6 +245,42 @@
       "kind": "forum",
       "url": "https://rennlist.com/forums/cayenne-958-2011-2018/1502845-diy-replace-cayenne-center-driveshaft-carrier-bearing.html",
       "note": "Seen only in search results. Written for the next generation, not the T1."
+    },
+    "cequent": {
+      "name": "Cequent 75950 hitch installation instructions (PDF)",
+      "kind": "maker",
+      "url": "https://www.trailerjacks.com/image/catalog/N75950.pdf",
+      "note": "For the Touareg, Cayenne and Q7. The sheet does not list model years."
+    },
+    "clubdiff": {
+      "name": "ClubTouareg, differential fluid threads",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/differential-fluids.289079/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "fuelnote": {
+      "name": "Automotive Tech Info, Supply and Demand (PDF)",
+      "kind": "shop",
+      "url": "https://automotivetechinfo.com/wp-content/uploads/2018/11/Supply-and-Demand.pdf",
+      "note": "Seen only in search results."
+    },
+    "tougperf": {
+      "name": "2004 Touareg performance document on Scribd",
+      "kind": "copy",
+      "url": "https://www.scribd.com/document/256136920/2004-Touareg-Performance",
+      "note": "Seen only in search results."
+    },
+    "clubhitch": {
+      "name": "ClubTouareg, trailer wiring on a 2014 Touareg",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/installing-trailer-wiring-in-2014-touareg-without-factory-tow-bar-work-in-progress.292929/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "clubhitch2": {
+      "name": "ClubTouareg, OEM hitch install",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/oem-hitch-install.17009/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
     }
   },
   "torque": [
@@ -438,6 +474,45 @@
         }
       ],
       "note": "50 Nm is only the first stage. Turn each bolt another half turn after that. These bolts stretch, so use new ones. Tighten them with the arm at its normal ride height angle, or the rubber bushings will tear."
+    },
+    {
+      "id": "hitch-m12",
+      "name": "Tow hitch and rear bumper beam bolts, M12",
+      "also": "trailer receiver",
+      "values": [
+        {
+          "nm": 113,
+          "written": "113 Nm (83 lb ft)",
+          "source": "cequent"
+        }
+      ],
+      "note": "Eight bolts. The hitch uses the same bolts as the bumper beam."
+    },
+    {
+      "id": "fascia-t30",
+      "name": "Rear bumper cover screws, T30",
+      "also": "fascia tail light",
+      "values": [
+        {
+          "nm": 4,
+          "written": "4 Nm (3 lb ft)",
+          "source": "cequent"
+        }
+      ],
+      "note": "Under the tail lights."
+    },
+    {
+      "id": "fascia-t20",
+      "name": "Rear bumper cover screws, T20",
+      "also": "fascia",
+      "values": [
+        {
+          "nm": 1.5,
+          "written": "1.5 Nm (1.1 lb ft)",
+          "source": "cequent"
+        }
+      ],
+      "note": "Tighten by hand. This is very little force."
     }
   ],
   "facts": [
@@ -519,9 +594,9 @@
     },
     {
       "name": "Front brake rotor size",
-      "value": "308 mm in one catalog, 330 mm in others",
-      "also": "disc discs brakes diameter 350",
-      "source": "brembo"
+      "value": "350 x 32 mm in VW's guide. Catalogs list 308 or 330 mm",
+      "also": "disc discs brakes diameter 350 308 330 brembo",
+      "source": "ssp302"
     },
     {
       "name": "How to turn off the air suspension",
@@ -576,6 +651,84 @@
       "value": "Three stages, magnesium, bonded together",
       "also": "variable intake runner axq repair",
       "source": "ssp341"
+    },
+    {
+      "name": "How to turn on jack mode",
+      "value": "Hold the lock button for more than 5 seconds",
+      "also": "jackmode air suspension jacking ignition on parking brake set standing still",
+      "source": "ssp302"
+    },
+    {
+      "name": "What turns jack mode off",
+      "value": "Driving faster than 5 km/h (about 3 mph), or holding the lock button again",
+      "also": "jackmode air suspension jacking",
+      "source": "ssp302"
+    },
+    {
+      "name": "Ground clearance with air suspension",
+      "value": "160 to 300 mm (about 6.3 to 11.8 in)",
+      "also": "ride height level lift xtra off-road",
+      "source": "ssp302"
+    },
+    {
+      "name": "Ground clearance with steel springs",
+      "value": "237 mm (about 9.3 in)",
+      "also": "ride height coil",
+      "source": "ssp302"
+    },
+    {
+      "name": "Fastest speed at Xtra level",
+      "value": "Under 25 km/h (about 15 mph)",
+      "also": "ride height air suspension special off-road",
+      "source": "ssp302"
+    },
+    {
+      "name": "Air suspension tank pressure",
+      "value": "16.5 bar maximum. The compressor starts below 11 bar",
+      "also": "accumulator psi compressor",
+      "source": "ssp302"
+    },
+    {
+      "name": "Low range gear ratio",
+      "value": "2.7 to 1",
+      "also": "transfer case reduction crawl",
+      "source": "ssp302"
+    },
+    {
+      "name": "How to shift into low range",
+      "value": "Slower than 15 km/h (about 9 mph), with the shifter in N",
+      "also": "transfer case 4wd neutral",
+      "source": "ssp302"
+    },
+    {
+      "name": "Rear differential oil with the rear locker",
+      "value": "VW G 052 196 A2",
+      "also": "locking gear fluid lube part number",
+      "source": "clubdiff"
+    },
+    {
+      "name": "Rear differential oil without the rear locker",
+      "value": "VW G 052 145 S2",
+      "also": "open gear fluid lube part number",
+      "source": "clubdiff"
+    },
+    {
+      "name": "How much oil the locking rear differential holds",
+      "value": "1.6 liters in one post, 2 liters in another",
+      "also": "capacity gear fluid quantity fill until it runs out",
+      "source": "clubdiff"
+    },
+    {
+      "name": "Fuel tank size",
+      "value": "100 liters (26.4 gallons)",
+      "also": "gas petrol capacity",
+      "source": "tougperf"
+    },
+    {
+      "name": "Rear brake rotor size",
+      "value": "330 x 28 mm",
+      "also": "disc discs brakes diameter",
+      "source": "ssp302"
     }
   ],
   "tools": [
@@ -738,6 +891,32 @@
       "pinch": "Many parts stores lend one for free.",
       "never": "Never hit the threaded end of the ball joint.",
       "line": "Pushes the ball joint out of the knuckle"
+    },
+    {
+      "id": "torx",
+      "name": "Torx bits T15, T20, T25 and T30, and a trim tool",
+      "also": "star bit driver plastic pry panel",
+      "photo": "bits",
+      "use": [
+        "Push the bit all the way in before you turn it.",
+        "Slide the plastic trim tool behind the trim, close to a clip, and pull gently."
+      ],
+      "pinch": "Wrap tape around a flat screwdriver if you have no trim tool.",
+      "never": "Never use a power driver on plastic trim.",
+      "line": "Holds most of the bumper cover"
+    },
+    {
+      "id": "sockets-hitch",
+      "name": "Ratchet, 6 inch extension, and 11 and 18 mm sockets",
+      "also": "11mm 18mm socket",
+      "photo": "ratchet",
+      "use": [
+        "Use the 11 mm socket on the plastic tail light nuts. Turn them by hand.",
+        "Use the 18 mm socket on the eight bumper beam bolts."
+      ],
+      "pinch": "A 7/16 inch socket is close enough for the plastic 11 mm nuts.",
+      "never": "Never let a tail light nut fall into the body.",
+      "line": "For the tail lights and the bumper beam"
     }
   ],
   "parts": [
@@ -1034,8 +1213,8 @@
     {
       "id": "rotors",
       "name": "Brake rotors",
-      "about": "Vented discs on all four wheels. Catalogs disagree on the front size, so check yours before you order.",
-      "source": "brembo",
+      "about": "Vented discs. VW gives 350 x 32 mm in front and 330 x 28 mm at the back for the V8. Catalogs disagree on the front size, so measure yours before you order.",
+      "source": "ssp302",
       "also": "discs brakes",
       "view": "brake",
       "zone": "inside"
@@ -1043,8 +1222,8 @@
     {
       "id": "calipers",
       "name": "Brake calipers",
-      "about": "Squeeze the pads against the rotor. The shape and position are estimates.",
-      "source": "ewguide",
+      "about": "Made by Brembo in aluminum. The V8 has six pistons in front and four at the back. The shape is an estimate.",
+      "source": "ssp302",
       "also": "brakes piston",
       "view": "brake",
       "zone": "inside"
@@ -1789,6 +1968,98 @@
       "also": "pump leveling 7l0698007",
       "view": "truck",
       "zone": "engine"
+    },
+    {
+      "id": "lock-motor",
+      "name": "Rear locker motor (differential lock)",
+      "about": "An electric motor that locks the rear differential. With no current, springs open the lock again.",
+      "source": "ssp302",
+      "also": "rear locker locking actuator servo 0ab341601 v304 e-locker",
+      "view": "locker",
+      "zone": "lock"
+    },
+    {
+      "id": "lock-ramp",
+      "name": "Rear lock gear ring and ball ramp",
+      "about": "The motor turns the geared ring. Balls roll up ramps and push the plates apart.",
+      "source": "ssp302",
+      "also": "rear locker locking differential inside balls",
+      "view": "locker",
+      "zone": "lock-inside",
+      "lift": 0.7
+    },
+    {
+      "id": "lock-clutch",
+      "name": "Rear lock disc pack",
+      "about": "Six studs squeeze these discs together, which makes both rear wheels turn at the same speed.",
+      "source": "ssp302",
+      "also": "rear locker locking differential clutch multi plate inside",
+      "view": "locker",
+      "zone": "lock-inside",
+      "lift": 0.7
+    },
+    {
+      "id": "subframe-rear",
+      "name": "Rear subframe",
+      "about": "Carries the rear differential, the control arms and the sway bar. Rubber mounts filled with fluid hold it to the body.",
+      "source": "ssp302",
+      "also": "cradle crossmember rear axle",
+      "view": "back",
+      "zone": "back"
+    },
+    {
+      "id": "fuel-tank",
+      "name": "Fuel tank",
+      "about": "Sits over the driveshaft like a saddle. The shape is an estimate.",
+      "source": "fuelnote",
+      "also": "gas petrol tank filler",
+      "view": "tank",
+      "zone": "back"
+    },
+    {
+      "id": "fuel-pumps",
+      "name": "Fuel pumps",
+      "about": "Two electric pumps, one in each side of the tank. The positions are estimates.",
+      "source": "fuelnote",
+      "also": "gas petrol sender filter in tank",
+      "view": "tank",
+      "zone": "back"
+    },
+    {
+      "id": "muffler",
+      "name": "Rear muffler and tailpipes",
+      "about": "One wide muffler ahead of the rear bumper. The shape is based on photos in hitch instructions.",
+      "source": "cequent",
+      "also": "silencer exhaust tip back box",
+      "view": "back",
+      "zone": "back"
+    },
+    {
+      "id": "hitch",
+      "name": "Tow hitch",
+      "about": "Bolts on in place of the bumper beam, with the same eight bolts. The factory hitch may look different.",
+      "source": "cequent",
+      "also": "trailer receiver towing package towbar 2 inch",
+      "view": "back",
+      "zone": "back"
+    },
+    {
+      "id": "trailer-plug",
+      "name": "Trailer wiring socket",
+      "about": "Where the trailer lights plug in. The position is an estimate.",
+      "source": "practice",
+      "also": "7 pin 7-pin seven pin connector tow towing hitch lights",
+      "view": "back",
+      "zone": "back"
+    },
+    {
+      "id": "air-tanks",
+      "name": "Air suspension tanks",
+      "about": "Two tanks on the driver's side: 4.8 liters at the rear and 5.2 liters toward the front.",
+      "source": "ssp302",
+      "also": "accumulator reservoir air tank leveling",
+      "view": "truck",
+      "zone": "back"
     }
   ],
   "jobs": [
@@ -1834,7 +2105,7 @@
         },
         {
           "title": "Raise and support the truck",
-          "text": "The owner of dapinitial's 2006 V8 did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
+          "text": "The owner of dapinitial's 2006 V8 did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely. To turn on jack mode, stand still with the ignition on and the parking brake set, then hold the lock button for more than 5 seconds.",
           "source": "practice",
           "danger": true,
           "tools": ["jack"],
@@ -2005,7 +2276,7 @@
         },
         {
           "title": "Put the truck in jack mode",
-          "text": "The owner of dapinitial's 2006 V8 was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
+          "text": "The owner of dapinitial's 2006 V8 was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely. To turn on jack mode, stand still with the ignition on and the parking brake set, then hold the lock button for more than 5 seconds.",
           "source": "owner",
           "danger": true,
           "shows": ["transfer"]
@@ -2090,6 +2361,10 @@
       ],
       "videos": [],
       "checks": [
+        {
+          "text": "VW's own guide confirms the parts inside: an electric motor turns a cam for low range and another for the center lock. It also says the truck must be in N and slower than 15 km/h to shift into low range.",
+          "source": "ssp302"
+        },
         {
           "text": "Socket sizes agree. A ClubTouareg member also lists a 10 mm socket, an 8 mm socket and one or two extensions.",
           "source": "clubstep2"
@@ -2242,7 +2517,7 @@
         },
         {
           "title": "Raise and support the truck",
-          "text": "With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Eurowise does it another way: set Normal height, then hold the height lever up for 10 seconds until the dash says the suspension is off. Set the parking brake, chock the rear wheels, and put stands under the lifting points behind the front wheels.",
+          "text": "With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Eurowise does it another way: set Normal height, then hold the height lever up for 10 seconds until the dash says the suspension is off. Set the parking brake, chock the rear wheels, and put stands under the lifting points behind the front wheels. To turn on jack mode, stand still with the ignition on and the parking brake set, then hold the lock button for more than 5 seconds.",
           "source": "practice",
           "danger": true,
           "tools": ["jack"]
@@ -2342,6 +2617,118 @@
           "title": "Check for leaks and align it",
           "text": "Start the engine and let the suspension fill. Check the air fitting with soapy water. Then get an alignment. If the toe is adjusted, the steering angle sensor has to be reset.",
           "source": "practice"
+        }
+      ]
+    },
+    {
+      "id": "hitch",
+      "name": "Rear bumper cover and tow hitch",
+      "view": "back",
+      "also": "trailer receiver towing package towbar rear bumper removal fascia tail light parking sensor",
+      "line": "The bumper cover comes off, and the hitch replaces the beam behind it",
+      "tools": ["torx", "sockets-hitch", "torque-big"],
+      "warn": "These steps come from the instructions for one aftermarket hitch, Cequent 75950, and other hitches can differ. If your truck has the factory tow package, you only need this job to take the bumper cover off. No owner has confirmed it in the manual yet.",
+      "ways": [
+        {
+          "name": "Factory tow package",
+          "cost": "Already on the truck",
+          "text": "dapinitial's 2006 V8 came with it.",
+          "source": "owner"
+        },
+        {
+          "name": "Aftermarket hitch",
+          "cost": "Price varies",
+          "text": "This one is rated for a 7,500 lb trailer and 750 lb on the ball. Never go over the lower of the hitch rating and the rating for your truck. Do not use weight distribution bars with it.",
+          "source": "cequent"
+        }
+      ],
+      "checks": [
+        {
+          "text": "ClubTouareg members describe the same order for a 2014 truck: wheel arches, then tail lights, then the bumper cover.",
+          "source": "clubhitch"
+        },
+        {
+          "text": "The instructions use a T25 bit in several steps but leave it off the tool list. We added it.",
+          "source": "cequent"
+        },
+        {
+          "text": "Someone who installed a hitch on a 2004 found a removable plate in the bumper cover near the muffler. Look for one before you cut.",
+          "source": "clubhitch2"
+        }
+      ],
+      "videos": [],
+      "steps": [
+        {
+          "title": "Remove the mud flaps",
+          "text": "Open the liftgate first. Each mud flap has four T25 screws in the wheel well and one T15 screw at the bottom. The bottom screw has a nut on it. Do both sides.",
+          "source": "cequent",
+          "tools": ["torx"]
+        },
+        {
+          "title": "Remove the screws under the bumper cover",
+          "text": "Take out the four T25 screws along the bottom edge. The muffler is right there, so let it cool first.",
+          "source": "cequent",
+          "danger": true,
+          "shows": ["muffler"],
+          "tools": ["torx"]
+        },
+        {
+          "title": "Pull back the wheel arch trim",
+          "text": "Remove the fastener at the bottom rear of the trim, then pull the rear half of the trim loose. It does not have to come off. Remove the two Torx screws behind it. Do both sides.",
+          "source": "cequent",
+          "tools": ["torx"]
+        },
+        {
+          "title": "Remove the tail lights",
+          "text": "Inside the trunk, open the round cover on the driver's side and the rectangular one on the passenger side. Loosen the plastic nut behind each with an 11 mm socket. Pull each light straight back, then pull up the red tab and unplug it.",
+          "source": "cequent",
+          "tools": ["sockets-hitch"]
+        },
+        {
+          "title": "Remove the screws under the tail lights",
+          "text": "Take out two T30 screws on each side. Then push in the center of the plastic pin and pry the pin out.",
+          "source": "cequent",
+          "tools": ["torx"]
+        },
+        {
+          "title": "Take the bumper cover off",
+          "text": "This takes two people. Start at the wheel wells and pull each side straight out. Before it comes all the way off, unplug the wiring. Lay the cover on something soft. Remove the foam behind it if there is any.",
+          "source": "cequent"
+        },
+        {
+          "title": "Remove the bumper beam",
+          "text": "Have someone hold the beam. Remove the eight M12 bolts with an 18 mm socket and keep them.",
+          "source": "cequent",
+          "danger": true,
+          "tools": ["sockets-hitch"]
+        },
+        {
+          "title": "Bolt on the hitch",
+          "text": "Hold the hitch in place and start all eight bolts by hand. Then tighten them to 113 Nm.",
+          "source": "cequent",
+          "fits": ["hitch"],
+          "torque": ["hitch-m12"],
+          "tools": ["torque-big", "sockets-hitch"]
+        },
+        {
+          "title": "Trim the cover",
+          "text": "Trim the foam to fit, or leave it out. For this hitch, the bottom of the bumper cover needs a cut 5 inches wide, centered between the bottom screws. Measure twice, and look for a removable plate first.",
+          "source": "cequent",
+          "shows": ["hitch"]
+        },
+        {
+          "title": "Put it back together",
+          "text": "Work in reverse. Plug in the wiring before the cover goes on. The T30 screws only need 4 Nm and the T20 screws 1.5 Nm, which is less than most torque wrenches can measure. Tighten them by hand until they are just snug. Check every rear light before you drive.",
+          "source": "cequent",
+          "shows": ["trailer-plug"],
+          "tools": ["torx"]
+        },
+        {
+          "title": "Check it after the first trip",
+          "text": "Tighten the hitch bolts to 113 Nm again after your first trip with a trailer, and check them often.",
+          "source": "practice",
+          "torque": ["hitch-m12"],
+          "tools": ["torque-big"]
         }
       ]
     }

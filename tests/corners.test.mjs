@@ -11,7 +11,22 @@ const read = (file) => JSON.parse(fs.readFileSync(new URL(file, data)));
 const m = read('touareg-t1.json');
 const builds = read('builds/index.json').map((id) => read(`builds/${id}.json`));
 const corner = m.parts.filter((p) => p.zone);
-const views = ['front', 'rear', 'brake', 'wheel', 'bay', 'bay-low', 'bay-front', 'bay-top', 'under', 'truck', 'valve'];
+const views = [
+  'front',
+  'rear',
+  'brake',
+  'wheel',
+  'bay',
+  'bay-low',
+  'bay-front',
+  'bay-top',
+  'under',
+  'truck',
+  'valve',
+  'back',
+  'tank',
+  'locker',
+];
 
 test('the corners stay out of the driveline jobs and show on the whole truck', () => {
   const tire = { id: 'tires', zone: 'wheel' };
@@ -53,7 +68,7 @@ test('only one of two parts that share a place is ever on the truck', () => {
 test('every corner part says where to look from and names a source', () => {
   assert.ok(corner.length >= 25);
   for (const p of corner) {
-    assert.ok(['wheel', 'inside', 'engine'].includes(p.zone), p.id);
+    assert.ok(['wheel', 'inside', 'engine', 'back', 'lock', 'lock-inside'].includes(p.zone), p.id);
     assert.ok(views.includes(p.view), p.id);
     assert.ok(m.sources[p.source], p.id);
   }

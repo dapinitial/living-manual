@@ -6,8 +6,11 @@ const HALF = { front: 822.5, rear: 828.5 }; // half the track
 
 // Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
 const SHOWN = {
-  home: ['wheel', 'inside', 'engine'],
-  truck: ['wheel', 'inside', 'engine'],
+  home: ['wheel', 'inside', 'engine', 'back', 'lock'],
+  truck: ['wheel', 'inside', 'engine', 'back', 'lock'],
+  back: ['wheel', 'inside', 'back', 'lock'],
+  tank: ['back', 'lock'],
+  locker: ['lock'],
   wheel: ['wheel', 'inside'],
   valve: ['wheel', 'inside'],
   front: ['inside'],
@@ -221,42 +224,52 @@ export function buildCorners(THREE, k) {
 
   // brakes: the rotor bolts up against the hub, 50 mm outside the middle of the wheel
   const face = (a) => HALF[a] + 50;
-  const vanes = Array.from({ length: 40 }, (_, i) =>
-    new THREE.BoxGeometry(8, 56, 5).translate(-50, 133, 0).rotateX((i / 40) * PI * 2),
-  );
-  const plate = (x) =>
-    ring(
-      [
-        [96, x - 5],
-        [165, x - 5],
-        [165, x + 5],
-        [96, x + 5],
-        [96, x - 5],
-      ],
-      96,
-    );
-  const rotor = merge([
-    plate(-59),
-    plate(-41),
-    ...vanes,
-    ring([
-      [96, -36],
-      [96, -46],
-      [88, -46],
-      [88, -4],
-      [36, -4],
-      [36, 0],
-      [92, 0],
-      [96, -36],
-    ]),
-  ]);
-  corner('rotors', 230, all, (w, a) => add(w, rotor, iron, face(a)));
+  // VW Self-Study Program 302, V8: 350 x 32 mm and six pistons in front, 330 x 28 mm and four pistons at the back
+  const BRAKE = {
+    front: { r: 175, thick: 32, pistons: [-0.36, 0, 0.36] },
+    rear: { r: 165, thick: 28, pistons: [-0.26, 0.26] },
+  };
+  const rotorOf = ({ r, thick }) => {
+    const plate = (x) =>
+      ring(
+        [
+          [96, x - 5],
+          [r, x - 5],
+          [r, x + 5],
+          [96, x + 5],
+          [96, x - 5],
+        ],
+        96,
+      );
+    const out = thick / 2 - 5,
+      mid = (100 + r) / 2;
+    return merge([
+      plate(-50 - out),
+      plate(-50 + out),
+      ...Array.from({ length: 40 }, (_, i) =>
+        new THREE.BoxGeometry(thick - 20, r - 110, 5).translate(-50, mid, 0).rotateX((i / 40) * PI * 2),
+      ),
+      ring([
+        [96, -36],
+        [96, -46],
+        [88, -46],
+        [88, -4],
+        [36, -4],
+        [36, 0],
+        [92, 0],
+        [96, -36],
+      ]),
+    ]);
+  };
+  const rotors = { front: rotorOf(BRAKE.front), rear: rotorOf(BRAKE.rear) };
+  corner('rotors', 230, all, (w, a) => add(w, rotors[a], iron, face(a)));
   const grip = [-0.62, 0.62];
   corner('calipers', 270, all, (w, a) => {
-    const x = face(a) - 50;
+    const x = face(a) - 50,
+      { r, pistons } = BRAKE[a];
     for (const s of [-1, 1]) {
-      add(w, arc(108, 186, ...grip, 24), caliper, x + s * 45);
-      for (const t of [-0.36, 0, 0.36])
+      add(w, arc(108, r + 21, ...grip, 24), caliper, x + s * 45);
+      for (const t of pistons)
         add(w, across(extrude(hex(26), 6, 2)), caliper, x + s * 59, Math.sin(t) * 142, -Math.cos(t) * 142);
     }
     for (const [p, q] of [
@@ -264,13 +277,13 @@ export function buildCorners(THREE, k) {
       [-0.08, 0.08],
       [0.42, 0.62],
     ])
-      add(w, arc(170, 188, p, q, 112), caliper, x);
+      add(w, arc(r + 5, r + 23, p, q, 112), caliper, x);
   });
   const pads = (w, a, friction) => {
     const x = face(a) - 50;
     for (const s of [-1, 1]) {
-      add(w, arc(108, 164, -0.38, 0.38, 11), friction, x + s * 20);
-      add(w, arc(106, 168, -0.4, 0.4, 5), m.steel, x + s * 28.5);
+      add(w, arc(108, BRAKE[a].r - 1, -0.38, 0.38, 11), friction, x + s * (BRAKE[a].thick / 2 + 6));
+      add(w, arc(106, BRAKE[a].r + 3, -0.4, 0.4, 5), m.steel, x + s * (BRAKE[a].thick / 2 + 14.5));
     }
   };
   corner('pads', 330, all, (w, a) => pads(w, a, lining));

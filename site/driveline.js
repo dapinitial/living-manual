@@ -3,6 +3,7 @@
 // Nothing here has been measured on a truck: every size is an estimate until one is.
 import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
+import { buildRear } from './rear.js';
 import { buildShifter } from './shifter.js';
 
 export function buildDriveline(THREE) {
@@ -676,5 +677,6 @@ export function buildDriveline(THREE) {
   };
   buildCorners(THREE, kit);
   buildEngine(THREE, kit);
+  buildRear(THREE, kit);
   return { root, parts };
 }

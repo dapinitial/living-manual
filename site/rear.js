@@ -1,0 +1,315 @@
+// rear.js: the back of the truck. Millimeters, same axes as driveline.js.
+// The layout, the parts of the differential lock and the size of the air tanks come from VW Self-Study Program 302.
+// The muffler and hitch follow a hitch maker's installation photos. Every other size and position is an estimate.
+const PI = Math.PI;
+
+// 4.8 and 5.2 liters. The length follows from the volume once a radius is chosen.
+const tankOf = (liters, r) => ({ r, long: (liters * 1e6) / (PI * r * r) });
+export const AIR_TANKS = { rear: tankOf(4.8, 75), front: tankOf(5.2, 60) };
+
+export function buildRear(THREE, k) {
+  const { part, add, S, extrude, round, hole, flat, spin, pipe, hex, mat, m } = k;
+  const tankMat = mat(0x26282a, 0, 0.6),
+    disc = mat(0x8f8577, 0.5, 0.6),
+    blue = mat(0x4b5563, 0.7, 0.4),
+    alu = mat(0xa9adaf, 0.6, 0.5);
+  const rod = (r, len, seg = 32) => new THREE.CylinderGeometry(r, r, len, seg);
+  const sideways = (geo) => geo.rotateY(PI / 2); // a shape built around z, turned to face along x
+  const ring = (points, seg = 64) => sideways(spin(points, seg));
+
+  // the frame that carries the rear differential and the suspension arms
+  const frame = part('subframe-rear', 0, -200, 0);
+  for (const s of [-1, 1]) {
+    pipe(
+      frame,
+      m.paint,
+      [
+        [s * 540, 80, -700],
+        [s * 440, 10, -745],
+        [s * 376, -58, -830],
+        [s * 372, -62, -990],
+        [s * 376, -58, -1130],
+        [s * 440, 0, -1225],
+        [s * 545, 60, -1290],
+      ],
+      29,
+      80,
+    );
+    for (const [x, y, z] of [
+      [540, 80, -700],
+      [545, 60, -1290],
+    ]) {
+      add(frame, rod(46, 62), m.paint, s * x, y, z);
+      add(frame, rod(34, 70), m.rubber, s * x, y, z);
+      add(frame, rod(13, 78), m.zinc, s * x, y, z);
+    }
+  }
+  pipe(
+    frame,
+    m.paint,
+    [
+      [-392, -40, -800],
+      [-200, 80, -790],
+      [0, 122, -786],
+      [200, 80, -790],
+      [392, -40, -800],
+    ],
+    25,
+  );
+  pipe(
+    frame,
+    m.paint,
+    [
+      [-400, -30, -1168],
+      [0, 22, -1190],
+      [400, -30, -1168],
+    ],
+    25,
+  );
+
+  // the motor that locks the rear differential, on the driver's side ahead of the output
+  const motor = part('lock-motor', 190, 0, 150);
+  const turned = new THREE.Group();
+  turned.userData = { id: 'lock-motor' };
+  turned.position.set(118, -34, -902);
+  turned.rotation.y = -0.4;
+  motor.add(turned);
+  add(turned, sideways(extrude(round(76, 92, 14), 44, 4)), alu, 12, 0, 0);
+  add(turned, rod(33, 118).rotateZ(PI / 2), m.black, 92, 0, 0);
+  add(turned, rod(27, 22).rotateZ(PI / 2), m.black, 160, 0, 0);
+  add(turned, extrude(round(26, 34, 5), 34, 3), m.plastic, 58, 44, 0);
+  for (const [y, z] of [
+    [36, 28],
+    [36, -28],
+    [-36, 28],
+    [-36, -28],
+  ])
+    add(turned, sideways(extrude(hex(9), 7, 1)), m.zinc, 38, y, z);
+
+  // inside the differential: a geared ring rolls balls up ramps, and six studs squeeze the discs
+  const clutch = part('lock-clutch', 70, 250, 0);
+  for (let i = 0; i < 11; i++)
+    add(
+      clutch,
+      ring([
+        [40, i * 5],
+        [i % 2 ? 78 : 72, i * 5],
+        [i % 2 ? 78 : 72, i * 5 + 3],
+        [40, i * 5 + 3],
+        [40, i * 5],
+      ]),
+      i % 2 ? disc : m.steel,
+      -60,
+      0,
+      -990,
+    );
+  add(
+    clutch,
+    ring([
+      [40, 0],
+      [70, 0],
+      [70, 8],
+      [40, 8],
+      [40, 0],
+    ]),
+    alu,
+    0,
+    0,
+    -990,
+  );
+  for (let i = 0; i < 6; i++) {
+    const a = (i * PI) / 3;
+    add(clutch, rod(5, 30).rotateZ(PI / 2), m.zinc, 22, Math.cos(a) * 56, -990 + Math.sin(a) * 56);
+  }
+  const ramp = part('lock-ramp', 210, 250, 0);
+  const plate = (x, r, metal) =>
+    add(
+      ramp,
+      ring([
+        [44, 0],
+        [r, 0],
+        [r, 9],
+        [44, 9],
+        [44, 0],
+      ]),
+      metal,
+      x,
+      0,
+      -990,
+    );
+  plate(44, 72, m.black);
+  plate(66, 82, m.steel);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * PI) / 3 + 0.3;
+    add(ramp, new THREE.SphereGeometry(8, 24, 16), m.zinc, 60, Math.cos(a) * 58, -990 + Math.sin(a) * 58);
+  }
+  const teeth = 72;
+  const gear = S();
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (i * PI) / teeth,
+      r = i % 2 ? 92 : 86;
+    gear[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  gear.closePath();
+  hole(gear, 0, 0, 50);
+  add(ramp, sideways(extrude(gear, 12, 1)), blue, 86, 0, -990);
+
+  // the fuel tank sits over the driveshaft like a saddle
+  const saddle = S();
+  saddle.moveTo(-500, 0);
+  saddle.quadraticCurveTo(-540, 0, -540, 40);
+  saddle.lineTo(-540, 230);
+  saddle.quadraticCurveTo(-540, 270, -500, 270);
+  saddle.lineTo(500, 270);
+  saddle.quadraticCurveTo(540, 270, 540, 230);
+  saddle.lineTo(540, 40);
+  saddle.quadraticCurveTo(540, 0, 500, 0);
+  saddle.lineTo(190, 0);
+  saddle.quadraticCurveTo(150, 110, 90, 112);
+  saddle.lineTo(-90, 112);
+  saddle.quadraticCurveTo(-150, 110, -190, 0);
+  saddle.closePath();
+  const fuel = part('fuel-tank', 0, 340, 0);
+  add(fuel, extrude(saddle, 420, 22), tankMat, 0, 8, -420);
+  for (const s of [-1, 1])
+    for (const z of [-520, -330]) add(fuel, extrude(round(200, 6, 2), 26, 1), tankMat, s * 350, 304, z);
+  pipe(
+    fuel,
+    tankMat,
+    [
+      [-520, 200, -520],
+      [-640, 260, -640],
+      [-720, 420, -820],
+      [-760, 560, -940],
+    ],
+    24,
+  );
+  const pumps = part('fuel-pumps', 0, 560, 0);
+  for (const s of [-1, 1]) {
+    add(pumps, rod(66, 12, 48), m.black, s * 340, 308, -420);
+    add(pumps, rod(42, 200, 40), m.plastic, s * 340, 200, -420);
+    add(pumps, rod(78, 7, 48), m.zinc, s * 340, 302, -420);
+    add(pumps, rod(6, 34).rotateZ(PI / 2), m.zinc, s * 316, 322, -400);
+  }
+
+  // one wide muffler across the back, with a pipe to each side of the bumper
+  const muffler = part('muffler', 0, -230, -120);
+  add(muffler, flat(extrude(round(860, 270, 90), 150, 34)), m.hot, 0, -34, -1470);
+  for (const x of [-226, -292])
+    pipe(
+      muffler,
+      m.hot,
+      [
+        [x, -70, -982],
+        [x + 6, -78, -1120],
+        [x + 10, -66, -1250],
+        [x + 10, -40, -1372],
+      ],
+      27,
+    );
+  for (const s of [-1, 1]) {
+    pipe(
+      muffler,
+      m.hot,
+      [
+        [s * 350, -40, -1590],
+        [s * 420, -52, -1680],
+        [s * 455, -58, -1780],
+        [s * 455, -58, -1900],
+      ],
+      27,
+    );
+    add(
+      muffler,
+      spin(
+        [
+          [36, -1985],
+          [41, -1985],
+          [41, -1860],
+          [36, -1860],
+          [36, -1985],
+        ],
+        48,
+      ),
+      m.steel,
+      s * 455,
+      -58,
+      0,
+    );
+  }
+
+  // the hitch takes the place of the bumper beam and uses its eight bolts
+  const hitch = part('hitch', 0, -120, -260);
+  add(hitch, sideways(extrude(round(70, 70, 9), 1060, 3)), m.black, 0, 44, -1800);
+  const receiver = round(66, 66, 6);
+  hole(receiver, 0, 0, 1);
+  receiver.holes.length = 0;
+  receiver.holes.push(round(51, 51, 3, new THREE.Path()));
+  add(hitch, extrude(receiver, 230, 1), m.black, 0, -24, -1880);
+  for (const s of [-1, 1]) {
+    add(hitch, sideways(extrude(round(150, 110, 8), 9, 1)), m.black, s * 46, 14, -1810);
+    add(hitch, extrude(round(120, 150, 10), 12, 2), m.black, s * 500, 60, -1752);
+    for (const [x, y] of [
+      [-40, 52],
+      [40, 52],
+      [-40, -52],
+      [40, -52],
+    ])
+      add(hitch, extrude(hex(18), 12, 1), m.zinc, s * 500 + x, 60 + y, -1766);
+    pipe(
+      hitch,
+      m.steel,
+      [
+        [s * 36, -52, -1950],
+        [s * 66, -66, -1956],
+        [s * 78, -40, -1950],
+        [s * 60, -24, -1936],
+      ],
+      5,
+    );
+  }
+  const plug = part('trailer-plug', 0, -120, -380);
+  add(plug, rod(34, 46).rotateX(PI / 2), m.black, 172, -34, -1950);
+  add(plug, extrude(round(72, 72, 12), 6, 1), m.black, 172, -34, -1930);
+  const lid = add(plug, rod(37, 7).rotateX(PI / 2), m.plastic, 172, 0, -1984);
+  lid.rotation.x = -0.6;
+  pipe(
+    plug,
+    m.black,
+    [
+      [172, -34, -1926],
+      [190, 0, -1860],
+      [260, 60, -1700],
+      [330, 180, -1560],
+    ],
+    7,
+  );
+
+  // two tanks of air, so the truck can rise without waiting for the compressor
+  const air = part('air-tanks', 210, 60, 0);
+  const bottle = ({ r, long }, x, y, z) => {
+    const h = long / 2;
+    add(
+      air,
+      spin(
+        [
+          [0, -h],
+          [r - 16, -h],
+          [r, -h + 14],
+          [r, h - 14],
+          [r - 16, h],
+          [0, h],
+        ],
+        48,
+      ),
+      m.black,
+      x,
+      y,
+      z,
+    );
+    add(air, rod(9, 22).rotateX(PI / 2), m.zinc, x, y, z + h + 10);
+    for (const s of [-1, 1]) add(air, new THREE.TorusGeometry(r + 2, 4, 10, 56), m.zinc, x, y, z + s * h * 0.55);
+  };
+  bottle(AIR_TANKS.rear, 610, 330, -1420);
+  bottle(AIR_TANKS.front, 640, -20, 760);
+}

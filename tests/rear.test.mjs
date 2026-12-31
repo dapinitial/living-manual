@@ -1,0 +1,63 @@
+// The back of the truck: the locking differential, the subframe, the fuel tank, the muffler, the hitch and the two air tanks.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { AXLE, hiddenCorner } from '../site/corners.js';
+import { AIR_TANKS } from '../site/rear.js';
+import { find } from '../site/search.js';
+
+const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
+const THREE = await import('../site/vendor/three/three.module.min.js');
+const { buildDriveline } = await import('../site/driveline.js');
+const { root, parts } = buildDriveline(THREE);
+root.updateMatrixWorld(true);
+const box = (id) => new THREE.Box3().setFromObject(parts.get(id));
+const by = (id) => m.parts.find((p) => p.id === id);
+
+test('the air tanks hold what VW says, on the side VW shows', () => {
+  const liters = (t) => (Math.PI * t.r ** 2 * t.long) / 1e6;
+  assert.ok(Math.abs(liters(AIR_TANKS.rear) - 4.8) < 0.05);
+  assert.ok(Math.abs(liters(AIR_TANKS.front) - 5.2) < 0.05);
+  assert.ok(box('air-tanks').min.x > 0); // the driver's side is +x
+});
+
+test('the back of the truck does not run through itself', () => {
+  assert.ok(box('fuel-tank').min.y > box('exhaust').min.y + 40);
+  assert.ok(box('fuel-tank').min.z > box('subframe-rear').min.z);
+  assert.ok(Math.abs(box('muffler').max.z - box('exhaust').min.z) < 40, 'the muffler joins the exhaust pipes');
+  assert.ok(box('hitch').min.z < box('muffler').min.z);
+  assert.ok(box('lock-motor').min.x > 0 && box('lock-motor').max.x < 345, 'the lock motor clears the subframe rail');
+});
+
+test('the lock opens to show what is inside only when you ask', () => {
+  assert.equal(hiddenCorner(by('lock-clutch'), 'home', []), true);
+  assert.equal(hiddenCorner(by('lock-clutch'), 'locker', ['lock-clutch']), false);
+  assert.equal(hiddenCorner(by('hitch'), 'back', []), false);
+  assert.equal(hiddenCorner(by('fuel-tank'), 'locker', ['lock-motor']), true);
+});
+
+test('the back of the truck is found by the names people use', () => {
+  const first = (q, kind) => find(m, q)[kind][0]?.id;
+  for (const [q, id] of [
+    ['rear locker', 'lock-motor'],
+    ['gas tank', 'fuel-tank'],
+    ['tow hitch', 'hitch'],
+    ['muffler', 'muffler'],
+    ['7 pin', 'trailer-plug'],
+    ['air tank', 'air-tanks'],
+    ['fuel pump', 'fuel-pumps'],
+  ])
+    assert.equal(first(q, 'parts'), id, q);
+  assert.equal(first('rear bumper', 'jobs'), 'hitch');
+  assert.ok(find(m, 'rear differential oil').facts.length);
+  assert.ok(find(m, 'jack mode').facts.some((f) => f.source === 'ssp302'));
+});
+
+test('the brake rotors are the size VW gives for the V8', () => {
+  const size = (axle) => {
+    const wing = parts.get('rotors').userData.wings.find((w) => w.g.position.z === AXLE[axle] && w.g.scale.x === 1);
+    return Math.round(new THREE.Box3().setFromObject(wing.g).getSize(new THREE.Vector3()).y);
+  };
+  assert.equal(size('front'), 350);
+  assert.equal(size('rear'), 330);
+});

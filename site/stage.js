@@ -33,7 +33,20 @@ function studio() {
   s.add(ground);
   return s;
 }
-const SEEN = ['front', 'rear', 'brake', 'wheel', 'bay', 'bay-low', 'bay-top', 'bay-front', 'under']; // views that look at the corners or the engine
+const SEEN = [
+  'front',
+  'rear',
+  'brake',
+  'wheel',
+  'bay',
+  'bay-low',
+  'bay-top',
+  'bay-front',
+  'under',
+  'back',
+  'tank',
+  'locker',
+]; // views that look at the corners or the engine
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -139,6 +152,9 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         'bay-front': { at: [0, 0.22, 2], r: 2, a: 0.32, e: 0.16, ghost: 1 },
         'bay-low': { at: [0, 0.1, 1.72], r: 2.5, a: 0.7, e: -0.24, ghost: 1 },
         under: { at: [0, 0, 1.3], r: 2.9, a: 0.9, e: -0.42, ghost: 1 },
+        back: { at: [0, 0.06, -1.3], r: 4, a: 3.75, e: -0.2, ghost: 1 },
+        tank: { at: [0, 0.12, -0.45], r: 2.9, a: 0.85, e: 0.32, ghost: 1 },
+        locker: { at: [0.1, 0.06, -0.96], r: 1.35, a: 0.75, e: 0.12, ghost: 1 },
         valve: { at: [0.92, 0.12, 1.96], r: 0.75, a: 1.25, e: 0.1, ghost: 1 },
         wheel: { at: [0.8, 0, 1.86], r: 3.2, a: 0.95, e: 0.04, ghost: 1 },
         find: { ...near, r: 1.5 },
@@ -423,7 +439,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +off(id);
         p.hot = ids.includes(id) ? 1 : 0;
         if (p.hot && lifted.has(id)) p.out = lifted.get(id);
-        if (mode === 'motor' && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
+        if (['motor', 'locker'].includes(mode) && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
       });
       const covers = coversOf(manual.parts, ids);
       for (const part of zoned)

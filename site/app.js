@@ -462,7 +462,12 @@ function job(j, n) {
   panel.dataset.job = `${j.id}/${tab}`;
   panel.replaceChildren(view);
   panel.scrollTop = tab === 'steps' ? 0 : top;
-  if (tab === 'steps' && matchMedia('(max-width: 760px)').matches) panel.scrollTop = $('.step', view).offsetTop - 8;
+  toStep();
+}
+// on a phone the step comes first, above the buttons that stay at the bottom
+function toStep() {
+  const step = $('.step', panel);
+  if (step && matchMedia('(max-width: 760px)').matches) panel.scrollTop = step.offsetTop - 8;
 }
 
 const money = (n) => `$${n.toLocaleString('en-US')}`;
@@ -784,6 +789,9 @@ body.append(
   ),
 );
 route();
+// Safari can run this before the styles arrive, when the panel has no height to scroll. Place the step again once they are in.
+if (document.readyState !== 'complete')
+  addEventListener('load', () => document.fonts.ready.then(() => panel.scrollTop || toStep()), { once: true });
 
 // the words work without the 3D; the 3D joins when it is ready
 try {
