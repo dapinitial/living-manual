@@ -46,6 +46,8 @@ const SEEN = [
   'back',
   'tank',
   'locker',
+  'outside',
+  'cabin',
 ]; // views that look at the corners or the engine
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
@@ -154,6 +156,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         under: { at: [0, 0, 1.3], r: 2.9, a: 0.9, e: -0.42, ghost: 1 },
         back: { at: [0, 0.06, -1.3], r: 4, a: 3.75, e: -0.2, ghost: 1 },
         tank: { at: [0, 0.12, -0.45], r: 2.9, a: 0.85, e: 0.32, ghost: 1 },
+        outside: { at: [0, 0.3, 0.4], r: 10.2, a: 0.72, e: 0.2, ghost: 1 },
+        cabin: { at: [0, 0.4, 0.1], r: 6, a: 2.5, e: 0.42, ghost: 1 },
         locker: { at: [0.1, 0.06, -0.96], r: 1.35, a: 0.75, e: 0.12, ghost: 1 },
         valve: { at: [0.92, 0.12, 1.96], r: 0.75, a: 1.25, e: 0.1, ghost: 1 },
         wheel: { at: [0.8, 0, 1.86], r: 3.2, a: 0.95, e: 0.04, ghost: 1 },
@@ -178,6 +182,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     FAR = bare ? 13 : 12;
   const pen = drawn(THREE, renderer);
   let mode = '',
+    whole = true,
     open = 0,
     openTo = 0,
     slow = 0,
@@ -288,7 +293,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     }
     // the model sits in the part of the screen the words leave free
     const phone = w <= 760,
-      home = mode === 'home' || mode === 'inside';
+      home = whole || mode === 'inside';
     const box2 = { side, drop };
     ease(box2, 'side', home || phone ? 0 : 0.2);
     ease(box2, 'drop', home ? (phone ? 0.06 : 0.1) : phone ? 0.25 : 0);
@@ -300,7 +305,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
-      close = phone && SEEN.includes(mode) ? 1.45 : 1, // a phone gives the model half the screen
+      close = phone && !whole && SEEN.includes(mode) ? 1.45 : 1, // a phone gives the model half the screen
       r = now.r * wide * close * (1 + open * 0.55),
       lift = open * 0.14;
     camera.position.set(
@@ -314,9 +319,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (slow > 3) running = false;
     else requestAnimationFrame(frame);
   }
-  const look = (v) => {
-    if (mode === v) return;
+  // full: the home page has no panel beside the 3D, so the truck sits in the middle
+  const look = (v, full = v === 'home') => {
+    if (mode === v && whole === full) return;
     mode = v;
+    whole = full;
     const s = VIEWS[v];
     [to.x, to.y, to.z] = s.at;
     Object.assign(to, { r: s.r, e: s.e, ghost: s.ghost });
@@ -442,6 +449,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         if (['motor', 'locker'].includes(mode) && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
       });
       const covers = coversOf(manual.parts, ids);
+      // the cabin shows only what is inside the doors
+      if (mode === 'cabin')
+        each((id, p) => {
+          if (!corners.has(id) && !p.hot) p.gone = 1;
+        });
       for (const part of zoned)
         live.get(part.id).to.gone = +(!fits(part.id, ids, wearing, swaps) || hiddenCorner(part, mode, ids, covers));
       if (isNew && ids.includes('hoses'))

@@ -631,6 +631,13 @@ body[data-look="line"] .sheet .pic {
 .round .in {
   margin-top: 10px;
 }
+.arounds {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 18px;
+}
 .round [aria-pressed="true"] {
   border-color: var(--hot);
 }
@@ -646,6 +653,16 @@ body:not([data-view="home"]) .round {
     gap: 15px;
   }
   .round .in {
+    margin: 0;
+  }
+  .round {
+    flex-wrap: wrap;
+    max-width: calc(100vw - 2 * var(--edge));
+  }
+  .arounds {
+    flex: 1 0 100%;
+    flex-direction: row;
+    gap: 15px;
     margin: 0;
   }
 }

@@ -11,6 +11,8 @@ const SHOWN = {
   back: ['wheel', 'inside', 'back', 'lock'],
   tank: ['back', 'lock'],
   locker: ['lock'],
+  outside: ['wheel', 'back', 'shell'],
+  cabin: ['cabin'],
   wheel: ['wheel', 'inside'],
   valve: ['wheel', 'inside'],
   front: ['inside'],

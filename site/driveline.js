@@ -1,6 +1,8 @@
 // driveline.js: the Touareg's driveshaft, its center bearing and what holds it. Millimetres; +z is the front, -x is the truck's right, y is up.
 // The shaft's centre line is y = 0 and the bearing sits at z = 0. Drawn from the carrier maker's pictures and video.
 // Nothing here has been measured on a truck: every size is an estimate until one is.
+import { buildBody } from './body.js';
+import { buildCabin } from './cabin.js';
 import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
 import { buildRear } from './rear.js';
@@ -40,7 +42,7 @@ export function buildDriveline(THREE) {
     return o;
   };
   const S = () => new THREE.Shape(),
-    extrude = (s, depth, bevel = 1, seg = 40) => {
+    extrude = (s, depth, bevel = 1, seg = 20) => {
       const g = new THREE.ExtrudeGeometry(s, {
         depth: depth - bevel * 2,
         bevelEnabled: bevel > 0,
@@ -80,7 +82,16 @@ export function buildDriveline(THREE) {
       seg,
     ).rotateX(PI / 2); // [radius, z] turned round the shaft
   const pipe = (g, m, pts, r, seg = 60) =>
-    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, 28), m);
+    add(
+      g,
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))),
+        seg,
+        r,
+        r < 8 ? 10 : r < 16 ? 18 : 28,
+      ),
+      m,
+    );
   const hex = (af) => {
     const s = S();
     for (let i = 0; i < 6; i++) {
@@ -678,5 +689,7 @@ export function buildDriveline(THREE) {
   buildCorners(THREE, kit);
   buildEngine(THREE, kit);
   buildRear(THREE, kit);
+  buildBody(THREE, kit);
+  buildCabin(THREE, kit);
   return { root, parts };
 }

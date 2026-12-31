@@ -815,6 +815,12 @@
       "value": "079 115 561, or Mann HU 7005 X",
       "also": "motor element",
       "source": "ecar"
+    },
+    {
+      "name": "What kind of parking brake it has",
+      "value": "A foot pedal and drum brakes inside the rear rotors",
+      "also": "emergency e-brake handbrake shoes",
+      "source": "ssp302"
     }
   ],
   "tools": [
@@ -2186,6 +2192,132 @@
       "also": "accumulator reservoir air tank leveling",
       "view": "truck",
       "zone": "back"
+    },
+    {
+      "id": "body-shell",
+      "name": "Body panels",
+      "about": "Drawn to the length, width and height VW gives. The curves between are estimates.",
+      "source": "vwnews",
+      "also": "doors hood fender roof liftgate mirror bumper outside exterior",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "mirrors",
+      "name": "Side mirrors",
+      "about": "About 2,230 mm (7 ft 4 in) from one side to the other. The shape is an estimate.",
+      "source": "automoli",
+      "also": "wing mirror door glass",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "glass",
+      "name": "Windows and windshield",
+      "about": "The shape is an estimate.",
+      "source": "practice",
+      "also": "windscreen window rear glass",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "headlights",
+      "name": "Headlights",
+      "about": "The shape is an estimate.",
+      "source": "practice",
+      "also": "headlamp bulb xenon front lamp",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "taillights",
+      "name": "Tail lights",
+      "about": "To take one out, open the small cover inside the trunk and loosen the plastic nut behind it.",
+      "source": "cequent",
+      "also": "rear lamp brake light bulb",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "grille",
+      "name": "Grille and lower air openings",
+      "about": "Drawn without the VW badge.",
+      "source": "practice",
+      "also": "front bumper vent",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "roof-rails",
+      "name": "Roof rails",
+      "about": "For a roof rack or box. The shape is an estimate.",
+      "source": "practice",
+      "also": "rack cargo box crossbars",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "seats-front",
+      "name": "Front seats",
+      "about": "The battery is under the driver's seat and the air compressor is below the floor under the passenger's.",
+      "source": "carwiki",
+      "also": "heated seat driver passenger leather",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "seat-heaters",
+      "name": "Front seat heaters",
+      "about": "Thin heating wires inside the cushions. The layout is an estimate.",
+      "source": "practice",
+      "also": "heated seat element cold weather package warm",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "seats-rear",
+      "name": "Rear seats",
+      "about": "The fuel pumps are below this area. The shape is an estimate.",
+      "source": "practice",
+      "also": "back bench",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard and gauges",
+      "about": "The shape is an estimate.",
+      "source": "practice",
+      "also": "instrument cluster dash radio navigation vents",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "steering-wheel",
+      "name": "Steering wheel",
+      "about": "Heated with the cold weather package. It adjusts 50 mm in and out and 40 mm up and down.",
+      "source": "ssp302",
+      "also": "heated column airbag",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "console",
+      "name": "Shifter, range selector and suspension switches",
+      "about": "The height knob, the damper switch and the lock button for jack mode are behind the shifter.",
+      "source": "ssp302",
+      "also": "center console 4xmotion low high gear lever jack mode air suspension knob",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "parking-brake",
+      "name": "Parking brake pedal and cable",
+      "about": "A foot pedal at the far left. It works small drum brakes inside the rear rotors, and a handle on the dash releases it.",
+      "source": "ssp302",
+      "also": "emergency brake e-brake handbrake shoes",
+      "view": "cabin",
+      "zone": "cabin"
     }
   ],
   "jobs": [

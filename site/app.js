@@ -638,6 +638,7 @@ function truckPicker() {
   return h('label', { class: 'truck' }, 'Truck', select);
 }
 
+let around = 'home';
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
@@ -650,7 +651,7 @@ function route() {
     panel.replaceChildren();
     homeTruck.replaceChildren(truckPicker(), h('a', { href: `#build/${truck}` }, 'See what is on it'));
     if (document.activeElement !== input) input.value = '';
-    world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : 'home');
+    world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : around, true);
     world?.show([]);
   }
   $('.apart')?.toggleAttribute('hidden', body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
@@ -723,6 +724,30 @@ for (const b of document.querySelectorAll('button[data-look]'))
     route();
   });
 looks();
+// what the home page shows: underneath, with the body on, or the cabin
+const arounds = h(
+  'div',
+  { class: 'arounds', role: 'group', 'aria-label': 'What to show' },
+  [
+    ['home', 'Underneath'],
+    ['outside', 'Body'],
+    ['cabin', 'Cabin'],
+  ].map(([id, name]) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        'aria-pressed': String(id === around),
+        onclick: (e) => {
+          around = id;
+          for (const b of arounds.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+          route();
+        },
+      },
+      name,
+    ),
+  ),
+);
 // walk round it, or see through it
 const inside = h(
   'button',
@@ -758,7 +783,7 @@ body.append(
           ['Under', Math.PI / 2, -1.2],
         ]
     ).map(([n, a, e]) => h('button', { type: 'button', onclick: () => world?.turn(a, e) }, n)),
-    m.scene ? false : inside,
+    m.scene ? arounds : inside,
   ),
 );
 const slide = h('input', {

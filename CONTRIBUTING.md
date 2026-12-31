@@ -32,7 +32,7 @@ You are responsible for what you submit. Check every value before you open the p
 
 ## Add a 3D part
 
-1. Give it an ID in `parts`, then draw it with the same ID in `site/driveline.js` or `site/shifter.js`.
+1. Give it an ID in `parts`, then draw it with the same ID in the file for that area. `CLAUDE.md` lists them.
 2. Say in `about` whether it was measured or drawn from photos.
 
 ## Add your truck
