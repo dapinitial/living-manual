@@ -58,12 +58,18 @@
         "paid": 700,
         "quoted": 4400
       },
-      "note": "CNC aluminum flanges for the flap shafts, aluminum vacuum pod arms, new flaps, solenoids, gaskets and vacuum lines. The manifold is finished in blue.",
+      "note": "The two halves of the manifold were split to replace the flaps, then put back together with a new seal. New vacuum pods, solenoids, vacuum lines, gaskets and plastic rings, with CNC aluminum flanges for the flap shafts and aluminum arms for the vacuum pods. The manifold is painted blue with high-temperature paint.",
       "parts": ["flap-flanges-cnc", "pod-arms-alu"],
       "replaces": ["flap-flanges", "pod-arms"],
       "finish": {
         "intake-manifold": "#66768c"
-      }
+      },
+      "links": [
+        {
+          "name": "ClubTouareg, 2006 Touareg 4.2 V8 variable air intake upgrade",
+          "url": "https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/"
+        }
+      ]
     },
     {
       "id": "timing-water-pump",

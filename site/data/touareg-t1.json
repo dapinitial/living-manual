@@ -439,6 +439,12 @@
       "kind": "shop",
       "url": "https://shop.eurowise.com/",
       "note": "Details seen only in search results. We could not open the page."
+    },
+    "clubintake": {
+      "name": "ClubTouareg, 2006 Touareg 4.2 V8 variable air intake upgrade",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers. The owner of this truck posts in it."
     }
   },
   "torque": [
@@ -2204,8 +2210,8 @@
     {
       "id": "flap-flanges-cnc",
       "name": "Flap shaft flanges, CNC aluminum",
-      "about": "Machined from solid aluminum in place of the cast ones. Drawn from the owner's photos and not measured.",
-      "source": "intakephotos",
+      "about": "Machined from solid aluminum in place of the cast ones, which the thread says are no longer sold. It gives a price of $250 for the pair and says new inner shaft seals are available too. Other owners can buy them. Drawn from the owner's photos and not measured.",
+      "source": "clubintake",
       "also": "intake manifold custom billet bearing pivot",
       "view": "bay-front",
       "zone": "engine",
