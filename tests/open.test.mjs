@@ -140,7 +140,12 @@ test('the winch is the size its maker prints, and sits between the bumper and th
     assert.ok(Math.abs(size[axis] - mm) < 4, `${axis}: ${size[axis].toFixed(0)}, not ${mm}`);
   assert.ok(body.min.z > box(parts.get('radiator')).max.z, 'in front of the radiator');
   assert.ok(body.max.z < 2740, 'behind the bumper');
-  assert.deepEqual(build.changes.find((c) => c.id === 'winch').parts, ['winch', 'winch-mount']);
+  assert.deepEqual(build.changes.find((c) => c.id === 'winch').parts, [
+    'winch',
+    'winch-mount',
+    'winch-bolts',
+    'winch-fairlead-bolts',
+  ]);
   assert.equal(hiddenCorner(partOf('winch'), 'bay', []), true);
   assert.equal(hiddenCorner(partOf('winch'), 'outside', []), false);
 });

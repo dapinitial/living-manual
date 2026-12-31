@@ -96,5 +96,8 @@ export const kept = (saved) => {
   };
 };
 
-// the different numbers a torque has: one when its sources agree
-export const numbers = (t) => [...new Set(t.values.map((v) => v.nm))];
+// the different numbers a torque has, as they print in this unit: one when its sources agree
+export const numbers = (t, unit = 'nm') => {
+  const printed = t.values.map((v) => both(v.nm)[unit]);
+  return t.values.map((v) => v.nm).filter((_, i) => printed.indexOf(printed[i]) === i);
+};

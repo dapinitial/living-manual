@@ -239,7 +239,8 @@ export function buildRear(THREE, k) {
   }
 
   // the hitch takes the place of the bumper beam and uses its eight bolts
-  const hitch = part('hitch', 0, -120, -260);
+  const hitch = part('hitch', 0, -120, -260),
+    bolts = part('hitch-bolts', 0, 0, -170);
   add(hitch, sideways(extrude(round(70, 70, 9), 1060, 3)), m.black, 0, 44, -1800);
   const receiver = round(66, 66, 6);
   hole(receiver, 0, 0, 1);
@@ -254,8 +255,10 @@ export function buildRear(THREE, k) {
       [40, 52],
       [-40, -52],
       [40, -52],
-    ])
-      add(hitch, extrude(hex(18), 12, 1), m.zinc, s * 500 + x, 60 + y, -1766);
+    ]) {
+      add(bolts, extrude(hex(18), 12, 1), m.zinc, s * 500 + x, 60 + y, -1766);
+      add(bolts, rod(6, 45).rotateX(PI / 2), m.zinc, s * 500 + x, 60 + y, -1742);
+    }
     pipe(
       hitch,
       m.steel,

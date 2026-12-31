@@ -111,7 +111,7 @@ const number = (nm) => {
 function torqueRow(t) {
   const state = standing(t, m.sources),
     nums = [];
-  numbers(t).forEach((nm, i) => {
+  numbers(t, unit).forEach((nm, i) => {
     if (i) nums.push(h('span', { class: 'or' }, t.range ? 'to' : 'or'));
     nums.push(number(nm));
   });
@@ -723,7 +723,7 @@ function build(id) {
   world?.show([]);
 }
 const tightness = (t) => {
-  const said = [...new Set(numbers(t).map((nm) => both(nm)[unit]))];
+  const said = numbers(t, unit).map((nm) => both(nm)[unit]);
   return said.length
     ? `${said.join(t.range ? ' to ' : ' or ')} ${unit === 'nm' ? 'Nm' : 'lb ft'}${t.stage ? `, then ${t.stage}` : ''}`
     : 'No torque value yet';

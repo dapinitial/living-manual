@@ -796,7 +796,8 @@
           "source": "apexwinch"
         }
       ],
-      "note": "Eight M10 x 30 mm bolts, grade 8.8. The mount has to be rated for at least 12,000 lb."
+      "note": "M10 x 30 mm bolts, grade 8.8. The manual lists eight, but its drawing shows four holes in the base. The mount has to be rated for at least 12,000 lb.",
+      "range": true
     },
     {
       "id": "winch-fairlead",
@@ -2832,6 +2833,49 @@
       "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
     },
     {
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "id": "oil-drain-plug",
+      "name": "Oil drain plug",
+      "about": "Takes a 10 mm hex bit. Use a new plug and washer.",
+      "source": "ecar",
+      "also": "oil change sump pan bolt",
+      "torque": "oil-drain"
+    },
+    {
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "id": "oil-filter-cap",
+      "name": "Oil filter cap",
+      "about": "Takes a 36 mm socket. Fit a new O-ring each time. The position is an estimate.",
+      "source": "ecar",
+      "also": "oil change housing cover",
+      "torque": "oil-cap"
+    },
+    {
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "id": "oil-filter-plug",
+      "name": "Oil filter cap plug",
+      "about": "A small plug in the middle of the cap. It takes a 5 mm hex bit and lets the oil out before you remove the cap.",
+      "source": "ecar",
+      "also": "oil change housing",
+      "torque": "oil-cap-drain"
+    },
+    {
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "id": "oil-filter-element",
+      "name": "Oil filter",
+      "about": "A paper filter that sits inside the cap. The size is an estimate.",
+      "source": "ecar",
+      "also": "oil change cartridge element"
+    },
+    {
       "id": "engine-cover",
       "name": "Engine covers",
       "about": "A black plastic cover over each bank of cylinders, with a strip of perforated metal. The intake manifold shows between them.",
@@ -2981,6 +3025,16 @@
       "zone": "back"
     },
     {
+      "view": "back",
+      "zone": "back",
+      "id": "hitch-bolts",
+      "name": "Tow hitch bolts",
+      "about": "Eight M12 bolts, four on each side. They take an 18 mm socket and also hold the bumper beam. Check them after the first trip with a trailer.",
+      "source": "cequent",
+      "also": "trailer receiver rear bumper beam",
+      "torque": "hitch-m12"
+    },
+    {
       "id": "trailer-plug",
       "name": "Trailer wiring socket",
       "about": "Where the trailer lights plug in. The position is an estimate.",
@@ -3112,6 +3166,28 @@
       "view": "winch",
       "zone": "winch",
       "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"]
+    },
+    {
+      "view": "winch",
+      "zone": "winch",
+      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"],
+      "id": "winch-bolts",
+      "name": "Mounting bolts for the winch",
+      "about": "M10 x 30 mm, grade 8.8. The manual lists eight, but its drawing shows four holes in the base, so four are drawn.",
+      "source": "apexwinch",
+      "also": "badland apex feet mounting",
+      "torque": "winch-feet"
+    },
+    {
+      "view": "winch",
+      "zone": "winch",
+      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"],
+      "id": "winch-fairlead-bolts",
+      "name": "Fairlead bolts for the winch",
+      "about": "Two M12 x 40 mm bolts, grade 8.8, 10 inches apart.",
+      "source": "apexwinch",
+      "also": "badland apex rope guide",
+      "torque": "winch-fairlead"
     },
     {
       "id": "mirrors",
@@ -3991,7 +4067,7 @@
           "title": "Bolt on the hitch",
           "text": "Hold the hitch in place and start all eight bolts by hand. Then tighten them to 113 Nm.",
           "source": "cequent",
-          "fits": ["hitch"],
+          "fits": ["hitch", "hitch-bolts"],
           "torque": ["hitch-m12"],
           "tools": ["torque-big", "sockets-hitch"]
         },
@@ -4013,7 +4089,8 @@
           "text": "Tighten the hitch bolts to 113 Nm again after your first trip with a trailer, and check them often.",
           "source": "practice",
           "torque": ["hitch-m12"],
-          "tools": ["torque-big"]
+          "tools": ["torque-big"],
+          "shows": ["hitch-bolts"]
         }
       ]
     },
@@ -4078,21 +4155,28 @@
           "text": "Put the big pan under the drain plug. Remove the plug with a 10 mm hex bit and keep hold of it. The oil is hot. Let it drain for 15 minutes.",
           "source": "ecar",
           "danger": true,
-          "shows": ["oil-pan"],
-          "tools": ["oil-tools", "drain-pan"]
+          "tools": ["oil-tools", "drain-pan"],
+          "takes": ["oil-drain-plug"]
         },
         {
           "title": "Drain the filter housing",
           "text": "The filter cap is under the engine, ahead of the drain plug. Put the small pan under it. Remove the 5 mm plug in the cap and let it drain for a minute.",
           "source": "ecar",
-          "shows": ["oil-filter"],
-          "tools": ["oil-tools", "drain-pan"]
+          "tools": ["oil-tools", "drain-pan"],
+          "takes": ["oil-filter-plug"]
         },
         {
-          "title": "Change the filter",
-          "text": "Unscrew the cap with the 36 mm socket. Pull out the old filter and the old O-ring. Fit the new O-ring, wipe a little oil on it, and push the new filter into the cap. Screw the cap on by hand first.",
+          "title": "Take the old filter out",
+          "text": "Unscrew the cap with the 36 mm socket. Pull out the old filter and the old O-ring.",
           "source": "ecar",
-          "shows": ["oil-filter"],
+          "takes": ["oil-filter-cap", "oil-filter-element"],
+          "tools": ["oil-tools"]
+        },
+        {
+          "title": "Fit the new filter",
+          "text": "Fit the new O-ring, wipe a little oil on it, and push the new filter into the cap. Screw the cap on by hand first, then tighten it. Put the small plug back with its own new O-ring.",
+          "source": "ecar",
+          "fits": ["oil-filter-element", "oil-filter-cap", "oil-filter-plug"],
           "torque": ["oil-cap", "oil-cap-drain"],
           "tools": ["oil-tools", "torque-mid", "torque-small"]
         },
@@ -4100,9 +4184,9 @@
           "title": "Install the drain plug",
           "text": "Use a new plug and washer. Start it by hand, then tighten it.",
           "source": "ecar",
-          "shows": ["oil-pan"],
           "torque": ["oil-drain"],
-          "tools": ["oil-tools", "torque-mid"]
+          "tools": ["oil-tools", "torque-mid"],
+          "fits": ["oil-drain-plug"]
         },
         {
           "title": "Add oil",
@@ -4914,7 +4998,24 @@
       "job": "oil-change",
       "items": [
         {
-          "part": "oil-filter"
+          "part": "oil-drain-plug",
+          "away": [0, -400, 0]
+        },
+        {
+          "part": "oil-filter-plug",
+          "away": [380, -300, 140]
+        },
+        {
+          "part": "oil-filter-cap",
+          "away": [380, -220, 140]
+        },
+        {
+          "part": "oil-filter-element",
+          "away": [380, -110, 140]
+        },
+        {
+          "part": "oil-filter",
+          "away": [380, 0, 140]
         },
         {
           "part": "oil-pan"
@@ -4932,7 +5033,7 @@
           "part": "gearbox"
         }
       ],
-      "bolts": "none"
+      "bolts": "some"
     },
     {
       "id": "cooling-air",
@@ -5304,6 +5405,11 @@
           "away": [0, -180, -550]
         },
         {
+          "part": "hitch-bolts",
+          "count": 8,
+          "away": [0, -260, -620]
+        },
+        {
           "part": "hitch",
           "away": [0, -260, -420]
         },
@@ -5312,7 +5418,7 @@
           "away": [0, 0, 0]
         }
       ],
-      "bolts": "none"
+      "bolts": "some"
     },
     {
       "id": "cabin",
@@ -5361,6 +5467,16 @@
       "aim": [0.5, 0.25],
       "items": [
         {
+          "part": "winch-fairlead-bolts",
+          "count": 2,
+          "away": [0, 260, 330]
+        },
+        {
+          "part": "winch-bolts",
+          "count": 4,
+          "away": [0, -160, 0]
+        },
+        {
           "part": "winch",
           "away": [0, 260, 140]
         },
@@ -5369,7 +5485,7 @@
           "away": [0, 0, 0]
         }
       ],
-      "bolts": "none"
+      "bolts": "some"
     },
     {
       "id": "ecoflow",

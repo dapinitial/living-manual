@@ -32,6 +32,7 @@ export function buildEngine(THREE, k) {
   const { part, add, S, extrude, round, hole, flat, spin, pipe, hex, mat, m } = k;
   const alu = mat(0xa9adaf, 0.6, 0.5),
     magnesium = mat(0x85898b, 0.5, 0.55),
+    paper = mat(0xc9a35e, 0, 0.9),
     cover = mat(0x1c1e20, 0.1, 0.55),
     red = mat(0x9c2f2a, 0.1, 0.6),
     belt = mat(0x191a1b, 0, 0.95),
@@ -544,10 +545,26 @@ export function buildEngine(THREE, k) {
     for (const s of [-1, 1]) add(upper, extrude(hex(10), 7, 1).rotateX(PI / 2), m.zinc, s * 118, -140, 20 + i * 60);
   const pan = inLine('oil-pan', 0, -280, 0);
   add(pan, extrude(round(200, 70, 22), 210, 10), m.black, 10, -170, 110);
-  add(pan, extrude(hex(19), 12, 1.5).rotateX(PI / 2), m.zinc, 60, -208, 60);
+  const plug = inLine('oil-drain-plug', 0, -130, 0);
+  add(plug, rod(12, 10), m.zinc, 60, -210, 60);
+  add(plug, rod(16, 2), m.steel, 60, -205, 60); // the sealing washer
+  add(plug, rod(7, 22), m.zinc, 60, -196, 60);
+  add(plug, extrude(hex(10), 1, 0).rotateX(PI / 2), m.black, 60, -215, 60);
   const filter = inLine('oil-filter', 200, -60, 140);
-  add(filter, rod(38, 96), m.black, 172, -76, 330);
-  add(filter, extrude(hex(36), 12, 2).rotateX(PI / 2), m.black, 172, -128, 330);
+  add(filter, rod(38, 50), alu, 172, -52, 330);
+  // the cap screws up into the housing and holds the paper filter; a small plug in its middle lets the oil out first
+  const cap = inLine('oil-filter-cap', 0, -170, 0);
+  add(cap, rod(38, 46), m.black, 172, -101, 330);
+  add(cap, extrude(hex(36), 12, 2).rotateX(PI / 2), m.black, 172, -128, 330);
+  const seal = add(cap, new THREE.TorusGeometry(37, 2.4, 10, 48), m.rubber, 172, -80, 330);
+  seal.rotation.x = PI / 2;
+  const small = inLine('oil-filter-plug', 0, -230, 0);
+  add(small, rod(8, 6), m.zinc, 172, -137, 330);
+  add(small, rod(4, 16), m.zinc, 172, -128, 330);
+  add(small, extrude(hex(5), 1, 0).rotateX(PI / 2), m.black, 172, -140, 330);
+  const element = inLine('oil-filter-element', 0, -85, 0);
+  add(element, rod(26, 76), paper, 172, -76, 330);
+  for (const y of [-113, -39]) add(element, rod(28, 4), m.black, 172, y, 330);
   add(filter, extrude(round(80, 46, 10), 86, 4), alu, 146, -18, 330);
   // a black cover over each bank, with a strip of perforated metal along it; the manifold shows between them
   banks('engine-cover', 420, (b) => {

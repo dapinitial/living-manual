@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { AXLE } from '../site/corners.js';
-import { find } from '../site/search.js';
+import { find, numbers } from '../site/search.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
 const THREE = await import('../site/vendor/three/three.module.min.js');
@@ -72,4 +72,48 @@ test('the front and rear axle shafts are separate parts, each in its own diagram
   const inDiagram = (d, id) => m.diagrams.find((x) => x.id === d).items.some((i) => i.part === id);
   assert.ok(side('axle-shafts').min.z > 0 && side('rear-axle-shafts').max.z < 0);
   assert.ok(inDiagram('front-suspension', 'axle-shafts') && inDiagram('rear-suspension', 'rear-axle-shafts'));
+});
+
+test('the oil change, hitch and winch bolts are parts, with their counts and torque values', () => {
+  const sets = {
+    'oil-drain-plug': ['engine-bottom', 'oil-drain', 'oil-pan', undefined],
+    'oil-filter-cap': ['engine-bottom', 'oil-cap', 'oil-filter', undefined],
+    'oil-filter-plug': ['engine-bottom', 'oil-cap-drain', 'oil-filter-cap', undefined],
+    'hitch-bolts': ['body', 'hitch-m12', 'hitch', 8],
+    'winch-bolts': ['winch', 'winch-feet', 'winch', 4],
+    'winch-fairlead-bolts': ['winch', 'winch-fairlead', 'winch', 2],
+  };
+  const whole = (id) => new THREE.Box3().setFromObject(parts.get(id));
+  for (const [id, [diagram, torque, holds, count]] of Object.entries(sets)) {
+    const items = m.diagrams.find((d) => d.id === diagram).items;
+    const at = (x) => items.findIndex((i) => i.part === x);
+    assert.ok(at(id) >= 0 && at(id) < at(holds), id);
+    assert.equal(items[at(id)].count, count, id);
+    assert.equal(partOf(id).torque, torque, id);
+    assert.ok(whole(id).intersectsBox(whole(holds).expandByScalar(12)), `${id} at the ${holds}`);
+  }
+});
+
+test('the oil change takes the plugs, cap and filter out and puts them back', () => {
+  const { steps } = m.jobs.find((j) => j.id === 'oil-change');
+  for (const id of ['oil-drain-plug', 'oil-filter-plug', 'oil-filter-cap', 'oil-filter-element']) {
+    const off = steps.findIndex((s) => s.takes?.includes(id)),
+      on = steps.findIndex((s) => s.fits?.includes(id));
+    assert.ok(off >= 0 && on >= off, id);
+  }
+  assert.equal(find(m, 'oil drain plug').parts[0].id, 'oil-drain-plug');
+  assert.ok(m.torque.find((t) => t.id === 'winch-feet').range, 'one source gives a low and a high value');
+});
+
+test('two sources that round to the same value print it once, in either unit', () => {
+  const drain = m.torque.find((t) => t.id === 'oil-drain');
+  assert.equal(drain.values.length, 2);
+  for (const unit of ['nm', 'lb']) assert.equal(numbers(drain, unit).length, 1, unit);
+  assert.equal(
+    numbers(
+      m.torque.find((t) => t.id === 'winch-feet'),
+      'nm',
+    ).length,
+    2,
+  );
 });

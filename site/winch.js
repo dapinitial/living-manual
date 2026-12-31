@@ -88,7 +88,11 @@ export function buildWinch(THREE, k) {
   lead.holes.push(round(160, 24, 11, new THREE.Path()));
   for (const x of [-127, 127]) hole(lead, x, 0, 6.4);
   add(winch, extrude(lead, 16, 5), bright, 0, out, 2734);
-  for (const x of [-127, 127]) add(winch, extrude(hex(18), 9, 1), m.zinc, x, out, 2746);
+  const ropeBolts = part('winch-fairlead-bolts', 0, 0, 560);
+  for (const x of [-127, 127]) {
+    add(ropeBolts, extrude(hex(18), 9, 1), m.zinc, x, out, 2746);
+    add(ropeBolts, new THREE.CylinderGeometry(6, 6, 40, 20).rotateX(PI / 2), m.zinc, x, out, 2724);
+  }
   const hook = new THREE.Group();
   hook.userData = { id: 'winch' };
   hook.position.set(0, out - 30, z0 + 222);
@@ -112,7 +116,8 @@ export function buildWinch(THREE, k) {
       40,
     );
 
-  const mount = part('winch-mount', 0, -120, 260);
+  const mount = part('winch-mount', 0, -120, 260),
+    feet = part('winch-bolts', 0, -210, 260);
   const deck = round(650, 178, 12);
   for (const x of [-127, 127]) for (const z of [-57, 57]) hole(deck, x, z, 5.5);
   add(mount, flat(extrude(deck, 9.5, 1)), powder, 0, base - 6, z0);
@@ -138,5 +143,8 @@ export function buildWinch(THREE, k) {
       add(mount, across(extrude(hex(17), 10, 1)), m.zinc, side * 340, base + y, z0 + z);
   }
   for (const x of [-127, 127])
-    for (const z of [-57, 57]) add(mount, flat(extrude(hex(16), 8, 1)), m.zinc, x, base - 15, z0 + z);
+    for (const z of [-57, 57]) {
+      add(feet, flat(extrude(hex(16), 8, 1)), m.zinc, x, base - 15, z0 + z);
+      add(feet, new THREE.CylinderGeometry(5, 5, 30, 20), m.zinc, x, base + 4, z0 + z);
+    }
 }
