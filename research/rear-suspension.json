@@ -170,7 +170,7 @@
         ]
       },
       "status": "needs-person",
-      "open": "Thread size. Only one source gives the torque, and it does not say air or coil suspension."
+      "open": "Thread size. Only one source gives the torque, and it does not say air or coil suspension. The knuckle itself is settled: Arnott figures A and C show it, and the manual copy says bearing housing."
     },
     {
       "name": "Rear air strut, top mount to the air spring",
@@ -747,7 +747,6 @@
     "VW manual: what are the torque values for the rear axle shaft hub nut (WHT 006 779) and the inner joint bolts (N 909 911 02), and how many inner bolts are there on each side?",
     "With air suspension, is the rear strut 60 Nm at the top and 90 Nm plus 90 degrees at the bottom?",
     "On the truck: does one bolt hold both the bottom of the rear strut and the lower end of the sway bar link?",
-    "On the truck: does the bottom of the rear strut bolt to the knuckle or to the lower arm? This manual says the lower arms carry the struts, but one source says the strut bolts to the bearing housing.",
     "On the truck: do the rear upper arms bolt to the subframe? This manual says they join the knuckle to the body, but the parts catalog says suspension crossmember.",
     "On the truck: how many offset bolts does each rear lower arm have? The drawing shows one, and a bolt kit has four offset bolts.",
     "On the truck: what thread and length are the four bolts at the top of each rear strut?",
@@ -755,6 +754,8 @@
     "Watch https://clip.africa.com/how-to-disassemble-an-air-strut-spring-from-a-porsche-cayenne-vw-touareg-audi-q7-diy-dan and say whether it shows a rear strut, and at what time. We did not watch it.",
     "Open https://www.arnotteurope.com/?p=788 and find the rear air spring video for the 2004 to 2010 Touareg. At what times does it show the top and bottom bolts? We did not open it.",
     "Open https://manualzz.com/doc/11473921/volkswagen-touareg-rear-suspension-repair-manual and read out the years it covers and the torque table. The site refuses automated reading.",
-    "Buy a day pass at https://vw-us.erwin-store.com, or use a printed VW manual, and read out the rear suspension torque values with the page and edition."
+    "Buy a day pass at https://vw-us.erwin-store.com, or use a printed VW manual, and read out the rear suspension torque values with the page and edition.",
+    "On the truck: is the bottom of the rear strut ahead of the axle shaft or behind it, and where does the rear sway bar run?",
+    "Check in a parts catalog: are the rear sway bar links 7L0 505 465 D (left) and 7L0 505 466 D (right)? The numbers came from an AI answer, which is not a source."
   ]
 }

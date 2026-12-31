@@ -2087,7 +2087,7 @@
     {
       "id": "rear-struts",
       "name": "Rear air struts",
-      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom. We have not confirmed whether the bottom bolts to the knuckle or to the lower arm.",
+      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom to an ear on the knuckle. Which side of the axle shaft it stands on is an estimate.",
       "source": "arnottrear",
       "also": "air suspension shock airbag bag spring",
       "view": "rear",
@@ -5531,6 +5531,14 @@
       "was": "One wide arm on each side, joined to the body.",
       "now": "Two separate arms on each side, joined to the subframe.",
       "source": "vpgrear"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Bottom of the rear air struts",
+      "hash": "diagram/rear-suspension",
+      "was": "A fork that bolted to the lower control arm.",
+      "now": "One eye that bolts to an ear on the knuckle. Arnott's photos show it, and a copy of a workshop manual says the same.",
+      "source": "arnottrear"
     },
     {
       "date": "2026-12-31",

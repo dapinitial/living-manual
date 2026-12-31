@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { AXLE, hiddenCorner } from '../site/corners.js';
+import { AXLE, hiddenCorner, RIDE, rideRow } from '../site/corners.js';
 import { AIR_TANKS } from '../site/rear.js';
 import { find } from '../site/search.js';
 
@@ -133,11 +133,34 @@ test('four bolts hold the top of each rear strut, two at each end of its mount, 
   assert.equal(z.filter((v) => v < line[0].z - 70).length, 2);
 });
 
+test('the bottom of each rear strut bolts to an ear on the knuckle, clear of the lower arm and the axle shaft', () => {
+  const [foot] = parts.get('rear-struts').userData.line;
+  const gap = (id, list) => {
+    const others = points(id);
+    return Math.min(...list.map((p) => Math.min(...others.map((q) => p.distanceTo(q)))));
+  };
+  const low = points('rear-struts').filter((p) => p.y < 120);
+  assert.ok(gap('rear-knuckles', low) < 6, 'the knuckle holds the strut');
+  assert.ok(
+    points('rear-knuckles').some((p) => p.distanceTo(foot) < 60),
+    'the ear reaches the bolt',
+  );
+  const under = points('rear-lower-arms').filter((p) => Math.abs(p.x - foot.x) < 60 && Math.abs(p.z - foot.z) < 60);
+  assert.ok(
+    Math.min(...low.map((p) => p.y)) > Math.max(...under.map((p) => p.y)),
+    'the strut stands above the lower arm',
+  );
+  assert.ok(gap('rear-axle-shafts', low) > 3, 'the shaft passes beside the strut');
+  const row = rideRow(RIDE['rear-struts'], 85);
+  assert.ok(Math.abs(row[1] * foot.y + row[2] + 85) < 0.01, 'the bottom stays with the wheel when the body rises');
+});
+
 test('the manual says where the rear upper arms go, and what is still open about the strut', () => {
   const about = (id) => m.parts.find((p) => p.id === id).about;
   assert.match(about('rear-upper-arms'), /Two on each side.*subframe/);
   assert.doesNotMatch(about('rear-lower-arms'), /Carry the rear air struts/);
   assert.match(about('rear-struts'), /[Ff]our bolts/);
-  assert.match(about('rear-struts'), /not confirmed/);
+  assert.match(about('rear-struts'), /bottom.*knuckle/);
+  assert.match(about('rear-struts'), /estimate/);
   assert.ok(m.corrections.some((c) => c.hash === 'diagram/rear-suspension'));
 });

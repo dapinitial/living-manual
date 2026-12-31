@@ -60,7 +60,7 @@ export const RIDE = {
   'tie-rod-nuts': arm(345, 728),
   struts: strut(520, -166, 0.64),
   'strut-bolts-lower': strut(520, -166, 0.64),
-  'rear-struts': strut(440, -146, 0.6),
+  'rear-struts': strut(440, -92, 1),
   'sway-links': strut(-118, 72, 0.4),
   'sway-link-bolts': strut(-118, 72, 0.4),
 };
@@ -492,8 +492,8 @@ export function buildCorners(THREE, k) {
       w,
       [
         [766, 60, 0],
-        [748, 128, 8],
-        [716, 198, 18],
+        [748, 128, 14],
+        [716, 198, 32],
       ],
       22,
       m.cast,
@@ -509,7 +509,20 @@ export function buildCorners(THREE, k) {
       m.cast,
     );
     add(w, rod(26, 34), m.cast, 752, -152, 0);
-    add(w, rod(22, 66).rotateX(PI / 2), m.cast, 712, 205, 20); // the front and rear upper arms bolt to its two faces
+    // the ear that the bottom of the strut bolts to
+    limb(
+      w,
+      [
+        [764, -84, 10],
+        [730, -96, 70],
+        [672, -96, 106],
+        [604, -92, 109],
+      ],
+      16,
+      m.cast,
+    );
+    add(w, rod(27, 22).rotateX(PI / 2), m.cast, 600, -92, 109);
+    add(w, rod(22, 108).rotateX(PI / 2), m.cast, 712, 205, 34); // the front and rear upper arms bolt to its two faces
   });
 
   // a wishbone seen from above: one ball joint outside, two bushings inside, open in the middle
@@ -654,7 +667,7 @@ export function buildCorners(THREE, k) {
     60,
     rear,
     (w) => {
-      upperLink(w, { z: [150, 84], dip: 34, tall: 46 });
+      upperLink(w, { z: [176, 112], dip: 34, tall: 46 });
       upperLink(w, { z: [-64, -44], dip: 0, tall: 34 });
     },
     110,
@@ -767,18 +780,40 @@ export function buildCorners(THREE, k) {
         points.map(([r, y]) => new THREE.Vector2(r, y)),
         56,
       );
-    const cheek = S();
-    cheek.moveTo(-24, -26);
-    cheek.lineTo(24, -26);
-    cheek.lineTo(34, 120);
-    cheek.lineTo(40, 235);
-    cheek.lineTo(-40, 235);
-    cheek.lineTo(-34, 120);
-    cheek.closePath();
-    hole(cheek, 0, 0, 9);
-    for (const s of [-1, 1]) add(lean, extrude(cheek, 9, 1.5), m.black, 0, 0, s * 47);
-    if (mount) footBolt(lean);
-    const base = 225,
+    if (mount) {
+      // one eye at the bottom, then the body of the shock with its electric valve
+      for (const [r, half, material] of [
+        [25, 27, m.black],
+        [17, 30, m.bush],
+      ])
+        add(lean, rod(r, half * 2).rotateX(PI / 2), material);
+      add(
+        lean,
+        turned([
+          [0, 12],
+          [20, 12],
+          [27, 34],
+          [27, 104],
+          [0, 104],
+        ]),
+        m.black,
+      );
+      add(lean, rod(17, 58).rotateZ(PI / 2), m.black, -34, 66, 0);
+      add(lean, rod(8, 112).rotateX(PI / 2), m.zinc, 0, 0, 10);
+      for (const z of [-38, 58]) add(lean, extrude(hex(21), 12, 1.5), m.zinc, 0, 0, z);
+    } else {
+      const cheek = S();
+      cheek.moveTo(-24, -26);
+      cheek.lineTo(24, -26);
+      cheek.lineTo(34, 120);
+      cheek.lineTo(40, 235);
+      cheek.lineTo(-40, 235);
+      cheek.lineTo(-34, 120);
+      cheek.closePath();
+      hole(cheek, 0, 0, 9);
+      for (const s of [-1, 1]) add(lean, extrude(cheek, 9, 1.5), m.black, 0, 0, s * 47);
+    }
+    const base = mount ? 120 : 225,
       can = long - 190,
       boot = [[0, base]];
     for (let i = 0; i <= 11; i++) {
@@ -788,8 +823,8 @@ export function buildCorners(THREE, k) {
     add(
       lean,
       turned([
-        [0, 205],
-        [50, 205],
+        [0, base - 20],
+        [50, base - 20],
         [50, base + 4],
         [0, base + 4],
       ]),
@@ -865,7 +900,7 @@ export function buildCorners(THREE, k) {
     },
     80,
   );
-  const REAR_STRUT = { foot: [600, -146], top: [540, 440], z: 40 };
+  const REAR_STRUT = { foot: [600, -92], top: [540, 440], z: 70 };
   let clamps;
   const back = corner('rear-struts', 130, rear, (w) => {
     const held = strut(w, REAR_STRUT, rearMount);
