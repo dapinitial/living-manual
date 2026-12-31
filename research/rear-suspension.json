@@ -1,0 +1,728 @@
+{
+  "diagram": "rear-suspension",
+  "vehicle": "2006 T1 (7L), 4.2 V8, air suspension",
+  "sources": {
+    "arnott-rear": {
+      "name": "Arnott A-2523 rear air spring installation manual (PDF)",
+      "kind": "maker",
+      "url": "https://images.carid.com/arnott/suspension-systems/pdf/a-2523-installation-instructions.pdf",
+      "read": "picture",
+      "covers": "2004 to 2010 Touareg, 2003 to 2010 Cayenne and 2007 to 2010 Q7 with rear air springs. Engine not stated. It gives no bolt sizes and no torque values."
+    },
+    "ew-rear": {
+      "name": "Eurowise tubular rear control arm install guide (PDF)",
+      "kind": "maker",
+      "url": "https://cdn.shopify.com/s/files/1/0572/3871/6555/files/Tubular_rear_control_Arm_Install_Guide.pdf",
+      "read": "picture",
+      "covers": "Cayenne, Touareg and Q7. Years are not stated, and the truck in the photos has coil springs. It gives no bolt sizes and no torque values."
+    },
+    "vpg-arms": {
+      "name": "VW Parts Giant, 2006 Touareg, Rear Suspension Components",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/rear-suspension-components",
+      "read": "picture",
+      "covers": "2006 Touareg. The arm and knuckle hardware rows do not separate engines, or air from coil suspension."
+    },
+    "vpg-shocks": {
+      "name": "VW Parts Giant, 2006 Touareg, Shocks and Components, rear drawing with air suspension",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/shocks-components",
+      "read": "picture",
+      "covers": "2006 Touareg. Rows used here are marked With Air Suspension, or both With and Without."
+    },
+    "vpg-bar": {
+      "name": "VW Parts Giant, 2006 Touareg, Stabilizer Bar and Components, rear drawing",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/stabilizer-bar-components",
+      "read": "picture",
+      "covers": "2006 Touareg. The rear link rows do not separate air from coil suspension."
+    },
+    "vpg-axles": {
+      "name": "VW Parts Giant, 2006 Touareg, Drive Axles, Rear",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/drive-axles-rear",
+      "read": "picture",
+      "covers": "2006 Touareg. Shaft rows are split by engine, locking differential and VIN. The nut and bolt rows are not."
+    },
+    "vpg-frame": {
+      "name": "VW Parts Giant, 2006 Touareg, Suspension Mounting, Rear",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/suspension-mounting-rear",
+      "read": "picture",
+      "covers": "2006 Touareg. The subframe is listed up to VIN 7L9045000."
+    },
+    "vwmanual-strut": {
+      "name": "vwmanual.ru, Touareg 1, removing and installing the shock absorber strut (third-party copy)",
+      "kind": "copy",
+      "url": "https://www.vwmanual.ru/en/touareg/1/chassis/rsuspension/snyatie-i-ustanovka-amortizacionnoy-stoyki",
+      "read": "page",
+      "covers": "Touareg 1, 2002 to 2006, rear suspension. Engine, and air or coil suspension, are not stated."
+    },
+    "vwmanual-over": {
+      "name": "vwmanual.ru, Touareg 1, rear wheel suspension overview (third-party copy)",
+      "kind": "copy",
+      "url": "https://www.vwmanual.ru/en/touareg/1/chassis/rsuspension/podveska-zadnih-koles",
+      "read": "page",
+      "covers": "Touareg 1, 2002 to 2006. The item list includes an air spring. Engine not stated."
+    },
+    "darkside": {
+      "name": "Darkside Developments, rear lower arm bolt kit DSD0112",
+      "kind": "shop",
+      "url": "https://darksidedevelopments.com/products/vw-touareg-porsche-cayenne-complete-lower-rear-arm-bottom-arm-bolt-kit.html",
+      "read": "page",
+      "covers": "Volkswagen Touareg and Porsche Cayenne. Years, engine and suspension are not stated."
+    },
+    "ebay": {
+      "name": "eBay listing title for VW N10523002",
+      "kind": "shop",
+      "url": "",
+      "read": "search",
+      "covers": "Listed for the Q7. The Touareg is not mentioned."
+    },
+    "pelican": {
+      "name": "Pelican Parts, Porsche Cayenne rear link replacement",
+      "kind": "shop",
+      "url": "https://www.pelicanparts.com/techarticles/Porsche-Cayenne/83-SUSPEN-Rear_Link_Replacement/83-SUSPEN-Rear_Link_Replacement.htm",
+      "read": "search",
+      "covers": "Porsche Cayenne. The years were not shown in the search result."
+    },
+    "scribd": {
+      "name": "Scribd, Subframe-2 (workshop manual excerpt)",
+      "kind": "copy",
+      "url": "https://www.scribd.com/document/841967773/Subframe-2",
+      "read": "search",
+      "covers": "A Touareg. Generation and axle, front or rear, were not shown in the search result."
+    }
+  },
+  "joints": [
+    {
+      "name": "Rear air strut, top bracket to the body",
+      "holds": ["rear-struts", "body-shell"],
+      "found": {
+        "count": [
+          {
+            "value": "4 for each strut",
+            "source": "arnott-rear",
+            "where": "page 3, step 5, figure B"
+          }
+        ],
+        "torque": [
+          {
+            "value": "60 Nm",
+            "source": "vwmanual-strut",
+            "where": "Tightening torques, strut to the body"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread size and part number. Confirm that 60 Nm is for these four bolts on a truck with air suspension, and whether they thread into the body or the upper crossmember (7L0-512-369-B)."
+    },
+    {
+      "name": "Rear air strut, bottom to the knuckle",
+      "holds": ["rear-struts", "rear-knuckles"],
+      "found": {
+        "count": [
+          {
+            "value": "1 bolt and 1 nut for each strut",
+            "source": "arnott-rear",
+            "where": "page 3, step 6, figure C"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 924 02 (bolt)",
+            "source": "vpg-shocks",
+            "where": "rear drawing with air suspension, number 2"
+          },
+          {
+            "value": "N 104 029 04 (nut)",
+            "source": "vpg-shocks",
+            "where": "rear drawing with air suspension, number 3"
+          }
+        ],
+        "torque": [
+          {
+            "value": "90 Nm, then 90 degrees",
+            "source": "vwmanual-strut",
+            "where": "Tightening torques, strut to bearing housing"
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use a new bolt and nut",
+            "source": "vwmanual-strut",
+            "where": "Tightening torques, strut to bearing housing"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread size. Only one source gives the torque, and it does not say air or coil suspension."
+    },
+    {
+      "name": "Rear air strut, top mount to the air spring",
+      "holds": ["rear-struts"],
+      "found": {
+        "count": [
+          {
+            "value": "4 for each strut",
+            "source": "arnott-rear",
+            "where": "page 4, step 10, figure G, and page 8, step 21, figure R"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size, torque and part number"
+    },
+    {
+      "name": "Rear air strut, shock rod nut",
+      "holds": ["rear-struts"],
+      "found": {
+        "count": [
+          {
+            "value": "1 for each strut",
+            "source": "arnott-rear",
+            "where": "page 5, step 11, figure H"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 909 664 02",
+            "source": "vpg-shocks",
+            "where": "rear drawing with air suspension, number 13"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size and torque"
+    },
+    {
+      "name": "Rear upper arm, front one, to the subframe",
+      "holds": ["rear-upper-arms", "subframe-rear"],
+      "found": {
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 15"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 524 02 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 15, marked To Susp Crossmember"
+          },
+          {
+            "value": "N 104 029 04 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 18, marked To Susp Crossmember"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size and torque"
+    },
+    {
+      "name": "Rear upper arm, rear one, to the subframe",
+      "holds": ["rear-upper-arms", "subframe-rear"],
+      "found": {
+        "partNumber": [
+          {
+            "value": "N 104 029 04 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 18, which points to both upper arms"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size, count and torque. The drawing shows no separate bolt here. Number 15 may fit both arms."
+    },
+    {
+      "name": "Rear upper arm, front one, to the knuckle",
+      "holds": ["rear-upper-arms", "rear-knuckles"],
+      "found": {
+        "size": [
+          {
+            "value": "M14 x 1.5 thread, length not known for this position",
+            "source": "darkside",
+            "where": "kit part list includes N10532602, and every bolt and nut in the kit is M14 x 1.5",
+            "inferred": true,
+            "because": "The part number is in this kit, and the kit lists sizes separately from part numbers."
+          }
+        ],
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 16"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 326 02 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 16, marked To Knuckle, Front Arm"
+          },
+          {
+            "value": "WHT 001 872 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 19, marked To Knuckle, Front Arm"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Bolt length and torque"
+    },
+    {
+      "name": "Rear upper arm, rear one, to the knuckle",
+      "holds": ["rear-upper-arms", "rear-knuckles"],
+      "found": {
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 17"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 869 02 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 17, marked To Knuckle, Rear Arm"
+          },
+          {
+            "value": "N 910 204 02 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 20, marked To Knuckle, Rear Arm"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size and torque"
+    },
+    {
+      "name": "Rear lower arm to the subframe, offset bolt that sets alignment",
+      "holds": ["rear-lower-arms", "subframe-rear"],
+      "found": {
+        "size": [
+          {
+            "value": "M14 x 1.5 x 97, with a 38 x 5 offset washer",
+            "source": "darkside",
+            "where": "kit contents, Eccentric Screw and Eccentric Washer. The kit does not tie part numbers to items. WHT 001 833 is matched here because the catalog calls it the adjust bolt.",
+            "inferred": true,
+            "because": "The part number is in this kit, and the kit lists sizes separately from part numbers."
+          }
+        ],
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 7"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "WHT 001 833 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 7"
+          },
+          {
+            "value": "WHT 001 796 A (offset washer)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 8"
+          },
+          {
+            "value": "WHT 001 938 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 10"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Torque, and a check of the size and count. The kit has 4 offset bolts, but the drawing shows 1 on each lower arm."
+    },
+    {
+      "name": "Rear lower arm to the subframe, plain bolt",
+      "holds": ["rear-lower-arms", "subframe-rear"],
+      "found": {
+        "size": [
+          {
+            "value": "M14 x 1.5 thread, length not known for this position",
+            "source": "darkside",
+            "where": "kit part list includes N10532602 and N10335304, and every bolt and nut in the kit is M14 x 1.5",
+            "inferred": true,
+            "because": "The part number is in this kit, and the kit lists sizes separately from part numbers."
+          }
+        ],
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 6"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 326 02 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 6"
+          },
+          {
+            "value": "N 103 353 04 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 9"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Bolt length and torque. The kit has plain bolts 102 mm and 95 mm long and does not say which goes here."
+    },
+    {
+      "name": "Rear lower arm to the knuckle",
+      "holds": ["rear-lower-arms", "rear-knuckles"],
+      "found": {
+        "size": [
+          {
+            "value": "M14 x 1.5 x 100",
+            "source": "ebay",
+            "where": "title of a listing for N10523002, seen in search results"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 3"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 230 02 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 3"
+          },
+          {
+            "value": "N 103 353 04 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 4"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Torque, and a source for the size that someone has read"
+    },
+    {
+      "name": "Rear toe link to the subframe, offset bolt that sets toe",
+      "holds": ["rear-links", "subframe-rear"],
+      "found": {
+        "size": [
+          {
+            "value": "18 mm nut and bolt head; thread not given",
+            "source": "pelican",
+            "where": "search result, removal of the toe control link"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 23"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "WHT 001 834 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 23"
+          },
+          {
+            "value": "WHT 001 796 A (offset washer)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 24"
+          },
+          {
+            "value": "WHT 001 938 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 25, marked To Susp Crossmember"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread size and torque"
+    },
+    {
+      "name": "Rear toe link to the knuckle",
+      "holds": ["rear-links", "rear-knuckles"],
+      "found": {
+        "size": [
+          {
+            "value": "24 mm nut and bolt head; thread not given",
+            "source": "pelican",
+            "where": "search result, removal of the toe control link"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 drawn for one side; no quantity is printed",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 22"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 910 205 02 (bolt)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 22"
+          },
+          {
+            "value": "N 105 868 02 (nut)",
+            "source": "vpg-arms",
+            "where": "rear drawing with the arms and knuckle, number 26, marked To Knuckle"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread size and torque"
+    },
+    {
+      "name": "Rear sway bar link, lower end with a through bolt",
+      "holds": [],
+      "found": {
+        "count": [
+          {
+            "value": "1 bolt and 1 nut drawn for one side; no quantity is printed",
+            "source": "vpg-bar",
+            "where": "rear drawing, numbers 5 and 6"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 924 02 (bolt)",
+            "source": "vpg-bar",
+            "where": "rear drawing, number 5"
+          },
+          {
+            "value": "N 104 029 04 (nut)",
+            "source": "vpg-bar",
+            "where": "rear drawing, number 6"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size, torque and what it bolts to. The bolt and nut have the same part numbers as the bottom of the strut, so one bolt may hold both. The manual has no part for the rear sway bar links.",
+      "missing": ["Rear sway bar links", "Rear sway bar"]
+    },
+    {
+      "name": "Rear sway bar link, stud end to the sway bar",
+      "holds": [],
+      "found": {
+        "count": [
+          {
+            "value": "1 nut drawn for one side; no quantity is printed",
+            "source": "vpg-bar",
+            "where": "rear drawing, number 6 beside the end of the bar"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 104 029 04 (nut)",
+            "source": "vpg-bar",
+            "where": "rear drawing, number 6"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size and torque. The manual has no parts for the rear sway bar or its links.",
+      "missing": ["Rear sway bar links", "Rear sway bar"]
+    },
+    {
+      "name": "Rear sway bar clamps to the subframe",
+      "holds": ["subframe-rear"],
+      "found": {},
+      "status": "not-found",
+      "open": "Everything. The drawing shows the clamp (7L0-511-418, number 3) but no bolt."
+    },
+    {
+      "name": "Rear axle shaft to the hub",
+      "holds": ["rear-axle-shafts", "rear-knuckles"],
+      "found": {
+        "count": [
+          {
+            "value": "1 drawn for one shaft; no quantity is printed",
+            "source": "vpg-axles",
+            "where": "drawing, number 2"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "WHT 006 779 (nut)",
+            "source": "vpg-axles",
+            "where": "drawing, number 2"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size, torque and whether the nut is single-use"
+    },
+    {
+      "name": "Rear axle shaft to the rear differential",
+      "holds": ["rear-axle-shafts", "diff"],
+      "found": {
+        "partNumber": [
+          {
+            "value": "N 909 911 02 (bolt)",
+            "source": "vpg-axles",
+            "where": "drawing, number 4"
+          },
+          {
+            "value": "7L0-501-357-D (two-hole plate, 4.2 V8)",
+            "source": "vpg-axles",
+            "where": "drawing, number 3"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size, count and torque"
+    },
+    {
+      "name": "Rear subframe to the body",
+      "holds": ["subframe-rear", "body-shell"],
+      "found": {
+        "count": [
+          {
+            "value": "1 drawn. The subframe has 4 mounting points in the drawing; no quantity is printed.",
+            "source": "vpg-frame",
+            "where": "drawing, numbers 1 and 3"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 909 763 02 (bolt)",
+            "source": "vpg-frame",
+            "where": "drawing, number 3"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Size, torque and a confirmed count"
+    }
+  ],
+  "unmatched": [
+    {
+      "name": "Hex collared bolt",
+      "partNumber": "",
+      "size": "M14 x 1.5 x 102",
+      "count": "2 in a kit",
+      "source": "darkside",
+      "where": "kit contents",
+      "why": "The kit does not say which arm bolt this is. Best guess: a plain bolt on the lower arm."
+    },
+    {
+      "name": "Hex head bolt with shoulder",
+      "partNumber": "",
+      "size": "M14 x 1.5 x 95",
+      "count": "2 in a kit",
+      "source": "darkside",
+      "where": "kit contents",
+      "why": "The kit does not say which arm bolt this is. Best guess: the other plain bolt on the lower arm."
+    },
+    {
+      "name": "Kit parts with no description",
+      "partNumber": "WHT 004 886 / WHT 006 410 and WHT 004 887",
+      "size": "",
+      "count": "",
+      "source": "darkside",
+      "where": "kit part number list",
+      "why": "These numbers are not in the 2006 catalog rows we read. Best guess: newer numbers for the bolt and nut at the knuckle."
+    },
+    {
+      "name": "Cayenne rear link torque, 150 Nm then 90 degrees",
+      "partNumber": "",
+      "size": "",
+      "count": "",
+      "source": "pelican",
+      "where": "search result",
+      "why": "The result does not show which end of the toe link it is for. Best guess: the knuckle end."
+    },
+    {
+      "name": "Cayenne rear link torque, 90 Nm then 90 degrees",
+      "partNumber": "",
+      "size": "",
+      "count": "",
+      "source": "pelican",
+      "where": "search result",
+      "why": "The result does not show which link or end it is for."
+    },
+    {
+      "name": "Upper arm to wheel bearing housing, 95 Nm, new nut",
+      "partNumber": "",
+      "size": "",
+      "count": "",
+      "source": "scribd",
+      "where": "search result",
+      "why": "The result does not show whether this is the front or rear axle, or which generation. Best guess: the front."
+    },
+    {
+      "name": "Rear shield rivets and screw",
+      "partNumber": "N 106 084 01, N 106 115 02",
+      "size": "",
+      "count": "",
+      "source": "vpg-frame",
+      "where": "drawing, numbers 5, 7 and 9",
+      "why": "They hold stone guards and shields, which are not parts in this diagram."
+    },
+    {
+      "name": "Lower arm stone guard rivet",
+      "partNumber": "N 106 085 01",
+      "size": "",
+      "count": "",
+      "source": "vpg-arms",
+      "where": "rear drawing with the arms and knuckle, number 12",
+      "why": "It holds a stone guard, which is not a part in this diagram."
+    }
+  ],
+  "tips": [
+    {
+      "text": "Before you tighten any joint with a rubber bushing, bring the wheel up to where it sits with the weight of the truck on it.",
+      "source": "vwmanual-over",
+      "where": "note under the overview"
+    },
+    {
+      "text": "The air system holds up to 10 bar (150 psi). Release the pressure and disconnect its power before you take anything apart.",
+      "source": "arnott-rear",
+      "where": "page 1, warning"
+    },
+    {
+      "text": "After the strut bolts are out, rest the strut on the upper arms to reach the air line.",
+      "source": "arnott-rear",
+      "where": "page 3, step 7, figure D"
+    },
+    {
+      "text": "Do one side and one arm at a time so the arms and their hardware do not get mixed up.",
+      "source": "ew-rear",
+      "where": "page 1"
+    },
+    {
+      "text": "The lower arm bolts are known to seize. The seller suggests new bolts whenever the arm comes off.",
+      "source": "darkside",
+      "where": "product description"
+    }
+  ],
+  "videos": [],
+  "ask": [
+    "The 3D model has one wide upper arm on each side. The catalog drawing (vpg-arms, numbers 13 and 14) shows two separate arms. Redraw them before adding their bolts.",
+    "The 3D model has a round plate with three studs on top of the rear strut. The catalog drawing (vpg-shocks, number 14) and Arnott's figure B show a bracket with four bolts. Redraw it before adding its bolts.",
+    "VW manual: what are the torque values for the rear upper arms, lower arms and toe links, at the subframe and at the knuckle?",
+    "VW manual: what are the size, count and torque of the rear subframe to body bolts (N 909 763 02)?",
+    "VW manual: what are the torque values for the rear axle shaft hub nut (WHT 006 779) and the inner joint bolts (N 909 911 02), and how many inner bolts are there on each side?",
+    "With air suspension, is the rear strut 60 Nm at the top and 90 Nm plus 90 degrees at the bottom?",
+    "On the truck: does one bolt hold both the bottom of the rear strut and the lower end of the sway bar link?",
+    "On the truck: does the bottom of the rear strut bolt to the knuckle or to the lower arm? This manual says the lower arms carry the struts, but one source says the strut bolts to the bearing housing.",
+    "On the truck: do the rear upper arms bolt to the subframe? This manual says they join the knuckle to the body, but the parts catalog says suspension crossmember.",
+    "On the truck: how many offset bolts does each rear lower arm have? The drawing shows one, and a bolt kit has four offset bolts.",
+    "On the truck: what thread and length are the four bolts at the top of each rear strut?",
+    "Open https://www.pelicanparts.com/techarticles/Porsche-Cayenne/83-SUSPEN-Rear_Link_Replacement/83-SUSPEN-Rear_Link_Replacement.htm and paste the torque step: which end of the toe link gets 150 Nm plus 90 degrees, and which link gets 90 Nm plus 90 degrees?",
+    "Watch https://clip.africa.com/how-to-disassemble-an-air-strut-spring-from-a-porsche-cayenne-vw-touareg-audi-q7-diy-dan and say whether it shows a rear strut, and at what time. We did not watch it.",
+    "Open https://www.arnotteurope.com/?p=788 and find the rear air spring video for the 2004 to 2010 Touareg. At what times does it show the top and bottom bolts? We did not open it."
+  ]
+}

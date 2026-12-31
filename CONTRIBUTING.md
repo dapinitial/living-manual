@@ -19,6 +19,18 @@ Open Claude Code in your clone. It reads `CLAUDE.md` automatically, so it alread
 
 You are responsible for what you submit. Check every value before you open the pull request.
 
+## Research a job
+
+1. Pick something from [What we still need](https://living-manual-three.vercel.app/#needed).
+2. Tell Claude Code, for example: "Research the rear suspension bolts." It uses the skill in `.claude/skills/researching-a-job`. You can also follow that file by hand.
+3. The result is one file in `research/`. Run `node tools/evidence.mjs research/<name>.json` to check it, answer any questions you can, and open a pull request with that file only.
+4. A person approves the research before any value goes into the manual.
+
+## Correct something
+
+1. Change the value and keep its source.
+2. Add an entry at the top of `corrections` in the vehicle file: what it said before, what it says now, and the source.
+
 ## Add a torque value or a fact
 
 1. Add the source to `sources` with a name, a `kind` and a link. The kinds are `factory`, `maker`, `shop`, `forum`, `copy`, `owner`, `photo`, `practice`, `reference` and `notes`.
