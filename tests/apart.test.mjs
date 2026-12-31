@@ -130,3 +130,9 @@ test('the wheel comes apart in a line: each piece lands clear of the one behind 
   const line = ['rotors', 'pads', 'calipers', 'tires', 'wheels', 'wheel-bolts', 'center-caps'];
   for (let i = 1; i < line.length; i++) assert.ok(at(line[i]) - at(line[i - 1]) >= 120, line[i]);
 });
+
+test('every assembly says if all of its bolts are drawn', () => {
+  for (const d of m.diagrams) assert.ok(['all', 'some', 'none'].includes(d.bolts), d.id);
+  const drawn = (d) => d.items.some((i) => /bolts/.test(i.part));
+  for (const d of m.diagrams) if (d.bolts === 'none') assert.ok(!drawn(d), d.id);
+});

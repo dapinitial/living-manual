@@ -1402,6 +1402,41 @@
       ],
       "pinch": "Work the flange out a little on each side with two flat pry tools.",
       "never": "Never keep turning when the part stops moving. That is how the cast flange breaks."
+    },
+    {
+      "id": "ratchet-14",
+      "name": "Small 1/4 inch drive ratchet and sockets",
+      "also": "tiny quarter inch drive",
+      "use": [
+        "Use it where a bigger ratchet does not fit.",
+        "Hold the head with one finger so the socket stays square on the bolt."
+      ],
+      "pinch": "A small wrench, if you have room to turn it.",
+      "never": "Never put a pipe on the handle. Small sockets and small bolts break easily.",
+      "photo": "ratchet",
+      "line": "Used on dapinitial's 2006 V8 to reach one small bolt"
+    },
+    {
+      "id": "impact",
+      "name": "Impact driver or impact wrench",
+      "also": "impact drill gun pulley nut",
+      "use": [
+        "Do this with the alternator on the bench.",
+        "Hold the alternator firmly and use an impact socket on the nut.",
+        "Use short bursts until the nut spins free."
+      ],
+      "pinch": "A shop that rebuilds alternators can swap a pulley in a few minutes.",
+      "never": "Never hold the pulley still by prying on the cooling fan. Never use a thin chrome socket, because it can shatter.",
+      "line": "Used on dapinitial's 2006 V8 to change the pulley"
+    },
+    {
+      "id": "allen-6",
+      "name": "6 mm Allen bit",
+      "also": "hex key 6mm",
+      "use": ["Clean the bolt head first, so the bit goes all the way in.", "Keep the bit straight while you turn it."],
+      "pinch": "An Allen key with a short pipe over the end.",
+      "never": "Never use a worn bit. A rounded head has to be drilled out.",
+      "photo": "bits"
     }
   ],
   "parts": [
@@ -2614,9 +2649,39 @@
     {
       "id": "alternator-190",
       "name": "190A alternator",
-      "about": "A higher output alternator in the stock position. Drawn from the owner's description, not from photos.",
+      "about": "An OEM Hitachi with a higher output, in the stock position. Drawn from the owner's description, not from photos.",
       "source": "owner",
       "also": "charging generator upgrade hitachi",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "alternator-pulley",
+      "name": "Alternator pulley",
+      "about": "Its grooves have to match the ribs on your belt. A new alternator can come with a different one. The nut size is not confirmed.",
+      "source": "owner",
+      "also": "ribs grooves serpentine nut",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "alternator-bolts",
+      "name": "Alternator mounting bolts",
+      "about": "Two long bolts that go through tight ears at the top and bottom. One guide says they take a 6 mm Allen bit. We have no torque value yet.",
+      "source": "clubalt",
+      "also": "6mm allen mount",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "alternator-pipe",
+      "name": "Alternator coolant pipe",
+      "about": "Carries coolant to and from the alternator. It has three O-rings: two of one size at the alternator, and a larger one at the engine. The shape and position are estimates, and the engine end is not drawn.",
+      "source": "clubalt",
+      "also": "water cooled oring o-ring seal",
       "view": "bay-front",
       "zone": "engine",
       "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
@@ -3926,10 +3991,10 @@
       "id": "alternator",
       "name": "Alternator",
       "view": "bay-front",
-      "also": "charging battery light not charging generator voltage hitachi 190a water cooled serpentine belt",
-      "line": "On the passenger side, cooled by engine coolant",
-      "tools": ["breaker", "ratchet-38", "allen", "drain-pan"],
-      "warn": "This is a draft. It is put together from short pieces of ClubTouareg posts, and we have no torque values yet. dapinitial has done this job and will add tips. No owner has confirmed these steps yet.",
+      "also": "charging battery light not charging generator voltage hitachi 190a water cooled serpentine belt engine pull removal pulley ribs",
+      "line": "The engine stays in the truck",
+      "tools": ["jack", "breaker", "ratchet-38", "ratchet-14", "allen-6", "impact", "drain-pan"],
+      "warn": "dapinitial did this job with the engine in the truck, and the steps marked The owner's records come from them. The rest comes from short pieces of ClubTouareg posts. No owner has confirmed every step yet, and we have no torque values.",
       "ways": [
         {
           "name": "Stock alternator",
@@ -3940,11 +4005,15 @@
         {
           "name": "190 amp alternator",
           "cost": "On dapinitial's 2006 V8",
-          "text": "A higher output alternator in the stock position.",
+          "text": "An OEM Hitachi with a higher output, in the stock position. It came with a pulley that did not match the belt, so plan to swap the pulley.",
           "source": "owner"
         }
       ],
       "checks": [
+        {
+          "text": "A shop may tell you the engine has to come out. dapinitial was quoted 21 hours with the engine removed, and did it in 4 hours with a friend, cleanup included.",
+          "source": "owner"
+        },
         {
           "text": "One owner finished in two hours without taking the pulley off. Another needed 13.5 hours without a guide.",
           "source": "clubalt"
@@ -3964,10 +4033,20 @@
           "shows": ["battery"]
         },
         {
+          "title": "Raise the front and turn the wheels",
+          "text": "With air suspension, lower the truck all the way and turn on jack mode first. Set the parking brake, chock the rear wheels, raise the front and set it on stands. Turn the front wheels for more room to reach in.",
+          "source": "owner",
+          "danger": true,
+          "shows": ["wheels", "tires"],
+          "tools": ["jack"],
+          "aim": [-0.7, 0.2, 5.4]
+        },
+        {
           "title": "Remove the passenger side air box",
-          "text": "It sits right above the alternator.",
-          "source": "clubalt",
-          "shows": ["air-boxes"]
+          "text": "It sits right above the alternator. dapinitial could reach the alternator once this was out.",
+          "source": "owner",
+          "takes": ["air-boxes", "air-meters"],
+          "aim": [-0.6, 0.35, 3.6]
         },
         {
           "title": "Drain some coolant",
@@ -3982,38 +4061,52 @@
           "text": "Take a photo of how the belt runs. Turn the tensioner beside the alternator with a 19 mm socket on a breaker bar and slide the belt off.",
           "source": "clubalt",
           "tools": ["breaker"],
-          "takes": ["drive-belt"]
+          "takes": ["drive-belt"],
+          "aim": [-0.6, 0.15, 2.9]
         },
         {
           "title": "Move the coolant pipe",
           "text": "Unbolt the metal coolant pipe above the alternator and push it up out of the way.",
           "source": "clubalt",
-          "shows": ["alternator"]
+          "takes": ["alternator-pipe"],
+          "aim": [-0.75, 0.3, 2.4]
         },
         {
           "title": "Unplug it and remove the two bolts",
-          "text": "Unplug the connector and remove the large cable. The two long mounting bolts come out from the front.",
+          "text": "Unplug the connector and remove the large cable. The two long mounting bolts come out from the front. There is also a very small bolt that dapinitial could only reach with a 1/4 inch drive ratchet. We still need its size and exact place.",
           "source": "clubalt",
-          "shows": ["alternator"],
-          "tools": ["ratchet-38", "allen"]
+          "tools": ["ratchet-38", "allen-6", "ratchet-14"],
+          "takes": ["alternator-bolts"],
+          "aim": [-0.75, 0.15, 2.4]
         },
         {
           "title": "Work the old one out",
           "text": "Owners call this the hardest part. It fits tightly in its bracket, so rock it and pry a little on each side.",
           "source": "clubalt",
-          "takes": ["alternator"]
+          "takes": ["alternator", "alternator-pulley"],
+          "aim": [-0.75, 0.15, 2.6]
+        },
+        {
+          "title": "Match the pulley",
+          "text": "Count the ribs on your belt and the grooves on the new pulley. dapinitial's new Hitachi came with a different one, so they spun it off with an impact driver and changed it. Do this on the bench.",
+          "source": "owner",
+          "tools": ["impact"],
+          "aim": [-0.75, 0.15, 2.6]
         },
         {
           "title": "Fit the new one",
-          "text": "Compare the two first. If it will not slide in, loosen the long bolts slightly so the bushings can move. Put new O-rings on the coolant pipe, because the old ones harden with age.",
+          "text": "Compare the two first. If it will not slide in, loosen the long bolts slightly so the bushings can move.",
           "source": "clubalt2",
-          "fits": ["alternator"]
+          "fits": ["alternator", "alternator-pulley", "alternator-bolts"],
+          "tools": ["ratchet-38", "allen-6", "ratchet-14"],
+          "aim": [-0.75, 0.15, 2.4]
         },
         {
           "title": "Put it back together",
-          "text": "Reconnect the cable, connector, coolant pipe, belt and air box. Compare the belt to your photo. Fill the coolant, then connect the battery last.",
+          "text": "Put new O-rings on the coolant pipe, because the old ones harden with age. Reconnect the pipe, cable, connector, belt and air box, and compare the belt to your photo. Fill the coolant, lower the truck, then connect the battery last.",
           "source": "practice",
-          "fits": ["drive-belt"]
+          "fits": ["alternator-pipe", "drive-belt", "air-boxes", "air-meters"],
+          "aim": [-0.6, 0.3, 3.4]
         },
         {
           "title": "Check the charging",
@@ -4476,7 +4569,8 @@
         }
       ],
       "aim": [0.98, 0.3],
-      "job": "intake-rebuild"
+      "job": "intake-rebuild",
+      "bolts": "some"
     },
     {
       "id": "transfer-motor",
@@ -4511,7 +4605,8 @@
         {
           "part": "transfer"
         }
-      ]
+      ],
+      "bolts": "all"
     },
     {
       "id": "center-bearing",
@@ -4552,7 +4647,8 @@
         {
           "part": "shaft-rear"
         }
-      ]
+      ],
+      "bolts": "some"
     },
     {
       "id": "jxb-carrier",
@@ -4590,7 +4686,8 @@
         {
           "part": "hoses"
         }
-      ]
+      ],
+      "bolts": "some"
     },
     {
       "id": "engine-front",
@@ -4605,6 +4702,17 @@
         },
         {
           "part": "crank-pulley"
+        },
+        {
+          "part": "alternator-pipe",
+          "count": 1
+        },
+        {
+          "part": "alternator-bolts",
+          "count": 2
+        },
+        {
+          "part": "alternator-pulley"
         },
         {
           "part": "alternator",
@@ -4628,7 +4736,9 @@
         {
           "part": "timing-sprockets"
         }
-      ]
+      ],
+      "job": "alternator",
+      "bolts": "some"
     },
     {
       "id": "engine-top",
@@ -4662,7 +4772,8 @@
         {
           "part": "block"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "engine-bottom",
@@ -4691,7 +4802,8 @@
         {
           "part": "gearbox"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "cooling-air",
@@ -4719,7 +4831,8 @@
         {
           "part": "radiator"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "exhaust-fuel",
@@ -4747,7 +4860,8 @@
         {
           "part": "fuel-tank"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "wheel-brakes",
@@ -4806,7 +4920,8 @@
         "y": 0,
         "z": 1.865,
         "r": 6.2
-      }
+      },
+      "bolts": "some"
     },
     {
       "id": "front-suspension",
@@ -4859,7 +4974,8 @@
         {
           "part": "front-diff"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "rear-suspension",
@@ -4887,7 +5003,8 @@
         {
           "part": "subframe-rear"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "rear-lock",
@@ -4909,7 +5026,8 @@
         {
           "part": "diff"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "air-supply",
@@ -4931,7 +5049,8 @@
         {
           "part": "air-tanks"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "spare-well",
@@ -4957,7 +5076,8 @@
         {
           "part": "spare-well"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "body",
@@ -5023,7 +5143,8 @@
           "part": "body-shell",
           "away": [0, 0, 0]
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "cabin",
@@ -5060,7 +5181,8 @@
         {
           "part": "dashboard"
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "winch",
@@ -5078,7 +5200,8 @@
           "part": "winch-mount",
           "away": [0, 0, 0]
         }
-      ]
+      ],
+      "bolts": "none"
     },
     {
       "id": "ecoflow",
@@ -5100,7 +5223,8 @@
         {
           "part": "battery"
         }
-      ]
+      ],
+      "bolts": "none"
     }
   ]
 }

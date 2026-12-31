@@ -36,3 +36,20 @@ test('the belt is off while the alternator comes out, and back on at the end', (
   assert.equal(pose(steps, out).get('drive-belt')?.gone, 1);
   assert.equal(pose(steps, steps.length - 1).get('drive-belt')?.gone, 0);
 });
+
+test('the alternator comes out with the engine in the truck, and its pulley and bolts are parts of their own', () => {
+  const j = m.jobs.find((x) => x.id === 'alternator');
+  const off = (id) => j.steps.findIndex((x) => x.takes?.includes(id));
+  assert.ok(off('air-boxes') < off('drive-belt') && off('drive-belt') < off('alternator-bolts'));
+  assert.ok(off('alternator-bolts') <= off('alternator') && off('alternator') === off('alternator-pulley'));
+  assert.match(j.line, /engine stays in/);
+  assert.ok(
+    j.steps.some((x) => /ribs/.test(x.text)),
+    'match the pulley to the belt',
+  );
+  assert.ok(
+    j.steps.some((x) => /jack mode/.test(x.text) && x.danger),
+    'raise it safely',
+  );
+  for (const [, p] of pose(j.steps, j.steps.length - 1)) assert.deepEqual([p.gone, p.out], [0, 0]);
+});

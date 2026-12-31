@@ -421,9 +421,8 @@ export function buildEngine(THREE, k) {
   }
   const alternator = (id, body, big) => {
     const t = inLine(id, -110, 0, 170),
-      { x, y, r } = drive[5],
+      { x, y } = drive[5],
       R = big ? 72 : 66;
-    add(t, wheel(r - 1, 30, 8), m.steel, x, y, FACE + 52);
     add(
       t,
       spin(
@@ -470,6 +469,35 @@ export function buildEngine(THREE, k) {
   };
   alternator('alternator', alu, false);
   alternator('alternator-190', m.black, true);
+  // the pulley and its nut, the two long mounting bolts, and the coolant pipe with its three O-rings
+  const ALT = drive[5];
+  const pulley = inLine('alternator-pulley', -110, 0, 210);
+  add(pulley, wheel(ALT.r - 1, 30, 8), m.steel, ALT.x, ALT.y, FACE + 52);
+  add(pulley, extrude(hex(22), 14, 1.5), m.zinc, ALT.x, ALT.y, FACE + 72);
+  const mounts = inLine('alternator-bolts', -110, 0, 270);
+  for (const s of [-1, 1]) {
+    add(mounts, along(5, 120), m.zinc, ALT.x + 30, ALT.y + s * 74, FACE - 38);
+    add(mounts, along(9, 10), m.zinc, ALT.x + 30, ALT.y + s * 74, FACE + 27);
+    add(mounts, extrude(hex(6), 1.5, 0), m.black, ALT.x + 30, ALT.y + s * 74, FACE + 33);
+  }
+  const water = inLine('alternator-pipe', -110, 200, 0);
+  for (const dz of [0, 34])
+    pipe(
+      water,
+      alu,
+      [
+        [ALT.x + 6, ALT.y + 68, FACE - 60 - dz],
+        [ALT.x + 6, ALT.y + 100, FACE - 60 - dz],
+        [ALT.x + 34, ALT.y + 122, FACE - 100 - dz],
+        [ALT.x + 74, ALT.y + 126, FACE - 150 - dz],
+      ],
+      8,
+      40,
+    );
+  for (const dz of [0, 34]) {
+    const ring = add(water, new THREE.TorusGeometry(9, 2.2, 10, 32), m.rubber, ALT.x + 6, ALT.y + 74, FACE - 60 - dz);
+    ring.rotation.x = PI / 2;
+  }
   const ac = inLine('ac-compressor', 300, 0, 120);
   add(ac, wheel(55, 28, 20), m.steel, drive[1].x, drive[1].y, FACE + 52);
   add(ac, wheel(30, 30), m.black, drive[1].x, drive[1].y, FACE + 54);

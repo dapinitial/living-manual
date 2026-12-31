@@ -100,7 +100,8 @@
       "note": "The cost is for the alternator part only. The EcoFlow charger is mounted on the driver's side wall of the cargo area, above the rear wheel. Its included cable runs under the seats, under the side rail by the doors and under the carpet, to a fuse and the battery under the driver's seat.",
       "replaces": ["alternator"],
       "parts": ["alternator-190", "ecoflow", "ecoflow-cable", "ecoflow-fuse"],
-      "job": "alternator"
+      "job": "alternator",
+      "did": "The owner and a friend did it in 4 hours, cleanup included, with the engine in the truck. A shop had quoted 21 hours and an engine removal. They raised the truck, turned the wheels and took out the passenger side air box to reach the alternator. The new OEM Hitachi came with a pulley that did not match the belt, so they changed it with an impact driver. The owner says it saved more than $4,000."
     },
     {
       "id": "control-arms",

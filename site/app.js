@@ -710,6 +710,11 @@ function build(id) {
   world?.look('outside');
   world?.show([]);
 }
+const BOLTS = {
+  all: 'Every bolt is drawn.',
+  some: 'Only some of the bolts are drawn so far.',
+  none: 'The bolts are not drawn yet.',
+};
 // One assembly, two ways: every piece pulled out with a number on it, or one piece at a time.
 const layer = callouts((id) => choosePiece(id));
 let choosePiece = () => {},
@@ -759,7 +764,7 @@ function diagram(d, n) {
   };
   const about = [
     h('p', {}, d.about),
-    h('p', { class: 'soft' }, d.missing),
+    h('p', { class: 'soft' }, `${d.missing} ${BOLTS[d.bolts]}`),
     d.source ? source(d.source) : null,
     d.job ? h('p', {}, h('a', { href: `#job/${d.job}` }, `Repair steps: ${by(m.jobs, d.job).name}`)) : null,
   ];
