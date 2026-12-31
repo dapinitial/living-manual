@@ -509,14 +509,14 @@
   {
    "id": "bush-low",
    "name": "Clamping bushing, lower",
-   "about": "The Street version is softer and quieter. The Track version is about twice as stiff.",
+   "about": "The Street version is softer and quieter. The Track version is about twice as stiff. This truck has the Street version.",
    "source": "jxb",
    "also": "jxb street track polyurethane"
   },
   {
    "id": "bush-up",
    "name": "Clamping bushing, upper",
-   "about": "Sits in the upper half, over the bearing.",
+   "about": "Sits in the upper half, over the bearing. This truck has the Street version.",
    "source": "jxbvideo",
    "also": "jxb street track polyurethane"
   },
@@ -712,7 +712,7 @@
    }
   ],
   "has": [
-   "JXB center support bearing carrier",
+   "JXB center support bearing carrier with Street bushings",
    "12K Apex winch behind the bumper, synthetic line through the lower grille",
    "Magnetic VW emblem that lifts off to reach the winch controls",
    "Air suspension with Eurowise protection",
@@ -945,7 +945,7 @@
      "by": "WeAudiHere"
     }
    ],
-   "done": "The owner installed the JXB carrier without jack stands. They just used the air suspension's Xtra level for room to work."
+   "done": "The owner installed the JXB carrier with the Street bushings, and did it without jack stands. They just used the air suspension's Xtra level for room to work."
   },
   {
    "id": "transfer-motor",
