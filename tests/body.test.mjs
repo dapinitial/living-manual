@@ -20,7 +20,22 @@ test('the body is as long, wide and tall as VW says', () => {
   near(b.max.z - b.min.z, 4754, 15, 'length');
   near(b.max.x - b.min.x, 1928, 15, 'width');
   near(box('mirrors').max.x - box('mirrors').min.x, 2230, 15, 'width with the mirrors');
-  near(box('roof-rails').max.y - ground, 1726, 25, 'height');
+  near(box('cross-bars').max.y - ground, 1726, 25, 'height');
+});
+
+test('the face is upright and the lamps wrap around the corners, as in the photos', () => {
+  const lamps = box('headlights'),
+    grille = box('grille');
+  assert.ok(hull.top(2640) > 600, 'the hood is still high right behind the grille');
+  assert.ok(grille.max.y > 590 && lamps.max.y > 600, 'the grille and lamps reach the edge of the hood');
+  assert.ok(lamps.max.z - lamps.min.z > 200 && lamps.max.x > 880, 'the headlights wrap around the corner');
+  assert.ok(box('taillights').max.x > 850, 'so do the tail lights');
+  const bars = parts
+    .get('cross-bars')
+    .children.map((o) => new THREE.Box3().setFromObject(o))
+    .filter((b) => b.max.x - b.min.x > 1000);
+  assert.equal(bars.length, 2);
+  for (const b of bars) assert.ok(b.max.z < -700, 'the cross bars are slid to the back');
 });
 
 test('the wheels turn inside the arches and nothing pokes through the body', () => {
@@ -52,7 +67,8 @@ test('the body and the cabin are found by the names people use', () => {
     ['heated steering wheel', 'steering-wheel'],
     ['rear heated seats', 'seat-heaters-rear'],
     ['range selector', 'console'],
-    ['roof rack', 'roof-rails'],
+    ['roof rack', 'cross-bars'],
+    ['cross bars', 'cross-bars'],
     ['parking brake pedal', 'parking-brake'],
   ])
     assert.equal(find(m, q).parts[0]?.id, id, q);

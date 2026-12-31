@@ -12,7 +12,11 @@
     "year": 2006,
     "engine": "4.2 V8",
     "engineCode": "",
-    "market": "United States"
+    "market": "United States",
+    "paint": {
+      "name": "Offroad Grey",
+      "color": "#4a5255"
+    }
   },
   "options": [
     "Air suspension",

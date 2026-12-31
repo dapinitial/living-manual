@@ -2277,7 +2277,7 @@
     {
       "id": "body-shell",
       "name": "Body panels",
-      "about": "Drawn to the length, width and height VW gives. The curves between are estimates.",
+      "about": "Drawn to the length, width and height VW gives. The curves between are drawn by eye from photos of 2004 to 2006 trucks.",
       "source": "vwnews",
       "also": "doors hood fender roof liftgate mirror bumper outside exterior",
       "view": "outside",
@@ -2304,7 +2304,7 @@
     {
       "id": "headlights",
       "name": "Headlights",
-      "about": "The shape is an estimate.",
+      "about": "Two round lamps behind one clear lens that wraps around the corner. Drawn by eye from photos.",
       "source": "practice",
       "also": "headlamp bulb xenon front lamp",
       "view": "outside",
@@ -2322,18 +2322,18 @@
     {
       "id": "grille",
       "name": "Grille and lower air openings",
-      "about": "Drawn without the VW badge.",
+      "about": "Three chrome bars and the VW badge, with the lower air openings and fog lights. Drawn by eye from photos.",
       "source": "practice",
-      "also": "front bumper vent",
+      "also": "front bumper vent emblem logo fog light chrome",
       "view": "outside",
       "zone": "shell"
     },
     {
-      "id": "roof-rails",
-      "name": "Roof rails",
-      "about": "For a roof rack or box. The shape is an estimate.",
-      "source": "practice",
-      "also": "rack cargo box crossbars",
+      "id": "cross-bars",
+      "name": "Sliding roof cross bars",
+      "about": "Two bars that slide along low tracks on the roof. Drawn slid to the back. Some trucks have long side rails instead.",
+      "source": "owner",
+      "also": "rack rails roof rack cargo box crossbars",
       "view": "outside",
       "zone": "shell"
     },

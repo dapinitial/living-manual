@@ -324,6 +324,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (mode === v && whole === full) return;
     mode = v;
     whole = full;
+    scene.environmentRotation.x = v === 'outside' ? 0 : Math.PI; // the lamps hang overhead for the body, and lie on the floor for the work below
     const s = VIEWS[v];
     [to.x, to.y, to.z] = s.at;
     Object.assign(to, { r: s.r, e: s.e, ghost: s.ghost });
@@ -436,6 +437,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     // a new part takes the place of the old ones it replaces
     wear(worn) {
       wearing = worn;
+    },
+    // the owner's color, or the plain silver of the stock truck
+    paint(color) {
+      for (const p of live.values())
+        for (const s of p.mats) if (s.userData.paint) s.userData.own.set(color || s.userData.paint);
+      wake();
     },
     show(ids) {
       const isNew = ids.some((id) => added.has(id) && !wearing.fitted.has(id));

@@ -42,6 +42,7 @@ test('every change is complete and only names parts and jobs the manual has', ()
     assert.ok(b.name && b.by, b.id);
     assert.ok(generationIds.has(b.vehicle.generation) && b.vehicle.engine && b.vehicle.market, `${b.id}: vehicle`);
     assert.ok(b.vehicle.year >= 2002 && b.vehicle.year <= 2026, `${b.id}: year`);
+    if (b.vehicle.paint) assert.match(b.vehicle.paint.color, /^#[0-9a-f]{6}$/, `${b.id}: paint`);
     if (b.profile) assert.ok(b.profile.name && b.profile.url.startsWith('https://'), `${b.id}: profile`);
     assert.equal(b.base, manual.machine.id, b.id);
     assert.equal(new Set(b.changes.map((c) => c.id)).size, b.changes.length, `${b.id} repeats a change ID`);

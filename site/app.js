@@ -487,6 +487,7 @@ function setTruck(id) {
   truck = id;
   store.set(`manual-truck-${m.machine.id}`, id);
   world?.wear(worn(changesOf(truck, builds, picked)));
+  world?.paint(by(builds, id)?.vehicle.paint?.color);
 }
 function pick(keys, on) {
   picked = on ? [...new Set([...picked, ...keys])] : picked.filter((k) => !keys.includes(k));
@@ -622,6 +623,7 @@ function build(id) {
             ),
           )
         : null,
+      by(builds, id)?.vehicle.paint ? h('p', {}, `Paint: ${by(builds, id).vehicle.paint.name}.`) : null,
       by(builds, id)?.options ? h('p', {}, `Factory options: ${by(builds, id).options.join(', ')}.`) : null,
       conflicts(changes).map(([a, b]) =>
         h('p', { class: 'warn' }, `${a.change.name} and ${b.change.name} replace the same part. Choose one.`),
