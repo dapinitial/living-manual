@@ -634,10 +634,22 @@ function savings(changes) {
   const hours = k.hours
     ? ` This does not include ${k.hours} hours of labor savings, because the shops did not quote an hourly rate.`
     : '';
+  const total = by(builds, truck)?.total;
   return h(
-    'p',
-    { class: 'soft' },
-    `${money(k.kept)} saved: ${money(k.quoted)} quoted by shops, ${money(k.paid)} spent.${hours}`,
+    'div',
+    {},
+    total
+      ? h(
+          'p',
+          {},
+          `Close to ${money(total.saved)} saved over ${total.years} years of ownership, by the owner's own count.`,
+        )
+      : null,
+    h(
+      'p',
+      { class: 'soft' },
+      `${total ? 'The jobs listed here with prices: ' : ''}${money(k.kept)} saved, ${money(k.quoted)} quoted by shops and ${money(k.paid)} spent.${hours}`,
+    ),
   );
 }
 function buildActions(changes) {

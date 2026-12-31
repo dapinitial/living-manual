@@ -23,6 +23,10 @@
     "Heated front and rear seats",
     "Heated steering wheel"
   ],
+  "total": {
+    "saved": 30000,
+    "years": 7
+  },
   "changes": [
     {
       "id": "jxb-carrier",

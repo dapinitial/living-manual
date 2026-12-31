@@ -138,3 +138,9 @@ test('every 2006 paint has its own name, code and color, and can be found by eit
   assert.equal(find(all, 'LD7U').facts.length, 1);
   assert.equal(find(all, 'paint colors').facts.length, 10);
 });
+
+test("the owner's own total stays apart from the jobs that are added up", () => {
+  const b = builds.find((x) => x.id === 'dapinitial-2006-v8');
+  assert.deepEqual(b.total, { saved: 30000, years: 7 });
+  assert.equal(kept(b.changes.map((c) => c.cost).filter(Boolean)).kept, 15330);
+});
