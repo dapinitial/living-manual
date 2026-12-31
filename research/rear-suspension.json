@@ -92,6 +92,20 @@
       "url": "https://www.scribd.com/document/841967773/Subframe-2",
       "read": "search",
       "covers": "A Touareg. Generation and axle, front or rear, were not shown in the search result."
+    },
+    "tighttorque": {
+      "name": "TightTorque, Touareg I torque table",
+      "kind": "copy",
+      "url": "https://tighttorque.com/cars/volkswagen/https-docs-google-com-spreadsheets-d-1l16tmp3eiymazu2o3gcc7mcsvsxk6ju-nxhyf6lekxm-edit-gid-1905602825",
+      "read": "search",
+      "covers": "Touareg I, 2002 to 2010. The table marks its own source as unverified."
+    },
+    "vwspecs": {
+      "name": "volkswagen-specs.com, Touareg 2003 to 2010",
+      "kind": "copy",
+      "url": "https://volkswagen-specs.com/touareg/2003-2010/torque-specs/",
+      "read": "page",
+      "covers": "Touareg 2003 to 2010. It does not say front or rear, or air or coil suspension."
     }
   },
   "joints": [
@@ -679,6 +693,24 @@
       "source": "vpg-arms",
       "where": "rear drawing with the arms and knuckle, number 12",
       "why": "It holds a stone guard, which is not a part in this diagram."
+    },
+    {
+      "name": "Lower arm, 180 Nm at the subframe and at the knuckle",
+      "source": "tighttorque",
+      "where": "search result",
+      "why": "Seen only in a search result, and the table calls its own source unverified. A lead to check against the VW manual."
+    },
+    {
+      "name": "Upper arm, 180 Nm at the subframe and 150 Nm at the knuckle",
+      "source": "tighttorque",
+      "where": "search result",
+      "why": "Seen only in a search result, and the table calls its own source unverified. A lead to check against the VW manual."
+    },
+    {
+      "name": "Control arm bolts, 100 Nm",
+      "source": "vwspecs",
+      "where": "Suspension section",
+      "why": "Rejected. The page marks some values as estimates and gives two different thread sizes for the same nuts."
     }
   ],
   "tips": [
@@ -723,6 +755,8 @@
     "On the truck: what thread and length are the four bolts at the top of each rear strut?",
     "Open https://www.pelicanparts.com/techarticles/Porsche-Cayenne/83-SUSPEN-Rear_Link_Replacement/83-SUSPEN-Rear_Link_Replacement.htm and paste the torque step: which end of the toe link gets 150 Nm plus 90 degrees, and which link gets 90 Nm plus 90 degrees?",
     "Watch https://clip.africa.com/how-to-disassemble-an-air-strut-spring-from-a-porsche-cayenne-vw-touareg-audi-q7-diy-dan and say whether it shows a rear strut, and at what time. We did not watch it.",
-    "Open https://www.arnotteurope.com/?p=788 and find the rear air spring video for the 2004 to 2010 Touareg. At what times does it show the top and bottom bolts? We did not open it."
+    "Open https://www.arnotteurope.com/?p=788 and find the rear air spring video for the 2004 to 2010 Touareg. At what times does it show the top and bottom bolts? We did not open it.",
+    "Open https://manualzz.com/doc/11473921/volkswagen-touareg-rear-suspension-repair-manual and read out the years it covers and the torque table. The site refuses automated reading.",
+    "Buy a day pass at https://vw-us.erwin-store.com, or use a printed VW manual, and read out the rear suspension torque values with the page and edition."
   ]
 }

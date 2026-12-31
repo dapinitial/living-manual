@@ -19,6 +19,22 @@ Work joint by joint. A joint is one place where a fastener holds parts together.
 7. **Try to prove it wrong.** Open each source again and check the value, the unit, the year, the engine, front or rear, and air or coil suspension. Compare with what the manual already says, and add a question to `ask` if they conflict.
 8. **Run `node tools/evidence.mjs research/<diagram-id>.json`** until it reports no problems.
 
+## Where to look, strongest first
+
+| Source                                                                                | How to use it                                                                                                                                                                       | `kind`            |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| VW's own repair manual, from [erWin](https://vw-us.erwin-store.com) or a printed copy | This settles a value. A person buys or owns it and reads out the value, the page and the edition. List every open question for the vehicle first, so one day pass answers them all. | `factory`         |
+| VW bulletins and booklets on static.nhtsa.gov                                         | Free to read. Check the generation: many are for the 2011 and later truck.                                                                                                          | `factory`         |
+| A parts catalog with drawings                                                         | Best for names, part numbers, counts and places. It rarely gives torque.                                                                                                            | `shop`            |
+| The part maker's installation guide                                                   | Good for steps and pictures.                                                                                                                                                        | `maker`           |
+| A copy of a workshop manual on another site                                           | A lead. It needs a second source.                                                                                                                                                   | `copy`            |
+| ClubTouareg, Rennlist (Cayenne 955) and other owner forums                            | Best for tips and first-hand accounts. Search finds the thread, and a person opens it.                                                                                              | `forum`           |
+| Videos                                                                                | Best for reach, order and tricks.                                                                                                                                                   | `forum` or `shop` |
+| An AI answer, such as Google's AI search                                              | Never a source. Use it to find links, then open them.                                                                                                                               | none              |
+| A torque chart that names no source, marks values as estimates or contradicts itself  | Do not use its values. Say in `unmatched` that you rejected it, and why.                                                                                                            | none              |
+
+A value is settled by the factory manual, or by two unrelated sources that agree. Otherwise it stays open.
+
 ## The research file
 
 ```json
