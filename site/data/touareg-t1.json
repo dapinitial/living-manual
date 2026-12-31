@@ -655,7 +655,8 @@
           "source": "clubarm"
         }
       ],
-      "note": "50 Nm is only the first stage. Turn each bolt another half turn after that. These bolts stretch, so use new ones. Tighten them with the arm at its normal ride height angle, or the rubber bushings will tear."
+      "note": "50 Nm is only the first stage. Turn each bolt another half turn after that. These bolts stretch, so use new ones. Tighten them with the arm at its normal ride height angle, or the rubber bushings will tear.",
+      "stage": "another half turn"
     },
     {
       "id": "hitch-m12",
@@ -1466,7 +1467,8 @@
       "name": "Two 13 mm bolts",
       "about": "Hold the factory carrier to the brace.",
       "source": "jxbvideo",
-      "also": "screws carrier bolt"
+      "also": "screws carrier bolt",
+      "torque": "carrier-old"
     },
     {
       "id": "brace",
@@ -1480,7 +1482,8 @@
       "name": "Six 16 mm bolts",
       "about": "Hold the brace to the body: two front, two middle, two rear.",
       "source": "clubswap",
-      "also": "screws brace bolt"
+      "also": "screws brace bolt",
+      "torque": "brace"
     },
     {
       "id": "jxb-brace",
@@ -1529,14 +1532,16 @@
       "name": "Shoulder bolts and washers",
       "about": "Go up through the brace and the dampers, and screw into the lower half.",
       "source": "jxbvideo",
-      "also": "jxb screws fender washer"
+      "also": "jxb screws fender washer",
+      "torque": "shoulder"
     },
     {
       "id": "clamp-bolts",
       "name": "Two Allen clamp bolts",
       "about": "Pull the two halves together.",
       "source": "jxbvideo",
-      "also": "jxb screws"
+      "also": "jxb screws",
+      "torque": "clamp"
     },
     {
       "id": "hoses",
@@ -1623,7 +1628,8 @@
       "about": "Hold the motor to the transfer case. They have hex heads in most photos. They take a 10 mm socket.",
       "source": "vw34",
       "also": "stepper servo screws",
-      "view": "motor"
+      "view": "motor",
+      "torque": "shift-motor"
     },
     {
       "id": "motor-bolts-hidden",
@@ -1631,7 +1637,8 @@
       "about": "On the far side of the motor, toward the front of the truck and near the top. Easy to miss from below. Takes a 10 mm socket.",
       "source": "vw34",
       "also": "stepper servo screws",
-      "view": "motor"
+      "view": "motor",
+      "torque": "shift-motor"
     },
     {
       "id": "motor-holder",
@@ -1728,7 +1735,8 @@
       "source": "ewguide",
       "also": "lug bolts lugs nuts",
       "view": "wheel",
-      "zone": "wheel"
+      "zone": "wheel",
+      "torque": "wheel-bolts"
     },
     {
       "id": "rotors",
@@ -1877,6 +1885,94 @@
       "zone": "inside"
     },
     {
+      "id": "upper-ball-nuts",
+      "name": "Upper ball joint nuts",
+      "about": "18 mm, one on each side. Holds the upper control arm to the knuckle.",
+      "source": "ewguide",
+      "also": "uca front suspension",
+      "view": "front",
+      "zone": "inside",
+      "torque": "upper-ball"
+    },
+    {
+      "id": "lower-ball-nuts",
+      "name": "Lower ball joint nuts",
+      "about": "21 mm, one on each side. Holds the lower control arm to the knuckle.",
+      "source": "ewguide",
+      "also": "lca front suspension",
+      "view": "front",
+      "zone": "inside",
+      "torque": "lower-ball"
+    },
+    {
+      "id": "arm-frame-bolts",
+      "name": "Lower control arm bolts",
+      "about": "21 mm, two on each side, with offset washers that set the alignment. Mark the washers before you loosen them, and turn only the nut.",
+      "source": "ewguide",
+      "also": "eccentric camber alignment lca subframe",
+      "view": "front",
+      "zone": "inside",
+      "torque": "arm-frame"
+    },
+    {
+      "id": "arm-mount-bolts",
+      "name": "Upper control arm bolts",
+      "about": "Hold the arm to the strut mount. They stretch, so use new ones. Drawn as two on each side, and the size is not confirmed.",
+      "source": "clubarm",
+      "also": "uca bushing front suspension",
+      "view": "front",
+      "zone": "inside",
+      "torque": "arm-body"
+    },
+    {
+      "id": "strut-bolts-lower",
+      "name": "Lower strut bolts",
+      "about": "18 mm, one on each side, through the fork and the lower control arm. Turn the nut, not the bolt head.",
+      "source": "ewguide",
+      "also": "air shock front suspension",
+      "view": "front",
+      "zone": "inside",
+      "torque": "strut-lower"
+    },
+    {
+      "id": "strut-bolts-upper",
+      "name": "Upper strut bolts",
+      "about": "16 mm, three on each side: one at the front and two toward the firewall. We have no torque value yet.",
+      "source": "ewguide",
+      "also": "air shock tower front suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "strut-mount-bolts",
+      "name": "Strut mount bolts",
+      "about": "Four on top of each strut. There can still be air inside, so turn each one a little at a time. We have no torque value yet, and the size is not confirmed.",
+      "source": "ewguide",
+      "also": "air shock front suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "sway-link-bolts",
+      "name": "Sway bar link bolts",
+      "about": "18 mm, two on each side: one at the sway bar and one at the strut.",
+      "source": "ewguide",
+      "also": "anti-roll stabilizer end link front suspension",
+      "view": "front",
+      "zone": "inside",
+      "torque": "sway-link"
+    },
+    {
+      "id": "tie-rod-nuts",
+      "name": "Tie rod nuts",
+      "about": "21 mm, one on each side. Holds the tie rod to the knuckle.",
+      "source": "ewguide",
+      "also": "steering track rod ball joint",
+      "view": "front",
+      "zone": "inside",
+      "torque": "tie-rod"
+    },
+    {
       "id": "sensors",
       "name": "Air suspension level sensors, front",
       "about": "Tell the truck how high it sits. A short link follows the upper control arm.",
@@ -1905,11 +2001,20 @@
     },
     {
       "id": "axle-shafts",
-      "name": "Axle shafts",
-      "about": "Carry power from the front and rear differentials to the wheels.",
+      "name": "Front axle shafts",
+      "about": "Carry power from the front differential to the front wheels.",
       "source": "ewguide",
       "also": "cv joint boot half shaft halfshaft",
       "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-axle-shafts",
+      "name": "Rear axle shafts",
+      "about": "Carry power from the rear differential to the rear wheels. Not checked against photos yet.",
+      "source": "automoli",
+      "also": "cv joint boot half shaft halfshaft",
+      "view": "rear",
       "zone": "inside"
     },
     {
@@ -3688,14 +3793,14 @@
           "title": "Break the nuts loose",
           "text": "Loosen these, but do not remove them yet: the upper ball joint nut, both sway bar link bolts, and the nut on the bolt at the bottom of the strut. They are all 18 mm.",
           "source": "ewguide",
-          "shows": ["sway-links", "upper-arms"],
+          "shows": ["sway-link-bolts", "upper-ball-nuts", "strut-bolts-lower"],
           "tools": ["sockets-arm"]
         },
         {
           "title": "Remove two of the three upper strut bolts",
           "text": "Use a 16 mm socket on a long extension. Remove the two closest to the firewall, one on each side of it. Leave the front bolt in to hold the strut. On the driver's side, one bolt is under the brake booster, so have a grabber tool ready.",
           "source": "ewguide",
-          "shows": ["struts"],
+          "shows": ["strut-bolts-upper"],
           "tools": ["sockets-arm"]
         },
         {
@@ -3717,7 +3822,7 @@
           "text": "Remove the bottom bolt. The link comes out with the strut. The bar can be under load, so keep your fingers clear. A jack under the lower arm can take the load off.",
           "source": "ewguide",
           "danger": true,
-          "shows": ["sway-links", "sway-bar"],
+          "shows": ["sway-link-bolts", "sway-bar"],
           "tools": ["sockets-arm"]
         },
         {
@@ -3725,13 +3830,25 @@
           "text": "Back the nut out to the last few threads. Press the joint loose with the separator, then remove the nut and let the knuckle lean out slowly. Do not let it hang on the brake hose or the wires.",
           "source": "ewguide",
           "shows": ["upper-arms", "knuckles"],
-          "tools": ["separator", "sockets-arm"]
+          "tools": ["separator", "sockets-arm"],
+          "takes": ["upper-ball-nuts"]
         },
         {
           "title": "Take the strut out",
           "text": "Remove the air line. Take the nut off the bottom bolt, but leave the bolt partway in. Remove the last upper bolt, then the bottom bolt. Pull the top of the strut toward you and lift it out with the arm attached.",
           "source": "ewguide",
-          "takes": ["struts", "sway-links", "upper-arms", "sensors", "sensor-brackets"],
+          "takes": [
+            "struts",
+            "sway-links",
+            "upper-arms",
+            "sensors",
+            "sensor-brackets",
+            "strut-bolts-upper",
+            "strut-bolts-lower",
+            "sway-link-bolts",
+            "strut-mount-bolts",
+            "arm-mount-bolts"
+          ],
           "tools": ["sockets-arm"]
         },
         {
@@ -3751,7 +3868,19 @@
           "title": "Put the strut back",
           "text": "Work in reverse: top bolts first, by hand, then the bottom bolt, the ball joint and the sway bar link. Turn the nut on the bottom bolt, not the bolt head.",
           "source": "ewguide",
-          "fits": ["struts", "sway-links", "upper-arms", "sensors", "sensor-brackets"],
+          "fits": [
+            "struts",
+            "sway-links",
+            "upper-arms",
+            "sensors",
+            "sensor-brackets",
+            "strut-bolts-upper",
+            "strut-bolts-lower",
+            "sway-link-bolts",
+            "strut-mount-bolts",
+            "arm-mount-bolts",
+            "upper-ball-nuts"
+          ],
           "torque": ["strut-lower", "upper-ball", "sway-link"],
           "tools": ["torque-big", "sockets-arm"]
         },
@@ -4940,10 +5069,34 @@
           "or": "sensor-brackets-ew"
         },
         {
+          "part": "sway-link-bolts",
+          "count": 4
+        },
+        {
           "part": "sway-links"
         },
         {
           "part": "sway-bar"
+        },
+        {
+          "part": "upper-ball-nuts",
+          "count": 2
+        },
+        {
+          "part": "strut-bolts-upper",
+          "count": 6
+        },
+        {
+          "part": "strut-bolts-lower",
+          "count": 2
+        },
+        {
+          "part": "strut-mount-bolts",
+          "count": 8
+        },
+        {
+          "part": "arm-mount-bolts",
+          "count": 4
         },
         {
           "part": "upper-arms",
@@ -4951,6 +5104,10 @@
         },
         {
           "part": "struts"
+        },
+        {
+          "part": "tie-rod-nuts",
+          "count": 2
         },
         {
           "part": "tie-rods"
@@ -4962,7 +5119,15 @@
           "part": "axle-shafts"
         },
         {
+          "part": "lower-ball-nuts",
+          "count": 2
+        },
+        {
           "part": "knuckles"
+        },
+        {
+          "part": "arm-frame-bolts",
+          "count": 4
         },
         {
           "part": "lower-arms",
@@ -4975,7 +5140,7 @@
           "part": "front-diff"
         }
       ],
-      "bolts": "none"
+      "bolts": "some"
     },
     {
       "id": "rear-suspension",
@@ -4993,6 +5158,9 @@
         },
         {
           "part": "rear-links"
+        },
+        {
+          "part": "rear-axle-shafts"
         },
         {
           "part": "rear-knuckles"

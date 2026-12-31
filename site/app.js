@@ -722,6 +722,12 @@ function build(id) {
   world?.look('outside');
   world?.show([]);
 }
+const tightness = (t) => {
+  const said = [...new Set(numbers(t).map((nm) => both(nm)[unit]))];
+  return said.length
+    ? `${said.join(t.range ? ' to ' : ' or ')} ${unit === 'nm' ? 'Nm' : 'lb ft'}${t.stage ? `, then ${t.stage}` : ''}`
+    : 'No torque value yet';
+};
 const BOLTS = {
   all: 'Every bolt is drawn.',
   some: 'Only some of the bolts are drawn so far.',
@@ -762,6 +768,7 @@ function diagram(d, n) {
         {},
         h('b', {}, named[k].name, i.count > 1 ? h('small', {}, ` x ${i.count}`) : null),
         h('p', {}, named[k].about),
+        named[k].torque ? h('p', { class: 'nm' }, tightness(by(m.torque, named[k].torque))) : null,
       ),
     ),
   );
@@ -795,6 +802,7 @@ function diagram(d, n) {
           h('h3', {}, named[at].name),
           h('p', {}, named[at].about),
           source(named[at].source),
+          named[at].torque ? torqueRow(by(m.torque, named[at].torque)) : null,
           h(
             'div',
             { class: 'go' },

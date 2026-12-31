@@ -53,10 +53,16 @@ export const RIDE = {
   'rear-upper-arms': arm(440, 712),
   'rear-links': arm(372, 730),
   'axle-shafts': arm(170, 745),
+  'rear-axle-shafts': arm(170, 745),
   'tie-rods': arm(345, 728),
+  'upper-ball-nuts': arm(455, 650),
+  'lower-ball-nuts': arm(372, 748),
+  'tie-rod-nuts': arm(345, 728),
   struts: strut(520, -166, 0.64),
+  'strut-bolts-lower': strut(520, -166, 0.64),
   'rear-struts': strut(440, -146, 0.6),
   'sway-links': strut(-118, 72, 0.4),
+  'sway-link-bolts': strut(-118, 72, 0.4),
 };
 // how far a point at x and y moves up, as kx * x + ky * y + c, when the body is this much higher than usual
 export function rideRow({ wheel, inner, outer, top, foot, share }, higher) {
@@ -156,6 +162,7 @@ export function buildCorners(THREE, k) {
         g.userData.wings.push({ g: w, x: side * spread });
         draw(w, axle);
       }
+    return g;
   };
   const all = ['front', 'rear'],
     front = ['front'],
@@ -427,10 +434,11 @@ export function buildCorners(THREE, k) {
     );
   };
   const limb = (w, pts, r, material) => pipe(w, material, pts, r, 40);
-  const joint = (w, x, y, z, r = 24, up = 1) => {
+  const nut = (w, x, y, z) => add(w, flat(extrude(hex(18), 14, 1.5)), m.zinc, x, y - 50, z); // under a ball joint at the same place
+  const joint = (w, x, y, z, r = 24, nutted = true) => {
     add(w, new THREE.SphereGeometry(r, 28, 18), m.black, x, y, z).scale.y = 0.72;
-    add(w, rod(8, 52), m.zinc, x, y - up * 30, z);
-    add(w, flat(extrude(hex(18), 14, 1.5)), m.zinc, x, y - up * 50, z);
+    add(w, rod(8, 52), m.zinc, x, y - 30, z);
+    if (nutted) nut(w, x, y, z);
   };
   corner('knuckles', 170, front, (w, a) => {
     hub(w, a);
@@ -505,7 +513,7 @@ export function buildCorners(THREE, k) {
   });
 
   // a wishbone seen from above: one ball joint outside, two bushings inside, open in the middle
-  const wishbone = (w, { out, inn, reach, y, rise, wide, thick, window }, metal) => {
+  const wishbone = (w, { out, inn, reach, y, rise, wide, thick, window }, metal, bolted = true) => {
     const s = S(),
       [z0, z1] = reach;
     s.moveTo(out + 26, -wide * 0.5);
@@ -554,6 +562,7 @@ export function buildCorners(THREE, k) {
         y,
         z,
       );
+      if (!bolted) continue;
       add(w, rod(7, 92).rotateX(PI / 2), m.zinc, inn, y, z);
       add(w, extrude(hex(21), 13, 1.5), m.zinc, inn, y, z + 45);
     }
@@ -563,17 +572,34 @@ export function buildCorners(THREE, k) {
   const REAR_LOW = { out: 752, inn: 372, reach: [-150, 200], y: -124, rise: -40, wide: 88, thick: 38, window: 150 };
   const REAR_UP = { out: 712, inn: 440, reach: [-120, 90], y: 205, rise: -8, wide: 48, thick: 24, window: 130 };
   const lowArm = (metal) => (w) => {
-    wishbone(w, FRONT_LOW, metal);
-    joint(w, 748, -190, 0, 24);
+    wishbone(w, FRONT_LOW, metal, false);
+    joint(w, 748, -190, 0, 24, false);
   };
   const upArm = (metal) => (w) => {
-    wishbone(w, FRONT_UP, metal);
-    joint(w, 650, 322, 0, 19);
+    wishbone(w, FRONT_UP, metal, false);
+    joint(w, 650, 322, 0, 19, false);
   };
   corner('lower-arms', 60, front, lowArm(m.cast), -110);
   corner('lower-arms-ew', 60, front, lowArm(satin), -110);
   corner('upper-arms', 60, front, upArm(m.cast), 110);
   corner('upper-arms-ew', 60, front, upArm(satin), 110);
+  // the front bolts and nuts, each set a part of its own so it can come off before the arm it holds
+  const slide = (g, z) => g.userData.off.setZ(z); // long bolts pull out along their own length
+  corner('upper-ball-nuts', 60, front, (w) => nut(w, 650, 322, 0), -70);
+  corner('lower-ball-nuts', 60, front, (w) => nut(w, 748, -190, 0), -230);
+  const pivots =
+    ({ inn, y, reach }, af, washer) =>
+    (w) => {
+      for (const z of reach) {
+        add(w, rod(7, 98).rotateX(PI / 2), m.zinc, inn, y, z);
+        for (const s of [-1, 1]) {
+          add(w, extrude(hex(af), 12, 1.5), m.zinc, inn, y, z + s * 47);
+          if (washer) add(w, rod(20, 4, 40).rotateX(PI / 2), m.steel, inn, y + 5, z + s * 38); // off center, so turning it moves the arm
+        }
+      }
+    };
+  slide(corner('arm-frame-bolts', 60, front, pivots(FRONT_LOW, 21, true), -110), 190);
+  slide(corner('arm-mount-bolts', 60, front, pivots(FRONT_UP, 16, false), 110), 150);
   corner(
     'rear-lower-arms',
     60,
@@ -629,13 +655,28 @@ export function buildCorners(THREE, k) {
   });
 
   // air struts: a fork around the axle shaft, a ribbed boot, then the air spring in its can
-  const strut = (w, { foot, top, z }) => {
-    const lean = new THREE.Group(),
-      long = Math.hypot(top[0] - foot[0], top[1] - foot[1]);
+  const FRONT_STRUT = { foot: [612, -166], top: [528, 520], z: 0 };
+  const leaning = (w, { foot, top, z }) => {
+    const lean = new THREE.Group();
     lean.userData = w.userData;
     lean.position.set(foot[0], foot[1], z);
     lean.rotation.z = Math.atan2(foot[0] - top[0], top[1] - foot[1]);
     w.add(lean);
+    return { lean, long: Math.hypot(top[0] - foot[0], top[1] - foot[1]) };
+  };
+  const footBolt = (lean) => {
+    add(lean, rod(8, 124).rotateX(PI / 2), m.zinc);
+    for (const s of [-1, 1]) add(lean, extrude(hex(18), 12, 1.5), m.zinc, 0, 0, s * 60);
+  };
+  // one bolt at the front and two toward the firewall
+  const topBolts = (lean, long) =>
+    [0, 1, 2].map((i) => {
+      const t = PI / 2 + (i * PI * 2) / 3;
+      add(lean, rod(5, 40), m.zinc, Math.cos(t) * 66, long + 8, Math.sin(t) * 66);
+      return add(lean, flat(extrude(hex(16), 10, 1.2)), m.zinc, Math.cos(t) * 66, long + 28, Math.sin(t) * 66);
+    });
+  const strut = (w, spec, bolted = true) => {
+    const { lean, long } = leaning(w, spec);
     const turned = (points) =>
       new THREE.LatheGeometry(
         points.map(([r, y]) => new THREE.Vector2(r, y)),
@@ -651,8 +692,7 @@ export function buildCorners(THREE, k) {
     cheek.closePath();
     hole(cheek, 0, 0, 9);
     for (const s of [-1, 1]) add(lean, extrude(cheek, 9, 1.5), m.black, 0, 0, s * 47);
-    add(lean, rod(8, 124).rotateX(PI / 2), m.zinc);
-    for (const s of [-1, 1]) add(lean, extrude(hex(18), 12, 1.5), m.zinc, 0, 0, s * 60);
+    if (bolted) footBolt(lean);
     const base = 225,
       can = long - 190,
       boot = [[0, base]];
@@ -694,10 +734,7 @@ export function buildCorners(THREE, k) {
       m.rubber,
     );
     add(lean, disc(82, 0, 18), m.cast, 0, long - 12, 0);
-    for (let i = 0; i < 3; i++) {
-      const t = (i * PI * 2) / 3;
-      add(lean, rod(6, 40), m.zinc, Math.cos(t) * 66, long + 14, Math.sin(t) * 66);
-    }
+    if (bolted) topBolts(lean, long);
     pipe(
       lean,
       m.hose,
@@ -710,7 +747,38 @@ export function buildCorners(THREE, k) {
       24,
     );
   };
-  corner('struts', 130, front, (w) => strut(w, { foot: [612, -166], top: [528, 520], z: 0 }));
+  corner('struts', 130, front, (w) => strut(w, FRONT_STRUT, false));
+  slide(
+    corner('strut-bolts-lower', 60, front, (w) => footBolt(leaning(w, FRONT_STRUT).lean)),
+    190,
+  );
+  let heads = [];
+  const tops = corner(
+    'strut-bolts-upper',
+    130,
+    front,
+    (w) => {
+      const { lean, long } = leaning(w, FRONT_STRUT);
+      const drawn = topBolts(lean, long);
+      if (!heads.length) heads = drawn;
+    },
+    140,
+  );
+  tops.userData.heads = heads;
+  corner(
+    'strut-mount-bolts',
+    130,
+    front,
+    (w) => {
+      const { lean, long } = leaning(w, FRONT_STRUT);
+      for (let i = 0; i < 4; i++) {
+        const t = PI / 4 + (i * PI) / 2;
+        add(lean, rod(4, 34), m.zinc, Math.cos(t) * 42, long - 12, Math.sin(t) * 42);
+        add(lean, flat(extrude(hex(13), 8, 1)), m.zinc, Math.cos(t) * 42, long + 4, Math.sin(t) * 42);
+      }
+    },
+    80,
+  );
   corner('rear-struts', 130, rear, (w) => strut(w, { foot: [600, -146], top: [540, 440], z: 40 }));
 
   // steering, sway bar and the shafts to the wheels
@@ -738,9 +806,10 @@ export function buildCorners(THREE, k) {
       m.steel,
     );
     boot(w, 330, -62, 150, 1, 30, 15, 110);
-    joint(w, 728, -50, 142, 19);
+    joint(w, 728, -50, 142, 19, false);
   });
-  corner('axle-shafts', 40, all, (w, a) => {
+  corner('tie-rod-nuts', 110, front, (w) => nut(w, 728, -50, 142), -110);
+  const shaft = (w, a) => {
     const end = face(a) - 128;
     add(w, rod(15, end - 170).rotateZ(PI / 2), m.steel, (end + 170) / 2);
     add(
@@ -756,7 +825,9 @@ export function buildCorners(THREE, k) {
     );
     boot(w, 196, 0, 0, 1, 48, 20, 84);
     boot(w, end + 4, 0, 0, -1, 44, 20, 78);
-  });
+  };
+  corner('axle-shafts', 40, front, shaft);
+  corner('rear-axle-shafts', 40, rear, shaft);
   const F = AXLE.front;
   const bar = part('sway-bar', 0, -90, 0);
   pipe(
@@ -806,6 +877,14 @@ export function buildCorners(THREE, k) {
         y,
         -72,
       );
+    }
+  });
+  corner('sway-link-bolts', 190, front, (w) => {
+    for (const [x, y] of [
+      [492, -118],
+      [512, 72],
+    ]) {
+      add(w, across(rod(6, 56).rotateX(PI / 2)), m.zinc, x, y, -72);
       add(w, across(extrude(hex(18), 12, 1.5)), m.zinc, x + 20, y, -72);
     }
   });

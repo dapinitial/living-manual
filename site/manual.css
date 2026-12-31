@@ -956,3 +956,8 @@ a.row:hover b {
     flex: none;
   }
 }
+/* a bolt's torque value in a list of pieces */
+.piece .nm {
+  font-weight: 600;
+  color: var(--ink);
+}
