@@ -187,6 +187,11 @@ export function buildBody(THREE, k) {
   }
   // black trim around the wheels and along the sills
   for (const s of [-1, 1]) {
+    // the liner over each wheel, open at the bottom
+    for (const z0 of [FRONT, REAR]) {
+      const liner = new THREE.CylinderGeometry(ARCH, ARCH, 300, 48, 1, true, 0, PI).rotateZ(PI / 2);
+      add(shell, liner, trim, s * 760, 0, z0).userData.liner = true;
+    }
     for (const z0 of [FRONT, REAR])
       pipe(
         shell,

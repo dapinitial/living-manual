@@ -35,6 +35,39 @@ export const liftOf = (part) => Number(part.lift || 0);
 // what has to come off before you can see the parts you asked about
 export const coversOf = (parts, ids) => new Set(parts.filter((p) => ids.includes(p.id)).flatMap((p) => p.behind || []));
 
+// The VW badge, facing +z: a V over a W. Each letter is a line of even width, and r is where the letters end.
+export function badge(THREE, r, thick) {
+  const half = 0.085;
+  const letter = (points) => {
+    // walk out along one side of the line and back along the other, with a sharp corner at each bend
+    const side = (s) =>
+      points.map(([x, y], i) => {
+        const normal = ([a, b], [c, d]) => {
+          const n = Math.hypot(c - a, d - b);
+          return [(b - d) / n, (c - a) / n];
+        };
+        const one = normal(points[i && i - 1], points[i || 1]),
+          two = i && i < points.length - 1 ? normal(points[i], points[i + 1]) : one;
+        const reach = (s * half) / (1 + one[0] * two[0] + one[1] * two[1]);
+        return new THREE.Vector2((x + (one[0] + two[0]) * reach) * r, (y + (one[1] + two[1]) * reach) * r);
+      });
+    return new THREE.Shape([...side(1), ...side(-1).reverse()]);
+  };
+  const v = [
+      [-0.4, 0.87],
+      [0, 0.2],
+      [0.4, 0.87],
+    ],
+    w = [
+      [-0.85, 0.42],
+      [-0.41, -0.62],
+      [0, 0.0],
+      [0.41, -0.62],
+      [0.85, 0.42],
+    ];
+  return new THREE.ExtrudeGeometry([letter(v), letter(w)], { depth: thick, bevelEnabled: false });
+}
+
 export function buildCorners(THREE, k) {
   const { part, add, S, extrude, hole, flat, spin, pipe, hex, disc, mat, m } = k,
     PI = Math.PI;
@@ -184,9 +217,11 @@ export function buildCorners(THREE, k) {
   const clips = merge(
     Array.from({ length: 6 }, (_, i) => new THREE.BoxGeometry(24, 4, 10).translate(74, 29, 0).rotateX((i * PI) / 3)),
   );
+  const capBadge = across(badge(THREE, 27.5, 3.2));
   corner('center-caps', 620, all, (w, a) => {
     add(w, capFace, satin, HALF[a]);
     add(w, capRing, billet, HALF[a]);
+    add(w, capBadge, billet, HALF[a] + 93).userData.badge = true;
     add(w, clips, m.plastic, HALF[a]);
   });
   // a valve stem comes through the rim between two spokes, leaning toward the hub, with a knurled cap screwed on the end
@@ -205,7 +240,9 @@ export function buildCorners(THREE, k) {
   });
   valve('valve-caps', 520, (v) => {
     add(v, rod(5.6, 15), satin, 0, 29, 0);
-    add(v, new THREE.SphereGeometry(5.6, 20, 10, 0, PI * 2, 0, PI / 2), satin, 0, 36.5, 0);
+    // the badge sits on the flat end of the cap
+    add(v, new THREE.TorusGeometry(5, 0.4, 8, 32).rotateX(PI / 2), billet, 0, 36.6, 0);
+    add(v, badge(THREE, 4.8, 0.5).rotateX(-PI / 2), billet, 0, 36.4, 0).userData.badge = true;
     const ribs = Array.from({ length: 12 }, (_, i) =>
       new THREE.BoxGeometry(1.4, 12, 1.4).translate(5.7, 28, 0).rotateY((i * PI) / 6),
     );

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { hull } from '../site/body.js';
-import { AXLE, hiddenCorner } from '../site/corners.js';
+import { AXLE, badge, hiddenCorner } from '../site/corners.js';
 import { find } from '../site/search.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
@@ -50,6 +50,7 @@ test('the body and the cabin are found by the names people use', () => {
     ['tail light', 'taillights'],
     ['heated seats', 'seats-front'],
     ['heated steering wheel', 'steering-wheel'],
+    ['rear heated seats', 'seat-heaters-rear'],
     ['range selector', 'console'],
     ['roof rack', 'roof-rails'],
     ['parking brake pedal', 'parking-brake'],
@@ -63,4 +64,41 @@ test('the whole truck stays light enough for a phone', () => {
     if (o.isMesh) triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
   });
   assert.ok(triangles < 1.3e6, `${Math.round(triangles)} triangles`);
+});
+
+test('the wheel wells are lined, so you cannot see through the arches', () => {
+  const lined = [];
+  parts.get('body-shell').traverse((o) => {
+    if (o.userData.liner) lined.push(new THREE.Box3().setFromObject(o));
+  });
+  assert.equal(lined.length, 4);
+  for (const b of lined) assert.ok(b.max.y > box('tires-at').max.y + 10, 'the liner clears the tallest tire');
+});
+
+test('the taller all terrain tires clear the arches and stay inside the body', () => {
+  const tire = box('tires-at');
+  for (const z of [AXLE.front, AXLE.rear]) assert.ok(hull.bottom(z) > tire.max.y + 10, 'the arch clears the tire');
+  assert.ok(tire.max.x < box('body-shell').max.x + 5);
+});
+
+test('the wheel caps and the valve stem caps wear the VW badge, inside their edges', () => {
+  for (const id of ['center-caps', 'valve-caps']) {
+    let badges = 0;
+    parts.get(id).traverse((o) => {
+      if (o.userData.badge) badges++;
+    });
+    assert.equal(badges, 4, id);
+  }
+  const b = new THREE.Box3().setFromObject(new THREE.Mesh(badge(THREE, 27, 1.6)));
+  assert.ok(Math.max(b.max.x, -b.min.x, b.max.y, -b.min.y) <= 27.01, 'the letters stay inside the ring');
+  near(b.max.x, -b.min.x, 0.1, 'the badge is the same on the left and the right');
+});
+
+test('the rear seat heaters lie on the rear seats, and the wheel heater follows the rim', () => {
+  const [heat, seats] = [box('seat-heaters-rear'), box('seats-rear')];
+  assert.ok(heat.min.x > seats.min.x && heat.max.x < seats.max.x);
+  assert.ok(heat.min.z > seats.min.z && heat.max.z < seats.max.z && heat.max.y < seats.max.y);
+  const [warm, wheel] = [box('steering-heater'), box('steering-wheel')];
+  near(warm.max.x - warm.min.x, 404, 16, 'as wide as the rim');
+  near(warm.getCenter(new THREE.Vector3()).x, wheel.getCenter(new THREE.Vector3()).x, 5, 'centered on the wheel');
 });

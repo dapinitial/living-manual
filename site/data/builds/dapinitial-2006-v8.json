@@ -14,7 +14,14 @@
     "engineCode": "",
     "market": "United States"
   },
-  "options": ["Air suspension", "Rear locking differential", "Cold weather package", "Tow package"],
+  "options": [
+    "Air suspension",
+    "Rear locking differential",
+    "Cold weather package",
+    "Tow package",
+    "Heated front and rear seats",
+    "Heated steering wheel"
+  ],
   "changes": [
     {
       "id": "jxb-carrier",
@@ -157,6 +164,22 @@
       "system": "Body and interior",
       "name": "Lock box in place of the spare tire",
       "note": "Next to the air compressor."
+    },
+    {
+      "id": "rear-seat-heat",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Heated rear seats",
+      "note": "Factory option.",
+      "parts": ["seat-heaters-rear"]
+    },
+    {
+      "id": "steering-heat",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Heated steering wheel",
+      "note": "Factory option.",
+      "parts": ["steering-heater"]
     }
   ]
 }

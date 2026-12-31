@@ -67,6 +67,21 @@ export function buildCabin(THREE, k) {
     pad(rear, 230, 130, 74, x, 1070, -962, -0.2);
   }
 
+  // the outer two rear seats, wired like the front ones
+  const warmRear = part('seat-heaters-rear', 0, 760, -140);
+  for (const x of [-420, 420]) {
+    const zigzag = (place) =>
+      pipe(
+        warmRear,
+        heat,
+        Array.from({ length: 17 }, (_, i) => place(x + (Math.floor((i + 1) / 2) % 2 ? 130 : -130), i)),
+        3.5,
+        200,
+      );
+    zigzag((q, i) => [q, 430 + i * 1.6, -720 + i * 20]);
+    zigzag((q, i) => [q, 500 + i * 24, -732 - i * 7.4]);
+  }
+
   const dash = part('dashboard', 0, 300, 420);
   pad(dash, 1500, 230, 330, 0, 590, 1010, 0.06, dark);
   pad(dash, 1470, 26, 20, 0, 545, 832, 0, wood);
@@ -96,6 +111,26 @@ export function buildCabin(THREE, k) {
     spoke.rotation.z = a;
   }
   add(held, rod(28, 300).rotateX(PI / 2), m.steel, 0, 0, 170);
+
+  // a thin wire wound around the rim, under the leather
+  const warmWheel = part('steering-heater', 0, 220, -260);
+  const wound = new THREE.Group();
+  wound.userData = { id: 'steering-heater' };
+  wound.position.copy(held.position);
+  wound.rotation.copy(held.rotation);
+  warmWheel.add(wound);
+  const turns = 30;
+  pipe(
+    wound,
+    heat,
+    Array.from({ length: turns * 8 + 1 }, (_, i) => {
+      const t = (i / (turns * 8)) * PI * 2,
+        r = 186 + 17 * Math.cos(t * turns);
+      return [Math.cos(t) * r, Math.sin(t) * r, 17 * Math.sin(t * turns)];
+    }),
+    1.8,
+    720,
+  );
 
   // the shifter, with the drive and chassis switches behind it
   const console_ = part('console', 0, 360, 0);

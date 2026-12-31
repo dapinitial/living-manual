@@ -1,6 +1,17 @@
 // app.js: one search box over one machine. It knows nothing about the car: everything it says comes from the manual file.
 
-import { allChanges, changesOf, confirmedOn, conflicts, doneBy, draft, keyOf, vehicleName, worn } from './builds.js';
+import {
+  allChanges,
+  changesOf,
+  confirmedOn,
+  conflicts,
+  doneBy,
+  draft,
+  keyOf,
+  modified,
+  vehicleName,
+  worn,
+} from './builds.js';
 import { LOOKS } from './looks.js';
 import { both, find, kept, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
@@ -590,7 +601,7 @@ function build(id) {
       ? 'The truck as VW built it. Every build starts here.'
       : id === 'mine'
         ? 'Start from stock, then add changes from any build below. Your list is saved in this browser only.'
-        : `${vehicleName(by(builds, id).vehicle, m.generations)}. ${changes.length} changes from stock.`;
+        : `${vehicleName(by(builds, id).vehicle, m.generations)}. ${modified(changes).length} changes from stock.`;
   const rest = allChanges(builds).filter((x) => id === 'mine' && !picked.includes(x.key));
   panel.replaceChildren(
     h(
@@ -621,7 +632,7 @@ function build(id) {
     ...systems.flatMap((s) => [h('h2', {}, s), ...changes.filter((x) => x.change.system === s).map(changeRow)]),
     ...(rest.length ? [h('h2', {}, 'Add from other builds'), ...rest.map(changeRow)] : []),
   );
-  world?.look('truck');
+  world?.look('outside');
   world?.show([]);
 }
 function truckPicker() {
@@ -638,7 +649,7 @@ function truckPicker() {
   return h('label', { class: 'truck' }, 'Truck', select);
 }
 
-let around = 'home';
+let around = 'outside'; // every truck opens with its body on
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
@@ -724,13 +735,13 @@ for (const b of document.querySelectorAll('button[data-look]'))
     route();
   });
 looks();
-// what the home page shows: underneath, with the body on, or the cabin
+// what the home page shows: the whole truck, underneath, or the cabin
 const arounds = h(
   'div',
   { class: 'arounds', role: 'group', 'aria-label': 'What to show' },
   [
-    ['home', 'Underneath'],
     ['outside', 'Body'],
+    ['home', 'Underneath'],
     ['cabin', 'Cabin'],
   ].map(([id, name]) =>
     h(

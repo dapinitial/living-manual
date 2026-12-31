@@ -1370,7 +1370,7 @@
     {
       "id": "center-caps",
       "name": "Wheel center caps",
-      "about": "Snap into the middle of each wheel and keep dirt off the hub. Drawn plain, without the VW badge.",
+      "about": "Snap into the middle of each wheel and keep dirt off the hub. The VW badge is drawn by eye.",
       "source": "practice",
       "also": "centre hub cap caps wheels rims emblem badge",
       "view": "wheel",
@@ -1389,7 +1389,7 @@
     {
       "id": "valve-caps",
       "name": "Valve stem caps",
-      "about": "Screw onto the valve stems and keep out dirt and water. Drawn plain, without the VW badge.",
+      "about": "Screw onto the valve stems and keep out dirt and water. Drawn with a small VW badge on the end.",
       "source": "practice",
       "also": "tire tyre air cover covers wheel dust",
       "view": "valve",
@@ -2356,6 +2356,15 @@
       "zone": "cabin"
     },
     {
+      "id": "seat-heaters-rear",
+      "name": "Rear seat heaters",
+      "about": "Heating wires inside the two outer rear seats. A factory option. The layout is an estimate.",
+      "source": "owner",
+      "also": "heated rear seats back seat element winter cold weather package warm",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
       "id": "seats-rear",
       "name": "Rear seats",
       "about": "The fuel pumps are below this area. The shape is an estimate.",
@@ -2379,6 +2388,15 @@
       "about": "Heated with the cold weather package. It adjusts 50 mm in and out and 40 mm up and down.",
       "source": "ssp302",
       "also": "heated column airbag",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "steering-heater",
+      "name": "Steering wheel heater",
+      "about": "A heating wire around the rim, under the leather. A factory option. The layout is an estimate.",
+      "source": "owner",
+      "also": "heated steering wheel element winter cold weather package warm",
       "view": "cabin",
       "zone": "cabin"
     },

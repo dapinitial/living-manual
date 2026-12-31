@@ -305,7 +305,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
-      close = phone && !whole && SEEN.includes(mode) ? 1.45 : 1, // a phone gives the model half the screen
+      close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode === 'outside' ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
       r = now.r * wide * close * (1 + open * 0.55),
       lift = open * 0.14;
     camera.position.set(

@@ -2,7 +2,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { allChanges, changesOf, confirmedOn, conflicts, doneBy, draft, worn } from '../site/builds.js';
+import {
+  allChanges,
+  changesOf,
+  confirmedOn,
+  conflicts,
+  doneBy,
+  draft,
+  fits,
+  modified,
+  swapsOf,
+  worn,
+} from '../site/builds.js';
 import { kept } from '../site/search.js';
 
 const data = new URL('../site/data/', import.meta.url);
@@ -37,7 +48,7 @@ test('every change is complete and only names parts and jobs the manual has', ()
     for (const c of b.changes) {
       const at = `${b.id}/${c.id}`;
       assert.match(c.id, /^[a-z0-9-]+$/, at);
-      assert.ok(c.name && c.system && ['mod', 'repair'].includes(c.kind), at);
+      assert.ok(c.name && c.system && ['mod', 'repair', 'option'].includes(c.kind), at);
       for (const id of [...(c.parts || []), ...(c.replaces || []), ...(c.on || [])])
         assert.ok(partIds.has(id), `${at}: no part ${id}`);
       if (c.job) assert.ok(jobIds.has(c.job), `${at}: no job ${c.job}`);
@@ -96,4 +107,14 @@ test('a job is confirmed only on trucks whose owner did it', () => {
 test('generations, engines and fitment claims all name a source', () => {
   for (const x of [...manual.generations, ...manual.engines]) assert.ok(manual.sources[x.source] && x.years, x.id);
   for (const j of manual.jobs) if (j.fits) assert.ok(j.fits.text && manual.sources[j.fits.source], j.id);
+});
+
+test("a factory option shows on the owner's truck and not on stock", () => {
+  assert.equal(modified(changesOf('dapinitial-2006-v8', builds)).length, 13, 'an option is not a change from stock');
+  const swaps = swapsOf(builds);
+  const on = worn(changesOf('dapinitial-2006-v8', builds));
+  for (const id of ['seat-heaters-rear', 'steering-heater']) {
+    assert.equal(fits(id, [], on, swaps), true, id);
+    assert.equal(fits(id, [], worn([]), swaps), false, id);
+  }
 });
