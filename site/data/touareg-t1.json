@@ -778,7 +778,7 @@
     },
     {
      "title": "Raise and support the truck",
-     "text": "Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
+     "text": "The owner of this truck did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
      "source": "practice",
      "danger": true,
      "tools": [
@@ -944,7 +944,8 @@
      "title": "T1 Touareg and Cayenne, carrier upgrade",
      "by": "WeAudiHere"
     }
-   ]
+   ],
+   "done": "The owner installed the JXB carrier without jack stands. They just used the air suspension's Xtra level for room to work."
   },
   {
    "id": "transfer-motor",
