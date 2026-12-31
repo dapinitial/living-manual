@@ -933,7 +933,7 @@
    "id": "transfer-motor",
    "name": "Transfer case motor",
    "view": "motor",
-   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension",
+   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension without a jack no jack",
    "line": "The motor that shifts between high and low range",
    "tools": [
     "ratchet-38",
@@ -985,7 +985,7 @@
     },
     {
      "title": "Put the truck in jack mode",
-     "text": "On this truck, the owner raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use a jack, jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
+     "text": "The owner of this truck was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
      "source": "owner",
      "danger": true,
      "shows": [
@@ -1119,7 +1119,7 @@
     }
    ],
    "videos": [],
-   "done": "Used motor from eBay for $70. The owner raised the air suspension to Xtra level, turned on jack mode and slid underneath. No jack, jack stands or wheel chocks. It took 20 minutes including cleanup, and needed no coding."
+   "done": "The owner was able to do this without a jack. They raised the air suspension to Xtra level, turned on jack mode and slid underneath, with no jack stands or wheel chocks. The used motor cost $70 on eBay. The job took 20 minutes including cleanup, and needed no coding."
   },
   {
    "id": "hose-fix",
