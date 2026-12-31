@@ -11,7 +11,7 @@ const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--excl
   .split('\n')
   .filter((f) => f && fs.existsSync(path.join(root, f)));
 const manual = JSON.parse(fs.readFileSync(path.join(root, 'site/data/touareg-t1.json')));
-const KINDS = ['factory', 'maker', 'shop', 'forum', 'copy', 'owner', 'photo', 'practice', 'notes'];
+const KINDS = ['factory', 'maker', 'shop', 'forum', 'copy', 'owner', 'photo', 'practice', 'notes', 'reference'];
 
 function strings(value) {
   if (typeof value === 'string') return [value];

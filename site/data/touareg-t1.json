@@ -5,7 +5,8 @@
     "year": "2006",
     "code": "T1 (7L)",
     "engine": "V8",
-    "base": "Stock"
+    "base": "Stock",
+    "generation": "t1"
   },
   "scene": "driveline",
   "try": ["center support bearing", "transfer case motor", "jxb", "torque specs", "hose fix"],
@@ -147,6 +148,12 @@
       "kind": "notes",
       "url": "",
       "note": "Sent in by the owner. Not checked against a truck or a VW manual."
+    },
+    "wiki": {
+      "name": "Wikipedia, Volkswagen Touareg",
+      "kind": "reference",
+      "url": "https://en.wikipedia.org/wiki/Volkswagen_Touareg",
+      "note": "Used for years, engines and engine codes. The engine table has no citations of its own."
     }
   },
   "torque": [
@@ -291,6 +298,12 @@
       "value": "10 mm motor bolts, 8 mm strap bolts",
       "also": "socket bolt size stepper servo shift v253 10mm 8mm 13mm",
       "source": "owner"
+    },
+    {
+      "name": "JXB carrier part numbers",
+      "value": "95501A0-S Street, 95501A0-T Track",
+      "also": "jxb center support bearing bushings sku fit cayenne 95502A0 tunnel brace",
+      "source": "jxb"
     }
   ],
   "tools": [
@@ -796,7 +809,11 @@
           "title": "T1 Touareg and Cayenne, carrier upgrade",
           "by": "WeAudiHere"
         }
-      ]
+      ],
+      "fits": {
+        "text": "JXB lists this carrier for the 2004 to 2010 Touareg (7L) and the 2003 to 2010 Porsche Cayenne (955 and 957). It does not list any engine limits.",
+        "source": "jxb"
+      }
     },
     {
       "id": "transfer-motor",
@@ -1023,6 +1040,97 @@
           "by": "Joshua Vallem"
         }
       ]
+    }
+  ],
+  "generations": [
+    {
+      "id": "t1",
+      "name": "T1 (7L)",
+      "years": "2002 to 2010",
+      "state": "In progress",
+      "source": "wiki"
+    },
+    {
+      "id": "t2",
+      "name": "T2 (7P)",
+      "years": "2010 to 2018",
+      "state": "Not started",
+      "source": "wiki"
+    },
+    {
+      "id": "t3",
+      "name": "T3 (CR)",
+      "years": "2018 to 2026",
+      "state": "Not started",
+      "note": "Not sold in North America.",
+      "source": "wiki"
+    }
+  ],
+  "engines": [
+    {
+      "id": "vr6-32",
+      "name": "3.2 VR6",
+      "fuel": "gas",
+      "years": "2002 to 2007",
+      "codes": ["AZZ", "BAA", "BKJ", "BRJ", "BMV", "BMX"],
+      "source": "wiki"
+    },
+    {
+      "id": "vr6-36",
+      "name": "3.6 VR6",
+      "fuel": "gas",
+      "years": "2007 to 2010",
+      "codes": ["BHL", "BHK"],
+      "source": "wiki"
+    },
+    {
+      "id": "v8-42",
+      "name": "4.2 V8, 40 valves",
+      "fuel": "gas",
+      "years": "2002 to 2007",
+      "codes": ["AXQ"],
+      "source": "wiki"
+    },
+    {
+      "id": "v8-42-fsi",
+      "name": "4.2 V8 FSI, 32 valves",
+      "fuel": "gas",
+      "years": "2006 to 2010",
+      "codes": ["BAR"],
+      "source": "wiki"
+    },
+    {
+      "id": "w12-60",
+      "name": "6.0 W12",
+      "fuel": "gas",
+      "years": "2005 to 2010",
+      "codes": [],
+      "note": "Not sold in the United States.",
+      "source": "wiki"
+    },
+    {
+      "id": "r5-25",
+      "name": "2.5 R5 TDI",
+      "fuel": "diesel",
+      "years": "2003 to 2010",
+      "codes": ["BAC", "BPE"],
+      "source": "wiki"
+    },
+    {
+      "id": "v6-30-tdi",
+      "name": "3.0 V6 TDI",
+      "fuel": "diesel",
+      "years": "2004 to 2010",
+      "codes": ["BKS"],
+      "source": "wiki"
+    },
+    {
+      "id": "v10-50-tdi",
+      "name": "5.0 V10 TDI",
+      "fuel": "diesel",
+      "years": "2002 to 2008",
+      "codes": ["AYH", "BLE", "BKW", "BWF"],
+      "source": "wiki"
     }
   ]
 }

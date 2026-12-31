@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { allChanges, changesOf, conflicts, doneBy, draft, worn } from '../site/builds.js';
+import { allChanges, changesOf, confirmedOn, conflicts, doneBy, draft, worn } from '../site/builds.js';
 import { kept } from '../site/search.js';
 
 const data = new URL('../site/data/', import.meta.url);
@@ -11,6 +11,7 @@ const manual = read('touareg-t1.json');
 const listed = read('builds/index.json');
 const builds = listed.map((id) => read(`builds/${id}.json`));
 const partIds = new Set(manual.parts.map((p) => p.id));
+const generationIds = new Set(manual.generations.map((g) => g.id));
 const jobIds = new Set(manual.jobs.map((j) => j.id));
 
 const change = (id, replaces = [], parts = []) => ({ id, name: id, system: 'Driveline', kind: 'mod', replaces, parts });
@@ -28,6 +29,8 @@ test('every build file is listed, and every listed build has a file with the sam
 test('every change is complete and only names parts and jobs the manual has', () => {
   for (const b of builds) {
     assert.ok(b.name && b.by, b.id);
+    assert.ok(generationIds.has(b.vehicle.generation) && b.vehicle.engine && b.vehicle.market, `${b.id}: vehicle`);
+    assert.ok(b.vehicle.year >= 2002 && b.vehicle.year <= 2026, `${b.id}: year`);
     if (b.profile) assert.ok(b.profile.name && b.profile.url.startsWith('https://'), `${b.id}: profile`);
     assert.equal(b.base, manual.machine.id, b.id);
     assert.equal(new Set(b.changes.map((c) => c.id)).size, b.changes.length, `${b.id} repeats a change ID`);
@@ -81,4 +84,15 @@ test("the first build's savings add up, and hours are never turned into dollars"
   const costs = builds[0].changes.map((c) => c.cost).filter(Boolean);
   assert.deepEqual(kept(costs), { paid: 3570, quoted: 18900, kept: 15330, hours: 17 });
   assert.equal(doneBy('transfer-motor', builds).length, 1);
+});
+
+test('a job is confirmed only on trucks whose owner did it', () => {
+  const at = (id) => confirmedOn(id, builds, manual.generations);
+  assert.deepEqual(at('transfer-motor'), ['2006 T1 (7L), 4.2 V8, United States']);
+  assert.deepEqual(at('hose-fix'), []);
+});
+
+test('generations, engines and fitment claims all name a source', () => {
+  for (const x of [...manual.generations, ...manual.engines]) assert.ok(manual.sources[x.source] && x.years, x.id);
+  for (const j of manual.jobs) if (j.fits) assert.ok(j.fits.text && manual.sources[j.fits.source], j.id);
 });

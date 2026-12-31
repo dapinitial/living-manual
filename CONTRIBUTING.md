@@ -21,7 +21,7 @@ You are responsible for what you submit. Check every value before you open the p
 
 ## Add a torque value or a fact
 
-1. Add the source to `sources` with a name, a `kind` and a link. The kinds are `factory`, `maker`, `shop`, `forum`, `copy`, `owner`, `photo`, `practice` and `notes`.
+1. Add the source to `sources` with a name, a `kind` and a link. The kinds are `factory`, `maker`, `shop`, `forum`, `copy`, `owner`, `photo`, `practice`, `reference` and `notes`.
 2. Add the value with that source. If a value is already there and yours is different, keep both.
 
 ## Add a job
@@ -39,8 +39,9 @@ You are responsible for what you submit. Check every value before you open the p
 
 1. On the site, choose "My build", pick changes from other builds, and select "Copy my build file".
 2. Save it as `site/data/builds/<your-github-name>-<your-truck>.json` and add its ID to `index.json`.
-3. List only what is different from stock. `replaces` names the stock parts that come off, and `parts` names the ones that go on.
-4. Add your own costs and notes if you want to. In `did`, write only what you did yourself.
+3. Fill in `vehicle` with the generation, year, engine, engine code and market. A job counts as confirmed on your truck only if you write in `did` how you did it.
+4. List only what is different from stock. `replaces` names the stock parts that come off, and `parts` names the ones that go on.
+5. Add your own costs and notes if you want to. In `did`, write only what you did yourself.
 
 ## What happens to a pull request
 

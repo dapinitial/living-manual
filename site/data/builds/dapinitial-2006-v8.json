@@ -7,7 +7,14 @@
     "url": "https://www.clubtouareg.com/members/dapinitial.237451/"
   },
   "base": "touareg-t1",
-  "options": ["Air suspension", "Rear locking differential"],
+  "vehicle": {
+    "generation": "t1",
+    "year": 2006,
+    "engine": "4.2 V8",
+    "engineCode": "",
+    "market": "United States"
+  },
+  "options": ["Air suspension", "Rear locking differential", "Cold weather package", "Tow package"],
   "changes": [
     {
       "id": "jxb-carrier",
@@ -119,7 +126,7 @@
       "id": "towing",
       "kind": "mod",
       "system": "Recovery and towing",
-      "name": "Tow package, hitch and brake controller"
+      "name": "Hitch and brake controller"
     },
     {
       "id": "lock-box",

@@ -1,6 +1,6 @@
 // app.js: one search box over one machine. It knows nothing about the car: everything it says comes from the manual file.
 
-import { allChanges, changesOf, conflicts, doneBy, draft, keyOf, worn } from './builds.js';
+import { allChanges, changesOf, confirmedOn, conflicts, doneBy, draft, keyOf, vehicleName, worn } from './builds.js';
 import { LOOKS } from './looks.js';
 import { both, find, kept, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
@@ -315,6 +315,7 @@ function job(j, n) {
     doneBy(j.id, builds).map((x) =>
       h('blockquote', { class: 'done' }, h('b', {}, `Done on ${x.build.name}`), h('p', {}, x.change.did)),
     ),
+    fitment(j),
     h('p', { class: 'warn' }, j.warn),
     tabs,
   );
@@ -502,6 +503,29 @@ function changeRow({ key, build, change }) {
     h('label', { class: 'have' }, box, 'In my build'),
   );
 }
+function fitment(j) {
+  const trucks = confirmedOn(j.id, builds, m.generations);
+  const confirmed = trucks.length ? `Confirmed on: ${trucks.join('; ')}.` : 'Not confirmed on any truck yet.';
+  return h(
+    'div',
+    { class: 'fits' },
+    h('p', {}, confirmed),
+    j.fits ? [h('p', {}, j.fits.text), source(j.fits.source)] : null,
+    h('p', { class: 'soft' }, 'Check the part number before you use this on any other year, engine or market.'),
+  );
+}
+function stockFacts() {
+  const line = (x) => [x.years, x.codes?.length ? `Engine code ${x.codes.join(', ')}` : '', x.state].filter(Boolean);
+  const row = (x) =>
+    h('div', { class: 'row' }, h('b', {}, x.name), h('p', {}, `${line(x).join('. ')}.`), x.note && h('p', {}, x.note));
+  return [
+    h('h2', {}, 'Generations'),
+    ...m.generations.map(row),
+    h('h2', {}, 'T1 engines'),
+    ...m.engines.map(row),
+    source('wiki'),
+  ];
+}
 function savings(changes) {
   const costs = changes.map((x) => x.change.cost).filter(Boolean);
   if (!costs.length) return null;
@@ -549,7 +573,7 @@ function build(id) {
       ? 'The truck as VW built it. Every build starts here.'
       : id === 'mine'
         ? 'Start from stock, then add changes from any build below. Your list is saved in this browser only.'
-        : `${changes.length} changes from stock.`;
+        : `${vehicleName(by(builds, id).vehicle, m.generations)}. ${changes.length} changes from stock.`;
   const rest = allChanges(builds).filter((x) => id === 'mine' && !picked.includes(x.key));
   panel.replaceChildren(
     h(
@@ -576,6 +600,7 @@ function build(id) {
       ),
       id === 'stock' ? null : h('div', { class: 'go' }, buildActions(changes)),
     ),
+    ...(id === 'stock' ? stockFacts() : []),
     ...systems.flatMap((s) => [h('h2', {}, s), ...changes.filter((x) => x.change.system === s).map(changeRow)]),
     ...(rest.length ? [h('h2', {}, 'Add from other builds'), ...rest.map(changeRow)] : []),
   );

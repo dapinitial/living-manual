@@ -781,3 +781,8 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
 body:not([data-view="home"]) .which {
   display: none;
 }
+
+.fits {
+  margin: 0 0 14px;
+  max-width: 34em;
+}

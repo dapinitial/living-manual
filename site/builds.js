@@ -44,9 +44,24 @@ export function draft(changes, base) {
     name: 'Your truck',
     by: 'your-github-name',
     base,
+    vehicle: { generation: 't1', year: 0, engine: '', engineCode: '', market: '' },
+    options: [],
     changes: changes.map(({ key, change }) => {
       const { cost, did, note, ...facts } = change;
       return { ...facts, from: key };
     }),
   };
 }
+
+// "2006 T1 (7L), 4.2 V8, United States"
+export function vehicleName(vehicle, generations) {
+  const generation = generations.find((g) => g.id === vehicle.generation);
+  return [`${vehicle.year} ${generation.name}`, vehicle.engine, vehicle.engineCode, vehicle.market]
+    .filter(Boolean)
+    .join(', ');
+}
+
+// A job is confirmed on a vehicle only when an owner did it there. Nobody can type "confirmed" into the data.
+export const confirmedOn = (jobId, builds, generations) => [
+  ...new Set(doneBy(jobId, builds).map((x) => vehicleName(x.build.vehicle, generations))),
+];
