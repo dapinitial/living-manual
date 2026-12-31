@@ -18,7 +18,7 @@ const SETS = {
   'arm-frame-bolts': ['arm-frame', 'lower-arms', 4],
   'arm-mount-bolts': ['arm-body', 'upper-arms', 4],
   'strut-bolts-lower': ['strut-lower', 'struts', 2],
-  'strut-bolts-upper': [undefined, 'struts', 6],
+  'strut-bolts-upper': ['strut-upper', 'struts', 6],
   'strut-mount-bolts': [undefined, 'struts', 8],
   'sway-link-bolts': ['sway-link', 'sway-links', 4],
   'tie-rod-nuts': ['tie-rod', 'tie-rods', 2],
@@ -107,7 +107,7 @@ test('the oil change takes the plugs, cap and filter out and puts them back', ()
 
 test('two sources that round to the same value print it once, in either unit', () => {
   const drain = m.torque.find((t) => t.id === 'oil-drain');
-  assert.equal(drain.values.length, 2);
+  assert.equal(drain.values.length, 3);
   for (const unit of ['nm', 'lb']) assert.equal(numbers(drain, unit).length, 1, unit);
   assert.equal(
     numbers(

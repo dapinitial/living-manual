@@ -76,7 +76,7 @@ test('a maker speaks for its own part; owners who agree are said to agree; neith
       m.torque.find((t) => t.id === 'brace'),
       m.sources,
     ),
-    'agree',
+    'checked',
   );
   assert.equal(
     standing(

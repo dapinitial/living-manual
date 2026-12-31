@@ -20,7 +20,7 @@ import {
 import { callouts } from './callouts.js';
 import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
-import { both, find, kept, numbers, pull, standing } from './search.js';
+import { both, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
 
 const $ = (s, at = document) => at.querySelector(s);
@@ -112,10 +112,13 @@ const number = (nm) => {
 function torqueRow(t) {
   const state = standing(t, m.sources),
     nums = [];
-  numbers(t, unit).forEach((nm, i) => {
+  numbers(t, unit, m.sources).forEach((nm, i) => {
     if (i) nums.push(h('span', { class: 'or' }, t.range ? 'to' : 'or'));
     nums.push(number(nm));
   });
+  if (t.stage) nums.push(h('span', { class: 'or' }, `then ${t.stage}`));
+  const lead = leading(t, m.sources),
+    rest = t.values.filter((v) => !lead.includes(v));
   return h(
     'div',
     { class: 'row' },
@@ -123,7 +126,7 @@ function torqueRow(t) {
     t.values.length ? h('div', { class: 'nums' }, nums) : null,
     h('p', { class: `state${state === 'disagree' || state === 'none' ? ' bad' : ''}` }, STATE[state]),
     t.note ? h('p', {}, t.note) : null,
-    t.values.map((v) => source(v.source, v.written)),
+    [...lead, ...rest].map((v) => source(v.source, v.written)),
   );
 }
 const toolRow = (t) =>
@@ -775,7 +778,7 @@ function build(id) {
   world?.show([]);
 }
 const tightness = (t) => {
-  const said = numbers(t, unit).map((nm) => both(nm)[unit]);
+  const said = numbers(t, unit, m.sources).map((nm) => both(nm)[unit]);
   return said.length
     ? `${said.join(t.range ? ' to ' : ' or ')} ${unit === 'nm' ? 'Nm' : 'lb ft'}${t.stage ? `, then ${t.stage}` : ''}`
     : 'No torque value yet';

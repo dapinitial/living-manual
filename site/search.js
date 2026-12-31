@@ -96,8 +96,15 @@ export const kept = (saved) => {
   };
 };
 
-// the different numbers a torque has, as they print in this unit: one when its sources agree
-export const numbers = (t, unit = 'nm') => {
-  const printed = t.values.map((v) => both(v.nm)[unit]);
-  return t.values.map((v) => v.nm).filter((_, i) => printed.indexOf(printed[i]) === i);
+// the values to tighten to: the factory's own when there is one, otherwise every source's
+export function leading(t, sources) {
+  const factory = t.values.filter((v) => sources[v.source]?.kind === 'factory');
+  return factory.length ? factory : t.values;
+}
+
+// the different numbers a torque has, as they print in this unit: one when its sources agree. Pass the sources to let a factory value lead.
+export const numbers = (t, unit = 'nm', sources = {}) => {
+  const values = leading(t, sources),
+    printed = values.map((v) => both(v.nm)[unit]);
+  return values.map((v) => v.nm).filter((_, i) => printed.indexOf(printed[i]) === i);
 };

@@ -22,7 +22,8 @@ test('the list of what is needed comes from the data', () => {
   const names = (id) => list.find((g) => g.id === id).items.map((i) => i.hash);
   assert.ok(names('bolts').includes('diagram/rear-suspension'));
   assert.ok(!names('bolts').includes('diagram/transfer-motor'), 'every bolt is drawn');
-  assert.ok(names('torque').includes('find/Alternator mounting bolts'));
+  assert.ok(names('torque').includes('find/Strut mount bolts'));
+  assert.ok(!names('torque').includes('find/Alternator mounting bolts'), 'VW gives it');
   assert.ok(!names('torque').includes('find/Tie rod nuts'), 'has a value');
   assert.ok(names('confirm').includes('job/oil-change'));
   assert.ok(!names('confirm').includes('job/alternator'), 'an owner did it');

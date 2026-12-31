@@ -481,6 +481,12 @@
       "kind": "shop",
       "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/stabilizer-bar-components",
       "note": "A parts catalog. It gives names, part numbers and places, and no torque values."
+    },
+    "vwbook": {
+      "name": "VW, 2006 Touareg Quick Reference Specification Book, August 2006",
+      "kind": "factory",
+      "url": "",
+      "note": "Printed by Volkswagen of America for its technicians. Cited by page, not copied."
     }
   },
   "torque": [
@@ -524,9 +530,14 @@
           "nm": 60,
           "written": "60 Nm",
           "source": "pelican"
+        },
+        {
+          "nm": 60,
+          "written": "60 Nm, page 45",
+          "source": "vwbook"
         }
       ],
-      "note": "The manufacturer shows a 16 mm socket for these bolts but gives no torque value."
+      "note": "The JXB instructions show a 16 mm socket for these bolts but give no torque value."
     },
     {
       "id": "carrier-old",
@@ -537,6 +548,11 @@
           "nm": 20,
           "written": "20 Nm",
           "source": "clubdiy"
+        },
+        {
+          "nm": 20,
+          "written": "20 Nm, page 45",
+          "source": "vwbook"
         }
       ],
       "note": "Only if you reinstall the factory carrier."
@@ -555,9 +571,14 @@
           "nm": 20,
           "written": "15 ft-lbs (20 Nm)",
           "source": "notes"
+        },
+        {
+          "nm": 27,
+          "written": "27 Nm, page 42",
+          "source": "vwbook"
         }
       ],
-      "note": "The bolts take a 10 mm socket, confirmed on dapinitial's 2006 V8. Both values are high for the thread size that usually means, so confirm the torque in the VW manual."
+      "note": "The bolts take a 10 mm socket, confirmed on dapinitial's 2006 V8. One set of owner's notes gives 20 Nm. VW gives 27 Nm."
     },
     {
       "id": "shift-holder",
@@ -568,6 +589,11 @@
           "nm": 14,
           "written": "14 Nm",
           "source": "shopcopy"
+        },
+        {
+          "nm": 14,
+          "written": "14 Nm, page 42",
+          "source": "vwbook"
         }
       ],
       "note": "The instructions call this part the holder."
@@ -581,9 +607,14 @@
           "nm": 85.4,
           "written": "63 ft-lbs",
           "source": "ewguide"
+        },
+        {
+          "nm": 95,
+          "written": "95 Nm, page 44",
+          "source": "vwbook"
         }
       ],
-      "note": "Front, with air suspension."
+      "note": "Front. Use a new nut. Eurowise gives a lower value than VW."
     },
     {
       "id": "sway-link",
@@ -594,22 +625,38 @@
           "nm": 109.8,
           "written": "81 ft-lbs",
           "source": "ewguide"
+        },
+        {
+          "nm": 110,
+          "written": "110 Nm, page 43",
+          "source": "vwbook"
+        },
+        {
+          "nm": 100,
+          "written": "100 Nm, page 43",
+          "source": "vwbook"
         }
       ],
-      "note": "The link bolts to the sway bar at the bottom and to the air strut at the top."
+      "note": "The link bolts to the sway bar at the bottom and to the air strut at the top. VW's book prints two values on the same page: 110 Nm for the coupling rod and 100 Nm for the link, with a new nut. It has no value for the top bolt."
     },
     {
       "id": "strut-lower",
-      "name": "Air strut to lower control arm, 18 mm",
+      "name": "Front air strut to lower control arm, 18 mm",
       "also": "front suspension shock air spring bolt nut",
       "values": [
         {
           "nm": 105.8,
           "written": "78 ft-lbs",
           "source": "ewguide"
+        },
+        {
+          "nm": 150,
+          "written": "150 Nm, then 90 degrees more, page 44",
+          "source": "vwbook"
         }
       ],
-      "note": "Turn the nut, not the bolt head."
+      "note": "Use a new bolt and nut. Turn the nut, not the bolt head. Eurowise gives 78 ft-lbs and no extra turn. VW gives a much higher value.",
+      "stage": "another quarter turn"
     },
     {
       "id": "lower-ball",
@@ -620,6 +667,11 @@
           "nm": 105.8,
           "written": "78 ft-lbs",
           "source": "ewguide"
+        },
+        {
+          "nm": 105,
+          "written": "105 Nm, page 43",
+          "source": "vwbook"
         }
       ],
       "note": "Front, with air suspension."
@@ -633,6 +685,11 @@
           "nm": 180.3,
           "written": "133 ft-lbs",
           "source": "ewguide"
+        },
+        {
+          "nm": 180,
+          "written": "180 Nm, page 43",
+          "source": "vwbook"
         }
       ],
       "note": "These bolts set the alignment. Mark the washers before you loosen them, and turn only the nut. Turning the bolt head damages the bolt or its washer."
@@ -646,16 +703,27 @@
           "nm": 90.8,
           "written": "67 ft-lbs",
           "source": "ewguide"
+        },
+        {
+          "nm": 90,
+          "written": "90 Nm, page 44",
+          "source": "vwbook"
         }
       ],
-      "note": ""
+      "note": "Use a new nut."
     },
     {
       "id": "wheel-bolts",
       "name": "Wheel bolts",
       "also": "lug bolts lugs nuts wheels tires",
-      "values": [],
-      "note": "We have not found a source we trust. Look it up in the owner's manual before you tighten them."
+      "values": [
+        {
+          "nm": 160,
+          "written": "160 Nm, page 43",
+          "source": "vwbook"
+        }
+      ],
+      "note": "The same for the front and rear wheels. Tighten them in a star pattern with the truck on the ground."
     },
     {
       "id": "arm-body",
@@ -671,14 +739,19 @@
           "nm": 50,
           "written": "50 Nm, then turn 180 degrees more",
           "source": "clubarm"
+        },
+        {
+          "nm": 50,
+          "written": "50 Nm, then 90 degrees more, page 44",
+          "source": "vwbook"
         }
       ],
-      "note": "50 Nm is only the first stage. Turn each bolt another half turn after that. These bolts stretch, so use new ones. Tighten them with the arm at its normal ride height angle, or the rubber bushings will tear.",
-      "stage": "another half turn"
+      "note": "50 Nm is only the first stage. VW then turns each bolt another quarter turn. The AutoZone guide and a ClubTouareg thread say half a turn, which is more than VW asks for. Use new bolts and nuts. Tighten them with the arm at its normal ride height angle, or the rubber bushings will tear.",
+      "stage": "another quarter turn"
     },
     {
       "id": "hitch-m12",
-      "name": "Tow hitch and rear bumper beam bolts, M12",
+      "name": "Cequent tow hitch bolts, M12",
       "also": "trailer receiver",
       "values": [
         {
@@ -687,7 +760,7 @@
           "source": "cequent"
         }
       ],
-      "note": "Eight bolts. The hitch uses the same bolts as the bumper beam."
+      "note": "Eight bolts. This value is for the Cequent hitch, which reuses the bumper beam bolts. VW's own hitch has a different value."
     },
     {
       "id": "fascia-t30",
@@ -729,6 +802,11 @@
           "nm": 50.2,
           "written": "37 ft-lbs",
           "source": "amsoil"
+        },
+        {
+          "nm": 50,
+          "written": "50 Nm, page 24",
+          "source": "vwbook"
         }
       ],
       "note": "Use a new plug and washer. The later V8 (BAR) uses a lower value."
@@ -742,9 +820,14 @@
           "nm": 25.8,
           "written": "19 ft-lbs",
           "source": "ecar"
+        },
+        {
+          "nm": 25,
+          "written": "25 Nm, page 24",
+          "source": "vwbook"
         }
       ],
-      "note": "The guide also prints 50 Nm next to this value. That does not match: 19 lb ft is about 26 Nm. We use the lower one, because the guide repeats it in the steps."
+      "note": "One guide also prints 50 Nm next to its value. That is a mistake: 19 lb ft is about 26 Nm, and VW gives 25 Nm."
     },
     {
       "id": "oil-cap-drain",
@@ -755,6 +838,11 @@
           "nm": 10,
           "written": "10 Nm (7 ft-lbs)",
           "source": "ecar"
+        },
+        {
+          "nm": 10,
+          "written": "10 Nm, page 24",
+          "source": "vwbook"
         }
       ],
       "note": "Use a new O-ring."
@@ -854,6 +942,274 @@
       ],
       "note": "The manual says that going over 6 N·m breaks the fuse, and that a loose connection can melt the cable.",
       "range": true
+    },
+    {
+      "id": "strut-upper",
+      "name": "Front strut mount to body bolts, 16 mm",
+      "also": "front suspension air shock tower upper strut bracket",
+      "values": [
+        {
+          "nm": 50,
+          "written": "50 Nm, then 90 degrees more, page 44",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Three on each side. Use new bolts. For trucks with air suspension.",
+      "stage": "another quarter turn"
+    },
+    {
+      "id": "axle-nut",
+      "name": "Front and rear axle nuts",
+      "also": "drive axle hub wheel bearing cv",
+      "values": [
+        {
+          "nm": 500,
+          "written": "500 Nm, page 44",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Use a new nut. For 17, 18 and 19 inch wheels. Most torque wrenches do not reach this value."
+    },
+    {
+      "id": "caliper-front",
+      "name": "Front brake caliper bolts, 17 inch Brembo",
+      "also": "brakes knuckle bracket",
+      "values": [
+        {
+          "nm": 270,
+          "written": "270 Nm, page 49",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Use new bolts. This is for the caliper VW calls 1LC. Check which one you have."
+    },
+    {
+      "id": "caliper-rear",
+      "name": "Rear brake caliper bolts, Brembo",
+      "also": "brakes knuckle bracket",
+      "values": [
+        {
+          "nm": 150,
+          "written": "150 Nm, then 90 degrees more, page 50",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Use new bolts. This is for the caliper VW calls 1KF. Check which one you have.",
+      "stage": "another quarter turn"
+    },
+    {
+      "id": "rear-strut-upper",
+      "name": "Rear air strut to body",
+      "also": "rear suspension shock top mount",
+      "values": [
+        {
+          "nm": 60,
+          "written": "60 Nm, page 46",
+          "source": "vwbook"
+        }
+      ],
+      "note": "For trucks with air suspension."
+    },
+    {
+      "id": "rear-strut-lower",
+      "name": "Rear air strut to knuckle",
+      "also": "rear suspension shock bottom wheel bearing housing",
+      "values": [
+        {
+          "nm": 90,
+          "written": "90 Nm, then 90 degrees more, page 46",
+          "source": "vwbook"
+        }
+      ],
+      "note": "For trucks with air suspension. Use a new bolt and nut.",
+      "stage": "another quarter turn"
+    },
+    {
+      "id": "subframe-front",
+      "name": "Front subframe to body",
+      "also": "cradle crossmember",
+      "values": [
+        {
+          "nm": 120,
+          "written": "120 Nm, then 180 degrees more, page 43",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Use new bolts.",
+      "stage": "another half turn"
+    },
+    {
+      "id": "subframe-rear",
+      "name": "Rear subframe to body",
+      "also": "cradle crossmember",
+      "values": [
+        {
+          "nm": 120,
+          "written": "120 Nm, then 180 degrees more, page 45",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Use new bolts.",
+      "stage": "another half turn"
+    },
+    {
+      "id": "front-shaft",
+      "name": "Front driveshaft bolts",
+      "also": "propshaft cardan",
+      "values": [
+        {
+          "nm": 30,
+          "written": "30 Nm, then 90 degrees more, page 45",
+          "source": "vwbook"
+        }
+      ],
+      "note": "",
+      "stage": "another quarter turn"
+    },
+    {
+      "id": "rear-shaft",
+      "name": "Rear driveshaft to transfer case bolts",
+      "also": "propshaft cardan flange",
+      "values": [
+        {
+          "nm": 30,
+          "written": "30 Nm, then 90 degrees more, page 45",
+          "source": "vwbook"
+        }
+      ],
+      "note": "",
+      "stage": "another quarter turn"
+    },
+    {
+      "id": "flex-disc",
+      "name": "Rear driveshaft flex disc bolts and nuts",
+      "also": "guibo giubo coupling propshaft",
+      "values": [
+        {
+          "nm": 75,
+          "written": "75 Nm, page 45",
+          "source": "vwbook"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "transfer-gearbox",
+      "name": "Transfer case to transmission bolts",
+      "also": "gearbox",
+      "values": [
+        {
+          "nm": 45,
+          "written": "45 Nm, page 42",
+          "source": "vwbook"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "alternator-bolts",
+      "name": "Alternator mounting bolts, 4.2 V8, M8 x 90",
+      "also": "generator bracket mount",
+      "values": [
+        {
+          "nm": 20,
+          "written": "20 Nm, page 29",
+          "source": "vwbook"
+        }
+      ],
+      "note": "For the stock alternator."
+    },
+    {
+      "id": "alternator-cable",
+      "name": "Alternator positive cable nut, 4.2 V8, M8",
+      "also": "generator terminal b+ charging",
+      "values": [
+        {
+          "nm": 15,
+          "written": "15 Nm, page 29",
+          "source": "vwbook"
+        }
+      ],
+      "note": "Disconnect the battery before you touch it."
+    },
+    {
+      "id": "alternator-pulley",
+      "name": "Alternator pulley nut, 4.2 V8",
+      "also": "generator ribbed belt",
+      "values": [
+        {
+          "nm": 65,
+          "written": "65 Nm, page 29",
+          "source": "vwbook"
+        }
+      ],
+      "note": "For the stock alternator. A different alternator can need a different value."
+    },
+    {
+      "id": "starter",
+      "name": "Starter bolts, 4.2 V8",
+      "also": "starter motor",
+      "values": [
+        {
+          "nm": 40,
+          "written": "40 Nm, page 28",
+          "source": "vwbook"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "spark-plugs",
+      "name": "Spark plugs, 4.2 V8 (AXQ or BHX)",
+      "also": "ignition misfire tune up",
+      "values": [
+        {
+          "nm": 30,
+          "written": "30 Nm, page 30",
+          "source": "vwbook"
+        }
+      ],
+      "note": "The gap is 1.1 mm at most."
+    },
+    {
+      "id": "manifold-bolts",
+      "name": "Intake manifold bolts",
+      "also": "plenum intake runner",
+      "values": [
+        {
+          "nm": 10,
+          "written": "10 Nm, page 27",
+          "source": "vwbook"
+        }
+      ],
+      "note": "The page does not name the engine. The book lists the V6 bolts separately at 13 Nm, so we take this one as the V8's."
+    },
+    {
+      "id": "throttle",
+      "name": "Throttle body bolts",
+      "also": "throttle valve control module",
+      "values": [
+        {
+          "nm": 10,
+          "written": "10 Nm, page 27",
+          "source": "vwbook"
+        }
+      ],
+      "note": "The page does not name the engine."
+    },
+    {
+      "id": "hitch-vw",
+      "name": "Factory tow hitch bolts",
+      "also": "trailer receiver tow package",
+      "values": [
+        {
+          "nm": 100,
+          "written": "100 Nm, then 90 degrees more, page 67",
+          "source": "vwbook"
+        }
+      ],
+      "note": "For the hitch VW installed. The Cequent hitch has its own value.",
+      "stage": "another quarter turn"
     }
   ],
   "facts": [
@@ -1055,9 +1411,9 @@
     },
     {
       "name": "How much oil the locking rear differential holds",
-      "value": "1.6 liters in one post, 2 liters in another",
+      "value": "1.6 liters (1.7 quarts)",
       "also": "capacity gear fluid quantity fill until it runs out",
-      "source": "clubdiff"
+      "source": "vwbook"
     },
     {
       "name": "Fuel tank size",
@@ -1073,9 +1429,9 @@
     },
     {
       "name": "Engine oil amount, 4.2 V8 (AXQ)",
-      "value": "7.5 liters (7.9 quarts) in one guide, 8 quarts in another",
+      "value": "7.6 liters (8 quarts) with a new filter",
       "also": "capacity motor how much",
-      "source": "ecar"
+      "source": "vwbook"
     },
     {
       "name": "Oil filter part number, 4.2 V8 (AXQ)",
@@ -1182,6 +1538,42 @@
       "also": "spare wheel temporary folded collapsible inflate psi vredestein",
       "source": "tirerack-spare",
       "note": "For the Vredestein Space Master in general, not confirmed for the Touareg. Go by the label on your own spare."
+    },
+    {
+      "name": "How much oil the rear differential holds without the locker",
+      "value": "1.25 liters (1.3 quarts)",
+      "also": "open gear capacity fluid",
+      "source": "vwbook"
+    },
+    {
+      "name": "How much oil the front differential holds",
+      "value": "1.0 liter (1.1 quarts)",
+      "also": "final drive gear capacity fluid",
+      "source": "vwbook"
+    },
+    {
+      "name": "How much fluid the transfer case holds",
+      "value": "0.85 liters (0.9 quarts) of VW G 052 162 A2",
+      "also": "capacity oil type part number",
+      "source": "vwbook"
+    },
+    {
+      "name": "How much fluid a dry transmission holds",
+      "value": "9.0 liters (9.5 quarts) of VW G 055 025 A2. A fluid change takes less.",
+      "also": "atf capacity automatic 09d gearbox",
+      "source": "vwbook"
+    },
+    {
+      "name": "How much coolant the V8 holds",
+      "value": "9.0 liters (9.5 quarts)",
+      "also": "antifreeze capacity cooling system g12",
+      "source": "vwbook"
+    },
+    {
+      "name": "Spark plug part number, 4.2 V8 (AXQ or BHX)",
+      "value": "101 905 615 A, gap 1.1 mm at most",
+      "also": "ngk ignition",
+      "source": "vwbook"
     }
   ],
   "tools": [
@@ -1956,11 +2348,12 @@
     {
       "id": "strut-bolts-upper",
       "name": "Upper strut bolts",
-      "about": "16 mm, three on each side: one at the front and two toward the firewall. We have no torque value yet.",
+      "about": "16 mm, three on each side: one at the front and two toward the firewall. Use new bolts.",
       "source": "ewguide",
       "also": "air shock tower front suspension",
       "view": "front",
-      "zone": "inside"
+      "zone": "inside",
+      "torque": "strut-upper"
     },
     {
       "id": "strut-mount-bolts",
@@ -2345,7 +2738,8 @@
       "view": "bay-top",
       "zone": "engine",
       "lift": true,
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "cam-covers", "coils"]
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "cam-covers", "coils"],
+      "torque": "spark-plugs"
     },
     {
       "id": "coils",
@@ -2439,7 +2833,8 @@
       "also": "throttle valve",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "torque": "throttle"
     },
     {
       "id": "manifold-gaskets",
@@ -2471,7 +2866,8 @@
       "also": "screw torx",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "injectors"]
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "injectors"],
+      "torque": "manifold-bolts"
     },
     {
       "id": "throttle-gasket",
@@ -2806,17 +3202,19 @@
       "also": "ribs grooves serpentine nut",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "torque": "alternator-pulley"
     },
     {
       "id": "alternator-bolts",
       "name": "Alternator mounting bolts",
-      "about": "Two long bolts that go through tight ears at the top and bottom. One guide says they take a 6 mm Allen bit. We have no torque value yet.",
+      "about": "Two long bolts that go through tight ears at the top and bottom. One guide says they take a 6 mm Allen bit. VW lists them as M8 x 90 socket head bolts.",
       "source": "clubalt",
       "also": "6mm allen mount",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "torque": "alternator-bolts"
     },
     {
       "id": "alternator-pipe",
@@ -3705,7 +4103,7 @@
         },
         {
           "title": "Install the three bolts",
-          "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly. Sources disagree on the torque: the third-party copy gives 27 Nm, and one set of notes gives 20 Nm. Both are high for the thread size a 10 mm head usually means, so confirm the value in the VW manual before you use either one.",
+          "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly to 27 Nm. One set of notes gives 20 Nm, but VW gives 27.",
           "source": "shopcopy",
           "fits": ["motor-bolts-hidden", "motor-bolts"],
           "torque": ["shift-motor"],
@@ -3872,11 +4270,11 @@
       ],
       "checks": [
         {
-          "text": "A ClubTouareg thread and the AutoZone guide give the same torque for the arm bolts: 50 Nm plus half a turn, at ride height.",
-          "source": "clubarm"
+          "text": "The extra turn on the arm bolts does not agree. A ClubTouareg thread and the AutoZone guide say half a turn after 50 Nm. VW says a quarter turn, and we use VW. Tighten them at ride height.",
+          "source": "vwbook"
         },
         {
-          "text": "We found no torque value for the three strut mount bolts or the four bolts on top of the strut. Look them up in the VW manual.",
+          "text": "We found no torque value for the four bolts on top of the strut. Look them up in the VW workshop manual.",
           "source": "ewguide"
         }
       ],
@@ -3971,14 +4369,14 @@
         },
         {
           "title": "Swap the arm",
-          "text": "Move the new arm to the mount with new bolts. Set it at the angle it will have at ride height before you tighten it. Tighten to 50 Nm, then turn each bolt another half turn.",
-          "source": "autozone",
+          "text": "Move the new arm to the mount with new bolts. Set it at the angle it will have at ride height before you tighten it. Tighten to 50 Nm, then turn each bolt another quarter turn.",
+          "source": "vwbook",
           "torque": ["arm-body"],
           "tools": ["torque-big"]
         },
         {
           "title": "Put the strut back",
-          "text": "Work in reverse: top bolts first, by hand, then the bottom bolt, the ball joint and the sway bar link. Turn the nut on the bottom bolt, not the bolt head.",
+          "text": "Work in reverse: top bolts first, by hand, then the bottom bolt, the ball joint and the sway bar link. Turn the nut on the bottom bolt, not the bolt head. Use new nuts and bolts. Tighten the strut bolts, then turn them another quarter turn.",
           "source": "ewguide",
           "fits": [
             "struts",
@@ -3993,7 +4391,7 @@
             "arm-mount-bolts",
             "upper-ball-nuts"
           ],
-          "torque": ["strut-lower", "upper-ball", "sway-link"],
+          "torque": ["strut-upper", "strut-lower", "upper-ball", "sway-link"],
           "tools": ["torque-big", "sockets-arm"]
         },
         {
@@ -4004,11 +4402,11 @@
         },
         {
           "title": "Wheels on",
-          "text": "Start every wheel bolt by hand, then lower the truck and tighten them. We do not have a torque value we trust, so use the one in the owner's manual.",
-          "source": "practice",
+          "text": "Start every wheel bolt by hand, then lower the truck and tighten them to 160 Nm in a star pattern.",
+          "source": "vwbook",
           "fits": ["wheels", "tires", "wheel-bolts", "center-caps", "valve-stems", "valve-caps"],
           "torque": ["wheel-bolts"],
-          "tools": ["jack"]
+          "tools": ["jack", "torque-big"]
         },
         {
           "title": "Check for leaks and align it",
@@ -4154,12 +4552,12 @@
       ],
       "checks": [
         {
-          "text": "The drain plug torque agrees in two places: 37 lb ft, or 50 Nm.",
+          "text": "The drain plug torque agrees in three places, including VW's own book: 50 Nm, or 37 lb ft.",
           "source": "amsoil"
         },
         {
-          "text": "The amount of oil does not agree. This guide says 7.5 liters (7.9 quarts). AMSOIL lists 8 quarts for a 2005 and 9.6 for a 2007. A ClubTouareg owner used 9 quarts in an 08. Go by the dipstick.",
-          "source": "cluboil"
+          "text": "VW gives 7.6 liters (8 quarts) with a new filter for the AXQ engine. Other sources run from 7.5 liters to 9.6 quarts, some for later trucks. Go by the dipstick.",
+          "source": "vwbook"
         },
         {
           "text": "Jack mode is described two ways. VW says to hold the lock button for 5 seconds. This guide and Eurowise say to hold the height control up for 10 seconds. Check that the dash shows it is on.",
@@ -4242,8 +4640,18 @@
       "view": "bay-front",
       "also": "charging battery light not charging generator voltage hitachi 190a water cooled serpentine belt engine pull removal pulley ribs",
       "line": "The engine stays in the truck",
-      "tools": ["jack", "breaker", "ratchet-38", "ratchet-14", "allen-6", "impact", "drain-pan"],
-      "warn": "dapinitial did this job with the engine in the truck, and the steps marked The owner's records come from them. The rest comes from short pieces of ClubTouareg posts. No owner has confirmed every step yet, and we have no torque values.",
+      "tools": [
+        "jack",
+        "breaker",
+        "ratchet-38",
+        "ratchet-14",
+        "allen-6",
+        "impact",
+        "drain-pan",
+        "torque-mid",
+        "torque-big"
+      ],
+      "warn": "dapinitial did this job with the engine in the truck, and the steps marked The owner's records come from them. The rest comes from short pieces of ClubTouareg posts. No owner has confirmed every step yet, and the torque values are VW's for the stock alternator.",
       "ways": [
         {
           "name": "Stock alternator",
@@ -4337,22 +4745,24 @@
         },
         {
           "title": "Match the pulley",
-          "text": "Count the ribs on your belt and the grooves on the new pulley. dapinitial's new Hitachi came with a different one, so they spun it off with an impact driver and changed it. Do this on the bench.",
+          "text": "Count the ribs on your belt and the grooves on the new pulley. dapinitial's new Hitachi came with a different one, so they spun it off with an impact driver and changed it. Do this on the bench. Tighten the nut with a torque wrench, not the impact driver.",
           "source": "owner",
-          "tools": ["impact"],
-          "aim": [-0.75, 0.15, 2.6]
+          "tools": ["impact", "torque-big"],
+          "aim": [-0.75, 0.15, 2.6],
+          "torque": ["alternator-pulley"]
         },
         {
           "title": "Fit the new one",
-          "text": "Compare the two first. If it will not slide in, loosen the long bolts slightly so the bushings can move.",
+          "text": "Compare the two first. If it will not slide in, loosen the long bolts slightly so the bushings can move. Tighten the two bolts, then the large cable.",
           "source": "clubalt2",
           "fits": ["alternator", "alternator-pulley", "alternator-bolts"],
-          "tools": ["ratchet-38", "allen-6", "ratchet-14"],
-          "aim": [-0.75, 0.15, 2.4]
+          "tools": ["ratchet-38", "allen-6", "ratchet-14", "torque-mid"],
+          "aim": [-0.75, 0.15, 2.4],
+          "torque": ["alternator-bolts", "alternator-cable"]
         },
         {
           "title": "Put it back together",
-          "text": "Put new O-rings on the coolant pipe, because the old ones harden with age. Reconnect the pipe, cable, connector, belt and air box, and compare the belt to your photo. Fill the coolant, lower the truck, then connect the battery last.",
+          "text": "Put new O-rings on the coolant pipe, because the old ones harden with age. Reconnect the pipe, connector, belt and air box, and compare the belt to your photo. Fill the coolant, lower the truck, then connect the battery last.",
           "source": "practice",
           "fits": ["alternator-pipe", "drive-belt", "air-boxes", "air-meters"],
           "aim": [-0.6, 0.3, 3.4]
@@ -4370,8 +4780,8 @@
       "view": "manifold",
       "also": "intake manifold rebuild variable intake stuck flaps seized flapper broken vacuum arm pod actuator linkage swirl flap carbon buildup loss of power",
       "line": "Free the flaps, or rebuild the whole manifold",
-      "tools": ["ratchet-38", "allen", "blade", "puller"],
-      "warn": "From dapinitial's own rebuild and other owners' posts. The thread has no torque values for the manifold bolts, so look them up before you start. Steps marked General shop practice are ours and need an owner to check them.",
+      "tools": ["ratchet-38", "allen", "blade", "puller", "torque-small"],
+      "warn": "From dapinitial's own rebuild and other owners' posts. The torque values for the manifold and throttle body come from VW's 2006 book. Steps marked General shop practice are ours and need an owner to check them.",
       "ways": [
         {
           "name": "Free the stuck shafts",
@@ -4532,17 +4942,19 @@
         },
         {
           "title": "Bolt the manifold on",
-          "text": "Use new gaskets and uncover the ports. Start all the bolts by hand, then tighten them evenly. We do not have the torque value yet.",
+          "text": "Use new gaskets and uncover the ports. Start all the bolts by hand, then tighten them evenly.",
           "source": "clubintake",
           "fits": ["manifold-gaskets", "manifold-bolts"],
-          "tools": ["ratchet-38"]
+          "tools": ["ratchet-38", "torque-small"],
+          "torque": ["manifold-bolts"]
         },
         {
           "title": "Fit the throttle body and the fuel rail",
           "text": "Use a new throttle gasket, and two new O-rings on each injector.",
           "source": "clubintake",
           "fits": ["throttle-gasket", "throttle", "injectors"],
-          "tools": ["ratchet-38"]
+          "tools": ["ratchet-38", "torque-small"],
+          "torque": ["throttle"]
         },
         {
           "title": "Fit the valves and new vacuum lines",
@@ -5178,7 +5590,7 @@
         },
         {
           "part": "rotors",
-          "spread": 0.0
+          "spread": 0
         }
       ],
       "close": {
@@ -5554,6 +5966,51 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2026-12-31",
+      "name": "Front air strut to lower control arm",
+      "hash": "find/Lower strut bolts",
+      "was": "78 ft-lbs (106 Nm), from Eurowise.",
+      "now": "150 Nm, then another quarter turn, with a new bolt and nut.",
+      "source": "vwbook",
+      "torque": "strut-lower"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Front upper control arm bolts",
+      "hash": "job/upper-arms",
+      "was": "50 Nm, then half a turn.",
+      "now": "50 Nm, then a quarter turn, with new bolts and nuts.",
+      "source": "vwbook",
+      "torque": "arm-body"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Front upper ball joint nuts",
+      "hash": "find/Upper ball joint nuts",
+      "was": "63 ft-lbs (85 Nm), from Eurowise.",
+      "now": "95 Nm, with a new nut.",
+      "source": "vwbook",
+      "torque": "upper-ball"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Wheel bolts",
+      "hash": "find/Wheel bolts",
+      "was": "No value.",
+      "now": "160 Nm.",
+      "source": "vwbook",
+      "torque": "wheel-bolts"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Transfer case motor bolts",
+      "hash": "job/transfer-motor",
+      "was": "27 or 20 Nm, because two sources disagreed.",
+      "now": "27 Nm.",
+      "source": "vwbook",
+      "torque": "shift-motor"
+    },
     {
       "date": "2026-12-31",
       "name": "Rear upper control arms",

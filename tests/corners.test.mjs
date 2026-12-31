@@ -97,7 +97,8 @@ test('the corners are found by the names people use', () => {
 
 test('a torque nobody has sourced says so, and ft-lbs are converted correctly', () => {
   const by = (id) => m.torque.find((t) => t.id === id);
-  assert.equal(standing(by('wheel-bolts'), m.sources), 'none');
+  assert.equal(standing({ values: [] }, m.sources), 'none');
+  assert.equal(standing(by('wheel-bolts'), m.sources), 'checked');
   const written = {
     'upper-ball': 63,
     'sway-link': 81,
