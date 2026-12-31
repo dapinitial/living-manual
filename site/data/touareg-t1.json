@@ -146,6 +146,12 @@
    "kind": "factory",
    "url": "",
    "note": "Touareg from 2003. Cited, not copied."
+  },
+  "notes": {
+   "name": "Installation notes, original source not named",
+   "kind": "notes",
+   "url": "",
+   "note": "Sent in by the owner. Not checked against a truck or a VW manual."
   }
  },
  "torque": [
@@ -215,9 +221,14 @@
      "nm": 27,
      "written": "27 Nm",
      "source": "shopcopy"
+    },
+    {
+     "nm": 20,
+     "written": "15 ft-lbs (20 Nm)",
+     "source": "notes"
     }
    ],
-   "note": "The bolt size is not confirmed yet."
+   "note": "The bolts take a 10 mm socket, confirmed on this truck. Both values are high for the thread size that usually means, so confirm the torque in the VW manual."
   },
   {
    "id": "shift-holder",
@@ -279,6 +290,12 @@
    "value": "Not on this truck",
    "also": "vag com vagcom vcds coding code programming stepper servo shift v253 ebay",
    "source": "owner"
+  },
+  {
+   "name": "Transfer case motor socket sizes",
+   "value": "10 mm motor bolts, 8 mm strap bolts",
+   "also": "socket bolt size stepper servo shift v253 10mm 8mm 13mm",
+   "source": "owner"
   }
  ],
  "tools": [
@@ -313,7 +330,7 @@
   {
    "id": "ratchet-38",
    "name": "3/8 ratchet, extensions and universal joint",
-   "also": "3/8 drive ratchet extension swivel u-joint wobble socket",
+   "also": "3/8 drive ratchet extension swivel u-joint wobble socket 10mm 8mm 10 mm 8 mm",
    "photo": "ratchet",
    "use": [
     "Use extensions to bring the ratchet out to where you have room to turn it.",
@@ -322,7 +339,7 @@
    ],
    "pinch": "A wobble extension in place of the universal joint.",
    "never": "Never start a bolt with the ratchet. You can cross-thread it.",
-   "line": "The setup used on this truck. Socket size not confirmed yet"
+   "line": "The setup used on this truck, with 10 mm and 8 mm sockets"
   },
   {
    "id": "allen",
@@ -606,7 +623,7 @@
   {
    "id": "motor-bolts",
    "name": "Two motor bolts in view",
-   "about": "Hold the motor to the transfer case. They have hex heads in most photos. The size is not confirmed yet.",
+   "about": "Hold the motor to the transfer case. They have hex heads in most photos. They take a 10 mm socket.",
    "source": "vw34",
    "also": "stepper servo screws",
    "view": "motor"
@@ -614,7 +631,7 @@
   {
    "id": "motor-bolts-hidden",
    "name": "Hidden third motor bolt",
-   "about": "On the far side of the motor, toward the front of the truck and near the top. Easy to miss from below.",
+   "about": "On the far side of the motor, toward the front of the truck and near the top. Easy to miss from below. Takes a 10 mm socket.",
    "source": "vw34",
    "also": "stepper servo screws",
    "view": "motor"
@@ -939,7 +956,7 @@
     "ratchet-38",
     "torque-mid"
    ],
-   "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. Bolt sizes have not been checked on a truck yet.",
+   "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. The owner confirmed the socket sizes on this truck.",
    "ways": [
     {
      "name": "Used motor",
@@ -1002,7 +1019,7 @@
     },
     {
      "title": "Remove the motor strap",
-     "text": "Remove the two smaller bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
+     "text": "Use an 8 mm socket to remove the two smaller bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
      "source": "shopcopy-off",
      "takes": [
       "motor-holder"
@@ -1013,7 +1030,7 @@
     },
     {
      "title": "Remove the two bolts you can see",
-     "text": "Three bolts hold the motor. Two of them are in view from below and behind the motor. Remove those first.",
+     "text": "Three bolts hold the motor. Two of them are in view from below and behind the motor. Remove those first with a 10 mm socket.",
      "source": "vw34",
      "takes": [
       "motor-bolts"
@@ -1024,7 +1041,7 @@
     },
     {
      "title": "Remove the hidden third bolt",
-     "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Reach it with extensions and the universal joint. Hold the motor as the bolt comes free.",
+     "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Reach it with the 10 mm socket, extensions and the universal joint. Hold the motor as the bolt comes free.",
      "source": "vw34",
      "takes": [
       "motor-bolts-hidden"
@@ -1059,7 +1076,7 @@
     },
     {
      "title": "Fit the seal and the motor",
-     "text": "Make sure the O-ring sits fully in its groove. Line up the wide spline in the motor with the wide spline on the shaft. Slide the motor onto the dowel sleeves by hand until it sits flat. Do not pull it in with the bolts.",
+     "text": "Clean the mounting face on the transfer case with a rag and brake cleaner, and keep both out of the opening. Replace the O-ring if it is worn or missing, and make sure it sits fully in its groove. Some notes suggest a bead of RTV sealant, but the VW page shows an O-ring. Line up the wide spline in the motor with the wide spline on the shaft. Slide the motor onto the dowel sleeves by hand until it sits flat. Do not pull it in with the bolts.",
      "source": "vw34",
      "fits": [
       "motor-seal",
@@ -1071,7 +1088,7 @@
     },
     {
      "title": "Install the three bolts",
-     "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly.",
+     "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly. Sources disagree on the torque: the third-party copy gives 27 Nm, and one set of notes gives 20 Nm. Both are high for the thread size a 10 mm head usually means, so confirm the value in the VW manual before you use either one.",
      "source": "shopcopy",
      "fits": [
       "motor-bolts-hidden",
@@ -1087,7 +1104,7 @@
     },
     {
      "title": "Reinstall the strap and connectors",
-     "text": "Bolt the strap to the transfer case. Plug in all three connectors and refit the shield if your truck has one.",
+     "text": "Bolt the strap to the transfer case. Plug in all three connectors until they click. A little dielectric grease helps keep water out, but it is optional. Then refit the shield if your truck has one.",
      "source": "shopcopy",
      "fits": [
       "motor-holder",
@@ -1111,7 +1128,7 @@
     },
     {
      "title": "Clear the codes and test it",
-     "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on this truck needed no coding. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
+     "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on this truck needed no coding. Some notes suggest running the VCDS basic settings if you have it. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
      "source": "rennlow",
      "shows": [
       "shift-motor"
