@@ -1,6 +1,7 @@
 // driveline.js: the Touareg's driveshaft, its center bearing and what holds it. Millimetres; +z is the front, -x is the truck's right, y is up.
 // The shaft's centre line is y = 0 and the bearing sits at z = 0. Drawn from the carrier maker's pictures and video.
 // Nothing here has been measured on a truck: every size is an estimate until one is.
+import { buildCorners } from './corners.js';
 import { buildShifter } from './shifter.js';
 
 export function buildDriveline(THREE) {
@@ -668,5 +669,9 @@ export function buildDriveline(THREE) {
   const tank = part('tank', 260, -40, 0);
   add(tank, extrude(round(190, 150, 40), 560, 26), plastic, 262, -98, -430);
   add(tank, extrude(round(120, 90, 30), 420, 20), plastic, 240, -92, 420);
+  buildCorners(THREE, {
+    ...{ part, add, S, extrude, round, hole, flat, spin, pipe, hex, disc, mat },
+    m: { paint, black, bush, rubber, zinc, cast, steel, plastic, hose },
+  });
   return { root, parts };
 }

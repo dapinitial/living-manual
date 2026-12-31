@@ -1,0 +1,761 @@
+// corners.js: the four corners of the truck: suspension, steering, brakes, wheels and tires. Millimeters, same axes as driveline.js.
+// Wheelbase from VW. Tire sizes are worked out from the sidewall. Everything else is an estimate drawn from Eurowise's photos of a front corner
+// with air suspension; the rear is drawn to match and has not been checked against photos.
+export const AXLE = { rear: -990, front: -990 + 2855 };
+const HALF = { front: 822.5, rear: 828.5 }; // half the track
+
+// Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
+export function hiddenCorner(part, view, ids) {
+  if (!part.zone || ids.includes(part.id)) return false;
+  if (['home', 'truck', 'wheel'].includes(view)) return false;
+  if (['front', 'rear', 'brake'].includes(view)) return part.zone === 'wheel';
+  return true;
+}
+
+export function buildCorners(THREE, k) {
+  const { part, add, S, extrude, hole, flat, spin, pipe, hex, disc, mat, m } = k,
+    PI = Math.PI;
+  const tread = mat(0x1f2021, 0, 0.92),
+    alloy = mat(0xb4b8ba, 0.75, 0.35),
+    iron = mat(0x9b9d9e, 0.7, 0.4),
+    caliper = mat(0x6d7174, 0.5, 0.5),
+    yellow = mat(0xe3b912, 0, 0.7),
+    lining = mat(0x3b3a38, 0, 0.9),
+    satin = mat(0x17181a, 0.3, 0.5),
+    billet = mat(0xc9cdd0, 0.85, 0.3),
+    braid = mat(0xb9bdc0, 0.8, 0.45);
+
+  // Many small pieces become one mesh, so four tires cost four draws instead of hundreds.
+  const merge = (list) => {
+    const flatList = list.map((g) => (g.index ? g.toNonIndexed() : g));
+    const out = new THREE.BufferGeometry();
+    for (const [name, size] of [
+      ['position', 3],
+      ['normal', 3],
+      ['uv', 2],
+    ]) {
+      const all = new Float32Array(flatList.reduce((n, g) => n + g.attributes[name].array.length, 0));
+      let i = 0;
+      for (const g of flatList) {
+        all.set(g.attributes[name].array, i);
+        i += g.attributes[name].array.length;
+      }
+      out.setAttribute(name, new THREE.BufferAttribute(all, size));
+    }
+    return out;
+  };
+  // One part covers both sides (and both axles, if given). Each side is drawn for the driver's side and mirrored for the other.
+  const corner = (id, spread, axles, draw, drop = 0) => {
+    const g = part(id, 0, drop, 0);
+    g.userData.wings = [];
+    for (const axle of axles)
+      for (const side of [1, -1]) {
+        const w = new THREE.Group();
+        w.userData = { id };
+        w.position.z = AXLE[axle];
+        w.scale.x = side;
+        g.add(w);
+        g.userData.wings.push({ g: w, x: side * spread });
+        draw(w, axle);
+      }
+  };
+  const all = ['front', 'rear'],
+    front = ['front'],
+    rear = ['rear'];
+  const across = (geo) => geo.rotateY(PI / 2); // turns a shape built around z so that it faces out along x
+  const ring = (points, seg = 72) => across(spin(points, seg)); // [radius, x]
+  const rod = (r, len, seg = 24) => new THREE.CylinderGeometry(r, r, len, seg);
+  const arc = (r0, r1, a0, a1, thick) => {
+    const s = S();
+    s.absarc(0, 0, r1, a0, a1);
+    s.absarc(0, 0, r0, a1, a0, true);
+    s.closePath();
+    return across(extrude(s, thick, Math.min(2, thick / 4), 24));
+  };
+
+  // wheels and tires
+  const tire = (radius, width, blocks, deep) => {
+    const w = width / 2,
+      r = radius - deep,
+      wall = [
+        [229, w - 24],
+        [244, w - 6],
+        [(229 + r) / 2, w],
+        [r - 34, w - 5],
+        [r - 8, w - 20],
+        [r, w - 40],
+      ],
+      list = [ring([...wall.map(([q, x]) => [q, -x]), ...wall.reverse()], 96)];
+    for (let i = 0; i < blocks; i++)
+      for (const [row, x] of [-1.5, -0.5, 0.5, 1.5].entries()) {
+        const outer = row === 0 || row === 3,
+          b = new THREE.BoxGeometry(width * (outer ? 0.17 : 0.15), deep + 8, ((2 * PI * radius) / blocks) * 0.74);
+        b.rotateY(outer ? 0 : 0.35 * Math.sign(x));
+        b.translate(x * width * 0.205, radius - (deep + 8) / 2, 0);
+        b.rotateX(((i + (row % 2) / 2) / blocks) * PI * 2);
+        list.push(b);
+      }
+    return merge(list);
+  };
+  const stockTire = tire(368.85, 255, 64, 6),
+    atTire = tire(400.85, 265, 46, 11);
+  corner('tires', 420, all, (w, a) => add(w, stockTire, tread, HALF[a]));
+  corner('tires-at', 420, all, (w, a) => add(w, atTire, tread, HALF[a]));
+  const spoke = S();
+  spoke.moveTo(-34, 40);
+  spoke.lineTo(-24, 206);
+  spoke.lineTo(24, 206);
+  spoke.lineTo(34, 40);
+  spoke.closePath();
+  const rim = merge([
+    ring([
+      [228, -106],
+      [236, -106],
+      [236, -98],
+      [214, -84],
+      [206, -20],
+      [206, 60],
+      [214, 88],
+      [236, 98],
+      [236, 106],
+      [226, 106],
+      [204, 90],
+      [198, 60],
+      [198, -20],
+      [208, -88],
+      [228, -106],
+    ]),
+    ...Array.from({ length: 5 }, (_, i) => across(extrude(spoke, 24, 5).rotateZ((i * PI * 2) / 5)).translate(70, 0, 0)),
+    ring([
+      [36, 52],
+      [84, 52],
+      [84, 80],
+      [70, 86],
+      [36, 86],
+      [36, 52],
+    ]),
+  ]);
+  corner('wheels', 330, all, (w, a) => {
+    add(w, rim, alloy, HALF[a]);
+    add(
+      w,
+      ring([
+        [0, 80],
+        [35, 80],
+        [35, 88],
+        [28, 91],
+        [0, 91],
+      ]),
+      satin,
+      HALF[a],
+    );
+  });
+  const five = (r, geo) =>
+    merge(
+      Array.from({ length: 5 }, (_, i) => {
+        const a = ((i + 0.5) * PI * 2) / 5;
+        return geo.clone().translate(0, Math.cos(a) * r, Math.sin(a) * r);
+      }),
+    );
+  const lug = merge([
+    across(extrude(hex(19), 16, 1.5)).translate(92, 0, 0),
+    rod(7, 50)
+      .rotateZ(PI / 2)
+      .translate(60, 0, 0),
+  ]);
+  corner('wheel-bolts', 520, all, (w, a) => add(w, five(65, lug), m.zinc, HALF[a]));
+
+  // brakes: the rotor bolts up against the hub, 50 mm outside the middle of the wheel
+  const face = (a) => HALF[a] + 50;
+  const vanes = Array.from({ length: 40 }, (_, i) =>
+    new THREE.BoxGeometry(8, 56, 5).translate(-50, 133, 0).rotateX((i / 40) * PI * 2),
+  );
+  const plate = (x) =>
+    ring(
+      [
+        [96, x - 5],
+        [165, x - 5],
+        [165, x + 5],
+        [96, x + 5],
+        [96, x - 5],
+      ],
+      96,
+    );
+  const rotor = merge([
+    plate(-59),
+    plate(-41),
+    ...vanes,
+    ring([
+      [96, -36],
+      [96, -46],
+      [88, -46],
+      [88, -4],
+      [36, -4],
+      [36, 0],
+      [92, 0],
+      [96, -36],
+    ]),
+  ]);
+  corner('rotors', 230, all, (w, a) => add(w, rotor, iron, face(a)));
+  const grip = [-0.62, 0.62];
+  corner('calipers', 270, all, (w, a) => {
+    const x = face(a) - 50;
+    for (const s of [-1, 1]) {
+      add(w, arc(108, 186, ...grip, 24), caliper, x + s * 45);
+      for (const t of [-0.36, 0, 0.36])
+        add(w, across(extrude(hex(26), 6, 2)), caliper, x + s * 59, Math.sin(t) * 142, -Math.cos(t) * 142);
+    }
+    for (const [p, q] of [
+      [-0.62, -0.42],
+      [-0.08, 0.08],
+      [0.42, 0.62],
+    ])
+      add(w, arc(170, 188, p, q, 112), caliper, x);
+  });
+  const pads = (w, a, friction) => {
+    const x = face(a) - 50;
+    for (const s of [-1, 1]) {
+      add(w, arc(108, 164, -0.38, 0.38, 11), friction, x + s * 20);
+      add(w, arc(106, 168, -0.4, 0.4, 5), m.steel, x + s * 28.5);
+    }
+  };
+  corner('pads', 330, all, (w, a) => pads(w, a, lining));
+  corner('pads-ebc', 330, all, (w, a) => pads(w, a, yellow));
+  const line = (w, a, material, r) => {
+    const x = face(a) - 104;
+    pipe(
+      w,
+      material,
+      [
+        [x, 60, -150],
+        [x - 60, 110, -190],
+        [x - 130, 150, -200],
+        [x - 210, 215, -205],
+      ],
+      r,
+      40,
+    );
+    for (const [px, py, pz] of [
+      [x, 60, -150],
+      [x - 210, 215, -205],
+    ])
+      add(w, across(extrude(hex(15), 22, 1.5)), m.zinc, px, py, pz);
+  };
+  corner('brake-hoses', 120, all, (w, a) => line(w, a, m.hose, 6));
+  corner('brake-hoses-steel', 120, all, (w, a) => line(w, a, braid, 5));
+
+  // hub and upright
+  const hub = (w, a) => {
+    const x = face(a);
+    add(
+      w,
+      ring([
+        [0, -62],
+        [58, -62],
+        [58, -30],
+        [78, -14],
+        [78, -6],
+        [34, -6],
+        [34, 22],
+        [0, 22],
+      ]),
+      m.steel,
+      x,
+    );
+    add(
+      w,
+      ring([
+        [42, -132],
+        [74, -132],
+        [80, -100],
+        [76, -64],
+        [42, -64],
+        [42, -132],
+      ]),
+      m.cast,
+      x,
+    );
+  };
+  const limb = (w, pts, r, material) => pipe(w, material, pts, r, 40);
+  const joint = (w, x, y, z, r = 24, up = 1) => {
+    add(w, new THREE.SphereGeometry(r, 28, 18), m.black, x, y, z).scale.y = 0.72;
+    add(w, rod(8, 52), m.zinc, x, y - up * 30, z);
+    add(w, flat(extrude(hex(18), 14, 1.5)), m.zinc, x, y - up * 50, z);
+  };
+  corner('knuckles', 170, front, (w, a) => {
+    hub(w, a);
+    limb(
+      w,
+      [
+        [748, -168, 0],
+        [762, -110, 0],
+        [764, -60, 0],
+      ],
+      25,
+      m.cast,
+    );
+    limb(
+      w,
+      [
+        [762, 62, 0],
+        [716, 130, 0],
+        [662, 200, 0],
+        [650, 290, 0],
+      ],
+      21,
+      m.cast,
+    );
+    limb(
+      w,
+      [
+        [762, -40, 40],
+        [742, -62, 100],
+        [728, -72, 142],
+      ],
+      17,
+      m.cast,
+    );
+    add(w, rod(26, 34), m.cast, 748, -172, 0);
+    add(w, rod(22, 34), m.cast, 650, 296, 0);
+  });
+  corner('rear-knuckles', 170, rear, (w, a) => {
+    hub(w, a);
+    limb(
+      w,
+      [
+        [752, -150, 0],
+        [764, -105, 0],
+        [766, -60, 0],
+      ],
+      25,
+      m.cast,
+    );
+    limb(
+      w,
+      [
+        [766, 60, 0],
+        [742, 120, 0],
+        [716, 168, 0],
+      ],
+      22,
+      m.cast,
+    );
+    limb(
+      w,
+      [
+        [762, -20, -50],
+        [742, -34, -110],
+        [730, -40, -140],
+      ],
+      17,
+      m.cast,
+    );
+    add(w, rod(26, 34), m.cast, 752, -152, 0);
+    add(w, rod(22, 34), m.cast, 712, 172, 0);
+  });
+
+  // a wishbone seen from above: one ball joint outside, two bushings inside, open in the middle
+  const wishbone = (w, { out, inn, reach, y, rise, wide, thick, window }, metal) => {
+    const s = S(),
+      [z0, z1] = reach;
+    s.moveTo(out + 26, -wide * 0.5);
+    s.quadraticCurveTo(out + 40, 0, out + 26, wide * 0.5);
+    s.bezierCurveTo(out - 60, wide * 0.8, inn + 90, z1 + wide * 0.45, inn, z1 + wide * 0.42);
+    s.lineTo(inn, z1 - wide * 0.42);
+    s.bezierCurveTo(inn + window, z1 - wide * 0.5, inn + window, z0 + wide * 0.5, inn, z0 + wide * 0.42);
+    s.lineTo(inn, z0 - wide * 0.42);
+    s.bezierCurveTo(inn + 90, z0 - wide * 0.45, out - 60, -wide * 0.8, out + 26, -wide * 0.5);
+    const plateShape = flat(extrude(s, thick, thick * 0.24, 24));
+    const tilt = Math.atan2(rise, out - inn);
+    plateShape.translate(-inn, 0, 0).rotateZ(tilt).translate(inn, y, 0);
+    add(w, plateShape, metal);
+    for (const z of reach) {
+      add(
+        w,
+        spin(
+          [
+            [17, -30],
+            [33, -30],
+            [33, 30],
+            [17, 30],
+            [17, -30],
+          ],
+          40,
+        ),
+        metal,
+        inn,
+        y,
+        z,
+      );
+      add(
+        w,
+        spin(
+          [
+            [8, -34],
+            [18, -34],
+            [18, 34],
+            [8, 34],
+            [8, -34],
+          ],
+          40,
+        ),
+        m.bush,
+        inn,
+        y,
+        z,
+      );
+      add(w, rod(7, 92).rotateX(PI / 2), m.zinc, inn, y, z);
+      add(w, extrude(hex(21), 13, 1.5), m.zinc, inn, y, z + 45);
+    }
+  };
+  const FRONT_LOW = { out: 748, inn: 372, reach: [-185, 165], y: -150, rise: -34, wide: 84, thick: 40, window: 190 };
+  const FRONT_UP = { out: 650, inn: 455, reach: [-112, 112], y: 352, rise: -26, wide: 46, thick: 24, window: 176 };
+  const REAR_LOW = { out: 752, inn: 372, reach: [-150, 200], y: -124, rise: -40, wide: 88, thick: 38, window: 150 };
+  const REAR_UP = { out: 712, inn: 440, reach: [-120, 90], y: 205, rise: -8, wide: 48, thick: 24, window: 130 };
+  const lowArm = (metal) => (w) => {
+    wishbone(w, FRONT_LOW, metal);
+    joint(w, 748, -190, 0, 24);
+  };
+  const upArm = (metal) => (w) => {
+    wishbone(w, FRONT_UP, metal);
+    joint(w, 650, 322, 0, 19);
+  };
+  corner('lower-arms', 60, front, lowArm(m.cast), -110);
+  corner('lower-arms-ew', 60, front, lowArm(satin), -110);
+  corner('upper-arms', 60, front, upArm(m.cast), 110);
+  corner('upper-arms-ew', 60, front, upArm(satin), 110);
+  corner(
+    'rear-lower-arms',
+    60,
+    rear,
+    (w) => {
+      wishbone(w, REAR_LOW, m.cast);
+      joint(w, 752, -170, 0, 23);
+    },
+    -110,
+  );
+  corner(
+    'rear-upper-arms',
+    60,
+    rear,
+    (w) => {
+      wishbone(w, REAR_UP, m.cast);
+      joint(w, 712, 196, 0, 18);
+    },
+    110,
+  );
+  corner('rear-links', 90, rear, (w) => {
+    limb(
+      w,
+      [
+        [372, -60, -205],
+        [550, -52, -180],
+        [730, -40, -142],
+      ],
+      13,
+      m.cast,
+    );
+    for (const [x, y, z] of [
+      [372, -60, -205],
+      [730, -40, -142],
+    ])
+      add(
+        w,
+        spin(
+          [
+            [8, -20],
+            [24, -20],
+            [24, 20],
+            [8, 20],
+            [8, -20],
+          ],
+          32,
+        ),
+        m.black,
+        x,
+        y,
+        z,
+      );
+  });
+
+  // air struts: a fork around the axle shaft, a ribbed boot, then the air spring in its can
+  const strut = (w, { foot, top, z }) => {
+    const lean = new THREE.Group(),
+      long = Math.hypot(top[0] - foot[0], top[1] - foot[1]);
+    lean.userData = w.userData;
+    lean.position.set(foot[0], foot[1], z);
+    lean.rotation.z = Math.atan2(foot[0] - top[0], top[1] - foot[1]);
+    w.add(lean);
+    const turned = (points) =>
+      new THREE.LatheGeometry(
+        points.map(([r, y]) => new THREE.Vector2(r, y)),
+        56,
+      );
+    const cheek = S();
+    cheek.moveTo(-24, -26);
+    cheek.lineTo(24, -26);
+    cheek.lineTo(34, 120);
+    cheek.lineTo(40, 235);
+    cheek.lineTo(-40, 235);
+    cheek.lineTo(-34, 120);
+    cheek.closePath();
+    hole(cheek, 0, 0, 9);
+    for (const s of [-1, 1]) add(lean, extrude(cheek, 9, 1.5), m.black, 0, 0, s * 47);
+    add(lean, rod(8, 124).rotateX(PI / 2), m.zinc);
+    for (const s of [-1, 1]) add(lean, extrude(hex(18), 12, 1.5), m.zinc, 0, 0, s * 60);
+    const base = 225,
+      can = long - 190,
+      boot = [[0, base]];
+    for (let i = 0; i <= 11; i++) {
+      const y = base + ((can - base) * i) / 11;
+      boot.push([i % 2 ? 60 : 52, y]);
+    }
+    add(
+      lean,
+      turned([
+        [0, 205],
+        [50, 205],
+        [50, base + 4],
+        [0, base + 4],
+      ]),
+      m.black,
+    );
+    add(lean, turned([...boot, [0, can]]), m.rubber);
+    add(
+      lean,
+      turned([
+        [0, can - 6],
+        [66, can - 6],
+        [70, can + 4],
+        [70, long - 60],
+        [62, long - 46],
+        [0, long - 46],
+      ]),
+      alloy,
+    );
+    add(
+      lean,
+      turned([
+        [0, long - 46],
+        [58, long - 46],
+        [58, long - 22],
+        [0, long - 22],
+      ]),
+      m.rubber,
+    );
+    add(lean, disc(82, 0, 18), m.cast, 0, long - 12, 0);
+    for (let i = 0; i < 3; i++) {
+      const t = (i * PI * 2) / 3;
+      add(lean, rod(6, 40), m.zinc, Math.cos(t) * 66, long + 14, Math.sin(t) * 66);
+    }
+    pipe(
+      lean,
+      m.hose,
+      [
+        [-50, long - 30, 0],
+        [-90, long - 24, 10],
+        [-130, long - 60, 30],
+      ],
+      4,
+      24,
+    );
+  };
+  corner('struts', 130, front, (w) => strut(w, { foot: [612, -166], top: [528, 520], z: 0 }));
+  corner('rear-struts', 130, rear, (w) => strut(w, { foot: [600, -146], top: [540, 440], z: 40 }));
+
+  // steering, sway bar and the shafts to the wheels
+  const boot = (w, x, y, z, dir, big, small, len, tilt = 0) => {
+    const pts = [[0, 0]];
+    for (let i = 0; i <= 10; i++) {
+      const f = i / 10,
+        r = big + (small - big) * f;
+      pts.push([i % 2 ? r + 5 : r - 2, len * f]);
+    }
+    pts.push([0, len]);
+    const o = add(w, ring(pts, 40), m.rubber, x, y, z);
+    o.scale.x = dir;
+    o.rotation.y = tilt;
+  };
+  corner('tie-rods', 110, front, (w) => {
+    limb(
+      w,
+      [
+        [345, -62, 150],
+        [540, -64, 147],
+        [722, -62, 142],
+      ],
+      10,
+      m.steel,
+    );
+    boot(w, 330, -62, 150, 1, 30, 15, 110);
+    joint(w, 728, -50, 142, 19);
+  });
+  corner('axle-shafts', 40, all, (w, a) => {
+    const end = face(a) - 128;
+    add(w, rod(15, end - 170).rotateZ(PI / 2), m.steel, (end + 170) / 2);
+    add(
+      w,
+      ring([
+        [0, 150],
+        [50, 150],
+        [54, 160],
+        [54, 196],
+        [0, 196],
+      ]),
+      m.steel,
+    );
+    boot(w, 196, 0, 0, 1, 48, 20, 84);
+    boot(w, end + 4, 0, 0, -1, 44, 20, 78);
+  });
+  const F = AXLE.front;
+  const bar = part('sway-bar', 0, -90, 0);
+  pipe(
+    bar,
+    m.black,
+    [
+      [-470, -118, F - 70],
+      [-452, -124, F - 200],
+      [-380, -128, F - 250],
+      [0, -128, F - 256],
+      [380, -128, F - 250],
+      [452, -124, F - 200],
+      [470, -118, F - 70],
+    ],
+    15,
+    120,
+  );
+  corner('sway-links', 70, front, (w) => {
+    limb(
+      w,
+      [
+        [492, -118, -72],
+        [500, -20, -72],
+        [512, 72, -72],
+      ],
+      10,
+      m.steel,
+    );
+    for (const [x, y] of [
+      [492, -118],
+      [512, 72],
+    ]) {
+      add(
+        w,
+        ring(
+          [
+            [8, -14],
+            [22, -14],
+            [22, 14],
+            [8, 14],
+            [8, -14],
+          ],
+          32,
+        ),
+        m.black,
+        x,
+        y,
+        -72,
+      );
+      add(w, across(extrude(hex(18), 12, 1.5)), m.zinc, x + 20, y, -72);
+    }
+  });
+  const rack = part('steering-rack', 0, -90, 120);
+  add(rack, rod(27, 640).rotateZ(PI / 2), m.cast, 0, -62, F + 150);
+  add(rack, rod(34, 90), m.cast, 150, -30, F + 150);
+  const fd = part('front-diff', 0, -60, 160);
+  add(
+    fd,
+    spin(
+      [
+        [0, F - 178],
+        [44, F - 178],
+        [48, F - 150],
+        [70, F - 120],
+        [112, F - 60],
+        [124, F],
+        [112, F + 62],
+        [70, F + 92],
+        [0, F + 98],
+      ],
+      48,
+    ),
+    m.cast,
+  );
+  for (const s of [-1, 1])
+    add(fd, new THREE.CylinderGeometry(46, 58, 74, 36).rotateZ((s * PI) / 2), m.cast, s * 118, 0, F);
+  const drive = part('front-shaft', -70, -120, 60);
+  pipe(
+    drive,
+    m.paint,
+    [
+      [-128, -92, 1066],
+      [-64, -46, 1380],
+      [0, 0, F - 184],
+    ],
+    25,
+    40,
+  );
+  for (const [x, y, z] of [
+    [-124, -89, 1086],
+    [-4, -3, F - 204],
+  ])
+    add(drive, new THREE.SphereGeometry(40, 28, 20), m.steel, x, y, z);
+
+  // ride height sensors: the sensor sits on a bracket below the upper arm's rear bushing, and a short link follows the arm
+  corner('sensors', 60, front, (w) => {
+    add(w, across(extrude(k.round(54, 44, 8), 24, 3)), satin, 452, 262, -128);
+    limb(
+      w,
+      [
+        [470, 262, -128],
+        [500, 268, -112],
+        [528, 276, -98],
+      ],
+      5,
+      m.steel,
+    );
+    limb(
+      w,
+      [
+        [530, 276, -98],
+        [534, 306, -84],
+        [538, 334, -72],
+      ],
+      4,
+      m.steel,
+    );
+    for (const [x, y, z] of [
+      [530, 276, -98],
+      [538, 334, -72],
+    ])
+      add(w, new THREE.SphereGeometry(8, 18, 12), m.plastic, x, y, z);
+    pipe(
+      w,
+      m.hose,
+      [
+        [446, 246, -150],
+        [430, 214, -176],
+        [410, 230, -210],
+      ],
+      5,
+      24,
+    );
+  });
+  const bracket = (material) => (w) => {
+    const s = S();
+    s.moveTo(-34, -30);
+    s.lineTo(34, -30);
+    s.lineTo(34, 34);
+    s.lineTo(18, 84);
+    s.lineTo(-18, 84);
+    s.lineTo(-34, 34);
+    s.closePath();
+    hole(s, 0, 66, 6);
+    hole(s, -18, 8, 4);
+    hole(s, 18, 8, 4);
+    add(w, across(extrude(s, 8, 1)), material, 434, 262, -128);
+    for (const z of [-146, -110]) add(w, across(extrude(hex(10), 6, 1)), m.zinc, 427, 270, z);
+  };
+  corner('sensor-brackets', 20, front, bracket(m.plastic));
+  corner('sensor-brackets-ew', 20, front, bracket(billet));
+}

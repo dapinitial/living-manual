@@ -84,13 +84,23 @@
         "paid": 800,
         "quoted": 4000
       },
-      "note": "The lowers are the heavy duty version. The uppers first had Eurowise poly bushings. After re-wrapping them twice, the owner replaced them with stock OEM rubber bushings."
+      "note": "The lowers are the heavy duty version. The uppers first had Eurowise poly bushings. After re-wrapping them twice, the owner replaced them with stock OEM rubber bushings.",
+      "replaces": ["upper-arms", "lower-arms"],
+      "parts": ["upper-arms-ew", "lower-arms-ew"]
     },
     {
       "id": "air-protection",
       "kind": "mod",
       "system": "Suspension",
-      "name": "Eurowise air suspension protection"
+      "name": "Eurowise aluminum level sensor brackets for the air suspension",
+      "replaces": ["sensor-brackets"],
+      "parts": ["sensor-brackets-ew"],
+      "links": [
+        {
+          "name": "Eurowise, aluminum air suspension mounting bracket",
+          "url": "https://shop.eurowise.com/products/aluminum-air-suspension-mounting-bracket-upgrade"
+        }
+      ]
     },
     {
       "id": "brakes",
@@ -101,19 +111,25 @@
         "paid": 600,
         "quoted": 3200
       },
-      "note": "The quote was $800 per wheel. Counted here for four wheels."
+      "note": "The quote was $800 per wheel. Counted here for four wheels.",
+      "replaces": ["pads"],
+      "parts": ["pads-ebc"]
     },
     {
       "id": "brake-lines",
       "kind": "mod",
       "system": "Brakes",
-      "name": "Braided steel brake lines"
+      "name": "Braided steel brake lines",
+      "replaces": ["brake-hoses"],
+      "parts": ["brake-hoses-steel"]
     },
     {
       "id": "tires",
       "kind": "mod",
       "system": "Wheels",
-      "name": "265/65R18 Pirelli Scorpion All Terrain Plus"
+      "name": "265/65R18 Pirelli Scorpion All Terrain Plus",
+      "replaces": ["tires"],
+      "parts": ["tires-at"]
     },
     {
       "id": "winch",

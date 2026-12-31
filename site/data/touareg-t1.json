@@ -9,7 +9,7 @@
     "generation": "t1"
   },
   "scene": "driveline",
-  "try": ["center support bearing", "transfer case motor", "jxb", "torque specs", "hose fix"],
+  "try": ["center support bearing", "transfer case motor", "lower control arms", "brake pads", "torque specs"],
   "sources": {
     "jxbvideo": {
       "name": "JXB Performance, install video",
@@ -154,6 +154,42 @@
       "kind": "reference",
       "url": "https://en.wikipedia.org/wiki/Volkswagen_Touareg",
       "note": "Used for years, engines and engine codes. The engine table has no citations of its own."
+    },
+    "ewguide": {
+      "name": "Eurowise, Cayenne and Touareg upper control arm installation (PDF)",
+      "kind": "maker",
+      "url": "https://cdn.shopify.com/s/files/1/0572/3871/6555/files/Cayenne_Touareg_Upper_control_arm_installation.pdf",
+      "note": "Photos and torque values are for a front corner with air suspension."
+    },
+    "ewbracket": {
+      "name": "Eurowise, aluminum air suspension mounting bracket",
+      "kind": "shop",
+      "url": "https://shop.eurowise.com/products/aluminum-air-suspension-mounting-bracket-upgrade",
+      "note": "Details seen only in search results. We could not open the page."
+    },
+    "ewlower": {
+      "name": "UroTuning, Eurowise lower control arms EWORCTRL003",
+      "kind": "shop",
+      "url": "https://www.urotuning.com/products/eurowise-control-arms-vw-audi-porsche-touareg-1-2-4l-q7-cayenne-955-957-eworctrl003",
+      "note": "Seen only in search results."
+    },
+    "vwnews": {
+      "name": "Volkswagen Newsroom, Touareg I vehicle data",
+      "kind": "factory",
+      "url": "https://www.volkswagen-newsroom.com/en/vehicle-data-touareg-1-profile-19718",
+      "note": ""
+    },
+    "automoli": {
+      "name": "Automoli, Touareg I (7L)",
+      "kind": "reference",
+      "url": "https://www.automoli.com/au/vehicles/volkswagen/touareg/touareg-i-7l-1864/",
+      "note": ""
+    },
+    "brembo": {
+      "name": "Brembo, parts for the Touareg 4.2 V8",
+      "kind": "reference",
+      "url": "https://www.bremboparts.com/europe/en/catalogue/vw-touareg-7la-7l6-7l7-4-2-v8/000017178-1",
+      "note": "Seen only in search results. Other catalogs give other sizes."
     }
   },
   "torque": [
@@ -244,6 +280,91 @@
         }
       ],
       "note": "The instructions call this part the holder."
+    },
+    {
+      "id": "upper-ball",
+      "name": "Upper control arm ball joint nut, 18 mm",
+      "also": "front suspension steering knuckle uca",
+      "values": [
+        {
+          "nm": 85.4,
+          "written": "63 ft-lbs",
+          "source": "ewguide"
+        }
+      ],
+      "note": "Front, with air suspension."
+    },
+    {
+      "id": "sway-link",
+      "name": "Sway bar link bolts, top and bottom, 18 mm",
+      "also": "front suspension anti-roll stabilizer bar end link drop link",
+      "values": [
+        {
+          "nm": 109.8,
+          "written": "81 ft-lbs",
+          "source": "ewguide"
+        }
+      ],
+      "note": "The link bolts to the sway bar at the bottom and to the air strut at the top."
+    },
+    {
+      "id": "strut-lower",
+      "name": "Air strut to lower control arm, 18 mm",
+      "also": "front suspension shock air spring bolt nut",
+      "values": [
+        {
+          "nm": 105.8,
+          "written": "78 ft-lbs",
+          "source": "ewguide"
+        }
+      ],
+      "note": "Turn the nut, not the bolt head."
+    },
+    {
+      "id": "lower-ball",
+      "name": "Lower control arm ball joint nut, 21 mm",
+      "also": "front suspension steering knuckle lca",
+      "values": [
+        {
+          "nm": 105.8,
+          "written": "78 ft-lbs",
+          "source": "ewguide"
+        }
+      ],
+      "note": "Front, with air suspension."
+    },
+    {
+      "id": "arm-frame",
+      "name": "Lower control arm to subframe, two 21 mm bolts",
+      "also": "front suspension eccentric alignment camber lca",
+      "values": [
+        {
+          "nm": 180.3,
+          "written": "133 ft-lbs",
+          "source": "ewguide"
+        }
+      ],
+      "note": "These bolts set the alignment. Mark the washers before you loosen them, and turn only the nut. Turning the bolt head damages the bolt or its washer."
+    },
+    {
+      "id": "tie-rod",
+      "name": "Tie rod ball joint nut, 21 mm",
+      "also": "front suspension steering knuckle track rod",
+      "values": [
+        {
+          "nm": 90.8,
+          "written": "67 ft-lbs",
+          "source": "ewguide"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "wheel-bolts",
+      "name": "Wheel bolts",
+      "also": "lug bolts lugs nuts wheels tires",
+      "values": [],
+      "note": "We have not found a source we trust. Look it up in the owner's manual before you tighten them."
     }
   ],
   "facts": [
@@ -304,6 +425,42 @@
       "value": "95501A0-S Street, 95501A0-T Track",
       "also": "jxb center support bearing bushings sku fit cayenne 95502A0 tunnel brace",
       "source": "jxb"
+    },
+    {
+      "name": "Wheelbase",
+      "value": "2,855 mm (112.4 in)",
+      "also": "size dimensions length axle",
+      "source": "vwnews"
+    },
+    {
+      "name": "Length, width and height",
+      "value": "4,754 x 1,928 x 1,726 mm",
+      "also": "size dimensions",
+      "source": "vwnews"
+    },
+    {
+      "name": "Factory tire sizes",
+      "value": "235/65R17, 255/55R18, 275/45R19, 275/40R20",
+      "also": "tyres wheels rims",
+      "source": "automoli"
+    },
+    {
+      "name": "Front brake rotor size",
+      "value": "308 mm in one catalog, 330 mm in others",
+      "also": "disc discs brakes diameter 350",
+      "source": "brembo"
+    },
+    {
+      "name": "How to turn off the air suspension",
+      "value": "Hold the height lever up for 10 seconds",
+      "also": "jack mode jackmode suspension off leveling lift",
+      "source": "ewguide"
+    },
+    {
+      "name": "Air suspension level sensor bracket part number",
+      "value": "EWORFUBKT001",
+      "also": "eurowise aluminum ride height leveling",
+      "source": "ewbracket"
     }
   ],
   "tools": [
@@ -666,6 +823,287 @@
       "source": "vw34",
       "also": "stepper servo splines teeth",
       "view": "motor"
+    },
+    {
+      "id": "wheels",
+      "name": "Wheels",
+      "about": "18 inch wheels, held on by five bolts each. The spoke design is not a VW design.",
+      "source": "automoli",
+      "also": "rims alloy",
+      "view": "wheel",
+      "zone": "wheel"
+    },
+    {
+      "id": "tires",
+      "name": "Stock tires, 255/55R18",
+      "about": "One of the factory sizes. About 738 mm tall.",
+      "source": "automoli",
+      "also": "tyres",
+      "view": "wheel",
+      "zone": "wheel"
+    },
+    {
+      "id": "tires-at",
+      "name": "Pirelli Scorpion All Terrain Plus, 265/65R18",
+      "about": "About 802 mm tall, which is 64 mm taller than a 255/55R18. That raises the truck about 32 mm.",
+      "source": "owner",
+      "also": "tires tyres a/t offroad",
+      "view": "wheel",
+      "zone": "wheel"
+    },
+    {
+      "id": "wheel-bolts",
+      "name": "Wheel bolts",
+      "about": "Five on each wheel. They thread into the hub.",
+      "source": "ewguide",
+      "also": "lug bolts lugs nuts",
+      "view": "wheel",
+      "zone": "wheel"
+    },
+    {
+      "id": "rotors",
+      "name": "Brake rotors",
+      "about": "Vented discs on all four wheels. Catalogs disagree on the front size, so check yours before you order.",
+      "source": "brembo",
+      "also": "discs brakes",
+      "view": "brake",
+      "zone": "inside"
+    },
+    {
+      "id": "calipers",
+      "name": "Brake calipers",
+      "about": "Squeeze the pads against the rotor. The shape and position are estimates.",
+      "source": "ewguide",
+      "also": "brakes piston",
+      "view": "brake",
+      "zone": "inside"
+    },
+    {
+      "id": "pads",
+      "name": "Stock brake pads",
+      "about": "Two in each caliper, one on each side of the rotor.",
+      "source": "ewguide",
+      "also": "brakes",
+      "view": "brake",
+      "zone": "inside",
+      "lift": true
+    },
+    {
+      "id": "pads-ebc",
+      "name": "EBC Yellowstuff brake pads",
+      "about": "Aftermarket pads that fit the stock calipers.",
+      "source": "owner",
+      "also": "brakes yellow stuff upgrade",
+      "view": "brake",
+      "zone": "inside",
+      "lift": true
+    },
+    {
+      "id": "brake-hoses",
+      "name": "Stock brake hoses",
+      "about": "Rubber hoses between the body and the calipers.",
+      "source": "practice",
+      "also": "brakes brake lines flexible",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "brake-hoses-steel",
+      "name": "Braided steel brake lines",
+      "about": "Used in place of the rubber hoses.",
+      "source": "owner",
+      "also": "brakes brake hoses stainless upgrade",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "knuckles",
+      "name": "Front steering knuckles and hubs",
+      "about": "Hold the wheel, rotor and caliper. The tall neck reaches up to the upper control arm.",
+      "source": "ewguide",
+      "also": "upright spindle bearing suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "upper-arms",
+      "name": "Stock upper control arms",
+      "about": "Join the top of the knuckle to the strut mount. The air strut passes through the middle.",
+      "source": "ewguide",
+      "also": "front suspension wishbone uca bushings",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "upper-arms-ew",
+      "name": "Eurowise upper control arms",
+      "about": "Drawn in the stock shape until we have pictures of the owner's arms.",
+      "source": "owner",
+      "also": "front suspension wishbone uca aftermarket bushings upgrade",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "lower-arms",
+      "name": "Stock lower control arms",
+      "about": "Carry the air strut. Two offset bolts hold each arm to the subframe and set the alignment.",
+      "source": "ewguide",
+      "also": "front suspension wishbone lca bushings",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "lower-arms-ew",
+      "name": "Eurowise lower control arms, heavy duty",
+      "about": "Drawn in the stock shape until we have pictures of the owner's arms.",
+      "source": "owner",
+      "also": "front suspension wishbone lca aftermarket upgrade eworctrl003",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "struts",
+      "name": "Front air struts",
+      "about": "An air spring and a shock absorber in one unit. A fork at the bottom fits around the axle shaft.",
+      "source": "ewguide",
+      "also": "air suspension shock airbag bag spring",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "sway-bar",
+      "name": "Front sway bar",
+      "about": "Ties the left and right sides together to reduce body roll.",
+      "source": "ewguide",
+      "also": "anti-roll stabilizer suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "sway-links",
+      "name": "Front sway bar links",
+      "about": "Join the sway bar to the air struts.",
+      "source": "ewguide",
+      "also": "anti-roll stabilizer end drop link suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "tie-rods",
+      "name": "Tie rods",
+      "about": "Turn the front wheels. They run from the steering rack to the knuckles.",
+      "source": "ewguide",
+      "also": "steering track rod suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "steering-rack",
+      "name": "Steering rack",
+      "about": "Moves the tie rods. Its position is an estimate.",
+      "source": "automoli",
+      "also": "power steering",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "sensors",
+      "name": "Air suspension level sensors, front",
+      "about": "Tell the truck how high it sits. A short link follows the upper control arm.",
+      "source": "ewguide",
+      "also": "ride height leveling suspension",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "sensor-brackets",
+      "name": "Stock level sensor brackets",
+      "about": "Plastic, and they can break. The truck can then get stuck at its highest or lowest level.",
+      "source": "ewbracket",
+      "also": "air suspension ride height leveling",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "sensor-brackets-ew",
+      "name": "Eurowise aluminum level sensor brackets",
+      "about": "Replace the plastic brackets. The sensor arms are still plastic and can still break.",
+      "source": "ewbracket",
+      "also": "air suspension ride height leveling protection upgrade eworfubkt001",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "axle-shafts",
+      "name": "Axle shafts",
+      "about": "Carry power from the front and rear differentials to the wheels.",
+      "source": "ewguide",
+      "also": "cv joint boot half shaft halfshaft",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "front-diff",
+      "name": "Front differential",
+      "about": "Splits power between the front wheels. The shape is an estimate.",
+      "source": "practice",
+      "also": "final drive",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "front-shaft",
+      "name": "Front driveshaft",
+      "about": "Runs from the transfer case to the front differential.",
+      "source": "vw34",
+      "also": "propshaft cardan",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-knuckles",
+      "name": "Rear knuckles and hubs",
+      "about": "Hold the rear wheels, rotors and calipers. Not checked against photos yet.",
+      "source": "automoli",
+      "also": "upright bearing suspension",
+      "view": "rear",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-upper-arms",
+      "name": "Rear upper control arms",
+      "about": "Join the top of the knuckle to the body. Not checked against photos yet.",
+      "source": "automoli",
+      "also": "suspension wishbone bushings",
+      "view": "rear",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-lower-arms",
+      "name": "Rear lower control arms",
+      "about": "Carry the rear air struts. Not checked against photos yet.",
+      "source": "automoli",
+      "also": "suspension wishbone bushings",
+      "view": "rear",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-links",
+      "name": "Rear toe links",
+      "about": "Keep the rear wheels pointed straight. Not checked against photos yet.",
+      "source": "automoli",
+      "also": "suspension tie rod alignment",
+      "view": "rear",
+      "zone": "inside"
+    },
+    {
+      "id": "rear-struts",
+      "name": "Rear air struts",
+      "about": "An air spring and a shock absorber in one unit. Not checked against photos yet.",
+      "source": "automoli",
+      "also": "air suspension shock airbag bag spring",
+      "view": "rear",
+      "zone": "inside"
     }
   ],
   "jobs": [

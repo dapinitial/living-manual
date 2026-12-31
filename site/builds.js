@@ -65,3 +65,30 @@ export function vehicleName(vehicle, generations) {
 export const confirmedOn = (jobId, builds, generations) => [
   ...new Set(doneBy(jobId, builds).map((x) => vehicleName(x.build.vehicle, generations))),
 ];
+
+// a part from a build, matched to its change, so it can be shown in place of what it replaces
+export const swapsOf = (builds) =>
+  new Map(
+    allChanges(builds).flatMap(({ change }) =>
+      (change.parts || []).map((id) => [id, { parts: change.parts, replaces: change.replaces || [] }]),
+    ),
+  );
+
+// Is this part on the truck? Asking about an aftermarket part tries it on; asking about a stock part puts the stock one back.
+export function fits(id, asked, worn, swaps) {
+  const fitted = new Set(worn.fitted);
+  const replaced = new Set(worn.replaced);
+  for (const q of asked) {
+    const swap = swaps.get(q);
+    if (swap) {
+      for (const x of swap.parts) fitted.add(x);
+      for (const x of swap.replaces) replaced.add(x);
+    } else if (replaced.has(q))
+      for (const { parts, replaces } of swaps.values())
+        if (replaces.includes(q)) {
+          for (const x of parts) fitted.delete(x);
+          for (const x of replaces) replaced.delete(x);
+        }
+  }
+  return swaps.has(id) ? fitted.has(id) : !replaced.has(id);
+}

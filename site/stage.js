@@ -1,5 +1,7 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
+import { fits, swapsOf } from './builds.js';
+import { hiddenCorner } from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { drawn } from './looks.js';
 import { fresh, pose } from './pose.js';
@@ -32,13 +34,13 @@ function studio() {
   return s;
 }
 const HOT = new THREE.Color(0xff4a12);
-export async function stage(canvas, manual, { name, pick, tag, calm, style = 'line' }) {
+export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const bare = true,
     scene = new THREE.Scene(),
-    camera = new THREE.PerspectiveCamera(26, 1, bare ? 0.02 : 0.05, bare ? 20 : 60);
+    camera = new THREE.PerspectiveCamera(26, 1, 0.05, 60);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio(), 0.02).texture;
   scene.environmentIntensity = 1;
   const key = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -113,7 +115,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
     removed = new Set(
       manual.jobs.flatMap((j) => (j.steps.some((x) => x.brings) ? j.steps.flatMap((x) => x.takes || []) : [])),
     );
-  for (const id of added) {
+  const swaps = swapsOf(builds),
+    zoned = manual.parts.filter((p) => p.zone),
+    lifted = new Set(manual.parts.filter((p) => p.lift).map((p) => p.id)), // hidden in place, so asking about them slides them out
+    corners = new Set(zoned.map((p) => p.id)),
+    extras = new Set([...swaps.keys()].filter((id) => !added.has(id))); // aftermarket parts that no job installs yet
+  for (const id of [...added, ...extras]) {
     const p = live.get(id);
     p.gone = p.to.gone = 1;
   }
@@ -121,7 +128,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
   const VIEWS = bare
     ? {
-        home: { at: [0, -0.02, 0.04], r: 3.5, a: 0.95, e: -0.5, ghost: 1 },
+        home: { at: [0, -0.05, 0.5], r: 7.2, a: 0.95, e: -0.3, ghost: 1 },
+        truck: { at: [0, 0, 0.44], r: 10.5, a: 0.8, e: -0.3, ghost: 1 },
+        front: { at: [0.55, 0.1, 1.86], r: 2.6, a: -0.5, e: -0.12, ghost: 1 },
+        rear: { at: [0.55, 0.06, -0.99], r: 2.5, a: 3.64, e: -0.12, ghost: 1 },
+        brake: { at: [0.8, 0.04, 1.86], r: 2, a: 1.05, e: 0.06, ghost: 1 },
+        wheel: { at: [0.8, 0, 1.86], r: 3.2, a: 0.95, e: 0.04, ghost: 1 },
         find: { ...near, r: 1.5 },
         engine: near,
         car: near,
@@ -140,7 +152,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
       : { x: 0, y: 0.62, z: 0, r: 9.4, a: 0.3, e: 0.13, ghost: 0 },
     to = { ...now, r: 8.4, a: 0.72 },
     NEAR = bare ? 0.4 : 1.3,
-    FAR = bare ? 6 : 12;
+    FAR = bare ? 13 : 12;
   const pen = drawn(THREE, renderer);
   let mode = '',
     open = 0,
@@ -227,8 +239,14 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
       const o = p.g.userData.off,
         far2 = Math.max(p.out, open) + p.gone * 0.5;
       p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
+      for (const wing of p.g.userData.wings || []) wing.g.position.x = wing.x * far2;
       p.g.visible =
-        p.gone < (style !== 'real' && p.to.gone && ['exhaust', 'tank'].includes(p.g.userData.id) ? 0.05 : 0.98); // a fading shape would blank out the drawing behind it
+        p.gone <
+        (style !== 'real' &&
+        p.to.gone &&
+        (corners.has(p.g.userData.id) || ['exhaust', 'tank'].includes(p.g.userData.id))
+          ? 0.05
+          : 0.98); // a fading shape would blank out the drawing behind it
       for (const s of p.mats) {
         s.userData.hot = p.hot;
         s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82);
@@ -256,7 +274,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
         (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
-      r = now.r * wide * (1 + open * 0.55),
+      close = phone && ['front', 'rear', 'brake', 'wheel'].includes(mode) ? 1.45 : 1, // a phone gives the model half the screen
+      r = now.r * wide * close * (1 + open * 0.55),
       lift = open * 0.14;
     camera.position.set(
       now.x + Math.sin(now.a) * Math.cos(now.e) * r,
@@ -393,8 +412,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
         p.out = 0;
         p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +off(id);
         p.hot = ids.includes(id) ? 1 : 0;
+        if (p.hot && lifted.has(id)) p.out = 1;
         if (mode === 'motor' && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
       });
+      for (const part of zoned)
+        live.get(part.id).to.gone = +(!fits(part.id, ids, wearing, swaps) || hiddenCorner(part, mode, ids));
       if (isNew && ids.includes('hoses'))
         for (const [id, p] of live)
           if (added.has(id)) p.to.gone = +(id !== 'hoses');
@@ -406,7 +428,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
       const at = pose(steps, i);
       each((id, p) => Object.assign(p, at.get(id) ?? { gone: added.has(id) ? 1 : 0, out: 0, hot: 0 }));
       if (i >= 0) for (const id of steps[i].shows || []) if (live.has(id)) live.get(id).to.hot = 1;
-      for (const id of ['exhaust', 'tank']) live.get(id).to.gone = +!live.get(id).to.hot;
+      for (const id of ['exhaust', 'tank', ...corners]) live.get(id).to.gone = +!live.get(id).to.hot;
       wake();
     },
     job(gone, taking, back, shows = []) {

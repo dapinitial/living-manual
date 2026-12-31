@@ -129,6 +129,7 @@ const partRow = (p) =>
       type: 'button',
       class: 'row',
       onclick: () => {
+        input.blur();
         world?.look(p.view || 'find');
         world?.show([p.id]);
       },
@@ -604,7 +605,7 @@ function build(id) {
     ...systems.flatMap((s) => [h('h2', {}, s), ...changes.filter((x) => x.change.system === s).map(changeRow)]),
     ...(rest.length ? [h('h2', {}, 'Add from other builds'), ...rest.map(changeRow)] : []),
   );
-  world?.look('find');
+  world?.look('truck');
   world?.show([]);
 }
 function truckPicker() {
@@ -777,6 +778,7 @@ route();
 try {
   world = await stage($('.stage'), m, {
     style: look,
+    builds,
     name: (id) => by(m.parts, id)?.name,
     pick: (id) => {
       input.value = by(m.parts, id).name;

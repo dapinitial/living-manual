@@ -532,7 +532,7 @@ button.row:hover b {
     padding: 6px var(--edge) 50px;
     background: var(--paper);
   }
-  body[data-view="find"] .panel {
+  body[data-view="find"]:has(.ask input:focus) .panel {
     top: 122px;
   }
   body[data-view="job"] .ask {
@@ -660,11 +660,6 @@ body:not([data-view="home"]) .round {
 .has li {
   padding: 5px 0;
 }
-@media (max-width: 760px) {
-  body[data-view="build"] .panel {
-    top: 122px;
-  }
-}
 /* words on their own ground, never over the drawing */
 @media (min-width: 761px) {
   body:not([data-view="home"]) main::before {
@@ -682,11 +677,6 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
 .apart {
   padding: 8px 12px;
   margin: 0 -12px -8px;
-}
-@media (max-width: 760px) {
-  body:is([data-view="find"], [data-view="build"]) main {
-    background: var(--paper);
-  }
 }
 @media (max-width: 760px) {
   body:not([data-view="home"]) .panel {
@@ -785,4 +775,9 @@ body:not([data-view="home"]) .which {
 .fits {
   margin: 0 0 14px;
   max-width: 34em;
+}
+@media (max-width: 760px) {
+  body:is([data-view="find"], [data-view="build"]) .ask {
+    background: var(--paper);
+  }
 }
