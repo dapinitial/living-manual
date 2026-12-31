@@ -1,28 +1,28 @@
 # The living manual
 
-**[See it live](https://living-manual-three.vercel.app)**
+**[View the live site](https://living-manual-three.vercel.app)**
 
-A proof of concept: a repair manual you can take apart. Search what you are fixing, lay out your tools, and step through the job while the parts come off and go back on. It starts with a 2006 VW Touareg V8 and its center support bearing.
+An interactive 3D repair manual. Search for a job, see the tools you need, and follow each step as the 3D model shows the parts being removed and installed. This is a proof of concept. The first vehicle is a 2006 VW Touareg V8, and the first job is the driveshaft center support bearing.
 
-**Do not wrench from it yet.** The shapes are drawn from pictures and every size is an estimate.
+**Do not use this for real repairs yet.** The 3D shapes are based on pictures, and all dimensions are estimates.
 
-## Run it
+## Getting started
 
-`npm start`, then http://localhost:4500. `npm test` runs the checks. There is nothing to install.
+Run `npm start` and open http://localhost:4500. Run `npm test` to run the tests. There are no dependencies to install.
 
-## The rules
+## Contribution rules
 
-- Never guess a number. Every value names its source.
-- When sources disagree, show both. Never average.
-- Only a factory source makes a value "checked". Cite the manual, page and year; never copy its pages or drawings.
-- Photos must be your own.
+- Do not guess values. Every value must list its source.
+- If sources disagree, show both values. Do not average them.
+- Only values from a factory source are marked as checked. Cite the manual, page and year, but do not copy its pages or drawings.
+- Only submit photos you took yourself.
 
-## Where things are
+## Project structure
 
-- `site/data/touareg-t1.json`: every torque, tool, job, step, part and source
-- `site/driveline.js`: the 3D parts, in millimetres, by part id
-- `site/pose.js`: what comes off and goes on at each step
-- `site/looks.js`: Outline, Simple and Real
-- `vercel.json`: publishes `site/` with its security headers
+- `site/data/touareg-t1.json`: torque values, tools, jobs, steps, parts and sources
+- `site/driveline.js`: the 3D parts, in millimeters, listed by part ID
+- `site/pose.js`: which parts are removed or installed at each step
+- `site/looks.js`: the Outline, Simple and Real drawing styles
+- `vercel.json`: deploys `site/` and sets the security headers
 
 Three.js is included under its MIT license (`site/vendor/three/LICENSE`).
