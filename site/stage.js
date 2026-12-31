@@ -470,11 +470,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       for (const id of ['exhaust', 'tank']) live.get(id).to.gone = +!live.get(id).to.hot;
       // a corner part shows when the job handles it, or when the job's own view shows that corner
       const handled = [...new Set(steps.flatMap((x) => [...(x.takes || []), ...(x.shows || [])]))];
-      const covers = coversOf(manual.parts, handled);
+      const covers = coversOf(manual.parts, handled),
+        now = steps[i]?.shows || [];
       for (const part of zoned) {
         const p = live.get(part.id).to;
         if (at.has(part.id)) continue;
-        p.gone = +(!fits(part.id, handled, wearing, swaps) || hiddenCorner(part, mode, handled, covers));
+        p.gone = +(!fits(part.id, handled, wearing, swaps) || hiddenCorner(part, mode, handled, covers, now));
         if (!steps.some((x) => (x.takes || []).includes(part.id)) && !SEEN.includes(mode) && !p.hot) p.gone = 1;
       }
       wake();

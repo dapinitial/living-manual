@@ -311,6 +311,24 @@
       "kind": "forum",
       "url": "https://www.clubtouareg.com/threads/2004-touareg-v8-alternator-replacement.290705/",
       "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "wmjump": {
+      "name": "Workshop Manuals, 2006 Touareg V8 (AXQ) jump start terminal",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/starting_and_charging/battery/remote_battery_jumper_terminal/component_information/locations/",
+      "note": "A copy of repair information. This page covers trucks from May 2005. Earlier trucks use a different assembly."
+    },
+    "vwmru": {
+      "name": "vwmanual.ru, Touareg 09D fluid level check",
+      "kind": "copy",
+      "url": "https://www.vwmanual.ru/en/touareg/1/transmission/automatic/proverka-urovnya-atf",
+      "note": "A translated copy for 2002 to 2006 trucks. It does not name the V8."
+    },
+    "rosswiki": {
+      "name": "Ross-Tech wiki, VW Touareg (7L)",
+      "kind": "reference",
+      "url": "https://wiki.ross-tech.com/wiki/index.php/VW_Touareg_(7L)",
+      "note": ""
     }
   },
   "torque": [
@@ -587,6 +605,45 @@
         }
       ],
       "note": "Use a new O-ring."
+    },
+    {
+      "id": "atf-check",
+      "name": "Transmission fluid check plug, 09D",
+      "also": "atf gearbox automatic level pan plug",
+      "values": [
+        {
+          "nm": 70,
+          "written": "70 Nm",
+          "source": "vwmru"
+        }
+      ],
+      "note": "Use a new seal. One source so far."
+    },
+    {
+      "id": "jump-terminal",
+      "name": "Jump start positive terminal and M8 nut",
+      "also": "battery jumper cable post remote",
+      "values": [
+        {
+          "nm": 20,
+          "written": "20 Nm",
+          "source": "wmjump"
+        }
+      ],
+      "note": "For trucks built from May 2005."
+    },
+    {
+      "id": "jump-bolt",
+      "name": "Jump start terminal M6 bolt",
+      "also": "battery jumper cable post remote",
+      "values": [
+        {
+          "nm": 9,
+          "written": "9 Nm",
+          "source": "wmjump"
+        }
+      ],
+      "note": "For trucks built from May 2005."
     }
   ],
   "facts": [
@@ -821,6 +878,30 @@
       "value": "A foot pedal and drum brakes inside the rear rotors",
       "also": "emergency e-brake handbrake shoes",
       "source": "ssp302"
+    },
+    {
+      "name": "Where to connect jumper cables",
+      "value": "The terminal is on the left side of the engine bay, near the bulkhead. This is for trucks built from May 2005.",
+      "also": "jump start boost dead battery terminal remote positive",
+      "source": "wmjump"
+    },
+    {
+      "name": "Transmission fluid temperature for the level check",
+      "value": "The page says no warmer than 30°C, and its heading says 35°C. We do not know which is right yet.",
+      "also": "atf gearbox 09d automatic temp degrees",
+      "source": "vwmru"
+    },
+    {
+      "name": "How the transmission fluid level is checked",
+      "value": "With the engine idling in Park, take the check plug out of the pan. A weak stream that slows to drips as the fluid warms is the right level. The procedure also needs a scan tool.",
+      "also": "atf gearbox 09d automatic low full",
+      "source": "vwmru"
+    },
+    {
+      "name": "Where to plug in a scan tool",
+      "value": "In the driver's footwell",
+      "also": "obd obd2 diagnostic port vcds vag-com dlc connector",
+      "source": "rosswiki"
     }
   ],
   "tools": [
@@ -3148,8 +3229,8 @@
           "title": "Take off the belt",
           "text": "Take a photo of how the belt runs. Turn the tensioner beside the alternator with a 19 mm socket on a breaker bar and slide the belt off.",
           "source": "clubalt",
-          "shows": ["drive-belt"],
-          "tools": ["breaker"]
+          "tools": ["breaker"],
+          "takes": ["drive-belt"]
         },
         {
           "title": "Move the coolant pipe",
@@ -3180,7 +3261,7 @@
           "title": "Put it back together",
           "text": "Reconnect the cable, connector, coolant pipe, belt and air box. Compare the belt to your photo. Fill the coolant, then connect the battery last.",
           "source": "practice",
-          "shows": ["drive-belt"]
+          "fits": ["drive-belt"]
         },
         {
           "title": "Check the charging",

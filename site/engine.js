@@ -414,7 +414,7 @@ export function buildEngine(THREE, k) {
     add(ribbed, extrude(hex(15), 14, 1), m.zinc, x, y, FACE + 70);
   }
   const alternator = (id, body, big) => {
-    const t = inLine(id, -300, 0, 120),
+    const t = inLine(id, -110, 0, 170),
       { x, y, r } = drive[5],
       R = big ? 72 : 66;
     add(t, wheel(r - 1, 30, 8), m.steel, x, y, FACE + 52);

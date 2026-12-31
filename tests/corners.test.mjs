@@ -163,3 +163,12 @@ test('a small part slides out only far enough to see it', () => {
   assert.ok(liftOf(by('valve-caps')) * 520 <= 60);
   assert.ok(liftOf(by('valve-caps')) > 0);
 });
+
+test('a part that covers the work comes off, except on the step that points at it', () => {
+  const radiator = { id: 'radiator', zone: 'engine' };
+  const handled = ['radiator', 'alternator'];
+  const covers = new Set(['radiator']);
+  assert.equal(hiddenCorner(radiator, 'bay-front', handled, covers, ['alternator']), true);
+  assert.equal(hiddenCorner(radiator, 'bay-front', handled, covers, ['radiator']), false);
+  assert.equal(hiddenCorner(radiator, 'bay-front', handled, new Set(), []), false);
+});

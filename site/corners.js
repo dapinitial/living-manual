@@ -24,8 +24,10 @@ const SHOWN = {
   'bay-top': ['engine'],
   under: ['engine'],
 };
-export const hiddenCorner = (part, view, ids, covers = new Set()) =>
-  !!part.zone && !ids.includes(part.id) && (covers.has(part.id) || !(SHOWN[view] || []).includes(part.zone));
+export const hiddenCorner = (part, view, ids, covers = new Set(), pointed = ids) => {
+  if (!part.zone || pointed.includes(part.id)) return false;
+  return covers.has(part.id) || !(ids.includes(part.id) || (SHOWN[view] || []).includes(part.zone));
+};
 
 // how far a part slides out when you ask about it: 1 is all the way, as when the truck is taken apart
 export const liftOf = (part) => Number(part.lift || 0);

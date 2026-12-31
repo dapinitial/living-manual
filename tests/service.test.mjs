@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { pose } from '../site/pose.js';
 import { find } from '../site/search.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
@@ -27,4 +28,11 @@ test('no torque value contradicts itself', () => {
 test('a job that no owner has confirmed says so', () => {
   for (const id of ['oil-change', 'alternator', 'hitch', 'upper-arms'])
     assert.match(m.jobs.find((j) => j.id === id).warn, /No owner has confirmed/, id);
+});
+
+test('the belt is off while the alternator comes out, and back on at the end', () => {
+  const { steps } = m.jobs.find((j) => j.id === 'alternator');
+  const out = steps.findIndex((x) => x.takes?.includes('alternator'));
+  assert.equal(pose(steps, out).get('drive-belt')?.gone, 1);
+  assert.equal(pose(steps, steps.length - 1).get('drive-belt')?.gone, 0);
 });
