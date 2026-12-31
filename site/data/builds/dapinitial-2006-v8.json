@@ -77,14 +77,14 @@
     },
     {
       "id": "control-arms",
-      "kind": "repair",
+      "kind": "mod",
       "system": "Suspension",
-      "name": "Control arms and tie rods",
+      "name": "Eurowise upper and lower control arms, with tie rods",
       "cost": {
         "paid": 800,
         "quoted": 4000
       },
-      "note": "All uppers and lowers, from Eurowise."
+      "note": "The lowers are the heavy duty version. The uppers first had Eurowise poly bushings. After re-wrapping them twice, the owner replaced them with stock OEM rubber bushings."
     },
     {
       "id": "air-protection",
@@ -96,12 +96,12 @@
       "id": "brakes",
       "kind": "repair",
       "system": "Brakes",
-      "name": "Brakes",
+      "name": "EBC Yellowstuff pads and OEM rotors",
       "cost": {
         "paid": 600,
         "quoted": 3200
       },
-      "note": "EBC Yellowstuff pads and OEM rotors. The quote was $800 per wheel. Counted here for four wheels."
+      "note": "The quote was $800 per wheel. Counted here for four wheels."
     },
     {
       "id": "brake-lines",
