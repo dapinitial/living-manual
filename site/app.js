@@ -86,7 +86,7 @@ function job(j, n) {
   if (n != null) tab = 'steps'; else if (tab === 'steps') tab = 'tools';
   const names = { ...(j.ways ? { ways: 'Which fix?' } : {}), tools: 'Tools', steps: 'Steps', torque: 'Torque', watch: 'Videos' }, list = [...new Set(j.steps.flatMap((s) => s.torque || []))];
   const tabs = h('div', { class: 'tabs', role: 'tablist' }, Object.entries(names).filter(([k]) => k !== 'watch' || j.videos.length).map(([k, v]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => go(k) }, v)));
-  const view = h('div', { class: 'job' }, h('h1', {}, j.name), j.done ? h('p', { class: 'done' }, h('b', {}, 'Done on this truck: '), j.done) : null, h('p', { class: 'warn' }, j.warn), tabs);
+  const view = h('div', { class: 'job' }, h('h1', {}, j.name), j.done ? h('blockquote', { class: 'done' }, h('b', {}, 'Done on this truck'), h('p', {}, j.done)) : null, h('p', { class: 'warn' }, j.warn), tabs);
   if (tab === 'ways' && !j.ways) tab = 'tools';
   const still = () => (m.scene ? world?.pose(j.steps, -1) : world?.job([], []));
   if (tab === 'ways') { view.append(...j.ways.map((w) => h('div', { class: 'row' }, h('b', {}, w.name), h('div', { class: 'cost' }, w.cost), h('p', {}, w.text), source(w.source)))); world?.look(j.view || 'engine'); still(); }
