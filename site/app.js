@@ -130,8 +130,7 @@ const partRow = (p) =>
       class: 'row',
       onclick: () => {
         input.blur();
-        world?.look(p.view || 'find');
-        world?.show([p.id]);
+        showPart([p]);
       },
     },
     h('b', {}, p.name),
@@ -191,7 +190,7 @@ function openTool(t) {
       return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
     }).join('L') +
     'Z';
-  const pic = h('div', { class: 'pic' }, h('img', { src: photo(t), alt: t.name }));
+  const pic = h('div', { class: 'pic' }, t.photo ? h('img', { src: photo(t), alt: t.name }) : null);
   if (t.tips)
     pic.append(
       h(
@@ -357,7 +356,9 @@ function job(j, n) {
             h(
               'button',
               { type: 'button', class: 'open', onclick: () => openTool(t) },
-              h('img', { src: photo(t), alt: '', loading: 'lazy' }),
+              t.photo
+                ? h('img', { src: photo(t), alt: '', loading: 'lazy' })
+                : h('span', { class: 'nopic' }, 'No picture yet'),
               h('b', {}, t.name),
             ),
             h(
@@ -384,6 +385,8 @@ function job(j, n) {
         { class: 'go' },
         h('button', { type: 'button', class: 'next', onclick: () => go('steps') }, 'Start the job'),
       ),
+      j.checks ? h('h2', {}, 'Cross-checked') : '',
+      ...(j.checks || []).map((c) => h('div', { class: 'row' }, h('p', {}, c.text), source(c.source))),
     );
     world?.look(j.view || (j.car ? 'car' : 'engine'));
     still();
@@ -480,8 +483,13 @@ function costLines({ cost }) {
     cost.shopHours ? h('p', {}, `${cost.ownHours} hours at home. The shop quoted ${cost.shopHours}.`) : null,
   ];
 }
+function showPart(list) {
+  world?.look(list[0].view || 'find');
+  world?.show(list.map((p) => p.id));
+}
 function changeRow({ key, build, change }) {
   const job = change.job && by(m.jobs, change.job);
+  const seen = (change.parts || change.on || []).map((id) => by(m.parts, id));
   const box = h('input', {
     type: 'checkbox',
     checked: picked.includes(key),
@@ -498,6 +506,9 @@ function changeRow({ key, build, change }) {
     change.note ? h('p', {}, change.note) : null,
     truck === 'mine' ? h('p', { class: 'src' }, `From ${build.name}`) : null,
     job ? h('p', {}, h('a', { href: `#job/${job.id}` }, `Do this job: ${job.name}`)) : null,
+    seen.length
+      ? h('button', { type: 'button', class: 'see', onclick: () => showPart(seen) }, 'Show it on the truck')
+      : null,
     (change.links || []).map((l) =>
       h('p', { class: 'src' }, h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.name)),
     ),

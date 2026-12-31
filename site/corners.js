@@ -5,12 +5,28 @@ export const AXLE = { rear: -990, front: -990 + 2855 };
 const HALF = { front: 822.5, rear: 828.5 }; // half the track
 
 // Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
-export function hiddenCorner(part, view, ids) {
-  if (!part.zone || ids.includes(part.id)) return false;
-  if (['home', 'truck', 'wheel'].includes(view)) return false;
-  if (['front', 'rear', 'brake'].includes(view)) return part.zone === 'wheel';
-  return true;
-}
+const SHOWN = {
+  home: ['wheel', 'inside', 'engine'],
+  truck: ['wheel', 'inside', 'engine'],
+  wheel: ['wheel', 'inside'],
+  valve: ['wheel', 'inside'],
+  front: ['inside'],
+  rear: ['inside'],
+  brake: ['inside'],
+  bay: ['engine'],
+  'bay-low': ['engine'],
+  'bay-front': ['engine'],
+  'bay-top': ['engine'],
+  under: ['engine'],
+};
+export const hiddenCorner = (part, view, ids, covers = new Set()) =>
+  !!part.zone && !ids.includes(part.id) && (covers.has(part.id) || !(SHOWN[view] || []).includes(part.zone));
+
+// how far a part slides out when you ask about it: 1 is all the way, as when the truck is taken apart
+export const liftOf = (part) => Number(part.lift || 0);
+
+// what has to come off before you can see the parts you asked about
+export const coversOf = (parts, ids) => new Set(parts.filter((p) => ids.includes(p.id)).flatMap((p) => p.behind || []));
 
 export function buildCorners(THREE, k) {
   const { part, add, S, extrude, hole, flat, spin, pipe, hex, disc, mat, m } = k,
@@ -135,20 +151,58 @@ export function buildCorners(THREE, k) {
       [36, 52],
     ]),
   ]);
-  corner('wheels', 330, all, (w, a) => {
-    add(w, rim, alloy, HALF[a]);
-    add(
-      w,
-      ring([
-        [0, 80],
-        [35, 80],
-        [35, 88],
-        [28, 91],
-        [0, 91],
-      ]),
-      satin,
-      HALF[a],
+  corner('wheels', 330, all, (w, a) => add(w, rim, alloy, HALF[a]));
+  // the cap snaps into the middle of the wheel: a domed face, a bright ring, and clips behind it
+  const capFace = ring(
+    [
+      [0, 84],
+      [31, 84],
+      [34, 87],
+      [33, 91],
+      [24, 94],
+      [0, 95.5],
+    ],
+    56,
+  );
+  const capRing = ring(
+    [
+      [27, 91.5],
+      [30, 91.5],
+      [30, 94.5],
+      [27, 95],
+      [27, 91.5],
+    ],
+    56,
+  );
+  const clips = merge(
+    Array.from({ length: 6 }, (_, i) => new THREE.BoxGeometry(24, 4, 10).translate(74, 29, 0).rotateX((i * PI) / 3)),
+  );
+  corner('center-caps', 620, all, (w, a) => {
+    add(w, capFace, satin, HALF[a]);
+    add(w, capRing, billet, HALF[a]);
+    add(w, clips, m.plastic, HALF[a]);
+  });
+  // a valve stem comes through the rim between two spokes, leaning toward the hub, with a knurled cap screwed on the end
+  const valve = (id, spread, draw) =>
+    corner(id, spread, all, (w, a) => {
+      const v = new THREE.Group();
+      v.userData = { id };
+      v.position.set(HALF[a] + 84, Math.cos(PI / 5) * 196, Math.sin(PI / 5) * 196);
+      v.rotation.set(PI / 5, 0, -PI / 2 + 0.35, 'XYZ');
+      w.add(v);
+      draw(v);
+    });
+  valve('valve-stems', 360, (v) => {
+    add(v, rod(8, 10), m.rubber, 0, -2, 0);
+    add(v, rod(4.2, 30), billet, 0, 14, 0);
+  });
+  valve('valve-caps', 520, (v) => {
+    add(v, rod(5.6, 15), satin, 0, 29, 0);
+    add(v, new THREE.SphereGeometry(5.6, 20, 10, 0, PI * 2, 0, PI / 2), satin, 0, 36.5, 0);
+    const ribs = Array.from({ length: 12 }, (_, i) =>
+      new THREE.BoxGeometry(1.4, 12, 1.4).translate(5.7, 28, 0).rotateY((i * PI) / 6),
     );
+    add(v, merge(ribs), satin);
   });
   const five = (r, geo) =>
     merge(
@@ -662,42 +716,39 @@ export function buildCorners(THREE, k) {
   const rack = part('steering-rack', 0, -90, 120);
   add(rack, rod(27, 640).rotateZ(PI / 2), m.cast, 0, -62, F + 150);
   add(rack, rod(34, 90), m.cast, 150, -30, F + 150);
-  const fd = part('front-diff', 0, -60, 160);
-  add(
-    fd,
-    spin(
-      [
-        [0, F - 178],
-        [44, F - 178],
-        [48, F - 150],
-        [70, F - 120],
-        [112, F - 60],
-        [124, F],
-        [112, F + 62],
-        [70, F + 92],
-        [0, F + 98],
-      ],
-      48,
-    ),
-    m.cast,
-  );
-  for (const s of [-1, 1])
-    add(fd, new THREE.CylinderGeometry(46, 58, 74, 36).rotateZ((s * PI) / 2), m.cast, s * 118, 0, F);
+  // The transfer case sends power forward on the passenger side, so the differential sits on that side of the oil pan.
+  // A tube carries the driver's side shaft past the engine.
+  const fd = part('front-diff', 0, -60, 160),
+    DX = -120;
+  const housing = [
+    [0, F - 150],
+    [40, F - 150],
+    [44, F - 126],
+    [62, F - 100],
+    [92, F - 50],
+    [100, F],
+    [92, F + 50],
+    [60, F + 76],
+    [0, F + 82],
+  ];
+  add(fd, spin(housing, 48), m.cast, DX, -20, 0);
+  add(fd, rod(44, 60).rotateZ(PI / 2), m.cast, -170, 0, F);
+  add(fd, rod(33, 330).rotateZ(PI / 2), m.cast, 5, 0, F);
   const drive = part('front-shaft', -70, -120, 60);
   pipe(
     drive,
     m.paint,
     [
       [-128, -92, 1066],
-      [-64, -46, 1380],
-      [0, 0, F - 184],
+      [-124, -58, 1390],
+      [DX, -20, F - 160],
     ],
     25,
     40,
   );
   for (const [x, y, z] of [
-    [-124, -89, 1086],
-    [-4, -3, F - 204],
+    [-128, -90, 1086],
+    [DX, -24, F - 176],
   ])
     add(drive, new THREE.SphereGeometry(40, 28, 20), m.steel, x, y, z);
 

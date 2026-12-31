@@ -38,7 +38,8 @@
         "paid": 70,
         "quoted": 2500
       },
-      "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
+      "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem.",
+      "on": ["shift-motor"]
     },
     {
       "id": "intake-manifold",
@@ -49,7 +50,8 @@
         "paid": 700,
         "quoted": 4400
       },
-      "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines."
+      "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines.",
+      "on": ["intake-manifold"]
     },
     {
       "id": "timing-water-pump",
@@ -60,7 +62,8 @@
         "paid": 1000,
         "quoted": 3800
       },
-      "note": "Under $1,000 for parts and help. Counted here as $1,000."
+      "note": "Under $1,000 for parts and help. Counted here as $1,000.",
+      "on": ["timing-belt", "water-pump"]
     },
     {
       "id": "alternator",
@@ -73,7 +76,9 @@
         "ownHours": 4,
         "shopHours": 21
       },
-      "note": "The cost is for the alternator part only."
+      "note": "The cost is for the alternator part only.",
+      "replaces": ["alternator"],
+      "parts": ["alternator-190"]
     },
     {
       "id": "control-arms",
@@ -86,7 +91,8 @@
       },
       "note": "The lowers are the heavy duty version. The uppers first had Eurowise poly bushings. After re-wrapping them twice, the owner replaced them with stock OEM rubber bushings.",
       "replaces": ["upper-arms", "lower-arms"],
-      "parts": ["upper-arms-ew", "lower-arms-ew"]
+      "parts": ["upper-arms-ew", "lower-arms-ew"],
+      "job": "upper-arms"
     },
     {
       "id": "air-protection",

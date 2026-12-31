@@ -781,3 +781,15 @@ body:not([data-view="home"]) .which {
     background: var(--paper);
   }
 }
+.see {
+  margin: 8px 0 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nopic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  color: var(--soft, #666);
+}

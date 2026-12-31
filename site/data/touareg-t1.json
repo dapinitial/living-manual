@@ -9,7 +9,14 @@
     "generation": "t1"
   },
   "scene": "driveline",
-  "try": ["center support bearing", "transfer case motor", "lower control arms", "brake pads", "torque specs"],
+  "try": [
+    "center support bearing",
+    "transfer case motor",
+    "upper control arms",
+    "timing belt",
+    "alternator",
+    "torque specs"
+  ],
   "sources": {
     "jxbvideo": {
       "name": "JXB Performance, install video",
@@ -190,6 +197,54 @@
       "kind": "reference",
       "url": "https://www.bremboparts.com/europe/en/catalogue/vw-touareg-7la-7l6-7l7-4-2-v8/000017178-1",
       "note": "Seen only in search results. Other catalogs give other sizes."
+    },
+    "ssp341": {
+      "name": "VW Self-Study Program 341, The 4.2l V8 5V engine",
+      "kind": "factory",
+      "url": "https://www.manualslib.tech/guide/1318667/vw-4-2l-v8-5v-engine-design-and-function-manual.html",
+      "note": "Covers the Touareg (AXQ) and the Phaeton (BGH)."
+    },
+    "carwiki": {
+      "name": "CarWiki, Touareg battery guide (German)",
+      "kind": "reference",
+      "url": "https://carwiki.de/vw-touareg-leere-autobatterie-wechseln/",
+      "note": "Seen only in search results."
+    },
+    "airauto": {
+      "name": "Air Auto Group, where the Touareg air compressor is",
+      "kind": "shop",
+      "url": "https://airautogroup.com/useful/where-is-location-of-the-touareg-air-suspension-compressor/",
+      "note": "Seen only in search results."
+    },
+    "clubstep2": {
+      "name": "ClubTouareg, transfer case motor threads",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/replace-transfer-case-box-motor-or-entire-transfer-case.82320/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "clubarm": {
+      "name": "ClubTouareg, front upper control arm replacement",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/front-upper-control-arm-replacement.245369/",
+      "note": "Seen only in search results. ClubTouareg does not allow automated readers."
+    },
+    "goparts": {
+      "name": "Go-Parts, 2004 to 2010 Touareg transfer case motor",
+      "kind": "shop",
+      "url": "https://www.go-parts.com/garage/transfer-case-motor-volkswagen-touareg-2004-2010",
+      "note": "Seen only in search results."
+    },
+    "autozone": {
+      "name": "AutoZone repair guide, 2004 to 2006 Touareg upper control arms",
+      "kind": "copy",
+      "url": "https://www.autozone.com/repairguides/Volkswagen-Touareg-2004-06/Front-Suspension/Upper-Control-Arms/_/P-0900c152801bd715",
+      "note": "Seen only in search results."
+    },
+    "renn958": {
+      "name": "Rennlist, 958 Cayenne center bearing DIY",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-958-2011-2018/1502845-diy-replace-cayenne-center-driveshaft-carrier-bearing.html",
+      "note": "Seen only in search results. Written for the next generation, not the T1."
     }
   },
   "torque": [
@@ -365,6 +420,24 @@
       "also": "lug bolts lugs nuts wheels tires",
       "values": [],
       "note": "We have not found a source we trust. Look it up in the owner's manual before you tighten them."
+    },
+    {
+      "id": "arm-body",
+      "name": "Upper control arm to strut mount bolts",
+      "also": "front suspension uca bushing body",
+      "values": [
+        {
+          "nm": 50,
+          "written": "50 Nm, then turn 180 degrees more",
+          "source": "autozone"
+        },
+        {
+          "nm": 50,
+          "written": "50 Nm, then turn 180 degrees more",
+          "source": "clubarm"
+        }
+      ],
+      "note": "50 Nm is only the first stage. Turn each bolt another half turn after that. These bolts stretch, so use new ones. Tighten them with the arm at its normal ride height angle, or the rubber bushings will tear."
     }
   ],
   "facts": [
@@ -461,6 +534,48 @@
       "value": "EWORFUBKT001",
       "also": "eurowise aluminum ride height leveling",
       "source": "ewbracket"
+    },
+    {
+      "name": "Engine code, 4.2 V8 with 40 valves",
+      "value": "AXQ",
+      "also": "bgh motor id 5v",
+      "source": "ssp341"
+    },
+    {
+      "name": "4.2 V8 (AXQ) power",
+      "value": "228 kW (about 306 hp) at 6,200 rpm",
+      "also": "horsepower hp output engine",
+      "source": "ssp341"
+    },
+    {
+      "name": "4.2 V8 (AXQ) peak engine torque",
+      "value": "410 Nm (about 302 lb ft) at 3,000 to 4,000 rpm",
+      "also": "output engine",
+      "source": "ssp341"
+    },
+    {
+      "name": "4.2 V8 bore and stroke",
+      "value": "84.5 x 93 mm, 4,172 cc",
+      "also": "displacement engine cylinder compression 11:1 axq",
+      "source": "ssp341"
+    },
+    {
+      "name": "What the timing belt drives",
+      "value": "Both exhaust camshafts and the water pump",
+      "also": "coolant pump engine axq cam",
+      "source": "ssp341"
+    },
+    {
+      "name": "Water depth the V8 is built for",
+      "value": "500 mm (about 19.7 in)",
+      "also": "fording wading alternator ac compressor",
+      "source": "ssp341"
+    },
+    {
+      "name": "4.2 V8 intake manifold",
+      "value": "Three stages, magnesium, bonded together",
+      "also": "variable intake runner axq repair",
+      "source": "ssp341"
     }
   ],
   "tools": [
@@ -596,6 +711,33 @@
       "sum": true,
       "line": "40 to 200 Nm, for the six brace bolts",
       "range": [40, 200]
+    },
+    {
+      "id": "sockets-arm",
+      "name": "Ratchet, long extensions, and 10, 16, 18 and 21 mm sockets",
+      "also": "10mm 16mm 18mm 21mm socket wrench breaker bar",
+      "photo": "ratchet",
+      "use": [
+        "Use a socket on one side and a wrench on the other, so the bolt does not spin.",
+        "Soak the nuts with penetrating oil before you start.",
+        "Start every nut by hand when you put it back."
+      ],
+      "pinch": "A 5/8 inch socket fits the 16 mm bolts.",
+      "never": "Never turn the bolt heads on the lower control arm. Turn only the nuts.",
+      "line": "Two of the strut bolts are hard to reach without a long extension"
+    },
+    {
+      "id": "separator",
+      "name": "Ball joint separator",
+      "also": "puller splitter press",
+      "use": [
+        "Leave the nut on the last few threads so the joint cannot fly apart.",
+        "Line the tool up with the stud, then tighten it.",
+        "Tap the side of the knuckle with a hammer until the joint pops loose."
+      ],
+      "pinch": "Many parts stores lend one for free.",
+      "never": "Never hit the threaded end of the ball joint.",
+      "line": "Pushes the ball joint out of the knuckle"
     }
   ],
   "parts": [
@@ -832,6 +974,35 @@
       "also": "rims alloy",
       "view": "wheel",
       "zone": "wheel"
+    },
+    {
+      "id": "center-caps",
+      "name": "Wheel center caps",
+      "about": "Snap into the middle of each wheel and keep dirt off the hub. Drawn plain, without the VW badge.",
+      "source": "practice",
+      "also": "centre hub cap caps wheels rims emblem badge",
+      "view": "wheel",
+      "zone": "wheel",
+      "lift": 0.3
+    },
+    {
+      "id": "valve-stems",
+      "name": "Valve stems",
+      "about": "Where you add air. One on each wheel.",
+      "source": "practice",
+      "also": "tire tyre air pressure tpms wheel",
+      "view": "valve",
+      "zone": "wheel"
+    },
+    {
+      "id": "valve-caps",
+      "name": "Valve stem caps",
+      "about": "Screw onto the valve stems and keep out dirt and water. Drawn plain, without the VW badge.",
+      "source": "practice",
+      "also": "tire tyre air cover covers wheel dust",
+      "view": "valve",
+      "zone": "wheel",
+      "lift": 0.1
     },
     {
       "id": "tires",
@@ -1104,6 +1275,520 @@
       "also": "air suspension shock airbag bag spring",
       "view": "rear",
       "zone": "inside"
+    },
+    {
+      "id": "block",
+      "name": "Engine block",
+      "about": "Aluminum, with two banks of four cylinders 90 degrees apart. The pistons run on the block itself, with no separate liners.",
+      "source": "ssp341",
+      "also": "4.2 v8 crankcase motor axq",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "heads",
+        "camshafts",
+        "intake-manifold",
+        "injectors",
+        "throttle",
+        "spark-plugs",
+        "exhaust-manifolds",
+        "cam-covers",
+        "coils",
+        "head-gaskets",
+        "pistons"
+      ]
+    },
+    {
+      "id": "crankshaft",
+      "name": "Crankshaft",
+      "about": "Forged steel, held by five bearings.",
+      "source": "ssp341",
+      "also": "crank",
+      "view": "bay-low",
+      "zone": "engine",
+      "lift": true,
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "oil-pan",
+        "oil-pan-upper"
+      ]
+    },
+    {
+      "id": "pistons",
+      "name": "Pistons and connecting rods",
+      "about": "Aluminum pistons, 84.5 mm across. Each has a pocket for the middle intake valve, so left and right are different.",
+      "source": "ssp341",
+      "also": "con rod cylinder",
+      "view": "bay-top",
+      "zone": "engine",
+      "lift": true,
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "cam-covers",
+        "coils",
+        "heads",
+        "camshafts",
+        "intake-manifold",
+        "injectors",
+        "throttle",
+        "spark-plugs",
+        "exhaust-manifolds"
+      ]
+    },
+    {
+      "id": "head-gaskets",
+      "name": "Head gaskets",
+      "about": "Three layers of metal between the block and each head.",
+      "source": "ssp341",
+      "also": "cylinder",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "cam-covers",
+        "coils",
+        "heads",
+        "camshafts",
+        "intake-manifold",
+        "injectors",
+        "throttle",
+        "spark-plugs",
+        "exhaust-manifolds"
+      ]
+    },
+    {
+      "id": "heads",
+      "name": "Cylinder heads",
+      "about": "Aluminum. Each cylinder has three intake valves and two exhaust valves.",
+      "source": "ssp341",
+      "also": "valves 5v",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "cam-covers",
+        "coils",
+        "camshafts",
+        "intake-manifold",
+        "injectors",
+        "throttle"
+      ]
+    },
+    {
+      "id": "camshafts",
+      "name": "Camshafts",
+      "about": "The belt turns the exhaust camshaft on each side. The intake camshaft can move up to 22 degrees to change the valve timing.",
+      "source": "ssp341",
+      "also": "cam cams adjuster variable valve timing chain",
+      "view": "bay-top",
+      "zone": "engine",
+      "lift": true,
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "cam-covers",
+        "coils",
+        "injectors"
+      ]
+    },
+    {
+      "id": "cam-covers",
+      "name": "Valve covers",
+      "about": "Thin magnesium covers on rubber gaskets.",
+      "source": "ssp341",
+      "also": "cam covers rocker head cover",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "spark-plugs",
+      "name": "Spark plugs",
+      "about": "One in the middle of each cylinder, under its coil.",
+      "source": "practice",
+      "also": "ignition misfire",
+      "view": "bay-top",
+      "zone": "engine",
+      "lift": true,
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "cam-covers", "coils"]
+    },
+    {
+      "id": "coils",
+      "name": "Ignition coils",
+      "about": "One on top of each spark plug.",
+      "source": "practice",
+      "also": "ignition coil pack misfire",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "injectors",
+      "name": "Fuel injectors and rails",
+      "about": "Spray fuel into the intake ports, one for each cylinder.",
+      "source": "ssp341",
+      "also": "fuel rail",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "intake-manifold",
+        "throttle"
+      ]
+    },
+    {
+      "id": "intake-manifold",
+      "name": "Intake manifold",
+      "about": "Four magnesium pieces bolted and bonded together. Vacuum units change the length of the runners in three stages. VW replaces it as one piece.",
+      "source": "ssp341",
+      "also": "variable runner vacuum solenoid",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "throttle",
+      "name": "Throttle body",
+      "about": "Meters the air going into the manifold. The two intake tubes join just before it.",
+      "source": "ssp341",
+      "also": "throttle valve",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "air-boxes",
+      "name": "Air filter boxes",
+      "about": "The engine has two intake tubes. The shape and position of the boxes are estimates.",
+      "source": "practice",
+      "also": "airbox intake cleaner",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "air-meters",
+      "name": "Mass air flow sensors",
+      "about": "Two, one in each intake tube.",
+      "source": "ssp341",
+      "also": "maf meter g70",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "exhaust-manifolds",
+      "name": "Exhaust manifolds",
+      "about": "Collect the exhaust from each bank.",
+      "source": "practice",
+      "also": "headers",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "catalysts",
+      "name": "Catalytic converters",
+      "about": "Four, with four oxygen sensors. Their exact positions are estimates.",
+      "source": "ssp341",
+      "also": "cats o2 lambda probe downpipe exhaust",
+      "view": "under",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "timing-belt",
+      "name": "Timing belt",
+      "about": "Turns both exhaust camshafts and the water pump. If it breaks, the engine can be badly damaged.",
+      "source": "ssp341",
+      "also": "toothed belt",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "timing-covers",
+        "drive-belt",
+        "crank-pulley",
+        "alternator",
+        "alternator-190",
+        "ac-compressor",
+        "throttle"
+      ]
+    },
+    {
+      "id": "timing-sprockets",
+      "name": "Timing belt sprockets",
+      "about": "On the crankshaft and on each exhaust camshaft.",
+      "source": "ssp341",
+      "also": "cam gear pulley",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "timing-covers",
+        "drive-belt",
+        "crank-pulley",
+        "alternator",
+        "alternator-190",
+        "ac-compressor",
+        "throttle"
+      ]
+    },
+    {
+      "id": "timing-tensioner",
+      "name": "Timing belt tensioner and roller",
+      "about": "A roller and a hydraulic damper keep the belt tight.",
+      "source": "ssp341",
+      "also": "idler hydraulic",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "timing-covers",
+        "drive-belt",
+        "crank-pulley",
+        "alternator",
+        "alternator-190",
+        "ac-compressor",
+        "throttle"
+      ]
+    },
+    {
+      "id": "timing-covers",
+      "name": "Timing belt covers",
+      "about": "Keep water and dirt off the belt.",
+      "source": "practice",
+      "also": "guard",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "water-pump",
+      "name": "Water pump",
+      "about": "Turned by the timing belt, so most people replace both together.",
+      "source": "ssp341",
+      "also": "coolant pump cooling",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "timing-covers",
+        "drive-belt",
+        "crank-pulley",
+        "alternator",
+        "alternator-190",
+        "ac-compressor",
+        "throttle"
+      ]
+    },
+    {
+      "id": "crank-pulley",
+      "name": "Vibration damper",
+      "about": "On the front of the crankshaft. It drives the ribbed belt and carries the timing mark.",
+      "source": "ssp341",
+      "also": "crank pulley harmonic balancer",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "drive-belt",
+      "name": "Ribbed drive belt",
+      "about": "Seven ribs. Turns the alternator and the A/C compressor. The route is an estimate.",
+      "source": "ssp341",
+      "also": "serpentine accessory poly-v belt",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "alternator",
+      "name": "Stock alternator",
+      "about": "VW mounted it high on the Touareg so the truck can cross water 500 mm deep. The side it sits on is an estimate.",
+      "source": "ssp341",
+      "also": "charging generator",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "alternator-190",
+      "name": "190A alternator",
+      "about": "A higher output alternator in the stock position. Drawn from the owner's description, not from photos.",
+      "source": "owner",
+      "also": "charging generator upgrade hitachi",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "ac-compressor",
+      "name": "A/C compressor",
+      "about": "Mounted high for the same reason as the alternator. The side it sits on is an estimate.",
+      "source": "ssp341",
+      "also": "air conditioning ac",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "oil-pan-upper",
+      "name": "Upper oil pan",
+      "about": "Bolts to the bottom of the block.",
+      "source": "practice",
+      "also": "sump",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "oil-pan",
+      "name": "Lower oil pan",
+      "about": "Holds the oil. The drain plug is at the bottom.",
+      "source": "practice",
+      "also": "sump drain plug",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "oil-filter",
+      "name": "Oil filter housing",
+      "about": "The position is an estimate.",
+      "source": "ssp341",
+      "also": "oil change cooler",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "engine-cover",
+      "name": "Engine cover",
+      "about": "Three plastic covers on top of the engine.",
+      "source": "practice",
+      "also": "beauty cover trim",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "flexplate",
+      "name": "Drive plate",
+      "about": "Joins the crankshaft to the torque converter with ten bolts.",
+      "source": "ssp341",
+      "also": "flywheel flexplate",
+      "view": "under",
+      "zone": "engine",
+      "lift": true,
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "gearbox", "catalysts"]
+    },
+    {
+      "id": "gearbox",
+      "name": "Automatic transmission and torque converter, 6 speed",
+      "about": "VW calls it the 09D. The torque converter sits inside the front of the case.",
+      "source": "wiki",
+      "also": "gearbox 09d aisin tr-60sn trans valve body torque converter atf",
+      "view": "under",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "catalysts"]
+    },
+    {
+      "id": "radiator",
+      "name": "Radiator and hoses",
+      "about": "Cools the engine. The size is an estimate.",
+      "source": "practice",
+      "also": "coolant cooling",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "fans",
+      "name": "Radiator fans",
+      "about": "Pull air through the radiator.",
+      "source": "practice",
+      "also": "cooling fan electric",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "coolant-tank",
+      "name": "Coolant tank",
+      "about": "Check the level here when the engine is cold. The position is an estimate.",
+      "source": "practice",
+      "also": "expansion overflow reservoir antifreeze",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "about": "Under the driver's seat.",
+      "source": "carwiki",
+      "also": "12v jump start location",
+      "view": "truck",
+      "zone": "engine"
+    },
+    {
+      "id": "air-compressor",
+      "name": "Air suspension compressor",
+      "about": "Under the front passenger seat, outside the cabin, behind a plastic cover.",
+      "source": "airauto",
+      "also": "pump leveling 7l0698007",
+      "view": "truck",
+      "zone": "engine"
     }
   ],
   "jobs": [
@@ -1251,7 +1936,25 @@
       "fits": {
         "text": "JXB lists this carrier for the 2004 to 2010 Touareg (7L) and the 2003 to 2010 Porsche Cayenne (955 and 957). It does not list any engine limits.",
         "source": "jxb"
-      }
+      },
+      "checks": [
+        {
+          "text": "Six bolts hold the tunnel brace, as shown here. The same guide gives 20 Nm for the bolts that hold the factory bearing.",
+          "source": "renn958"
+        },
+        {
+          "text": "A ClubTouareg member fitted a clamp-on carrier in 15 minutes without removing the driveshaft, and spent twice as long cleaning old rubber off the bearing.",
+          "source": "clubtalk"
+        },
+        {
+          "text": "Another member loosened the brace so the bearing could center itself in the tunnel before tightening it again.",
+          "source": "clubtalk"
+        },
+        {
+          "text": "We found no second source for the 13 mm and 16 mm sockets. They come from the video by JXB, which makes the carrier.",
+          "source": "jxbvideo"
+        }
+      ]
     },
     {
       "id": "transfer-motor",
@@ -1385,7 +2088,25 @@
           "shows": ["shift-motor"]
         }
       ],
-      "videos": []
+      "videos": [],
+      "checks": [
+        {
+          "text": "Socket sizes agree. A ClubTouareg member also lists a 10 mm socket, an 8 mm socket and one or two extensions.",
+          "source": "clubstep2"
+        },
+        {
+          "text": "Bolt counts differ: posts say three, four or five. Five matches this manual: three hold the motor and two hold the strap.",
+          "source": "clubstep2"
+        },
+        {
+          "text": "Members also say the motor fits only one way, may need prying, and that the shaft can bend if you force it.",
+          "source": "clubstep2"
+        },
+        {
+          "text": "Coding is still disputed. Go-Parts says the control module has to learn the new motor's end positions. The used motor on dapinitial's 2006 V8 worked without it.",
+          "source": "goparts"
+        }
+      ]
     },
     {
       "id": "hose-fix",
@@ -1476,6 +2197,151 @@
           "id": "eCTit6usGLQ",
           "title": "Touareg driveshaft bearing for free",
           "by": "Joshua Vallem"
+        }
+      ]
+    },
+    {
+      "id": "upper-arms",
+      "name": "Front upper control arms",
+      "view": "front",
+      "also": "uca wishbone bushing clunk knock squeak front end suspension poly polyurethane ball joint air strut removal eurowise",
+      "line": "The strut comes out with the arm attached",
+      "tools": ["jack", "sockets-arm", "separator", "torque-big"],
+      "warn": "Removal follows Eurowise's guide for the Cayenne and Touareg with air suspension. The guide ends once the strut is out, so the steps after that are the same steps in reverse. No owner has confirmed this job in the manual yet.",
+      "ways": [
+        {
+          "name": "Stock rubber bushings",
+          "cost": "What is on dapinitial's 2006 V8 now",
+          "text": "The owner went back to stock OEM rubber bushings in Eurowise upper arms.",
+          "source": "owner"
+        },
+        {
+          "name": "Poly bushings",
+          "cost": "Re-wrapped twice, then removed",
+          "text": "The owner ran Eurowise poly bushings in the upper arms first. They re-wrapped them twice before giving up on them.",
+          "source": "owner"
+        }
+      ],
+      "checks": [
+        {
+          "text": "A ClubTouareg thread and the AutoZone guide give the same torque for the arm bolts: 50 Nm plus half a turn, at ride height.",
+          "source": "clubarm"
+        },
+        {
+          "text": "We found no torque value for the three strut mount bolts or the four bolts on top of the strut. Look them up in the VW manual.",
+          "source": "ewguide"
+        }
+      ],
+      "videos": [],
+      "steps": [
+        {
+          "title": "Remove the wipers and cowl",
+          "text": "Do this while the truck is still on the ground. One bolt for each strut is behind the firewall, under the cowl. Loosen the wheel bolts a little, but do not remove them.",
+          "source": "ewguide",
+          "shows": ["wheel-bolts"]
+        },
+        {
+          "title": "Raise and support the truck",
+          "text": "With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Eurowise does it another way: set Normal height, then hold the height lever up for 10 seconds until the dash says the suspension is off. Set the parking brake, chock the rear wheels, and put stands under the lifting points behind the front wheels.",
+          "source": "practice",
+          "danger": true,
+          "tools": ["jack"]
+        },
+        {
+          "title": "Take the front wheels off",
+          "text": "Remove the wheel bolts and both front wheels.",
+          "source": "ewguide",
+          "takes": ["wheel-bolts", "wheels", "tires", "center-caps", "valve-stems", "valve-caps"]
+        },
+        {
+          "title": "Break the nuts loose",
+          "text": "Loosen these, but do not remove them yet: the upper ball joint nut, both sway bar link bolts, and the nut on the bolt at the bottom of the strut. They are all 18 mm.",
+          "source": "ewguide",
+          "shows": ["sway-links", "upper-arms"],
+          "tools": ["sockets-arm"]
+        },
+        {
+          "title": "Remove two of the three upper strut bolts",
+          "text": "Use a 16 mm socket on a long extension. Remove the two closest to the firewall, one on each side of it. Leave the front bolt in to hold the strut. On the driver's side, one bolt is under the brake booster, so have a grabber tool ready.",
+          "source": "ewguide",
+          "shows": ["struts"],
+          "tools": ["sockets-arm"]
+        },
+        {
+          "title": "Let the air out of the strut",
+          "text": "Loosen the small air fitting at the top of the strut with a 10 mm wrench until you hear air escaping. Keep your face away from it. Let all the pressure out before you go on. Then unplug the level sensor.",
+          "source": "ewguide",
+          "danger": true,
+          "shows": ["struts", "sensors"],
+          "tools": ["sockets-arm"]
+        },
+        {
+          "title": "Free the wires",
+          "text": "Pull the rubber grommets out of their brackets on the knuckle, and unplug the connector at the bottom of the strut. The knuckle needs slack so it can lean out.",
+          "source": "ewguide",
+          "shows": ["knuckles"]
+        },
+        {
+          "title": "Disconnect the sway bar link",
+          "text": "Remove the bottom bolt. The link comes out with the strut. The bar can be under load, so keep your fingers clear. A jack under the lower arm can take the load off.",
+          "source": "ewguide",
+          "danger": true,
+          "shows": ["sway-links", "sway-bar"],
+          "tools": ["sockets-arm"]
+        },
+        {
+          "title": "Separate the upper ball joint",
+          "text": "Back the nut out to the last few threads. Press the joint loose with the separator, then remove the nut and let the knuckle lean out slowly. Do not let it hang on the brake hose or the wires.",
+          "source": "ewguide",
+          "shows": ["upper-arms", "knuckles"],
+          "tools": ["separator", "sockets-arm"]
+        },
+        {
+          "title": "Take the strut out",
+          "text": "Remove the air line. Take the nut off the bottom bolt, but leave the bolt partway in. Remove the last upper bolt, then the bottom bolt. Pull the top of the strut toward you and lift it out with the arm attached.",
+          "source": "ewguide",
+          "takes": ["struts", "sway-links", "upper-arms", "sensors", "sensor-brackets"],
+          "tools": ["sockets-arm"]
+        },
+        {
+          "title": "Remove the mount from the strut",
+          "text": "Four bolts hold the mount on top of the strut. There can still be air inside. Turn each bolt a little at a time until no more air comes out, then remove them.",
+          "source": "ewguide",
+          "danger": true
+        },
+        {
+          "title": "Swap the arm",
+          "text": "Move the new arm to the mount with new bolts. Set it at the angle it will have at ride height before you tighten it. Tighten to 50 Nm, then turn each bolt another half turn.",
+          "source": "autozone",
+          "torque": ["arm-body"],
+          "tools": ["torque-big"]
+        },
+        {
+          "title": "Put the strut back",
+          "text": "Work in reverse: top bolts first, by hand, then the bottom bolt, the ball joint and the sway bar link. Turn the nut on the bottom bolt, not the bolt head.",
+          "source": "ewguide",
+          "fits": ["struts", "sway-links", "upper-arms", "sensors", "sensor-brackets"],
+          "torque": ["strut-lower", "upper-ball", "sway-link"],
+          "tools": ["torque-big", "sockets-arm"]
+        },
+        {
+          "title": "Reconnect the air, sensor and wires",
+          "text": "Reconnect the air line, the level sensor, the strut connector and the wires. Refit the cowl and wipers.",
+          "source": "practice",
+          "shows": ["sensors"]
+        },
+        {
+          "title": "Wheels on",
+          "text": "Start every wheel bolt by hand, then lower the truck and tighten them. We do not have a torque value we trust, so use the one in the owner's manual.",
+          "source": "practice",
+          "fits": ["wheels", "tires", "wheel-bolts", "center-caps", "valve-stems", "valve-caps"],
+          "torque": ["wheel-bolts"],
+          "tools": ["jack"]
+        },
+        {
+          "title": "Check for leaks and align it",
+          "text": "Start the engine and let the suspension fill. Check the air fitting with soapy water. Then get an alignment. If the toe is adjusted, the steering angle sensor has to be reset.",
+          "source": "practice"
         }
       ]
     }

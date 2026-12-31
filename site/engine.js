@@ -1,0 +1,644 @@
+// engine.js: the 4.2 V8, its gearbox and what sits around it. Millimeters, same axes as driveline.js.
+// Bore, stroke, the 90 degree V, five valves per cylinder and what the timing belt drives come from VW Self-Study Program 341.
+// Every other size and position is an estimate until one is measured or photographed.
+const PI = Math.PI;
+
+// The path of a belt around its pulleys, in order. inside: the pulley is inside the loop. Otherwise the back of the belt runs over it.
+export function beltPath(pulleys, step = 0.12) {
+  const at = (i) => pulleys[(i + pulleys.length) % pulleys.length];
+  const signed = (p) => (p.inside ? p.r : -p.r);
+  const heading = pulleys.map((p, i) => {
+    const q = at(i + 1);
+    return Math.atan2(q.y - p.y, q.x - p.x) + Math.asin((signed(p) - signed(q)) / Math.hypot(q.x - p.x, q.y - p.y));
+  });
+  return pulleys.flatMap((p, i) => {
+    const flip = p.inside ? -PI / 2 : PI / 2;
+    const from = heading[(i - 1 + pulleys.length) % pulleys.length] + flip;
+    const full = 2 * PI;
+    const turn = p.inside
+      ? (heading[i] + flip - from + 2 * full) % full
+      : -((from - heading[i] - flip + 2 * full) % full);
+    const n = Math.max(2, Math.ceil(Math.abs(turn) / step));
+    return Array.from({ length: n + 1 }, (_, k) => {
+      const a = from + (turn * k) / n;
+      return [p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r];
+    });
+  });
+}
+
+export function buildEngine(THREE, k) {
+  const { part, add, S, extrude, round, hole, flat, spin, pipe, hex, mat, m } = k;
+  const alu = mat(0xa9adaf, 0.6, 0.5),
+    magnesium = mat(0x85898b, 0.5, 0.55),
+    cover = mat(0x1c1e20, 0.1, 0.55),
+    red = mat(0x9c2f2a, 0.1, 0.6),
+    belt = mat(0x191a1b, 0, 0.95),
+    copper = mat(0x9a6a48, 0.8, 0.4),
+    fins = mat(0x5a5f63, 0.6, 0.6),
+    tankMat = mat(0xd9d6c6, 0, 0.5);
+  // the engine and gearbox share one line, which drops toward the back
+  const REAR = 1565,
+    HEIGHT = 80,
+    TILT = 0.07,
+    LONG = 420;
+  const inLine = (id, x, y, z) => {
+    const g = part(id, x, y, z),
+      t = new THREE.Group();
+    t.userData = { id };
+    t.position.set(0, HEIGHT, REAR);
+    t.rotation.x = -TILT;
+    g.add(t);
+    return t;
+  };
+  // One part on both banks. Drawn for the driver's side, with y along the cylinders and +x toward the exhaust, then mirrored.
+  const banks = (id, spread, draw) => {
+    const t = inLine(id, 0, 0, 0),
+      g = t.parent;
+    g.userData.wings = [];
+    for (const side of [1, -1]) {
+      const w = new THREE.Group(),
+        b = new THREE.Group();
+      w.userData = b.userData = { id };
+      w.scale.x = side;
+      w.position.z = side < 0 ? 18 : 0;
+      b.rotation.z = -PI / 4;
+      w.add(b);
+      t.add(w);
+      g.userData.wings.push({ g: w, x: side * spread * Math.SQRT1_2, y: spread * Math.SQRT1_2 });
+      draw(b, side);
+    }
+  };
+  const CYL = [0, 1, 2, 3].map((i) => 65 + i * 90),
+    MID = 200;
+  const rod = (r, len) => new THREE.CylinderGeometry(r, r, len, 24);
+  const along = (r, len) => rod(r, len).rotateX(PI / 2);
+  const wheel = (r, w, bore = 0) => {
+    const s = S();
+    s.absarc(0, 0, r, 0, PI * 2);
+    if (bore) hole(s, 0, 0, bore);
+    return extrude(s, w, 1.5, 56);
+  };
+  const profile = (pts) => {
+    const s = S();
+    pts.forEach(([x, y], i) => {
+      s[i ? 'lineTo' : 'moveTo'](x, y);
+    });
+    s.closePath();
+    return s;
+  };
+  const ribbon = (pulleys, thick, wide) => {
+    const path = beltPath(pulleys);
+    const edge = (d) =>
+      path.map(([x, y], i) => {
+        const [ax, ay] = path.at(i - 1),
+          [bx, by] = path[(i + 1) % path.length],
+          n = Math.hypot(bx - ax, by - ay) || 1;
+        return [x + ((by - ay) / n) * d, y - ((bx - ax) / n) * d];
+      });
+    const s = profile(edge(thick));
+    s.holes.push(new THREE.Path(edge(0).map(([x, y]) => new THREE.Vector2(x, y))));
+    return extrude(s, wide, 0);
+  };
+
+  // block, crankshaft, pistons
+  const half = [
+    [122, -78],
+    [128, 0],
+    [206, 119],
+    [119, 206],
+    [22, 108],
+  ];
+  const block = inLine('block', 0, 0, 0);
+  add(block, extrude(profile([...half, ...half.map(([x, y]) => [-x, y]).reverse()]), LONG, 5), alu, 0, 0, MID);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 5; i++) add(block, new THREE.BoxGeometry(10, 78, 12), alu, side * 129, -34, 20 + i * 90);
+  for (const side of [-1, 1])
+    for (const z of CYL) {
+      const bore = add(block, rod(42.25, 4), m.black, side * 163, 163, z + (side < 0 ? 18 : 0));
+      bore.rotation.z = (-side * PI) / 4;
+    }
+  const crank = inLine('crankshaft', 0, -360, 0);
+  for (let i = 0; i < 5; i++) add(crank, along(32, 26), m.steel, 0, 0, 20 + i * 90);
+  for (const [i, a] of [0, PI / 2, (3 * PI) / 2, PI].entries()) {
+    const x = Math.sin(a) * 46.5,
+      y = Math.cos(a) * 46.5,
+      z = CYL[i] + 9;
+    add(crank, along(27, 44), m.steel, x, y, z);
+    for (const dz of [-26, 26]) {
+      const web = add(crank, extrude(round(84, 150, 36), 14, 2), m.steel, -x * 0.35, -y * 0.35, z + dz);
+      web.rotation.z = -a;
+    }
+  }
+  add(crank, along(24, 70), m.steel, 0, 0, LONG + 20);
+  banks('pistons', 330, (b, side) => {
+    for (const [i, z] of CYL.entries()) {
+      const y = 175 + [16, -14, -22, 20][side > 0 ? i : 3 - i];
+      const crown = add(b, new THREE.CylinderGeometry(42.25, 42.25, 48, 48), alu, 0, y, z);
+      crown.userData.crown = true;
+      for (const dy of [8, 14, 20])
+        add(b, new THREE.TorusGeometry(42.3, 1.1, 8, 48).rotateX(PI / 2), m.steel, 0, y + dy, z);
+      add(b, extrude(round(26, 116, 10), 18, 3), m.steel, 0, y - 78, z);
+      add(b, wheel(38, 20, 26), m.steel, 0, y - 142, z);
+    }
+  });
+
+  // heads: three inlet valves and two exhaust valves for each cylinder
+  banks('head-gaskets', 60, (b) => {
+    const s = round(134, 396, 8);
+    for (const z of CYL) hole(s, 0, z - MID, 43.5);
+    add(b, flat(extrude(s, 2.4, 0.4)), m.steel, 0, 233, MID);
+  });
+  banks('heads', 130, (b) => {
+    add(b, extrude(round(132, 92, 8), 392, 4), alu, 0, 281, MID);
+    for (const z of CYL) {
+      add(b, rod(21, 14).rotateZ(PI / 2), m.cast, 68, 268, z);
+      add(b, rod(23, 14).rotateZ(PI / 2), m.cast, -68, 292, z);
+    }
+    for (const x of [-52, 52])
+      for (let i = 0; i < 5; i++) add(b, extrude(hex(10), 8, 1).rotateX(PI / 2), m.zinc, x, 328, 22 + i * 89);
+  });
+  const EX = [36, 346],
+    IN = [-36, 346];
+  banks('camshafts', 300, (b) => {
+    for (const [[x, y], lobes, first] of [
+      [EX, 2, true],
+      [IN, 3, false],
+    ]) {
+      add(b, along(12, 400), m.steel, x, y, MID);
+      for (const [i, z] of CYL.entries())
+        for (let j = 0; j < lobes; j++) {
+          const lobe = add(b, extrude(round(32, 46, 15), 11, 1.5), m.steel, x, y, z + (j - (lobes - 1) / 2) * 24);
+          lobe.rotation.z = i * 2.2 + (first ? 0.6 : 0);
+        }
+      add(b, wheel(27, 12, 0), m.cast, x, y, 12);
+    }
+    const chain = ribbon(
+      [
+        { x: IN[0], y: IN[1], r: 27, inside: true },
+        { x: EX[0], y: EX[1], r: 27, inside: true },
+      ],
+      6,
+      9,
+    );
+    add(b, chain, m.black, 0, 0, 12);
+  });
+  banks('cam-covers', 210, (b) => {
+    const s = profile([
+      [-70, 330],
+      [70, 330],
+      [70, 366],
+      [54, 386],
+      [22, 388],
+      [16, 374],
+      [-16, 374],
+      [-22, 388],
+      [-54, 386],
+      [-70, 366],
+    ]);
+    add(b, extrude(s, 402, 4), magnesium, 0, 0, MID);
+    for (const x of [-38, 38])
+      for (let i = 0; i < 6; i++) add(b, new THREE.BoxGeometry(28, 5, 5), magnesium, x, 389, 60 + i * 56);
+  });
+  banks('spark-plugs', 330, (b) => {
+    for (const z of CYL) {
+      add(b, rod(6, 34), m.steel, 0, 262, z);
+      add(b, extrude(hex(16), 10, 1).rotateX(PI / 2), m.zinc, 0, 282, z);
+      add(b, rod(5.5, 34), tankMat, 0, 302, z);
+    }
+  });
+  banks('coils', 420, (b) => {
+    for (const z of CYL) {
+      add(b, rod(10, 74), m.rubber, 0, 346, z);
+      add(b, extrude(round(34, 26, 5), 46, 3), cover, 0, 392, z);
+      add(b, extrude(round(20, 14, 3), 18, 2), m.plastic, 0, 396, z + 32);
+    }
+  });
+
+  // fuel, air and exhaust
+  banks('injectors', 200, (b) => {
+    add(b, along(9, 340), m.steel, -112, 330, MID);
+    for (const z of CYL) {
+      const i = add(b, rod(7, 58), red, -92, 312, z);
+      i.rotation.z = 0.75;
+    }
+  });
+  const intake = inLine('intake-manifold', 0, 330, 0);
+  add(intake, extrude(round(150, 74, 30), 330, 8), magnesium, 0, 262, MID + 8);
+  for (const side of [-1, 1])
+    for (const z of CYL)
+      pipe(
+        intake,
+        magnesium,
+        [
+          [side * 158, 256, z + (side < 0 ? 18 : 0)],
+          [side * 138, 318, z + 6],
+          [side * 70, 362, z + (side < 0 ? 26 : -8)],
+          [side * -20, 356, z + (side < 0 ? 26 : -8)],
+          [side * -72, 300, z + (side < 0 ? 26 : -8)],
+        ],
+        21,
+        36,
+      );
+  for (const side of [-1, 1]) {
+    add(intake, along(26, 40), m.black, side * 58, 246, 392);
+    add(intake, along(5, 46), m.steel, side * 58, 246, 420);
+  }
+  const throttle = inLine('throttle', 0, 220, 240);
+  add(throttle, wheel(46, 52, 36), alu, 0, 300, 408);
+  add(throttle, extrude(round(52, 74, 8), 40, 3), m.plastic, 62, 300, 408);
+  add(throttle, wheel(36, 3), copper, 0, 300, 408).rotation.x = 0.3;
+  const air = part('air-boxes', 0, 220, 260);
+  for (const side of [-1, 1]) {
+    add(air, extrude(round(190, 150, 24), 250, 10), cover, side * 370, 330, 2090);
+    add(air, extrude(round(200, 12, 5), 258, 3), m.plastic, side * 370, 352, 2090);
+    pipe(
+      air,
+      m.rubber,
+      [
+        [side * 280, 372, 2060],
+        [side * 190, 400, 2070],
+        [side * 80, 416, 2060],
+        [side * 14, 410, 2020],
+      ],
+      32,
+      40,
+    );
+  }
+  const maf = part('air-meters', 0, 260, 300);
+  for (const side of [-1, 1]) {
+    const tube = add(maf, along(40, 60), m.plastic, side * 262, 378, 2062);
+    tube.rotation.y = PI / 2;
+    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 262, 424, 2062);
+  }
+  banks('exhaust-manifolds', -120, (b, side) => {
+    for (const z of CYL) {
+      add(b, extrude(round(10, 56, 4), 60, 2), m.hot, 76, 268, z);
+      pipe(
+        b,
+        m.hot,
+        [
+          [78, 268, z],
+          [118, 262, z - 8],
+          [146, 226, z - 34],
+          [150, 176, Math.min(z, 190) - 40],
+        ],
+        17,
+        28,
+      );
+    }
+    pipe(
+      b,
+      m.hot,
+      [
+        [150, 180, 296],
+        [152, 176, 160],
+        [150, 160, 20],
+        [146, 146, -60],
+      ],
+      27,
+      40,
+    );
+    return side;
+  });
+  const cats = part('catalysts', 0, -170, 0);
+  const run = (pts) => pipe(cats, m.hot, pts, 27, 90);
+  run([
+    [-222, 90, 1500],
+    [-250, 30, 1420],
+    [-262, -50, 1200],
+    [-300, -120, 960],
+    [-338, -130, 840],
+  ]);
+  run([
+    [222, 90, 1500],
+    [250, 20, 1420],
+    [200, -90, 1290],
+    [0, -160, 1170],
+    [-190, -170, 1000],
+    [-272, -124, 840],
+  ]);
+  for (const [x, y, z, a] of [
+    [-250, 34, 1425, 0.5],
+    [-268, -66, 1165, 0.32],
+    [250, 24, 1425, 0.5],
+    [212, -72, 1305, 0.7],
+  ]) {
+    const c = add(
+      cats,
+      spin(
+        [
+          [27, -62],
+          [54, -44],
+          [56, -36],
+          [56, 36],
+          [54, 44],
+          [27, 62],
+        ],
+        40,
+      ),
+      m.hot,
+      x,
+      y,
+      z,
+    );
+    c.rotation.x = -a;
+  }
+
+  // the front of the engine: the toothed belt turns both exhaust camshafts and the water pump
+  const turn = ([x, y]) => [(x + y) * Math.SQRT1_2, (y - x) * Math.SQRT1_2];
+  const [CX, CY] = turn(EX);
+  const FACE = LONG + 14;
+  const cams = [
+    { x: 0, y: 0, r: 34, inside: true },
+    { x: 66, y: 74, r: 25, inside: false },
+    { x: CX, y: CY, r: 62, inside: true },
+    { x: 0, y: 150, r: 34, inside: false },
+    { x: -CX, y: CY, r: 62, inside: true },
+    { x: -66, y: 74, r: 25, inside: false },
+  ];
+  const tb = inLine('timing-belt', 0, 0, 260);
+  add(tb, ribbon(cams, 5, 28), belt, 0, 0, FACE);
+  const sprockets = inLine('timing-sprockets', 0, 0, 180);
+  for (const { x, y, r } of [cams[0], cams[2], cams[4]]) {
+    add(sprockets, wheel(r - 1, 32, 12), m.steel, x, y, FACE);
+    if (r > 50)
+      for (let i = 0; i < 5; i++) {
+        const a = (i * PI * 2) / 5;
+        add(sprockets, wheel(11, 34), m.black, x + Math.cos(a) * 36, y + Math.sin(a) * 36, FACE);
+      }
+  }
+  const tension = inLine('timing-tensioner', 0, 0, 220);
+  for (const { x, y, r } of [cams[1], cams[5]]) {
+    add(tension, wheel(r - 1, 30, 9), m.zinc, x, y, FACE);
+    add(tension, extrude(hex(15), 12, 1), m.zinc, x, y, FACE + 20);
+  }
+  add(tension, rod(11, 74), m.steel, -112, 34, FACE).rotation.z = 0.25;
+  const pump = inLine('water-pump', 0, 0, 150);
+  add(pump, wheel(33, 30, 0), m.steel, 0, 150, FACE);
+  add(pump, wheel(52, 26), m.cast, 0, 150, FACE - 30);
+  add(pump, extrude(round(150, 34, 12), 16, 2), m.cast, 0, 142, FACE - 26);
+  const covers = inLine('timing-covers', 0, 0, 320);
+  for (const side of [-1, 1]) {
+    const s = profile(
+      [
+        [40, 118],
+        [84, 60],
+        [CX + 40, CY - 74],
+        [CX + 74, CY - 20],
+        [CX + 60, CY + 56],
+        [CX - 10, CY + 78],
+        [CX - 70, CY + 44],
+        [58, 176],
+      ].map(([x, y]) => [x * side, y]),
+    );
+    add(covers, extrude(s, 12, 3), cover, 0, 0, FACE + 30);
+  }
+  const damper = inLine('crank-pulley', 0, 0, 380);
+  add(damper, wheel(80, 30, 34), m.black, 0, 0, FACE + 52);
+  for (let i = 0; i < 4; i++) add(damper, new THREE.TorusGeometry(80, 1.6, 8, 72), m.steel, 0, 0, FACE + 42 + i * 6);
+  add(damper, wheel(36, 20), m.steel, 0, 0, FACE + 46);
+  add(damper, extrude(hex(24), 16, 1.5), m.zinc, 0, 0, FACE + 66);
+  const drive = [
+    { x: 0, y: 0, r: 80, inside: true },
+    { x: 226, y: 22, r: 56, inside: true },
+    { x: 78, y: 122, r: 30, inside: false },
+    { x: 0, y: 176, r: 34, inside: true },
+    { x: -92, y: 122, r: 30, inside: false },
+    { x: -226, y: 30, r: 31, inside: true },
+  ];
+  const ribbed = inLine('drive-belt', 0, 0, 440);
+  add(ribbed, ribbon(drive, 5, 24), belt, 0, 0, FACE + 52);
+  for (const i of [2, 3, 4]) {
+    const { x, y, r } = drive[i];
+    add(ribbed, wheel(r - 1, 26, 8), m.zinc, x, y, FACE + 52);
+    add(ribbed, extrude(hex(15), 14, 1), m.zinc, x, y, FACE + 70);
+  }
+  const alternator = (id, body, big) => {
+    const t = inLine(id, -300, 0, 120),
+      { x, y, r } = drive[5],
+      R = big ? 72 : 66;
+    add(t, wheel(r - 1, 30, 8), m.steel, x, y, FACE + 52);
+    add(
+      t,
+      spin(
+        [
+          [0, -86],
+          [R - 14, -86],
+          [R, -70],
+          [R, 60],
+          [R - 16, 78],
+          [20, 84],
+          [0, 84],
+        ],
+        56,
+      ),
+      body,
+      x,
+      y,
+      FACE - 52,
+    );
+    add(t, along(R + 1.5, 44), copper, x, y, FACE - 58);
+    for (let i = 0; i < 14; i++) {
+      const a = (i * PI) / 7;
+      add(
+        t,
+        new THREE.BoxGeometry(5, 26, 6),
+        m.black,
+        x + Math.cos(a) * (R - 26),
+        y + Math.sin(a) * (R - 26),
+        FACE + 28,
+      ).rotation.z = a;
+    }
+    for (const dy of [-1, 1]) add(t, extrude(round(26, 34, 8), 30, 3), body, x + 30, y + dy * (R + 6), FACE - 30);
+    pipe(
+      t,
+      red,
+      [
+        [x - 20, y + 30, FACE - 140],
+        [x - 40, y + 70, FACE - 200],
+        [x - 60, y + 60, FACE - 300],
+      ],
+      7,
+      30,
+    );
+  };
+  alternator('alternator', alu, false);
+  alternator('alternator-190', m.black, true);
+  const ac = inLine('ac-compressor', 300, 0, 120);
+  add(ac, wheel(55, 28, 20), m.steel, drive[1].x, drive[1].y, FACE + 52);
+  add(ac, wheel(30, 30), m.black, drive[1].x, drive[1].y, FACE + 54);
+  add(
+    ac,
+    spin(
+      [
+        [0, -150],
+        [44, -150],
+        [56, -136],
+        [56, 10],
+        [46, 26],
+        [0, 26],
+      ],
+      48,
+    ),
+    alu,
+    drive[1].x,
+    drive[1].y,
+    FACE,
+  );
+  for (const dz of [-110, -70]) add(ac, rod(12, 40), alu, drive[1].x, drive[1].y + 64, FACE + dz);
+
+  // oil pan in two pieces, with the axle shaft passing through the upper one
+  const upper = inLine('oil-pan-upper', 0, -170, 0);
+  add(
+    upper,
+    extrude(
+      profile([
+        [-124, -82],
+        [124, -82],
+        [116, -136],
+        [-112, -136],
+      ]),
+      LONG - 10,
+      5,
+    ),
+    alu,
+    0,
+    0,
+    MID,
+  );
+  for (let i = 0; i < 7; i++)
+    for (const s of [-1, 1]) add(upper, extrude(hex(10), 7, 1).rotateX(PI / 2), m.zinc, s * 118, -140, 20 + i * 60);
+  const pan = inLine('oil-pan', 0, -280, 0);
+  add(pan, extrude(round(200, 70, 22), 210, 10), m.black, 10, -170, 110);
+  add(pan, extrude(hex(19), 12, 1.5).rotateX(PI / 2), m.zinc, 60, -208, 60);
+  const filter = inLine('oil-filter', 200, -60, 140);
+  add(filter, rod(38, 96), m.black, 172, -76, 330);
+  add(filter, extrude(hex(36), 12, 2).rotateX(PI / 2), m.black, 172, -128, 330);
+  add(filter, extrude(round(80, 46, 10), 86, 4), alu, 146, -18, 330);
+  const top = inLine('engine-cover', 0, 520, 0);
+  add(top, extrude(round(300, 22, 9), 360, 5), cover, 0, 408, MID);
+  add(top, flat(extrude(round(120, 60, 28), 8, 2)), magnesium, 0, 422, MID + 40);
+  for (const side of [-1, 1]) {
+    const wing = add(top, extrude(round(150, 14, 6), 370, 4), cover, side * 246, 340, MID);
+    wing.rotation.z = (-side * PI) / 4;
+  }
+
+  // gearbox
+  const flex = inLine('flexplate', 0, 0, -60);
+  add(flex, wheel(148, 8, 20), m.steel, 0, 0, -18);
+  for (let i = 0; i < 10; i++) {
+    const a = (i * PI) / 5;
+    add(flex, extrude(hex(17), 8, 1), m.zinc, Math.cos(a) * 36, Math.sin(a) * 36, -10);
+  }
+  const box = inLine('gearbox', 0, 0, -160);
+  add(
+    box,
+    spin(
+      [
+        [0, -584],
+        [84, -584],
+        [90, -560],
+        [104, -440],
+        [128, -400],
+        [134, -160],
+        [150, -120],
+        [186, -34],
+        [186, -24],
+        [40, -24],
+        [0, -40],
+      ],
+      64,
+    ),
+    alu,
+  );
+  for (let i = 0; i < 12; i++) {
+    const a = (i * PI) / 6;
+    add(box, new THREE.BoxGeometry(7, 16, 250), alu, Math.cos(a) * 134, Math.sin(a) * 134, -280).rotation.z =
+      a - PI / 2;
+    add(box, extrude(hex(16), 10, 1), m.zinc, Math.cos(a + 0.2) * 178, Math.sin(a + 0.2) * 178, -40);
+  }
+  add(box, extrude(round(230, 52, 14), 300, 6), m.black, 0, -142, -280);
+  pipe(
+    box,
+    m.steel,
+    [
+      [120, -70, -200],
+      [190, -80, -60],
+      [196, -90, 200],
+      [200, -60, 420],
+    ],
+    7,
+    50,
+  );
+
+  // the rest of the engine bay, and two things under the seats
+  const radiator = part('radiator', 0, 0, 260);
+  add(radiator, extrude(round(700, 430, 8), 34, 3), fins, 0, 150, 2330);
+  for (let i = 0; i < 26; i++) add(radiator, new THREE.BoxGeometry(690, 2.5, 38), alu, 0, -48 + i * 16, 2330);
+  for (const s of [-1, 1]) add(radiator, extrude(round(48, 440, 12), 58, 5), m.plastic, s * 366, 150, 2330);
+  pipe(
+    radiator,
+    m.hose,
+    [
+      [-330, 300, 2310],
+      [-250, 330, 2240],
+      [-130, 300, 2180],
+      [-60, 270, 2060],
+    ],
+    19,
+    50,
+  );
+  pipe(
+    radiator,
+    m.hose,
+    [
+      [330, 0, 2310],
+      [260, 0, 2240],
+      [140, 60, 2130],
+      [70, 190, 2040],
+    ],
+    19,
+    50,
+  );
+  const fans = part('fans', 0, 0, 130);
+  for (const s of [-1, 1]) {
+    add(fans, new THREE.TorusGeometry(166, 9, 12, 72), m.plastic, s * 176, 150, 2282);
+    add(fans, along(42, 40), m.plastic, s * 176, 150, 2278);
+    for (let i = 0; i < 7; i++) {
+      const a = (i * PI * 2) / 7;
+      const blade = add(
+        fans,
+        new THREE.BoxGeometry(118, 44, 4),
+        m.black,
+        s * 176 + Math.cos(a) * 100,
+        150 + Math.sin(a) * 100,
+        2282,
+      );
+      blade.rotation.set(0, 0, a);
+      blade.rotateX(0.45);
+    }
+  }
+  const coolant = part('coolant-tank', 160, 200, 0);
+  add(coolant, extrude(round(130, 150, 34), 170, 14), tankMat, 420, 360, 1890);
+  add(coolant, rod(30, 24), m.black, 420, 446, 1890);
+  const battery = part('battery', 160, 200, 0);
+  add(battery, extrude(round(175, 180, 8), 340, 4), m.black, 400, 110, 180);
+  for (const z of [50, 310]) add(battery, rod(9, 20), m.steel, 450, 208, z);
+  const compressor = part('air-compressor', -200, -60, 0);
+  add(compressor, along(48, 170), m.black, -420, -60, 220);
+  add(compressor, rod(40, 110), alu, -420, -30, 340);
+  add(compressor, along(30, 150), m.plastic, -350, -40, 240);
+  pipe(
+    compressor,
+    m.hose,
+    [
+      [-420, 26, 340],
+      [-430, 40, 420],
+      [-440, 20, 700],
+      [-450, 60, 1100],
+      [-470, 240, 1600],
+    ],
+    4,
+    60,
+  );
+}

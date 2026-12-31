@@ -38,7 +38,8 @@ test('every change is complete and only names parts and jobs the manual has', ()
       const at = `${b.id}/${c.id}`;
       assert.match(c.id, /^[a-z0-9-]+$/, at);
       assert.ok(c.name && c.system && ['mod', 'repair'].includes(c.kind), at);
-      for (const id of [...(c.parts || []), ...(c.replaces || [])]) assert.ok(partIds.has(id), `${at}: no part ${id}`);
+      for (const id of [...(c.parts || []), ...(c.replaces || []), ...(c.on || [])])
+        assert.ok(partIds.has(id), `${at}: no part ${id}`);
       if (c.job) assert.ok(jobIds.has(c.job), `${at}: no job ${c.job}`);
       for (const l of c.links || []) assert.ok(l.name && l.url.startsWith('https://'), `${at}: ${l.url}`);
       if (c.cost) assert.ok(c.cost.paid >= 0 && c.cost.quoted >= 0, `${at}: cost needs paid and quoted`);

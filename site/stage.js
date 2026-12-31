@@ -1,7 +1,7 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
 import { fits, swapsOf } from './builds.js';
-import { hiddenCorner } from './corners.js';
+import { coversOf, hiddenCorner, liftOf } from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { drawn } from './looks.js';
 import { fresh, pose } from './pose.js';
@@ -33,6 +33,7 @@ function studio() {
   s.add(ground);
   return s;
 }
+const SEEN = ['front', 'rear', 'brake', 'wheel', 'bay', 'bay-low', 'bay-top', 'bay-front', 'under']; // views that look at the corners or the engine
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -117,7 +118,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     );
   const swaps = swapsOf(builds),
     zoned = manual.parts.filter((p) => p.zone),
-    lifted = new Set(manual.parts.filter((p) => p.lift).map((p) => p.id)), // hidden in place, so asking about them slides them out
+    lifted = new Map(manual.parts.filter((p) => p.lift).map((p) => [p.id, liftOf(p)])), // hidden in place, so asking about them slides them out
     corners = new Set(zoned.map((p) => p.id)),
     extras = new Set([...swaps.keys()].filter((id) => !added.has(id))); // aftermarket parts that no job installs yet
   for (const id of [...added, ...extras]) {
@@ -133,6 +134,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         front: { at: [0.55, 0.1, 1.86], r: 2.6, a: -0.5, e: -0.12, ghost: 1 },
         rear: { at: [0.55, 0.06, -0.99], r: 2.5, a: 3.64, e: -0.12, ghost: 1 },
         brake: { at: [0.8, 0.04, 1.86], r: 2, a: 1.05, e: 0.06, ghost: 1 },
+        bay: { at: [0, 0.3, 1.75], r: 3.1, a: 0.55, e: 0.38, ghost: 1 },
+        'bay-top': { at: [0, 0.32, 1.78], r: 2.2, a: 0.55, e: 0.5, ghost: 1 },
+        'bay-front': { at: [0, 0.22, 2], r: 2, a: 0.32, e: 0.16, ghost: 1 },
+        'bay-low': { at: [0, 0.1, 1.72], r: 2.5, a: 0.7, e: -0.24, ghost: 1 },
+        under: { at: [0, 0, 1.3], r: 2.9, a: 0.9, e: -0.42, ghost: 1 },
+        valve: { at: [0.92, 0.12, 1.96], r: 0.75, a: 1.25, e: 0.1, ghost: 1 },
         wheel: { at: [0.8, 0, 1.86], r: 3.2, a: 0.95, e: 0.04, ghost: 1 },
         find: { ...near, r: 1.5 },
         engine: near,
@@ -239,7 +246,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       const o = p.g.userData.off,
         far2 = Math.max(p.out, open) + p.gone * 0.5;
       p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
-      for (const wing of p.g.userData.wings || []) wing.g.position.x = wing.x * far2;
+      for (const wing of p.g.userData.wings || []) {
+        wing.g.position.x = wing.x * far2;
+        wing.g.position.y = (wing.y || 0) * far2;
+      }
       p.g.visible =
         p.gone <
         (style !== 'real' &&
@@ -274,7 +284,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
-      close = phone && ['front', 'rear', 'brake', 'wheel'].includes(mode) ? 1.45 : 1, // a phone gives the model half the screen
+      close = phone && SEEN.includes(mode) ? 1.45 : 1, // a phone gives the model half the screen
       r = now.r * wide * close * (1 + open * 0.55),
       lift = open * 0.14;
     camera.position.set(
@@ -412,11 +422,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         p.out = 0;
         p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +off(id);
         p.hot = ids.includes(id) ? 1 : 0;
-        if (p.hot && lifted.has(id)) p.out = 1;
+        if (p.hot && lifted.has(id)) p.out = lifted.get(id);
         if (mode === 'motor' && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
       });
+      const covers = coversOf(manual.parts, ids);
       for (const part of zoned)
-        live.get(part.id).to.gone = +(!fits(part.id, ids, wearing, swaps) || hiddenCorner(part, mode, ids));
+        live.get(part.id).to.gone = +(!fits(part.id, ids, wearing, swaps) || hiddenCorner(part, mode, ids, covers));
       if (isNew && ids.includes('hoses'))
         for (const [id, p] of live)
           if (added.has(id)) p.to.gone = +(id !== 'hoses');
@@ -428,7 +439,16 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       const at = pose(steps, i);
       each((id, p) => Object.assign(p, at.get(id) ?? { gone: added.has(id) ? 1 : 0, out: 0, hot: 0 }));
       if (i >= 0) for (const id of steps[i].shows || []) if (live.has(id)) live.get(id).to.hot = 1;
-      for (const id of ['exhaust', 'tank', ...corners]) live.get(id).to.gone = +!live.get(id).to.hot;
+      for (const id of ['exhaust', 'tank']) live.get(id).to.gone = +!live.get(id).to.hot;
+      // a corner part shows when the job handles it, or when the job's own view shows that corner
+      const handled = [...new Set(steps.flatMap((x) => [...(x.takes || []), ...(x.shows || [])]))];
+      const covers = coversOf(manual.parts, handled);
+      for (const part of zoned) {
+        const p = live.get(part.id).to;
+        if (at.has(part.id)) continue;
+        p.gone = +(!fits(part.id, handled, wearing, swaps) || hiddenCorner(part, mode, handled, covers));
+        if (!steps.some((x) => (x.takes || []).includes(part.id)) && !SEEN.includes(mode) && !p.hot) p.gone = 1;
+      }
       wake();
     },
     job(gone, taking, back, shows = []) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { fits, swapsOf } from '../site/builds.js';
-import { hiddenCorner } from '../site/corners.js';
+import { coversOf, hiddenCorner, liftOf } from '../site/corners.js';
 import { find, numbers, standing } from '../site/search.js';
 
 const data = new URL('../site/data/', import.meta.url);
@@ -11,6 +11,7 @@ const read = (file) => JSON.parse(fs.readFileSync(new URL(file, data)));
 const m = read('touareg-t1.json');
 const builds = read('builds/index.json').map((id) => read(`builds/${id}.json`));
 const corner = m.parts.filter((p) => p.zone);
+const views = ['front', 'rear', 'brake', 'wheel', 'bay', 'bay-low', 'bay-front', 'bay-top', 'under', 'truck', 'valve'];
 
 test('the corners stay out of the driveline jobs and show on the whole truck', () => {
   const tire = { id: 'tires', zone: 'wheel' };
@@ -52,8 +53,8 @@ test('only one of two parts that share a place is ever on the truck', () => {
 test('every corner part says where to look from and names a source', () => {
   assert.ok(corner.length >= 25);
   for (const p of corner) {
-    assert.ok(['wheel', 'inside'].includes(p.zone), p.id);
-    assert.ok(['front', 'rear', 'brake', 'wheel'].includes(p.view), p.id);
+    assert.ok(['wheel', 'inside', 'engine'].includes(p.zone), p.id);
+    assert.ok(views.includes(p.view), p.id);
     assert.ok(m.sources[p.source], p.id);
   }
 });
@@ -63,6 +64,9 @@ test('the corners are found by the names people use', () => {
   assert.equal(first('leveling sensor bracket', 'parts'), 'sensor-brackets');
   assert.equal(first('yellowstuff', 'parts'), 'pads-ebc');
   assert.equal(first('scorpion', 'parts'), 'tires-at');
+  assert.equal(first('center caps', 'parts'), 'center-caps');
+  assert.equal(first('valve stem cover', 'parts'), 'valve-caps');
+  assert.equal(first('centre cap', 'parts'), 'center-caps');
   assert.equal(first('lower control arm ball joint', 'torque'), 'lower-ball');
   assert.equal(first('lug bolts', 'torque'), 'wheel-bolts');
 });
@@ -114,4 +118,31 @@ test('the wheels stand where VW says, and the tires are the size on the sidewall
       'left and right match',
     );
   }
+});
+
+test('asking about a buried part takes off what covers it', () => {
+  const by = (id) => m.parts.find((p) => p.id === id);
+  const off = coversOf(m.parts, ['timing-belt']);
+  for (const id of ['radiator', 'drive-belt', 'timing-covers']) assert.ok(off.has(id), id);
+  assert.equal(hiddenCorner(by('timing-covers'), 'bay-front', ['timing-belt'], off), true);
+  assert.equal(hiddenCorner(by('timing-belt'), 'bay-front', ['timing-belt'], off), false);
+  assert.equal(coversOf(m.parts, ['radiator']).size, 0);
+  const ids = new Set(m.parts.map((p) => p.id));
+  for (const p of m.parts) for (const id of p.behind || []) assert.ok(ids.has(id) && id !== p.id, `${p.id}: ${id}`);
+});
+
+test('the control arm job is found, and every cross-check names its source', () => {
+  for (const q of ['upper control arm', 'front end clunk', 'uca'])
+    assert.equal(find(m, q).jobs[0]?.id, 'upper-arms', q);
+  for (const j of m.jobs) for (const c of j.checks || []) assert.ok(c.text && m.sources[c.source], j.id);
+});
+
+test('a small part slides out only far enough to see it', () => {
+  const by = (id) => m.parts.find((p) => p.id === id);
+  assert.equal(liftOf(by('pads')), 1);
+  assert.equal(liftOf(by('wheels')), 0);
+  // a cap that slid its full take-apart distance landed beside the truck, or behind the camera
+  assert.ok(liftOf(by('center-caps')) * 620 <= 200);
+  assert.ok(liftOf(by('valve-caps')) * 520 <= 60);
+  assert.ok(liftOf(by('valve-caps')) > 0);
 });

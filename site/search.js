@@ -23,7 +23,7 @@ const words = (s) =>
     .filter(Boolean);
 const stem = (w) => (w.length > 3 ? w.replace(/(ies)$/, 'y').replace(/s$/, '') : w);
 
-function score(item, terms) {
+function score(item, terms, kinds = []) {
   const name = words(item.name).map(stem),
     also = words([item.also || '', item.about || '', item.line || ''].join(' ')).map(stem);
   let sum = 0;
@@ -40,19 +40,22 @@ function score(item, terms) {
     if (!hit) return 0; // every word must land, or the answer is not an answer
     sum += hit;
   }
-  return sum + 1 / (1 + name.length);
+  // a word like "torque" also picks a section, so it only breaks ties: a torque converter beats a catalytic converter
+  const said = kinds.filter((t) => name.includes(stem(t))).length;
+  return sum + said + 1 / (1 + name.length);
 }
 
 export function find(manual, query) {
   const said = words(query),
     only = said.map((w) => KIND[w]).find(Boolean);
   const terms = said.filter((w) => !NOISE.has(w) && !KIND[w]).map(stem);
+  const kinds = said.filter((w) => KIND[w]);
   const out = { count: 0 };
   for (const kind of ['torque', 'jobs', 'tools', 'parts', 'facts']) {
     if (!terms.length) out[kind] = only === kind ? [...manual[kind]] : [];
     else
       out[kind] = manual[kind]
-        .map((x) => [score(x, terms), x])
+        .map((x) => [score(x, terms, kinds), x])
         .filter(([s]) => s)
         .sort((a, b) => b[0] - a[0])
         .map(([, x]) => x);

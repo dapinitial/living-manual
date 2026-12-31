@@ -2,6 +2,7 @@
 // The shaft's centre line is y = 0 and the bearing sits at z = 0. Drawn from the carrier maker's pictures and video.
 // Nothing here has been measured on a truck: every size is an estimate until one is.
 import { buildCorners } from './corners.js';
+import { buildEngine } from './engine.js';
 import { buildShifter } from './shifter.js';
 
 export function buildDriveline(THREE) {
@@ -669,9 +670,11 @@ export function buildDriveline(THREE) {
   const tank = part('tank', 260, -40, 0);
   add(tank, extrude(round(190, 150, 40), 560, 26), plastic, 262, -98, -430);
   add(tank, extrude(round(120, 90, 30), 420, 20), plastic, 240, -92, 420);
-  buildCorners(THREE, {
+  const kit = {
     ...{ part, add, S, extrude, round, hole, flat, spin, pipe, hex, disc, mat },
-    m: { paint, black, bush, rubber, zinc, cast, steel, plastic, hose },
-  });
+    m: { paint, black, bush, rubber, zinc, cast, steel, hot, plastic, hose },
+  };
+  buildCorners(THREE, kit);
+  buildEngine(THREE, kit);
   return { root, parts };
 }
