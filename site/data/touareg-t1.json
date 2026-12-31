@@ -285,15 +285,16 @@
   {
    "id": "jack",
    "name": "Floor jack and stands, or a lift",
-   "also": "jack stands lift axle",
+   "also": "jack stands lift axle jack mode jackmode air suspension parking brake chocks",
    "photo": "jack",
    "use": [
-    "Flat, hard ground. Chock the other wheels.",
+    "Park on flat, hard ground. Set the parking brake and chock the wheels that stay on the ground.",
+    "With air suspension, lower the truck all the way, then turn on jack mode. Always do this before you jack it up.",
     "Lift only at the marked jacking points.",
     "Set the stands, lower the car onto them, then push on the car to make sure it does not move."
    ],
    "pinch": "There is no safe substitute. Borrow stands or rent time on a lift.",
-   "never": "Never get under a car supported only by a jack, bricks or wood blocks."
+   "never": "Never get under a car supported only by a jack, bricks or wood blocks. Never release the parking brake while the truck is jacked up."
   },
   {
    "id": "ratchet",
@@ -760,7 +761,7 @@
     },
     {
      "title": "Raise and support the truck",
-     "text": "Park on flat ground, chock the wheels, and use jack stands or a lift. Air suspension can move the truck on its own, so follow the jacking steps in your owner's manual first. Let the exhaust cool completely.",
+     "text": "Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
      "source": "practice",
      "danger": true,
      "tools": [
@@ -984,7 +985,7 @@
     },
     {
      "title": "Put the truck in jack mode",
-     "text": "On this truck, the owner raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use a jack, jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. Let the exhaust cool completely.",
+     "text": "On this truck, the owner raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use a jack, jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
      "source": "owner",
      "danger": true,
      "shows": [
@@ -1162,7 +1163,7 @@
    "steps": [
     {
      "title": "Raise and support the truck",
-     "text": "Park on flat ground, chock the wheels, and use jack stands or a lift. Air suspension can move the truck on its own, so follow the jacking steps in your owner's manual first. Let the exhaust cool completely.",
+     "text": "Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
      "source": "practice",
      "danger": true,
      "tools": [
