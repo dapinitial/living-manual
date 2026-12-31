@@ -120,10 +120,26 @@ export const levelFacts = (levels) =>
     page,
   }));
 
-// a numbered diagram for the truck on screen: a part the owner replaced gives its number to the new one
+// a numbered diagram for the truck on screen: a part the owner replaced gives its number to the new one, or is left out
 export const diagramParts = (diagram, { fitted, replaced }) =>
-  diagram.items.map((item, i) => ({
-    ...item,
-    n: i + 1,
-    part: item.or && fitted.has(item.or) && replaced.has(item.part) ? item.or : item.part,
-  }));
+  diagram.items
+    .map((item) => ({ ...item, part: item.or && fitted.has(item.or) && replaced.has(item.part) ? item.or : item.part }))
+    .filter((item) => !replaced.has(item.part))
+    .map((item, i) => ({ ...item, n: i + 1 }));
+
+// Taking an assembly apart one piece at a time. n is the piece in hand, and with no n every piece is pulled out at once.
+export const pieceAt = (k, n) => (n == null || k === n ? 'out' : k < n ? 'gone' : 'on');
+
+// the steps of a job for the truck on screen: a part the owner replaced comes off and goes on in place of the stock one
+export function dress(steps, diagrams, { fitted, replaced }) {
+  const swap = new Map(
+    diagrams
+      .flatMap((d) => d.items.filter((i) => i.or && fitted.has(i.or) && replaced.has(i.part)))
+      .map((i) => [i.part, i.or]),
+  );
+  return steps.map((step) => {
+    const out = { ...step };
+    for (const k of ['takes', 'fits', 'shows']) if (step[k]) out[k] = step[k].map((id) => swap.get(id) ?? id);
+    return out;
+  });
+}

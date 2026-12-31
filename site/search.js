@@ -64,13 +64,13 @@ export function find(manual, query) {
   return out;
 }
 
-// none: no source yet. disagree: sources more than 15% apart. checked: a factory source gives it. maker: the part's own maker gives it.
+// none: no source yet. disagree: sources more than 15% apart, unless one source gives them as a range. checked: a factory source gives it. maker: the part's own maker gives it.
 // agree: two or more owners give the same number, and no factory source does. unchecked: the rest.
 export function standing(torque, sources) {
   const v = torque.values;
   if (!v.length) return 'none';
   const nm = v.map((x) => x.nm),
-    apart = Math.max(...nm) / Math.min(...nm) > 1.15;
+    apart = !torque.range && Math.max(...nm) / Math.min(...nm) > 1.15;
   if (v.some((x) => sources[x.source]?.kind === 'factory')) return 'checked';
   if (apart) return 'disagree';
   if (v.some((x) => sources[x.source]?.kind === 'maker')) return 'maker';

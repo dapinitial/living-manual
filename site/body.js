@@ -377,7 +377,7 @@ const LETTERS = {
 };
 
 export function buildBody(THREE, k) {
-  const { part, add, extrude, round, pipe, mat, m } = k;
+  const { flat, part, add, extrude, round, pipe, mat, m } = k;
   const paint = new THREE.MeshPhysicalMaterial({
       color: 0x9aa1a5,
       metalness: 0.5,
@@ -490,6 +490,7 @@ export function buildBody(THREE, k) {
     'door-rear-right': { at: [-892, 0, 196], axis: 'y', angle: 1.08 },
     liftgate: { at: [0, 1188, -1560], axis: 'x', angle: 1.32 },
     glass: { at: [0, 1150, -1604], axis: 'x', angle: 0.95 },
+    'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
   };
   const hang = (g, name) => {
     const { at, axis, angle } = HINGE[name],
@@ -587,11 +588,25 @@ export function buildBody(THREE, k) {
   };
 
   const shell = part('body-shell', 0, 700, 0),
-    hoodPart = part('hood', 0, 900, 0),
-    doorsPart = part('doors', 0, 700, 0),
+    hoodPart = part('hood', 0, 700, 500),
+    doorsPart = part('doors', 0, 0, 0),
     gatePart = part('liftgate', 0, 700, -500),
     glass = part('glass', 0, 1000, 0),
     hatchGlass = part('liftgate-glass', 0, 700, -900);
+  // the two sides of a part, so a diagram can pull them apart
+  const halves = (g) => {
+    g.userData.wings = [];
+    return [1, -1].map((side) => {
+      const w = new THREE.Group();
+      w.userData = { id: g.userData.id };
+      g.add(w);
+      g.userData.wings.push({ g: w, x: side * 700 });
+      return w;
+    });
+  };
+  const sideOf = (pair, side) => pair[side > 0 ? 0 : 1];
+  const doorSides = halves(doorsPart),
+    glassSides = halves(glass);
   const lid = hang(hoodPart, 'hood'),
     gate = hang(gatePart, 'liftgate'),
     hatch = hang(hang(hatchGlass, 'liftgate'), 'glass');
@@ -616,7 +631,7 @@ export function buildBody(THREE, k) {
     return [
       { name: `door-front-${word}`, side, front: frontEdge, back: () => PILLAR, s: [2.62, 4], glass: [2.76, 3.93] },
       { name: `door-rear-${word}`, side, front: () => PILLAR, back: backEdge, s: [4, 5.04], glass: [4.07, 4.97] },
-    ].map((d) => ({ ...d, g: hang(doorsPart, d.name), window: hang(glass, d.name) }));
+    ].map((d) => ({ ...d, g: hang(sideOf(doorSides, side), d.name), window: hang(sideOf(glassSides, side), d.name) }));
   });
   // the liftgate: straight up between the tail lamps, then out to the corners of the rear window
   const gateEdge = (y) => 2.6 + Math.max(0, y - 668) * 0.0095;
@@ -854,7 +869,12 @@ export function buildBody(THREE, k) {
   const slab = (w, tall, deep, x, y, z) => add(shell, new THREE.BoxGeometry(w, tall, deep), trim, x, y, z);
   slab(1520, 560, 8, 0, 440, 1252);
   slab(1500, 8, 2150, 0, 178, 180);
-  slab(1270, 8, 1000, 0, 262, -1440);
+  slab(1270, 8, 246, 0, 262, -1063);
+  for (const side of [1, -1]) slab(150, 8, 730, side * 635, 262, -1551);
+  // the cargo floor: a stiff board with a handle at the back edge, over the spare tire well
+  const board = hang(part('cargo-floor', 0, 560, 0), 'cargo-floor');
+  add(board, flat(extrude(round(1112, 790, 24), 9, 2)), trim, 0, 262, -1585);
+  add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 268, -1946);
   // a lip over the rear window
   line(
     gate,
@@ -1120,8 +1140,9 @@ export function buildBody(THREE, k) {
 
   // 2,230 mm across both mirrors
   const mirrors = part('mirrors', 0, 700, 0);
+  const mirrorSides = halves(mirrors);
   for (const s of [-1, 1]) {
-    const arm = hang(mirrors, s > 0 ? 'door-front-left' : 'door-front-right');
+    const arm = hang(sideOf(mirrorSides, s), s > 0 ? 'door-front-left' : 'door-front-right');
     const cup = add(arm, extrude(round(212, 158, 52), 92, 34), paint, s * 1007, 850, 950);
     cup.rotation.y = s * 0.1;
     add(arm, extrude(round(178, 124, 40), 6, 2), glassMat, s * 1004, 850, 902).rotation.y = s * 0.1;

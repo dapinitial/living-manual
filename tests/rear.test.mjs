@@ -61,3 +61,22 @@ test('the brake rotors are the size VW gives for the V8', () => {
   assert.equal(size('front'), 350);
   assert.equal(size('rear'), 330);
 });
+
+test('the rear air tank lies beside the spare tire, in the well under the cargo floor', () => {
+  const well = box('spare-well');
+  const tank = box('air-tanks');
+  assert.ok(well.containsBox(tank), 'inside the well');
+  assert.ok(tank.min.x > 330, "beside the spare tire, on the driver's side");
+  assert.ok(well.min.y > box('muffler').max.y, 'the well clears the muffler');
+  assert.equal(find(m, 'spare tire well').parts[0].id, 'spare-well');
+});
+
+test('the spare tire lies in the middle of the well, with the tools on the passenger side', () => {
+  const well = box('spare-well'),
+    spare = box('spare-tire'),
+    tools = box('spare-tools');
+  assert.ok(well.containsBox(spare) && well.containsBox(tools));
+  assert.ok(tools.max.x < spare.min.x && spare.max.x < box('air-tanks').min.x);
+  const size = spare.getSize(new THREE.Vector3());
+  assert.ok(size.x > 580 && size.x < 700, 'about as wide as the photos show beside the well');
+});

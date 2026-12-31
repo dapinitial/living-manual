@@ -939,3 +939,20 @@ a.row:hover b {
     max-width: 230px;
   }
 }
+/* a fact that is a sentence, not a number */
+.big.long {
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+/* what opens stays on one line on a phone */
+@media (max-width: 760px) {
+  .openers {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .openers .see {
+    flex: none;
+  }
+}

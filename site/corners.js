@@ -10,6 +10,7 @@ const SHOWN = {
   truck: ['wheel', 'inside', 'engine', 'back', 'lock'],
   back: ['wheel', 'inside', 'back', 'lock'],
   tank: ['back', 'lock'],
+  well: ['back'],
   locker: ['lock'],
   outside: ['wheel', 'back', 'shell', 'winch'],
   'outside-back': ['wheel', 'back', 'shell', 'winch'],
@@ -28,7 +29,7 @@ const SHOWN = {
   under: ['engine'],
 };
 // what an open panel lets you see
-const BEHIND = { hood: ['engine'], liftgate: ['cabin'], glass: ['cabin'], door: ['cabin'] };
+const BEHIND = { hood: ['engine'], liftgate: ['cabin'], glass: ['cabin'], door: ['cabin'], cargo: ['cabin'] };
 export const zonesBehind = (open) => new Set(open.flatMap((name) => BEHIND[name.split('-')[0]]));
 
 // How each part follows when the body goes up or down on its air suspension. The body is the part that stays put here, and the

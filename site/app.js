@@ -8,10 +8,12 @@ import {
   diagramParts,
   doneBy,
   draft,
+  dress,
   keyOf,
   levelFacts,
   modified,
   paintFacts,
+  pieceAt,
   vehicleName,
   worn,
 } from './builds.js';
@@ -110,7 +112,7 @@ function torqueRow(t) {
   const state = standing(t, m.sources),
     nums = [];
   numbers(t).forEach((nm, i) => {
-    if (i) nums.push(h('span', { class: 'or' }, 'or'));
+    if (i) nums.push(h('span', { class: 'or' }, t.range ? 'to' : 'or'));
     nums.push(number(nm));
   });
   return h(
@@ -185,8 +187,8 @@ const diagramRow = (d) =>
   h(
     'a',
     { class: 'row', href: `#diagram/${d.id}` },
-    h('b', {}, `${d.name}, taken apart`),
-    h('p', {}, `${d.items.length} numbered parts, pulled apart in 3D.`),
+    h('b', {}, d.name),
+    h('p', {}, `${d.items.length} pieces, all at once or one at a time.`),
   );
 function setLevel(id) {
   level = id;
@@ -197,7 +199,7 @@ const factRow = (f) =>
     'div',
     { class: 'row' },
     h('b', {}, f.name),
-    h('div', { class: 'big' }, f.value),
+    h('div', { class: f.value.length > 34 ? 'big long' : 'big' }, f.value),
     f.note ? h('p', {}, f.note) : null,
     f.level
       ? h(
@@ -227,8 +229,11 @@ function results(q) {
   // the best kind of answer first: a number when one was asked for, otherwise the job
   const wantsNumber = /torque|spec|tight|nm\b|bolt|plug/i.test(q);
   if (!wantsNumber) add('Jobs', r.jobs, jobRow);
-  const drawn = [...new Set(r.parts.slice(0, 1).map((p) => diagramOf(p.id)))].filter(Boolean);
-  add('Parts diagram', drawn, diagramRow);
+  const words = q.toLowerCase().split(/\s+/);
+  const drawn = m.diagrams.filter(
+    (d) => d === diagramOf(r.parts[0]?.id) || words.every((x) => `${d.name} ${d.also || ''}`.toLowerCase().includes(x)),
+  );
+  add('Take it apart', drawn, diagramRow);
   add('Facts', r.facts, factRow);
   add('Torque', r.torque, torqueRow);
   if (wantsNumber) add('Jobs', r.jobs, jobRow);
@@ -354,7 +359,8 @@ function dial(deg) {
   return f;
 }
 
-function job(j, n) {
+function job(stock, n) {
+  const j = { ...stock, steps: dress(stock.steps, m.diagrams, worn(changesOf(truck, builds, picked))) };
   body.dataset.view = 'job';
   input.value = '';
   const go = (t, i = 0) => {
@@ -394,7 +400,7 @@ function job(j, n) {
     tabs,
   );
   if (tab === 'ways' && !j.ways) tab = 'tools';
-  const still = () => (m.scene ? world?.pose(j.steps, -1) : world?.job([], []));
+  const still = () => (m.scene ? world?.pose(j.steps, -1, j.keeps) : world?.job([], []));
   if (tab === 'ways') {
     view.append(
       ...j.ways.map((w) =>
@@ -501,7 +507,7 @@ function job(j, n) {
     );
     world?.look(j.view || (j.car ? 'car' : 'engine'));
     world?.aim?.(s.aim);
-    if (m.scene) world?.pose(j.steps, i);
+    if (m.scene) world?.pose(j.steps, i, j.keeps);
     else if (s.back)
       world?.job(
         [],
@@ -587,7 +593,7 @@ function changeRow({ key, build, change }) {
     truck === 'mine' ? h('p', { class: 'src' }, `From ${build.name}`) : null,
     job ? h('p', {}, h('a', { href: `#job/${job.id}` }, `Do this job: ${job.name}`)) : null,
     seen.length && diagramOf(seen[0].id)
-      ? h('p', {}, h('a', { href: `#diagram/${diagramOf(seen[0].id).id}` }, 'See the parts diagram'))
+      ? h('p', {}, h('a', { href: `#diagram/${diagramOf(seen[0].id).id}` }, 'Take it apart, piece by piece'))
       : null,
     seen.length
       ? h('button', { type: 'button', class: 'see', onclick: () => showPart(seen) }, 'Show it on the truck')
@@ -704,47 +710,109 @@ function build(id) {
   world?.look('outside');
   world?.show([]);
 }
-// one assembly pulled apart, with a number on every piece and the same numbers in the list
+// One assembly, two ways: every piece pulled out with a number on it, or one piece at a time.
 const layer = callouts((id) => choosePiece(id));
-let choosePiece = () => {};
-function diagram(d) {
+let choosePiece = () => {},
+  laidOut = ''; // the diagram the camera already fits
+function diagram(d, n) {
   body.dataset.view = 'diagram';
   input.value = '';
-  const items = diagramParts(d, worn(changesOf(truck, builds, picked)));
-  const rows = items.map((i) => {
-    const p = by(m.parts, i.part);
-    return h(
+  const items = diagramParts(d, worn(changesOf(truck, builds, picked))),
+    at = n == null ? null : Math.min(Math.max(n, 0), items.length - 1),
+    named = items.map((i) => by(m.parts, i.part));
+  const go = (k) => {
+    location.hash = `diagram/${d.id}${k == null ? '' : `/${k + 1}`}`;
+  };
+  const tab = (label, on, k) =>
+    h('button', { type: 'button', role: 'tab', 'aria-selected': String(on), onclick: () => go(k) }, label);
+  const head = [
+    truckPicker(),
+    h('h1', {}, d.name),
+    h(
+      'div',
+      { class: 'tabs', role: 'tablist' },
+      tab('All the pieces', at == null, null),
+      tab('One at a time', at != null, 0),
+    ),
+  ];
+  const rows = items.map((i, k) =>
+    h(
       'button',
       { type: 'button', class: 'row piece', 'data-part': i.part, onclick: () => choosePiece(i.part) },
       h('span', { class: 'no' }, i.n),
-      h('span', {}, h('b', {}, p.name, i.count > 1 ? h('small', {}, ` x ${i.count}`) : null), h('p', {}, p.about)),
-    );
-  });
+      h(
+        'span',
+        {},
+        h('b', {}, named[k].name, i.count > 1 ? h('small', {}, ` x ${i.count}`) : null),
+        h('p', {}, named[k].about),
+      ),
+    ),
+  );
   choosePiece = (id) => {
-    const on = rows.find((r) => r.dataset.part === id);
-    if (!on) return;
-    for (const r of rows) r.setAttribute('aria-pressed', String(r === on));
-    on.scrollIntoView({ block: 'nearest' });
+    const k = items.findIndex((i) => i.part === id);
+    if (k < 0) return;
+    if (at != null) return go(k);
+    for (const [r, row] of rows.entries()) row.setAttribute('aria-pressed', String(r === k));
+    rows[k].scrollIntoView({ block: 'nearest' });
     layer.point(id);
     world?.point(id);
   };
-  panel.replaceChildren(
-    h(
-      'div',
-      { class: 'job' },
-      truckPicker('diagram', d.id),
-      h('h1', {}, d.name),
-      h('p', {}, d.about),
-      h('p', { class: 'soft' }, d.missing),
-      source(d.source),
-    ),
-    ...rows,
-  );
+  const about = [
+    h('p', {}, d.about),
+    h('p', { class: 'soft' }, d.missing),
+    d.source ? source(d.source) : null,
+    d.job ? h('p', {}, h('a', { href: `#job/${d.job}` }, `Repair steps: ${by(m.jobs, d.job).name}`)) : null,
+  ];
+  if (at == null) panel.replaceChildren(h('div', { class: 'job' }, ...head, ...about.filter(Boolean)), ...rows);
+  else {
+    const last = at === items.length - 1;
+    panel.replaceChildren(
+      h(
+        'div',
+        { class: 'job' },
+        ...head,
+        h(
+          'div',
+          { class: 'step' },
+          h('p', { class: 'n' }, `Piece ${at + 1} of ${items.length}`),
+          h('h3', {}, named[at].name),
+          h('p', {}, named[at].about),
+          source(named[at].source),
+          h(
+            'div',
+            { class: 'go' },
+            h('button', { type: 'button', disabled: at === 0, onclick: () => go(at - 1) }, 'Back'),
+            h(
+              'button',
+              { type: 'button', class: 'next', onclick: () => go(last ? 0 : at + 1) },
+              last ? 'Start over' : named[at + 1].name,
+            ),
+          ),
+        ),
+        ...about.slice(1).filter(Boolean),
+      ),
+    );
+  }
   panel.scrollTop = 0;
   slide.value = 100;
-  layer.set(items);
-  world?.look(d.view);
-  world?.diagram(items);
+  layer.set(at == null ? items : []);
+  world?.look('apart');
+  const fit = `${d.id}${at == null}`;
+  world?.diagram(
+    items,
+    items.map((_, k) => pieceAt(k, at)),
+    laidOut === fit ? null : { aim: d.aim, close: d.close },
+  );
+  if (world) laidOut = fit;
+}
+// every assembly on the truck, in one list
+function assemblies() {
+  body.dataset.view = 'find';
+  input.value = '';
+  panel.replaceChildren(h('h2', {}, 'Take it apart'), ...m.diagrams.map(diagramRow));
+  panel.scrollTop = 0;
+  world?.look('truck');
+  world?.show([]);
 }
 function choosePaint(id) {
   paint = id;
@@ -798,16 +866,16 @@ function paintPicker() {
   return h('label', { class: 'truck' }, 'Paint', select);
 }
 // on a diagram, changing trucks stays on the diagram
-function truckPicker(page = 'build', at = '') {
+function truckPicker() {
   const ids = ['stock', ...builds.map((b) => b.id), 'mine'];
   const select = h(
     'select',
     {
       onchange: (e) => {
-        if (page === 'build') location.hash = `build/${e.target.value}`;
+        if (body.dataset.view !== 'diagram') location.hash = `build/${e.target.value}`;
         else {
           setTruck(e.target.value);
-          diagram(by(m.diagrams, at));
+          route();
         }
       },
     },
@@ -829,7 +897,8 @@ let around = 'outside'; // every truck opens with its body on
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
-  else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a));
+  else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
+  else if (kind === 'apart') assemblies();
   else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
   else if (kind === 'find' && a) {
     if (input.value.trim() !== a) input.value = a;
@@ -842,14 +911,18 @@ function route() {
       ...(by(builds, truck) ? [] : [paintPicker()]),
       levelPicker(),
       h('a', { href: `#build/${truck}` }, 'See what is on it'),
+      h('a', { href: '#apart' }, 'Take it apart'),
     );
     if (document.activeElement !== input) input.value = '';
     world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : around, true);
     world?.show([]);
   }
   const onDiagram = body.dataset.view === 'diagram';
-  if (!onDiagram) layer.set([]);
-  $('.apart')?.toggleAttribute('hidden', !onDiagram && (body.dataset.view !== 'job' || !!by(m.jobs, a)?.car));
+  if (!onDiagram) {
+    layer.set([]);
+    laidOut = '';
+  }
+  $('.apart')?.toggleAttribute('hidden', onDiagram ? !!b : body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
   openers.hidden = around !== 'outside';
   openers.replaceChildren(...OPENERS.map(([name, ids, turn]) => swing(ids, name, name, turn)));
 }
@@ -952,6 +1025,7 @@ const OPENERS = [
   ['Doors', DOORS, [1.05, 0.22]],
   ['Rear hatch', ['liftgate'], [2.55, 0.16]],
   ['Hatch glass', ['glass'], [2.55, 0.3]],
+  ['Spare tire', by(m.parts, 'cargo-floor').opens, [2.95, 0.56, { x: 0, y: 0.02, z: -1.5, r: 5.4 }]],
 ];
 const openers = h('div', { class: 'arounds openers', role: 'group', 'aria-label': 'Open the truck' });
 // walk round it, or see through it

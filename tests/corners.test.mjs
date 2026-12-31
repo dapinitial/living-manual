@@ -30,6 +30,7 @@ const views = [
   'locker',
   'outside-back',
   'winch',
+  'well',
   'manifold',
 ];
 

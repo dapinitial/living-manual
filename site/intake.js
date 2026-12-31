@@ -47,7 +47,9 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
   };
 
   // The casting. Eight runners cross over the top, four from each side, and each one dives into the drum past the middle.
-  const body = inLine('intake-manifold', 0, 330, 0);
+  // It is two halves, sealed together: the top lifts off like a lid, and the flap shafts lie in the bottom half.
+  const lid = inLine('intake-manifold', 0, 330, 0),
+    body = inLine('manifold-lower', 0, 0, 0);
   const arch = (t, out = 0) => {
     const a = (t * PI) / 2,
       s = Math.sin(a),
@@ -82,11 +84,7 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
     return geo;
   };
   const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
-  add(
-    body,
-    skin(range(BACK, FACE, 88).map((z) => range(-1, 1, 44).map((t) => [...arch(t, runner(z, t)), z]))),
-    casting,
-  );
+  add(lid, skin(range(BACK, FACE, 88).map((z) => range(-1, 1, 44).map((t) => [...arch(t, runner(z, t)), z]))), casting);
   add(
     body,
     skin(
@@ -111,6 +109,25 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
   hole(back, 0, DRUM.y, 45);
   add(body, extrude(back, 10, 1), casting, 0, 0, BACK + 4);
   add(body, extrude(wall(), 10, 1), casting, 0, 0, FACE - 4);
+  // the sealant between the halves runs around the seam
+  const bead = inLine('manifold-sealant', 0, 180, 0),
+    seam = mat(0x9aa0a3, 0, 0.7);
+  for (const z of [BACK, FACE])
+    pipe(
+      bead,
+      seam,
+      range(-1, 1, 20).map((t) => [...arch(t, -1), z]),
+      2.2,
+      60,
+    );
+  for (const t of [-1, 1])
+    pipe(
+      bead,
+      seam,
+      range(BACK, FACE, 4).map((z) => [...arch(t, -1), z]),
+      2.2,
+      20,
+    );
   // ribs and bosses on the front wall
   for (const [x, y, w, h] of [
     [-14, 268, 5, 200],
@@ -140,7 +157,7 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
     [-16, 7, 46],
     [16, 4, 38],
   ])
-    add(body, rod(r, long), tan, x, 392 + long / 2, 34);
+    add(lid, rod(r, long), tan, x, 392 + long / 2, 34);
   // both flanges that sit on the cylinder heads, with a tall post over each bolt
   const sides = (g, draw) => {
     for (const side of [1, -1]) {
@@ -166,14 +183,16 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
       .rotateX(PI / 2)
       .rotateZ(PI / 2);
   };
-  const BOLTS = [22, 110, 200, 290, 378].map((z, i) => [z, i % 2 ? 330 : 256]);
+  // seven on each side: four along the bottom edge and three along the top
+  const BOLTS = [22, 110, 290, 378].map((z) => [z, 256]).concat([110, 200, 290].map((z) => [z, 330]));
   sides(body, (b) => {
     add(b, flange(94, 11, 1.5), casting, -83, 292, MID);
     for (const [z, y] of BOLTS) add(b, rod(9, 30).rotateZ(PI / 2), casting, -98, y, z);
   });
 
   banks('manifold-gaskets', 150, (b) => add(b, flange(90, 1.8, 0.3), gasket, -76.4, 292, MID));
-  banks('manifold-bolts', 0, (b) => {
+  banks('manifold-bolts', 170, (b) => {
+    b.parent.parent.parent.userData.pieces = BOLTS.length * 2;
     for (const [z, y] of BOLTS) {
       add(b, rod(3.5, 62).rotateZ(PI / 2), m.zinc, -90, y, z);
       add(b, rod(7, 9).rotateZ(PI / 2), m.zinc, -118, y, z);

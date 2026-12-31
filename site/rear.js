@@ -5,7 +5,7 @@ const PI = Math.PI;
 
 // 4.8 and 5.2 liters. The length follows from the volume once a radius is chosen.
 const tankOf = (liters, r) => ({ r, long: (liters * 1e6) / (PI * r * r) });
-export const AIR_TANKS = { rear: tankOf(4.8, 75), front: tankOf(5.2, 60) };
+export const AIR_TANKS = { rear: tankOf(4.8, 67), front: tankOf(5.2, 60) };
 
 export function buildRear(THREE, k) {
   const { part, add, S, extrude, round, hole, flat, spin, pipe, hex, mat, m } = k;
@@ -286,8 +286,8 @@ export function buildRear(THREE, k) {
   );
 
   // two tanks of air, so the truck can rise without waiting for the compressor
-  const air = part('air-tanks', 210, 60, 0);
-  const bottle = ({ r, long }, x, y, z) => {
+  const bottle = (id, { r, long }, material, x, y, z) => {
+    const air = part(id, id === 'air-tanks' ? 0 : 210, id === 'air-tanks' ? 260 : 60, 0);
     const h = long / 2;
     add(
       air,
@@ -302,7 +302,7 @@ export function buildRear(THREE, k) {
         ],
         48,
       ),
-      m.black,
+      material,
       x,
       y,
       z,
@@ -310,6 +310,6 @@ export function buildRear(THREE, k) {
     add(air, rod(9, 22).rotateX(PI / 2), m.zinc, x, y, z + h + 10);
     for (const s of [-1, 1]) add(air, new THREE.TorusGeometry(r + 2, 4, 10, 56), m.zinc, x, y, z + s * h * 0.55);
   };
-  bottle(AIR_TANKS.rear, 610, 330, -1420);
-  bottle(AIR_TANKS.front, 640, -20, 760);
+  bottle('air-tanks', AIR_TANKS.rear, m.steel, 440, 174, -1548);
+  bottle('air-tank-front', AIR_TANKS.front, m.black, 640, -20, 760);
 }

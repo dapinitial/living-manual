@@ -62,14 +62,17 @@
       "parts": ["flap-flanges-cnc", "pod-arms-alu"],
       "replaces": ["flap-flanges", "pod-arms"],
       "finish": {
-        "intake-manifold": "#66768c"
+        "intake-manifold": "#66768c",
+        "manifold-lower": "#66768c"
       },
       "links": [
         {
           "name": "ClubTouareg, 2006 Touareg 4.2 V8 variable air intake upgrade",
           "url": "https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/"
         }
-      ]
+      ],
+      "job": "intake-rebuild",
+      "did": "The owner rebuilt a used manifold and finished in May 2025. It ran with no leaks, and the truck felt clearly stronger. Cleaning cost $20 for the ultrasonic bath and $60 for the media blasting."
     },
     {
       "id": "timing-water-pump",
@@ -94,9 +97,9 @@
         "ownHours": 4,
         "shopHours": 21
       },
-      "note": "The cost is for the alternator part only.",
+      "note": "The cost is for the alternator part only. The EcoFlow charger is mounted on the driver's side wall of the cargo area, above the rear wheel. Its included cable runs under the seats, under the side rail by the doors and under the carpet, to a fuse and the battery under the driver's seat.",
       "replaces": ["alternator"],
-      "parts": ["alternator-190"],
+      "parts": ["alternator-190", "ecoflow", "ecoflow-cable", "ecoflow-fuse"],
       "job": "alternator"
     },
     {
@@ -175,7 +178,8 @@
       "kind": "mod",
       "system": "Body and interior",
       "name": "Lock box in place of the spare tire",
-      "note": "Next to the air compressor."
+      "note": "Next to the air compressor.",
+      "replaces": ["spare-tire"]
     },
     {
       "id": "rear-seat-heat",

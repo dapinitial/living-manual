@@ -5,8 +5,10 @@ import { buildBody } from './body.js';
 import { buildCabin } from './cabin.js';
 import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
+import { buildPower } from './power.js';
 import { buildRear } from './rear.js';
 import { buildShifter } from './shifter.js';
+import { buildSpare } from './spare.js';
 import { buildWinch } from './winch.js';
 
 export function buildDriveline(THREE) {
@@ -692,6 +694,8 @@ export function buildDriveline(THREE) {
   buildRear(THREE, kit);
   const hinges = buildBody(THREE, kit);
   buildWinch(THREE, kit);
+  buildPower(THREE, kit);
+  buildSpare(THREE, kit);
   buildCabin(THREE, kit);
   return { root, parts, hinges };
 }

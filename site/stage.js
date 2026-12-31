@@ -3,6 +3,7 @@
 import { fits, swapsOf } from './builds.js';
 import { coversOf, hiddenCorner, liftOf, RIDE, rideRow, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
+import { frameOf } from './frame.js';
 import { drawn } from './looks.js';
 import { fresh, pose } from './pose.js';
 import * as THREE from './vendor/three/three.module.min.js';
@@ -51,6 +52,8 @@ const SEEN = [
   'cabin',
   'winch',
   'manifold',
+  'apart',
+  'well',
 ]; // views that look at the corners or the engine
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
@@ -145,6 +148,9 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     const p = live.get(id);
     p.gone = p.to.gone = 1;
   }
+  // where each part sits when the truck is together, in meters
+  engine.updateMatrixWorld(true);
+  const rest = new Map([...parts].map(([id, g]) => [id, new THREE.Box3().setFromObject(g)]));
   let wearing = { fitted: new Set(), replaced: new Set() }; // the build on screen; empty is stock
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
   const VIEWS = bare
@@ -164,6 +170,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         outside: { at: [0, 0.3, 0.4], r: 10.2, a: 0.72, e: 0.2, ghost: 1 },
         'outside-back': { at: [0, 0.3, 0.4], r: 10.2, a: 2.6, e: 0.2, ghost: 1 },
         winch: { at: [0, 0.3, 2.55], r: 2.5, a: 0.5, e: 0.22, ghost: 1 },
+        well: { at: [0, 0.12, -1.5], r: 3, a: 2.85, e: 0.75, ghost: 1 },
+        apart: { at: [0, 0, 0], r: 4, a: 0.7, e: 0.25, ghost: 1 }, // a diagram moves the camera to fit its own parts
         manifold: { at: [0, 0.4, 2.0], r: 3.2, a: 0.98, e: 0.3, ghost: 1 },
         cabin: { at: [0, 0.4, 0.1], r: 6, a: 2.5, e: 0.42, ghost: 1 },
         locker: { at: [0.1, 0.06, -0.96], r: 1.35, a: 0.75, e: 0.12, ghost: 1 },
@@ -380,6 +388,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (mode === v && whole === full) return;
     mode = v;
     whole = full;
+    closeUp = false;
     scene.environmentRotation.x = v.startsWith('outside') ? 0 : Math.PI; // the lamps hang overhead for the body, and lie on the floor for the work below
     const s = VIEWS[v];
     [to.x, to.y, to.z] = s.at;
@@ -388,7 +397,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     wake();
   };
   // a step can ask for its own side of the machine; the next one goes back to the usual view
-  let aimed = false;
+  let aimed = false,
+    closeUp = false;
   const aim = (v) => {
     const s = VIEWS[mode];
     if (!v && !aimed) return;
@@ -481,7 +491,13 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   return {
     look,
     aim,
-    turn(a, e) {
+    // face a side of the truck; near moves the camera in on one spot, and the next turn moves it back out
+    turn(a, e, near = null) {
+      if (near || closeUp) {
+        const [x, y, z] = VIEWS[mode].at;
+        Object.assign(to, near || { x, y, z, r: VIEWS[mode].r });
+      }
+      closeUp = !!near;
       to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2;
       to.e = e;
       wake();
@@ -517,22 +533,36 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       height.to = mm;
       wake();
     },
-    // lay out the parts of a diagram: each item names a part and where it goes
-    diagram(items) {
+    // Lay out the parts of a diagram. at says where each one is: on, out, or gone. camera is set when it should move: aim is the side to look from, and close is a spot to look at instead of the whole assembly.
+    diagram(items, at, camera) {
       each((_, p) => {
         Object.assign(p, { gone: 1, out: 0, hot: 0 });
       });
-      for (const { part, away, spread = 0 } of items) {
-        const p = live.get(part);
-        Object.assign(p.to, { gone: 0, away: 1 });
-        p.place = new THREE.Vector3(...away);
+      const all = new THREE.Box3(),
+        some = at.includes('on') || at.includes('gone');
+      for (const [i, { part, away, spread = 1 }] of items.entries()) {
+        const p = live.get(part),
+          { off, wings = [] } = p.g.userData;
+        Object.assign(p.to, { gone: +(at[i] === 'gone'), away: +(at[i] === 'out'), hot: +(some && at[i] === 'out') });
+        p.place = away ? new THREE.Vector3(...away) : off.clone();
         p.spread = spread;
+        const moved = rest.get(part).clone().translate(p.place.clone().multiplyScalar(0.001));
+        for (const wing of wings)
+          all.union(moved.clone().translate(anchor.set(wing.x, wing.y || 0, 0).multiplyScalar(0.001 * spread)));
+        all.union(moved);
         let first = null;
         p.g.traverse((o) => {
           if (!first && o.isMesh) first = o;
         });
-        laid.push({ mesh: first, at: centerOf(first.geometry) });
+        if (!some) laid.push({ mesh: first, at: centerOf(first.geometry) });
       }
+      if (!camera) return;
+      const {
+        aim: [a, e],
+        close,
+      } = camera;
+      Object.assign(to, close || frameOf(all), { a: a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2, e });
+      if (some) to.r *= 0.85; // only one piece is out at a time, so it can come closer
     },
     spreadOut(v) {
       for (const p of live.values()) if (p.place && p.to.gone < 1) p.to.away = v;
@@ -584,8 +614,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
           else p.to.gone = +(id === 'rubber');
       else if (isNew) live.get('hoses').to.gone = 1;
     },
-    // what only surrounds the job stays out of the way until a step points at it
-    pose(steps, i) {
+    // what only surrounds the job stays out of the way until a step points at it; keeps are parts that always stay in view
+    pose(steps, i, keeps = []) {
       const at = pose(steps, i);
       each((id, p) => Object.assign(p, at.get(id) ?? { gone: added.has(id) ? 1 : 0, out: 0, hot: 0 }));
       if (i >= 0) for (const id of steps[i].shows || []) if (live.has(id)) live.get(id).to.hot = 1;
@@ -596,10 +626,13 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         now = steps[i]?.shows || [];
       for (const part of zoned) {
         const p = live.get(part.id).to;
-        if (at.has(part.id)) continue;
+        if (at.has(part.id) || keeps.includes(part.id)) continue;
+        // on a bench job, whatever has not come off yet is still there to see
+        if (keeps.length && steps.some((x) => x.takes?.includes(part.id))) continue;
         p.gone = +(!fits(part.id, handled, wearing, swaps) || hiddenCorner(part, mode, handled, covers, now));
         if (!steps.some((x) => (x.takes || []).includes(part.id)) && !SEEN.includes(mode) && !p.hot) p.gone = 1;
       }
+      if (mode === 'manifold') for (const [id, p] of live) if (!corners.has(id)) p.to.gone = 1; // the driveline is far from this job
       wake();
     },
     job(gone, taking, back, shows = []) {

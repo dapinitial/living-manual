@@ -444,7 +444,25 @@
       "name": "ClubTouareg, 2006 Touareg 4.2 V8 variable air intake upgrade",
       "kind": "forum",
       "url": "https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/",
-      "note": "Seen only in search results. ClubTouareg does not allow automated readers. The owner of this truck posts in it."
+      "note": "Read from a copy the owner of this truck saved. They posted most of the rebuild, and other owners added part numbers and fixes."
+    },
+    "ecoflow": {
+      "name": "EcoFlow 800W Alternator Charger, user manual",
+      "kind": "maker",
+      "url": "https://manuals.ecoflow.com/us/product/alternator-charger-800w?lang=en_US",
+      "note": ""
+    },
+    "sparephotos": {
+      "name": "Photos of the spare tire well on several T1 trucks",
+      "kind": "photo",
+      "url": "",
+      "note": "Taken with the cargo floor lifted. Not included in this manual."
+    },
+    "tirerack-spare": {
+      "name": "Tire Rack, Vredestein Space Master",
+      "kind": "shop",
+      "url": "https://www.tirerack.com/tires/vredestein-space-master",
+      "note": "Seen in search results."
     }
   },
   "torque": [
@@ -795,7 +813,27 @@
           "source": "apexwinch"
         }
       ],
-      "note": "Two M12 x 40 mm bolts, grade 8.8."
+      "note": "Two M12 x 40 mm bolts, grade 8.8.",
+      "range": true
+    },
+    {
+      "id": "ecoflow-fuse-cable",
+      "name": "EcoFlow charger fuse cable to input cable",
+      "also": "ecoflow alternator charger fuse",
+      "values": [
+        {
+          "nm": 3,
+          "written": "3 N·m, the low end of 3 to 4",
+          "source": "ecoflow"
+        },
+        {
+          "nm": 4,
+          "written": "4 N·m, the high end of 3 to 4",
+          "source": "ecoflow"
+        }
+      ],
+      "note": "The manual says that going over 6 N·m breaks the fuse, and that a loose connection can melt the cable.",
+      "range": true
     }
   ],
   "facts": [
@@ -1075,6 +1113,55 @@
       "also": "apex badland duty cycle",
       "source": "apexwinch",
       "page": 2
+    },
+    {
+      "name": "Intake solenoid resistance",
+      "value": "55 to 65 ohms in one post, under 30 ohms in another",
+      "also": "n156 vacuum changeover valve 077906283 test meter variable intake",
+      "source": "clubintake",
+      "note": "The first post quotes a service manual, which we have not seen. A failed valve measured 304 ohms."
+    },
+    {
+      "name": "Intake flap shaft seals",
+      "value": "Two, 15 x 21 x 5 mm, FKM",
+      "also": "intake manifold rebuild oil seal size variable intake",
+      "source": "clubintake",
+      "note": "One owner ordered them from overseas and waited about two weeks."
+    },
+    {
+      "name": "O-ring on each flap shaft flange",
+      "value": "Two, size not confirmed",
+      "also": "intake manifold rebuild oring napa variable intake",
+      "source": "clubintake",
+      "note": "dapinitial stretched a 13 mm O-ring over each flange. Another owner thinks the originals are larger."
+    },
+    {
+      "name": "Fuel injector O-rings",
+      "value": "16, two for each injector, 7.52 x 3.51 mm",
+      "also": "intake manifold rebuild oring",
+      "source": "clubintake",
+      "note": "Listed in the thread as WHT005422B."
+    },
+    {
+      "name": "EcoFlow charger fuse and cable",
+      "value": "125 A fuse, 6 AWG cable",
+      "also": "ecoflow alternator charger wire gauge size",
+      "source": "ecoflow",
+      "note": "The manual says to keep the cable off sharp edges and away from places where it can rub, and it names under the seats and along door edges. If yours runs there, put it in conduit and check it for wear."
+    },
+    {
+      "name": "Spare tire speed limit",
+      "value": "50 mph (80 km/h)",
+      "also": "spare wheel temporary folded collapsible label",
+      "source": "sparephotos",
+      "note": "Printed on the yellow labels on the wheel."
+    },
+    {
+      "name": "Spare tire pressure",
+      "value": "60 psi",
+      "also": "spare wheel temporary folded collapsible inflate psi vredestein",
+      "source": "tirerack-spare",
+      "note": "For the Vredestein Space Master in general, not confirmed for the Touareg. Go by the label on your own spare."
     }
   ],
   "tools": [
@@ -1303,6 +1390,18 @@
       ],
       "pinch": "A long ratchet can work if there is room.",
       "never": "Never let the tensioner snap back."
+    },
+    {
+      "id": "puller",
+      "name": "Small three-jaw puller",
+      "also": "gear puller flange harbor freight",
+      "use": [
+        "Hook the jaws behind the flange and center the screw on the end of the shaft.",
+        "Turn the screw a little at a time and stop if one side lifts first.",
+        "If it will not move, stop and soak it with penetrating oil."
+      ],
+      "pinch": "Work the flange out a little on each side with two flat pry tools.",
+      "never": "Never keep turning when the part stops moving. That is how the cast flange breaks."
     }
   ],
   "parts": [
@@ -1880,7 +1979,9 @@
         "check-valve",
         "vacuum-lines",
         "vacuum-elbows",
-        "throttle-gasket"
+        "throttle-gasket",
+        "manifold-lower",
+        "manifold-sealant"
       ]
     },
     {
@@ -1941,7 +2042,9 @@
         "check-valve",
         "vacuum-lines",
         "vacuum-elbows",
-        "throttle-gasket"
+        "throttle-gasket",
+        "manifold-lower",
+        "manifold-sealant"
       ]
     },
     {
@@ -1981,7 +2084,9 @@
         "check-valve",
         "vacuum-lines",
         "vacuum-elbows",
-        "throttle-gasket"
+        "throttle-gasket",
+        "manifold-lower",
+        "manifold-sealant"
       ]
     },
     {
@@ -2018,7 +2123,9 @@
         "check-valve",
         "vacuum-lines",
         "vacuum-elbows",
-        "throttle-gasket"
+        "throttle-gasket",
+        "manifold-lower",
+        "manifold-sealant"
       ]
     },
     {
@@ -2103,18 +2210,49 @@
         "check-valve",
         "vacuum-lines",
         "vacuum-elbows",
-        "throttle-gasket"
+        "throttle-gasket",
+        "manifold-lower",
+        "manifold-sealant"
       ]
     },
     {
       "id": "intake-manifold",
       "name": "Intake manifold",
-      "about": "Four magnesium pieces bolted and bonded together. Vacuum units change the length of the runners in three stages. VW replaces it as one piece. The shape is drawn from the owner's photos and has not been measured.",
+      "about": "The ribbed half on top, which lifts off. The whole manifold is four magnesium pieces bonded together, with runners that change length in three stages. The shape is drawn from the owner's photos and has not been measured.",
       "source": "ssp341",
-      "also": "variable runner plenum",
+      "also": "variable runner plenum intake manifold lid cover",
       "view": "bay-top",
       "zone": "engine",
       "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+    },
+    {
+      "id": "manifold-lower",
+      "name": "Intake manifold, bottom half",
+      "about": "Bolts to both cylinder heads and holds the two flap shafts. Where the halves split is drawn from the owner's photos and has not been measured.",
+      "source": "clubintake",
+      "also": "plenum lower housing",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "engine-cover",
+        "intake-manifold",
+        "injectors"
+      ]
+    },
+    {
+      "id": "manifold-sealant",
+      "name": "Sealant between the halves",
+      "about": "The owner used The Right Stuff, a gray one minute gasket maker rated for heat, fuel and vibration, and had no leaks.",
+      "source": "clubintake",
+      "also": "rtv gasket maker glue bond split seam",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "intake-manifold"]
     },
     {
       "id": "throttle",
@@ -2129,8 +2267,8 @@
     {
       "id": "manifold-gaskets",
       "name": "Intake manifold gaskets",
-      "about": "One for each bank, between the manifold and the cylinder head. The shape is an estimate.",
-      "source": "intakedraw",
+      "about": "One for each bank, between the manifold and the cylinder head. Part number 077129717Q. The shape is an estimate.",
+      "source": "clubintake",
       "also": "seal vacuum leak",
       "view": "bay-top",
       "zone": "engine",
@@ -2143,14 +2281,16 @@
         "engine-cover",
         "intake-manifold",
         "injectors",
-        "throttle"
+        "throttle",
+        "manifold-lower",
+        "manifold-sealant"
       ]
     },
     {
       "id": "manifold-bolts",
       "name": "Intake manifold bolts",
-      "about": "They hold the manifold to both cylinder heads. The number of bolts drawn here is an estimate.",
-      "source": "intakedraw",
+      "about": "Fourteen bolts, M6 x 35, part number N10695301. Where each one sits is an estimate.",
+      "source": "clubintake",
       "also": "screw torx",
       "view": "bay-top",
       "zone": "engine",
@@ -2159,8 +2299,8 @@
     {
       "id": "throttle-gasket",
       "name": "Throttle body gasket",
-      "about": "Seals the throttle body to the back of the manifold.",
-      "source": "intakedraw",
+      "about": "Seals the throttle body to the back of the manifold. Part number 077133073K.",
+      "source": "clubintake",
       "also": "seal",
       "view": "bay-top",
       "zone": "engine",
@@ -2169,8 +2309,8 @@
     {
       "id": "flap-shafts",
       "name": "Intake flap shafts",
-      "about": "Two long plastic shafts inside the manifold. Each one turns eight flaps, and the flaps decide if the air takes the long way or the short way.",
-      "source": "intakephotos",
+      "about": "Two long plastic shafts inside the manifold. Each one turns eight flaps, and the flaps decide if the air takes the long way or the short way. The front end turns in the flange. The back end sits in a plain hole, on a brown plastic ring.",
+      "source": "clubintake",
       "also": "intake manifold flaps runner",
       "view": "bay-top",
       "zone": "engine",
@@ -2189,8 +2329,8 @@
     {
       "id": "flap-seals",
       "name": "Flap shaft seals and O-rings",
-      "about": "Each shaft has an O-ring behind its flange and a seal around the shaft.",
-      "source": "intakephotos",
+      "about": "Each shaft turns in a rubber shaft seal, 15 x 21 x 5 mm in FKM. A larger O-ring seals the outside of each flange to the manifold.",
+      "source": "clubintake",
       "also": "intake manifold vacuum leak",
       "view": "bay-front",
       "zone": "engine",
@@ -2200,8 +2340,8 @@
     {
       "id": "flap-flanges",
       "name": "Flap shaft flanges",
-      "about": "Cast flanges that hold the two shafts in the front of the manifold. Two bolts each.",
-      "source": "intakephotos",
+      "about": "Cast flanges that hold the two shafts in the front of the manifold and stop the springs. Corrosion inside them is what locks the flaps, and they can crack when you pull them. They are not sold on their own.",
+      "source": "clubintake",
       "also": "intake manifold bearing pivot",
       "view": "bay-front",
       "zone": "engine",
@@ -2210,7 +2350,7 @@
     {
       "id": "flap-flanges-cnc",
       "name": "Flap shaft flanges, CNC aluminum",
-      "about": "Machined from solid aluminum in place of the cast ones, which the thread says are no longer sold. It gives a price of $250 for the pair and says new inner shaft seals are available too. Other owners can buy them. Drawn from the owner's photos and not measured.",
+      "about": "Machined from solid aluminum. The owner who had them made sells them to other owners, at $250 for the pair in the thread. Send them a message there. Drawn from the owner's photos and not measured.",
       "source": "clubintake",
       "also": "intake manifold custom billet bearing pivot",
       "view": "bay-front",
@@ -2260,8 +2400,8 @@
     {
       "id": "vacuum-solenoids",
       "name": "Intake solenoid valves",
-      "about": "Two electric valves. Each one sends vacuum to one vacuum pod.",
-      "source": "intakephotos",
+      "about": "Two electric valves, part number 077906283. Each one sends vacuum to one vacuum pod.",
+      "source": "clubintake",
       "also": "intake manifold changeover valve pierburg n156",
       "view": "bay-front",
       "zone": "engine",
@@ -2681,11 +2821,47 @@
     },
     {
       "id": "air-tanks",
-      "name": "Air suspension tanks",
-      "about": "Two tanks on the driver's side: 4.8 liters at the rear and 5.2 liters toward the front.",
+      "name": "Air suspension tank, rear",
+      "about": "Holds 4.8 liters. A bare metal tank beside the spare tire, in the well under the cargo floor, on the driver's side.",
       "source": "ssp302",
       "also": "accumulator reservoir air tank leveling",
+      "view": "well",
+      "zone": "back"
+    },
+    {
+      "id": "air-tank-front",
+      "name": "Air suspension tank, front",
+      "about": "Holds 5.2 liters. On the driver's side, toward the front.",
+      "source": "ssp302",
+      "also": "accumulator reservoir leveling",
       "view": "truck",
+      "zone": "back"
+    },
+    {
+      "id": "spare-tire",
+      "name": "Spare tire, folded",
+      "about": "A temporary spare on a black steel wheel. The tire is folded to save space and has to be filled with air before you drive on it. A knob holds it down.",
+      "source": "sparephotos",
+      "also": "spare wheel collapsible inflatable space saver vredestein temporary donut",
+      "view": "well",
+      "zone": "back"
+    },
+    {
+      "id": "spare-tools",
+      "name": "Spare tire tools",
+      "about": "A foam tray with the wheel wrench, the tow eye, a screwdriver and an open-end wrench. On the passenger's side of the well.",
+      "source": "sparephotos",
+      "also": "tool kit lug wrench tow hook eye jack flat tire",
+      "view": "well",
+      "zone": "back"
+    },
+    {
+      "id": "spare-well",
+      "name": "Spare tire well",
+      "about": "Under the cargo floor. The spare tire lies in the middle, the rear air suspension tank on the driver's side, and the tools on the passenger's side. Drawn from photos and not measured.",
+      "source": "sparephotos",
+      "also": "spare wheel tub trunk hatch floor storage",
+      "view": "well",
       "zone": "back"
     },
     {
@@ -2736,6 +2912,16 @@
       "view": "outside-back",
       "zone": "shell",
       "opens": ["glass"]
+    },
+    {
+      "id": "cargo-floor",
+      "name": "Cargo floor",
+      "about": "A stiff board that lifts at the back edge. The spare tire, the tools and the rear air suspension tank are under it. Drawn from photos and not measured.",
+      "source": "sparephotos",
+      "also": "trunk hatch load floor cover board",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["liftgate", "cargo-floor"]
     },
     {
       "id": "winch",
@@ -2893,6 +3079,78 @@
       "also": "emergency brake e-brake handbrake shoes",
       "view": "cabin",
       "zone": "cabin"
+    },
+    {
+      "id": "ecoflow",
+      "name": "EcoFlow 800W alternator charger",
+      "about": "Charges a power station from the alternator while you drive. 242 x 194 x 35 mm, about 2.3 kg. On this truck it is on the driver's side wall of the cargo area, above the rear wheel. The exact spot is an estimate.",
+      "source": "ecoflow",
+      "also": "dc dc charger power station camping electrical hatch",
+      "view": "cabin",
+      "zone": "cabin",
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors",
+        "seats-front",
+        "seats-rear",
+        "seat-heaters",
+        "seat-heaters-rear",
+        "console"
+      ]
+    },
+    {
+      "id": "ecoflow-cable",
+      "name": "Charger input cable",
+      "about": "The 6 AWG cable that comes with the charger, 5 m long. It runs under the seats, under the side rail by the doors, and under the carpet. The path is drawn from the owner's description, and where the black wire is fastened has not been confirmed.",
+      "source": "owner",
+      "also": "ecoflow wire wiring gauge power",
+      "view": "cabin",
+      "zone": "cabin",
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors",
+        "seats-front",
+        "seats-rear",
+        "seat-heaters",
+        "seat-heaters-rear",
+        "console"
+      ]
+    },
+    {
+      "id": "ecoflow-fuse",
+      "name": "Charger fuse, 125 A",
+      "about": "In the fuse cable that connects to the battery's positive terminal, under the driver's seat. The exact spot is an estimate.",
+      "source": "ecoflow",
+      "also": "ecoflow 125 amp fuse battery",
+      "view": "cabin",
+      "zone": "cabin",
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors",
+        "seats-front",
+        "seats-rear",
+        "seat-heaters",
+        "seat-heaters-rear",
+        "console"
+      ]
     }
   ],
   "jobs": [
@@ -3763,6 +4021,207 @@
           "source": "practice"
         }
       ]
+    },
+    {
+      "id": "intake-rebuild",
+      "name": "Intake manifold rebuild",
+      "view": "manifold",
+      "also": "intake manifold rebuild variable intake stuck flaps seized flapper broken vacuum arm pod actuator linkage swirl flap carbon buildup loss of power",
+      "line": "Free the flaps, or rebuild the whole manifold",
+      "tools": ["ratchet-38", "allen", "blade", "puller"],
+      "warn": "From dapinitial's own rebuild and other owners' posts. The thread has no torque values for the manifold bolts, so look them up before you start. Steps marked General shop practice are ours and need an owner to check them.",
+      "ways": [
+        {
+          "name": "Free the stuck shafts",
+          "cost": "Your time",
+          "text": "One owner cleaned the corrosion out of both flanges, greased them lightly, and could turn the flaps by finger again. Two used solenoids at about $25 each fixed the rest.",
+          "source": "clubintake"
+        },
+        {
+          "name": "Rebuild a used manifold",
+          "cost": "About $400 for the new parts, plus $80 for cleaning",
+          "text": "What dapinitial did. Rebuilding a used manifold from a junkyard kept the truck on the road until the new one was ready. Budget about $100 more for solenoids, gaskets, O-rings and bolts.",
+          "source": "clubintake"
+        },
+        {
+          "name": "New manifold",
+          "cost": "$2,000 or more",
+          "text": "One owner bought a new Pierburg manifold. They saw only a small gain in power and gas mileage.",
+          "source": "clubintake"
+        }
+      ],
+      "checks": [
+        {
+          "text": "Results differ. dapinitial felt a clear gain in power. Two other owners fixed theirs and felt no real difference on the road.",
+          "source": "clubintake"
+        },
+        {
+          "text": "Most owners suggest replacing the valley pan gasket and the two oil check valves while the manifold is off. dapinitial did not, and had no leaks.",
+          "source": "clubintake"
+        },
+        {
+          "text": "The valley pan gasket, 077103197C, is discontinued. One owner lists 077103197D as the replacement.",
+          "source": "clubintake"
+        }
+      ],
+      "videos": [],
+      "steps": [
+        {
+          "title": "Check the flaps first",
+          "text": "With the engine off, push each lever against its spring. It should move under finger pressure. If it is locked solid, the shaft is stuck in its flange. The springs hold both pods stretched out when there is no vacuum.",
+          "source": "clubintake",
+          "shows": ["flap-levers", "vacuum-pods"]
+        },
+        {
+          "title": "Make it safe",
+          "text": "Let the engine cool. Disconnect the battery, and release the fuel pressure before you open the fuel rail. Keep flames and sparks away.",
+          "source": "practice",
+          "danger": true,
+          "shows": ["injectors"]
+        },
+        {
+          "title": "Clear the way",
+          "text": "Take off the engine covers, the air boxes with their tubes, and the air meters.",
+          "source": "practice",
+          "takes": ["engine-cover", "air-boxes", "air-meters"]
+        },
+        {
+          "title": "Take off the vacuum lines and valves",
+          "text": "Photograph every line first. The old rubber and plastic is brittle, and some of these lines are no longer sold. Unplug the solenoids and lift them off.",
+          "source": "clubintake",
+          "takes": ["vacuum-lines", "vacuum-elbows", "check-valve", "vacuum-solenoids"]
+        },
+        {
+          "title": "Lift the fuel rail",
+          "text": "Pull the rail up with the injectors still in it. One owner did it by hand and kept all the injector tips intact.",
+          "source": "clubintake",
+          "takes": ["injectors"]
+        },
+        {
+          "title": "Remove the throttle body",
+          "text": "Unbolt it from the back of the manifold.",
+          "source": "practice",
+          "takes": ["throttle", "throttle-gasket"],
+          "tools": ["ratchet-38"],
+          "aim": [2.5, 0.3, 3.2]
+        },
+        {
+          "title": "Clean around it, then unbolt it",
+          "text": "Blow the area clean with compressed air, so nothing drops into the intake ports. Take out the bolts, lift the manifold off, and cover the open ports right away.",
+          "source": "clubintake",
+          "danger": true,
+          "takes": ["manifold-bolts", "manifold-gaskets"],
+          "tools": ["ratchet-38"]
+        },
+        {
+          "title": "Take off the pods and their arms",
+          "text": "From here on you can work at a bench. Pop each arm off its ball, and note which pod goes to which lever.",
+          "source": "clubintake",
+          "takes": ["vacuum-pods", "pod-arms"],
+          "tools": ["blade"]
+        },
+        {
+          "title": "Take off the levers and springs",
+          "text": "Mark which way each lever and spring faces before you move it.",
+          "source": "clubintake",
+          "takes": ["flap-levers"],
+          "tools": ["allen"]
+        },
+        {
+          "title": "Pull the two flanges",
+          "text": "Undo two bolts on each, then draw the flange off the shaft with a small puller. Carbon can lock it in place. One of dapinitial's came out easily, and the other cracked and fell apart.",
+          "source": "clubintake",
+          "danger": true,
+          "takes": ["flap-flanges", "flap-seals"],
+          "tools": ["puller", "allen"]
+        },
+        {
+          "title": "Split the two halves",
+          "text": "Separate the top from the bottom along the seam. The thread does not say how to break the old bond, so go slowly and do not gouge the sealing faces.",
+          "source": "clubintake",
+          "danger": true,
+          "takes": ["manifold-sealant", "intake-manifold"],
+          "tools": ["blade"]
+        },
+        {
+          "title": "Lift out the flap shafts",
+          "text": "Be careful with the plastic. Look at the brown plastic ring at the end of each shaft, because these wear and are hard to find.",
+          "source": "clubintake",
+          "takes": ["flap-shafts"]
+        },
+        {
+          "title": "Clean both halves",
+          "text": "Get the heavy carbon out by hand first, or a machine shop may turn it away. dapinitial then paid $20 for ultrasonic cleaning and $60 for media blasting.",
+          "source": "clubintake",
+          "shows": ["manifold-lower"]
+        },
+        {
+          "title": "Paint it",
+          "text": "Wipe it down with carb cleaner, then use high-temperature paint. Keep paint off the sealing faces.",
+          "source": "clubintake",
+          "shows": ["manifold-lower"]
+        },
+        {
+          "title": "Put the flap shafts back",
+          "text": "Lay both shafts in the bottom half and check that every flap turns freely. Getting them the right way around, and then fighting the springs, was most of the work.",
+          "source": "clubintake",
+          "fits": ["flap-shafts"]
+        },
+        {
+          "title": "Seal the halves",
+          "text": "Run a bead of gasket maker around the seam and close the halves. dapinitial used The Right Stuff, the gray one minute kind, and had no leaks.",
+          "source": "clubintake",
+          "fits": ["manifold-sealant", "intake-manifold"]
+        },
+        {
+          "title": "Fit new seals and the flanges",
+          "text": "Press a new 15 x 21 x 5 mm seal into each flange and put a new O-ring around the outside. Grease lightly, then tighten the two bolts a little on each side at a time.",
+          "source": "clubintake",
+          "fits": ["flap-seals", "flap-flanges"],
+          "tools": ["allen"]
+        },
+        {
+          "title": "Fit the levers, pods and arms",
+          "text": "The arms cross each other. One owner found theirs on the wrong levers, which left both pods stuck halfway. Test each lever by hand before you go on.",
+          "source": "clubintake",
+          "danger": true,
+          "fits": ["flap-levers", "vacuum-pods", "pod-arms"],
+          "tools": ["allen"]
+        },
+        {
+          "title": "Bolt the manifold on",
+          "text": "Use new gaskets and uncover the ports. Start all the bolts by hand, then tighten them evenly. We do not have the torque value yet.",
+          "source": "clubintake",
+          "fits": ["manifold-gaskets", "manifold-bolts"],
+          "tools": ["ratchet-38"]
+        },
+        {
+          "title": "Fit the throttle body and the fuel rail",
+          "text": "Use a new throttle gasket, and two new O-rings on each injector.",
+          "source": "clubintake",
+          "fits": ["throttle-gasket", "throttle", "injectors"],
+          "tools": ["ratchet-38"]
+        },
+        {
+          "title": "Fit the valves and new vacuum lines",
+          "text": "Measure the solenoids before you fit them. Posts disagree about the right number, and a failed one measured 304 ohms. Follow your photos for the lines.",
+          "source": "clubintake",
+          "fits": ["vacuum-solenoids", "check-valve", "vacuum-lines", "vacuum-elbows"]
+        },
+        {
+          "title": "Put the covers and air boxes back",
+          "text": "Connect the battery last.",
+          "source": "practice",
+          "fits": ["air-meters", "air-boxes", "engine-cover"]
+        },
+        {
+          "title": "Start it and look for leaks",
+          "text": "Look for fuel leaks before you start it and again after. Both pods should move when the engine runs. A pod can stay pulled in for hours after you turn it off, because the system stores vacuum.",
+          "source": "clubintake",
+          "shows": ["vacuum-pods", "flap-levers"]
+        }
+      ],
+      "keeps": ["manifold-lower"]
     }
   ],
   "generations": [
@@ -3903,95 +4362,743 @@
     {
       "id": "intake-manifold",
       "name": "Intake manifold",
-      "view": "manifold",
       "also": "intake manifold vacuum",
-      "about": "Every piece on the front and back of the manifold, pulled apart. Drawn for this manual from the owner's photos and two parts drawings.",
+      "about": "Every piece of the manifold and its vacuum system. Drawn for this manual from the owner's photos and two parts drawings.",
       "missing": "Not drawn yet: the purge valve, the secondary air valves and the vacuum tanks.",
       "source": "intakephotos",
       "items": [
         {
-          "part": "intake-manifold",
+          "part": "vacuum-lines",
           "count": 1,
-          "away": [0, 0, 0]
+          "away": [0, 0, 470],
+          "spread": 0
+        },
+        {
+          "part": "vacuum-elbows",
+          "count": 4,
+          "away": [0, 0, 590],
+          "spread": 0
+        },
+        {
+          "part": "check-valve",
+          "count": 1,
+          "away": [0, 200, 330],
+          "spread": 0
+        },
+        {
+          "part": "vacuum-solenoids",
+          "count": 2,
+          "away": [0, -190, 310],
+          "spread": 0
         },
         {
           "part": "injectors",
           "count": 1,
-          "away": [0, 215, 0]
+          "away": [0, 360, 0],
+          "spread": 0
+        },
+        {
+          "part": "throttle",
+          "count": 1,
+          "away": [0, 0, -170],
+          "spread": 0
+        },
+        {
+          "part": "throttle-gasket",
+          "count": 1,
+          "away": [0, 0, -75],
+          "spread": 0
         },
         {
           "part": "manifold-bolts",
-          "count": 10,
-          "away": [0, 0, 0],
+          "count": 14,
+          "away": [0, -60, 0],
           "spread": 1
         },
         {
           "part": "manifold-gaskets",
           "count": 2,
-          "away": [0, -150, 0],
+          "away": [0, -270, 0],
           "spread": 0.6
-        },
-        {
-          "part": "throttle-gasket",
-          "count": 1,
-          "away": [0, 0, -75]
-        },
-        {
-          "part": "throttle",
-          "count": 1,
-          "away": [0, 0, -170]
-        },
-        {
-          "part": "flap-shafts",
-          "count": 2,
-          "away": [0, -270, 60]
-        },
-        {
-          "part": "flap-seals",
-          "count": 2,
-          "away": [0, 0, 60]
-        },
-        {
-          "part": "flap-flanges",
-          "count": 2,
-          "away": [0, 0, 130],
-          "or": "flap-flanges-cnc"
-        },
-        {
-          "part": "flap-levers",
-          "count": 2,
-          "away": [0, 0, 200]
         },
         {
           "part": "pod-arms",
           "count": 2,
           "away": [0, 0, 270],
-          "or": "pod-arms-alu"
+          "or": "pod-arms-alu",
+          "spread": 0
         },
         {
           "part": "vacuum-pods",
           "count": 2,
-          "away": [0, 0, 345]
+          "away": [0, 0, 345],
+          "spread": 0
         },
         {
-          "part": "vacuum-solenoids",
+          "part": "flap-levers",
           "count": 2,
-          "away": [0, -190, 310]
+          "away": [0, 0, 200],
+          "spread": 0
         },
         {
-          "part": "check-valve",
-          "count": 1,
-          "away": [0, 200, 330]
+          "part": "flap-flanges",
+          "count": 2,
+          "away": [0, 0, 130],
+          "or": "flap-flanges-cnc",
+          "spread": 0
         },
         {
-          "part": "vacuum-lines",
-          "count": 1,
-          "away": [0, 0, 470]
+          "part": "flap-seals",
+          "count": 2,
+          "away": [0, 0, 60],
+          "spread": 0
         },
         {
-          "part": "vacuum-elbows",
-          "count": 4,
-          "away": [0, 0, 590]
+          "part": "manifold-sealant",
+          "away": [0, 40, 0],
+          "spread": 0
+        },
+        {
+          "part": "intake-manifold",
+          "away": [0, 150, 0],
+          "spread": 0
+        },
+        {
+          "part": "flap-shafts",
+          "count": 2,
+          "away": [0, -10, 0],
+          "spread": 0
+        },
+        {
+          "part": "manifold-lower",
+          "away": [0, -120, 0],
+          "spread": 0
+        }
+      ],
+      "aim": [0.98, 0.3],
+      "job": "intake-rebuild"
+    },
+    {
+      "id": "transfer-motor",
+      "name": "Transfer case motor",
+      "also": "transfer case stepper shift motor",
+      "about": "The motor on the side of the transfer case that shifts between high and low range.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [-2.4, -0.1],
+      "job": "transfer-motor",
+      "items": [
+        {
+          "part": "motor-plugs"
+        },
+        {
+          "part": "motor-holder"
+        },
+        {
+          "part": "motor-bolts"
+        },
+        {
+          "part": "motor-bolts-hidden"
+        },
+        {
+          "part": "shift-motor"
+        },
+        {
+          "part": "motor-seal"
+        },
+        {
+          "part": "shift-shaft"
+        },
+        {
+          "part": "transfer"
+        }
+      ]
+    },
+    {
+      "id": "center-bearing",
+      "name": "Driveshaft and center bearing",
+      "also": "driveshaft carrier bearing cardan",
+      "about": "The two-piece rear driveshaft, and the support bearing that holds the middle of it.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.6, -0.45],
+      "job": "center-bearing",
+      "items": [
+        {
+          "part": "brace-bolts"
+        },
+        {
+          "part": "brace"
+        },
+        {
+          "part": "old-bolts"
+        },
+        {
+          "part": "frame"
+        },
+        {
+          "part": "rubber"
+        },
+        {
+          "part": "bearing"
+        },
+        {
+          "part": "flex"
+        },
+        {
+          "part": "joint"
+        },
+        {
+          "part": "shaft-front"
+        },
+        {
+          "part": "shaft-rear"
+        }
+      ]
+    },
+    {
+      "id": "jxb-carrier",
+      "name": "JXB center bearing carrier",
+      "also": "jxb carrier bushings hose fix",
+      "about": "The aftermarket carrier that replaces the rubber mount, and the hose some owners use as a quick fix.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.6, -0.35],
+      "job": "center-bearing",
+      "items": [
+        {
+          "part": "jxb-brace"
+        },
+        {
+          "part": "clamp-bolts"
+        },
+        {
+          "part": "lower"
+        },
+        {
+          "part": "shoulder-bolts"
+        },
+        {
+          "part": "dampers"
+        },
+        {
+          "part": "bush-low"
+        },
+        {
+          "part": "bush-up"
+        },
+        {
+          "part": "upper"
+        },
+        {
+          "part": "hoses"
+        }
+      ]
+    },
+    {
+      "id": "engine-front",
+      "name": "Timing belt and front of the engine",
+      "also": "timing belt serpentine alternator water pump",
+      "about": "Everything the two belts drive.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.6, 0.2],
+      "items": [
+        {
+          "part": "drive-belt"
+        },
+        {
+          "part": "crank-pulley"
+        },
+        {
+          "part": "alternator",
+          "or": "alternator-190"
+        },
+        {
+          "part": "ac-compressor"
+        },
+        {
+          "part": "timing-covers"
+        },
+        {
+          "part": "timing-belt"
+        },
+        {
+          "part": "timing-tensioner"
+        },
+        {
+          "part": "water-pump"
+        },
+        {
+          "part": "timing-sprockets"
+        }
+      ]
+    },
+    {
+      "id": "engine-top",
+      "name": "Cylinder heads and pistons",
+      "also": "engine heads camshafts valves pistons",
+      "about": "The top of the engine, from the coils down to the block.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.6, 0.3],
+      "items": [
+        {
+          "part": "coils"
+        },
+        {
+          "part": "spark-plugs"
+        },
+        {
+          "part": "cam-covers"
+        },
+        {
+          "part": "camshafts"
+        },
+        {
+          "part": "heads"
+        },
+        {
+          "part": "head-gaskets"
+        },
+        {
+          "part": "pistons"
+        },
+        {
+          "part": "block"
+        }
+      ]
+    },
+    {
+      "id": "engine-bottom",
+      "name": "Bottom of the engine and gearbox",
+      "also": "oil pan crankshaft transmission gearbox",
+      "about": "The oil pan, the crankshaft and the automatic gearbox.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.9, -0.2],
+      "job": "oil-change",
+      "items": [
+        {
+          "part": "oil-filter"
+        },
+        {
+          "part": "oil-pan"
+        },
+        {
+          "part": "oil-pan-upper"
+        },
+        {
+          "part": "flexplate"
+        },
+        {
+          "part": "crankshaft"
+        },
+        {
+          "part": "gearbox"
+        }
+      ]
+    },
+    {
+      "id": "cooling-air",
+      "name": "Air intake and cooling",
+      "also": "radiator fans air box maf coolant",
+      "about": "The covers, the air path and the cooling parts at the front of the engine bay.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.5, 0.35],
+      "items": [
+        {
+          "part": "engine-cover"
+        },
+        {
+          "part": "air-meters"
+        },
+        {
+          "part": "air-boxes"
+        },
+        {
+          "part": "coolant-tank"
+        },
+        {
+          "part": "fans"
+        },
+        {
+          "part": "radiator"
+        }
+      ]
+    },
+    {
+      "id": "exhaust-fuel",
+      "name": "Exhaust and fuel tank",
+      "also": "exhaust catalytic converter muffler fuel pump tank",
+      "about": "From the exhaust manifolds back to the muffler, and the fuel tank with its pumps.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [2.4, 0.3],
+      "items": [
+        {
+          "part": "muffler"
+        },
+        {
+          "part": "exhaust"
+        },
+        {
+          "part": "catalysts"
+        },
+        {
+          "part": "exhaust-manifolds"
+        },
+        {
+          "part": "fuel-pumps"
+        },
+        {
+          "part": "fuel-tank"
+        }
+      ]
+    },
+    {
+      "id": "wheel-brakes",
+      "name": "Wheel and brakes",
+      "also": "wheel tire brake pads rotor caliper",
+      "about": "From the center cap in to the brake rotor.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.42, 0.2],
+      "items": [
+        {
+          "part": "center-caps",
+          "spread": 2.677
+        },
+        {
+          "part": "valve-caps",
+          "spread": 2.885
+        },
+        {
+          "part": "valve-stems",
+          "spread": 3.833
+        },
+        {
+          "part": "wheel-bolts",
+          "spread": 2.885
+        },
+        {
+          "part": "wheels",
+          "spread": 3.576
+        },
+        {
+          "part": "tires",
+          "or": "tires-at",
+          "spread": 1.905
+        },
+        {
+          "part": "calipers",
+          "spread": 1.481
+        },
+        {
+          "part": "pads",
+          "or": "pads-ebc",
+          "spread": 0.606
+        },
+        {
+          "part": "brake-hoses",
+          "or": "brake-hoses-steel",
+          "spread": 3.333
+        },
+        {
+          "part": "rotors",
+          "spread": 0.0
+        }
+      ],
+      "close": {
+        "x": 1.65,
+        "y": 0,
+        "z": 1.865,
+        "r": 6.2
+      }
+    },
+    {
+      "id": "front-suspension",
+      "name": "Front suspension and steering",
+      "also": "air suspension strut control arm steering rack axle",
+      "about": "The air struts, control arms, steering and front differential.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.6, 0.25],
+      "job": "upper-arms",
+      "items": [
+        {
+          "part": "sensors"
+        },
+        {
+          "part": "sensor-brackets",
+          "or": "sensor-brackets-ew"
+        },
+        {
+          "part": "sway-links"
+        },
+        {
+          "part": "sway-bar"
+        },
+        {
+          "part": "upper-arms",
+          "or": "upper-arms-ew"
+        },
+        {
+          "part": "struts"
+        },
+        {
+          "part": "tie-rods"
+        },
+        {
+          "part": "steering-rack"
+        },
+        {
+          "part": "axle-shafts"
+        },
+        {
+          "part": "knuckles"
+        },
+        {
+          "part": "lower-arms",
+          "or": "lower-arms-ew"
+        },
+        {
+          "part": "front-shaft"
+        },
+        {
+          "part": "front-diff"
+        }
+      ]
+    },
+    {
+      "id": "rear-suspension",
+      "name": "Rear suspension",
+      "also": "rear air strut control arm subframe",
+      "about": "The rear air struts, arms and subframe.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [2.5, 0.25],
+      "items": [
+        {
+          "part": "rear-struts"
+        },
+        {
+          "part": "rear-upper-arms"
+        },
+        {
+          "part": "rear-links"
+        },
+        {
+          "part": "rear-knuckles"
+        },
+        {
+          "part": "rear-lower-arms"
+        },
+        {
+          "part": "subframe-rear"
+        }
+      ]
+    },
+    {
+      "id": "rear-lock",
+      "name": "Rear differential lock",
+      "also": "rear locker locking differential",
+      "about": "The motor and clutch that lock the rear axle.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.75, 0.15],
+      "items": [
+        {
+          "part": "lock-motor"
+        },
+        {
+          "part": "lock-ramp"
+        },
+        {
+          "part": "lock-clutch"
+        },
+        {
+          "part": "diff"
+        }
+      ]
+    },
+    {
+      "id": "air-supply",
+      "name": "Air supply and battery",
+      "also": "air suspension compressor tank battery",
+      "about": "The compressor and two tanks for the air suspension, and the battery under the driver's seat.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.8, 0.35],
+      "items": [
+        {
+          "part": "battery"
+        },
+        {
+          "part": "air-compressor"
+        },
+        {
+          "part": "air-tank-front"
+        },
+        {
+          "part": "air-tanks"
+        }
+      ]
+    },
+    {
+      "id": "spare-well",
+      "name": "Spare tire well",
+      "also": "trunk hatch cargo floor spare tire air tank tools",
+      "about": "Lift the cargo floor and this is what you find: the folded spare, the tools and the rear air suspension tank.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [2.85, 0.62],
+      "items": [
+        {
+          "part": "cargo-floor",
+          "away": [0, 480, 560]
+        },
+        {
+          "part": "spare-tire"
+        },
+        {
+          "part": "spare-tools"
+        },
+        {
+          "part": "air-tanks"
+        },
+        {
+          "part": "spare-well"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "name": "Body",
+      "also": "doors hood panels exterior bumper lights",
+      "about": "The panels that open or unbolt, the lamps, and the tow hitch.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.72, 0.25],
+      "job": "hitch",
+      "items": [
+        {
+          "part": "cross-bars",
+          "away": [0, 550, 0]
+        },
+        {
+          "part": "liftgate-glass",
+          "away": [0, 350, -1000]
+        },
+        {
+          "part": "liftgate",
+          "away": [0, 100, -650]
+        },
+        {
+          "part": "hood",
+          "away": [0, 650, 350]
+        },
+        {
+          "part": "mirrors",
+          "away": [0, 120, 0],
+          "spread": 1.35
+        },
+        {
+          "part": "glass",
+          "away": [0, 260, 0],
+          "spread": 0.75
+        },
+        {
+          "part": "doors",
+          "away": [0, 0, 0],
+          "spread": 0.75
+        },
+        {
+          "part": "grille",
+          "away": [0, 0, 600]
+        },
+        {
+          "part": "headlights",
+          "away": [0, 40, 380]
+        },
+        {
+          "part": "taillights",
+          "away": [0, 40, -380]
+        },
+        {
+          "part": "trailer-plug",
+          "away": [0, -180, -550]
+        },
+        {
+          "part": "hitch",
+          "away": [0, -260, -420]
+        },
+        {
+          "part": "body-shell",
+          "away": [0, 0, 0]
+        }
+      ]
+    },
+    {
+      "id": "cabin",
+      "name": "Cabin",
+      "also": "interior seats dashboard steering wheel",
+      "about": "The seats, dashboard and controls.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [2.5, 0.4],
+      "items": [
+        {
+          "part": "steering-wheel"
+        },
+        {
+          "part": "steering-heater"
+        },
+        {
+          "part": "parking-brake"
+        },
+        {
+          "part": "console"
+        },
+        {
+          "part": "seats-front"
+        },
+        {
+          "part": "seat-heaters"
+        },
+        {
+          "part": "seats-rear"
+        },
+        {
+          "part": "seat-heaters-rear"
+        },
+        {
+          "part": "dashboard"
+        }
+      ]
+    },
+    {
+      "id": "winch",
+      "name": "Winch and mount",
+      "also": "winch bumper recovery",
+      "about": "The Badland Apex winch and the Eurowise mount behind the bumper.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.5, 0.25],
+      "items": [
+        {
+          "part": "winch",
+          "away": [0, 260, 140]
+        },
+        {
+          "part": "winch-mount",
+          "away": [0, 0, 0]
+        }
+      ]
+    },
+    {
+      "id": "ecoflow",
+      "name": "EcoFlow alternator charger",
+      "also": "electrical power station cargo area wiring",
+      "about": "The charger in the cargo area, and its cable to the battery under the driver's seat.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [1.1, 0.35],
+      "items": [
+        {
+          "part": "ecoflow-fuse"
+        },
+        {
+          "part": "ecoflow-cable"
+        },
+        {
+          "part": "ecoflow"
+        },
+        {
+          "part": "battery"
         }
       ]
     }

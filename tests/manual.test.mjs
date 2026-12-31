@@ -66,6 +66,11 @@ test('a maker speaks for its own part; owners who agree are said to agree; neith
     'disagree',
   );
   assert.equal(standing({ values: [{ nm: 10, source: 'k' }] }, src), 'maker');
+  const range = [
+    { nm: 3, source: 'k' },
+    { nm: 4, source: 'k' },
+  ];
+  assert.equal(standing({ range: true, values: range }, src), 'maker', 'a range from one source is not a disagreement');
   assert.equal(
     standing(
       m.torque.find((t) => t.id === 'brace'),

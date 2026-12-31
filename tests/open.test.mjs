@@ -24,8 +24,9 @@ const swing = (name, amount) => {
 };
 const boxOf = (name) => hinges.get(name).groups.reduce((b, g) => b.union(box(g)), new THREE.Box3());
 
-test('the hood, four doors, the liftgate and its glass each open on their own hinge, and close again', () => {
+test('the hood, four doors, the liftgate, its glass and the cargo floor each open on their own hinge, and close again', () => {
   const names = [
+    'cargo-floor',
     'door-front-left',
     'door-front-right',
     'door-rear-left',
@@ -74,6 +75,21 @@ test('the hatch glass rides on the liftgate and also opens alone', () => {
   swing('glass', 1);
   assert.ok(box(parts.get('liftgate')).min.distanceTo(gate) < 0.01, 'the liftgate stays shut');
   swing('glass', 0);
+});
+
+test('the cargo floor covers the spare tire well, and lifts at the back to uncover it', () => {
+  const down = new THREE.Raycaster(new THREE.Vector3(150, 700, -1540), new THREE.Vector3(0, -1, 0));
+  const first = () =>
+    down.intersectObjects(
+      ['cargo-floor', 'body-shell', 'spare-tire', 'spare-well'].map((id) => parts.get(id)),
+      true,
+    )[0].object.userData.part;
+  assert.equal(first(), 'cargo-floor');
+  swing('cargo-floor', 1);
+  assert.equal(first(), 'spare-tire');
+  assert.ok(boxOf('cargo-floor').max.y < 1150, 'it stays under the roof');
+  swing('cargo-floor', 0);
+  assert.deepEqual(partOf('cargo-floor').opens, ['liftgate', 'cargo-floor']);
 });
 
 test('five ride heights, as VW prints them', () => {
