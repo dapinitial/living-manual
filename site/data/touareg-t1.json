@@ -310,6 +310,20 @@
    "line": "Thin-walled sockets fit better beside the carrier"
   },
   {
+   "id": "ratchet-38",
+   "name": "3/8 ratchet, extensions and universal joint",
+   "also": "3/8 drive ratchet extension swivel u-joint wobble socket",
+   "photo": "ratchet",
+   "use": [
+    "Use extensions to bring the ratchet out to where you have room to turn it.",
+    "Put the universal joint next to the socket to get around the motor.",
+    "Keep the joint as straight as you can. It slips more easily at an angle."
+   ],
+   "pinch": "A wobble extension in place of the universal joint.",
+   "never": "Never start a bolt with the ratchet. You can cross-thread it.",
+   "line": "The setup used on this truck. Socket size not confirmed yet"
+  },
+  {
    "id": "allen",
    "name": "5 mm Allen bit",
    "also": "hex key allen 5mm",
@@ -668,7 +682,7 @@
     "name": "Transfer case stepper motor",
     "paid": 70,
     "quoted": 2500,
-    "note": "A used motor from eBay, installed in 20 minutes. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
+    "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
    },
    {
     "name": "Alternator",
@@ -918,18 +932,17 @@
    "id": "transfer-motor",
    "name": "Transfer case motor",
    "view": "motor",
-   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming",
+   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension",
    "line": "The motor that shifts between high and low range",
    "tools": [
-    "jack",
-    "ratchet",
+    "ratchet-38",
     "torque-mid"
    ],
    "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. Bolt sizes have not been checked on a truck yet.",
    "ways": [
     {
      "name": "Used motor",
-     "cost": "$70 and 20 minutes on this truck",
+     "cost": "$70 and 20 minutes on this truck, including cleanup",
      "text": "The owner was told a replacement motor had to be coded with VAG-COM. They bought a used one on eBay for $70, installed it in 20 minutes, and did not need to code it. It fixed the problem. A local shop had quoted $2,500.",
      "source": "owner"
     },
@@ -970,13 +983,10 @@
      ]
     },
     {
-     "title": "Raise and support the truck",
-     "text": "Set the parking brake, chock the wheels, and use jack stands or a lift. Do not rely on Park. With the motor off, the transfer case may not hold the truck. Follow the air suspension jacking steps in your owner's manual, and let the exhaust cool completely.",
-     "source": "practice",
+     "title": "Raise the suspension",
+     "text": "Park on flat ground, set the parking brake and chock the wheels. With air suspension, raise the truck to Xtra level, then turn on jack mode so it does not adjust itself. On this truck that gave enough room to work with all four wheels on the ground. Air suspension can lose height, so place jack stands under the frame as a backup. With steel springs, use a lift or a jack and stands. Let the exhaust cool completely.",
+     "source": "owner",
      "danger": true,
-     "tools": [
-      "jack"
-     ],
      "shows": [
       "transfer"
      ]
@@ -997,7 +1007,7 @@
       "motor-holder"
      ],
      "tools": [
-      "ratchet"
+      "ratchet-38"
      ]
     },
     {
@@ -1008,18 +1018,18 @@
       "motor-bolts"
      ],
      "tools": [
-      "ratchet"
+      "ratchet-38"
      ]
     },
     {
      "title": "Remove the hidden third bolt",
-     "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Hold the motor as the bolt comes free.",
+     "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Reach it with extensions and the universal joint. Hold the motor as the bolt comes free.",
      "source": "vw34",
      "takes": [
       "motor-bolts-hidden"
      ],
      "tools": [
-      "ratchet"
+      "ratchet-38"
      ],
      "aim": [
       -1.15,
@@ -1070,7 +1080,7 @@
       "shift-motor"
      ],
      "tools": [
-      "ratchet",
+      "ratchet-38",
       "torque-mid"
      ]
     },
@@ -1086,7 +1096,7 @@
       "shift-holder"
      ],
      "tools": [
-      "ratchet",
+      "ratchet-38",
       "torque-mid"
      ]
     },
