@@ -1,1274 +1,1084 @@
 {
- "machine": {
-  "id": "touareg-t1",
-  "name": "VW Touareg",
-  "year": "2006",
-  "code": "T1 (7L)",
-  "engine": "V8"
- },
- "scene": "driveline",
- "try": [
-  "center support bearing",
-  "transfer case motor",
-  "jxb",
-  "torque specs",
-  "hose fix"
- ],
- "sources": {
-  "jxbvideo": {
-   "name": "JXB Performance, install video",
-   "kind": "maker",
-   "url": "https://www.youtube.com/watch?v=37znicXFa_U",
-   "note": "Tools and torque are printed on the picture."
+  "machine": {
+    "id": "touareg-t1",
+    "name": "VW Touareg",
+    "year": "2006",
+    "code": "T1 (7L)",
+    "engine": "V8"
   },
-  "jxb": {
-   "name": "JXB Performance, product page",
-   "kind": "maker",
-   "url": "https://www.jxbperformance.com/products/p/cayenne-touareg-driveshaft-center-support-bearing-carrier-upgrade",
-   "note": ""
-  },
-  "eurowise": {
-   "name": "Eurowise, product page",
-   "kind": "shop",
-   "url": "https://shop.eurowise.com/products/ewor30110",
-   "note": ""
-  },
-  "clubdiy": {
-   "name": "ClubTouareg, DIY: Driveshaft R & R, page 6",
-   "kind": "forum",
-   "url": "https://www.clubtouareg.com/threads/diy-driveshaft-r-r.39579/page-6",
-   "note": ""
-  },
-  "clubswap": {
-   "name": "ClubTouareg, Replace your failing bearing support",
-   "kind": "forum",
-   "url": "https://www.clubtouareg.com/threads/replace-your-failing-bearing-support.191458/",
-   "note": ""
-  },
-  "clubtalk": {
-   "name": "ClubTouareg, Drive shaft center bearing",
-   "kind": "forum",
-   "url": "https://www.clubtouareg.com/threads/drive-shaft-center-bearing.288873/",
-   "note": ""
-  },
-  "pelican": {
-   "name": "Pelican Parts, reader comment",
-   "kind": "forum",
-   "url": "https://www.pelicanparts.com/techarticles/Volkswagen_Touareg/08-SUSPEN-Prop_Shaft_Replacement/08-SUSPEN-Prop_Shaft_Replacement.htm",
-   "note": "Seen only in search results. We could not open the page."
-  },
-  "rennlist": {
-   "name": "Rennlist, Jimi-Fix illustrated",
-   "kind": "forum",
-   "url": "https://rennlist.com/forums/cayenne-diy/1074732-955-957-cayenne-diy-jimi-fix-for-driveshaft-center-bearing-support-illustrated.html",
-   "note": ""
-  },
-  "rennclamp": {
-   "name": "Rennlist, clamping center support",
-   "kind": "forum",
-   "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/709171-eps-drive-shaft-clamping-center-support-thoughts.html",
-   "note": ""
-  },
-  "uro": {
-   "name": "URO Parts, bearing kit instructions",
-   "kind": "maker",
-   "url": "https://images.carid.com/uro-parts/items/pdf/955421020sup-installation-instructions.pdf",
-   "note": ""
-  },
-  "owner": {
-   "name": "The owner's records",
-   "kind": "owner",
-   "url": "",
-   "note": ""
-  },
-  "practice": {
-   "name": "General workshop practice",
-   "kind": "practice",
-   "url": "",
-   "note": "Written for this manual. Not from a VW document."
-  },
-  "shopcopy": {
-   "name": "Touareg workshop instructions, third-party copy",
-   "kind": "copy",
-   "url": "https://www.vwmanual.ru/en/touareg/1/transmission/manual/ustanovka-elektrodvigatelya-razdatochnoy-korobki-v253",
-   "note": "A copy of workshop instructions on another site. It does not say which engines it covers."
-  },
-  "shopcopy-off": {
-   "name": "Touareg workshop instructions, removal, third-party copy",
-   "kind": "copy",
-   "url": "https://www.vwmanual.ru/en/touareg/1/transmission/manual/snyatie-elektrodvigatelya-razdatochnoy-korobki-v253",
-   "note": "A copy of workshop instructions on another site. It does not say which engines it covers."
-  },
-  "clubstep": {
-   "name": "ClubTouareg, stepper motor threads",
-   "kind": "forum",
-   "url": "https://www.clubtouareg.com/threads/stepper-motor-fix.196313/",
-   "note": "Seen only in search results. We could not open the pages."
-  },
-  "clubrefurb": {
-   "name": "ClubTouareg, 2004 V6 transfer case motor refurbish",
-   "kind": "forum",
-   "url": "https://www.clubtouareg.com/threads/touareg-2004-v6-transfer-case-motor-refurbish-successful.298920/",
-   "note": "We could not open the page to read the steps."
-  },
-  "rennservo": {
-   "name": "Rennlist, Transfer case servo motor",
-   "kind": "forum",
-   "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/865302-transfer-case-servo-motor.html",
-   "note": "Porsche Cayenne 955, which shares this platform."
-  },
-  "rennlow": {
-   "name": "Rennlist, Stuck in 4LO after motor replacement",
-   "kind": "forum",
-   "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/1123562-stuck-in-4lo-even-after-trans-case-motor-replacement.html",
-   "note": "Porsche Cayenne 955, which shares this platform."
-  },
-  "ecs": {
-   "name": "ECS Tuning, transfer case parts",
-   "kind": "shop",
-   "url": "https://www.ecstuning.com/Volkswagen-Touareg_3--V8/Drivetrain/Transfer_Case/",
-   "note": "Check which revision fits your truck before you buy."
-  },
-  "ssp302": {
-   "name": "VW Self-Study Program 302",
-   "kind": "factory",
-   "url": "",
-   "note": "A diagram of the center differential lock. It gives no torque values."
-  },
-  "photos": {
-   "name": "Photos of the motor on a truck",
-   "kind": "photo",
-   "url": "",
-   "note": "Reference photos. Not included in this manual."
-  },
-  "vw34": {
-   "name": "VW workshop manual, Transfer box and final drive, edition 08.2007",
-   "kind": "factory",
-   "url": "",
-   "note": "Touareg from 2003. Cited, not copied."
-  },
-  "notes": {
-   "name": "Installation notes, original source not named",
-   "kind": "notes",
-   "url": "",
-   "note": "Sent in by the owner. Not checked against a truck or a VW manual."
-  }
- },
- "torque": [
-  {
-   "id": "clamp",
-   "name": "Carrier clamp bolts, 5 mm Allen",
-   "also": "jxb carrier halves allen",
-   "values": [
-    {
-     "nm": 10,
-     "written": "10 Nm",
-     "source": "jxbvideo"
+  "scene": "driveline",
+  "try": ["center support bearing", "transfer case motor", "jxb", "torque specs", "hose fix"],
+  "sources": {
+    "jxbvideo": {
+      "name": "JXB Performance, install video",
+      "kind": "maker",
+      "url": "https://www.youtube.com/watch?v=37znicXFa_U",
+      "note": "Tools and torque are printed on the picture."
+    },
+    "jxb": {
+      "name": "JXB Performance, product page",
+      "kind": "maker",
+      "url": "https://www.jxbperformance.com/products/p/cayenne-touareg-driveshaft-center-support-bearing-carrier-upgrade",
+      "note": ""
+    },
+    "eurowise": {
+      "name": "Eurowise, product page",
+      "kind": "shop",
+      "url": "https://shop.eurowise.com/products/ewor30110",
+      "note": ""
+    },
+    "clubdiy": {
+      "name": "ClubTouareg, DIY: Driveshaft R & R, page 6",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/diy-driveshaft-r-r.39579/page-6",
+      "note": ""
+    },
+    "clubswap": {
+      "name": "ClubTouareg, Replace your failing bearing support",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/replace-your-failing-bearing-support.191458/",
+      "note": ""
+    },
+    "clubtalk": {
+      "name": "ClubTouareg, Drive shaft center bearing",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/drive-shaft-center-bearing.288873/",
+      "note": ""
+    },
+    "pelican": {
+      "name": "Pelican Parts, reader comment",
+      "kind": "forum",
+      "url": "https://www.pelicanparts.com/techarticles/Volkswagen_Touareg/08-SUSPEN-Prop_Shaft_Replacement/08-SUSPEN-Prop_Shaft_Replacement.htm",
+      "note": "Seen only in search results. We could not open the page."
+    },
+    "rennlist": {
+      "name": "Rennlist, Jimi-Fix illustrated",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-diy/1074732-955-957-cayenne-diy-jimi-fix-for-driveshaft-center-bearing-support-illustrated.html",
+      "note": ""
+    },
+    "rennclamp": {
+      "name": "Rennlist, clamping center support",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/709171-eps-drive-shaft-clamping-center-support-thoughts.html",
+      "note": ""
+    },
+    "uro": {
+      "name": "URO Parts, bearing kit instructions",
+      "kind": "maker",
+      "url": "https://images.carid.com/uro-parts/items/pdf/955421020sup-installation-instructions.pdf",
+      "note": ""
+    },
+    "owner": {
+      "name": "The owner's records",
+      "kind": "owner",
+      "url": "",
+      "note": ""
+    },
+    "practice": {
+      "name": "General workshop practice",
+      "kind": "practice",
+      "url": "",
+      "note": "Written for this manual. Not from a VW document."
+    },
+    "shopcopy": {
+      "name": "Touareg workshop instructions, third-party copy",
+      "kind": "copy",
+      "url": "https://www.vwmanual.ru/en/touareg/1/transmission/manual/ustanovka-elektrodvigatelya-razdatochnoy-korobki-v253",
+      "note": "A copy of workshop instructions on another site. It does not say which engines it covers."
+    },
+    "shopcopy-off": {
+      "name": "Touareg workshop instructions, removal, third-party copy",
+      "kind": "copy",
+      "url": "https://www.vwmanual.ru/en/touareg/1/transmission/manual/snyatie-elektrodvigatelya-razdatochnoy-korobki-v253",
+      "note": "A copy of workshop instructions on another site. It does not say which engines it covers."
+    },
+    "clubstep": {
+      "name": "ClubTouareg, stepper motor threads",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/stepper-motor-fix.196313/",
+      "note": "Seen only in search results. We could not open the pages."
+    },
+    "clubrefurb": {
+      "name": "ClubTouareg, 2004 V6 transfer case motor refurbish",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/touareg-2004-v6-transfer-case-motor-refurbish-successful.298920/",
+      "note": "We could not open the page to read the steps."
+    },
+    "rennservo": {
+      "name": "Rennlist, Transfer case servo motor",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/865302-transfer-case-servo-motor.html",
+      "note": "Porsche Cayenne 955, which shares this platform."
+    },
+    "rennlow": {
+      "name": "Rennlist, Stuck in 4LO after motor replacement",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/1123562-stuck-in-4lo-even-after-trans-case-motor-replacement.html",
+      "note": "Porsche Cayenne 955, which shares this platform."
+    },
+    "ecs": {
+      "name": "ECS Tuning, transfer case parts",
+      "kind": "shop",
+      "url": "https://www.ecstuning.com/Volkswagen-Touareg_3--V8/Drivetrain/Transfer_Case/",
+      "note": "Check which revision fits your truck before you buy."
+    },
+    "ssp302": {
+      "name": "VW Self-Study Program 302",
+      "kind": "factory",
+      "url": "",
+      "note": "A diagram of the center differential lock. It gives no torque values."
+    },
+    "photos": {
+      "name": "Photos of the motor on a truck",
+      "kind": "photo",
+      "url": "",
+      "note": "Reference photos. Not included in this manual."
+    },
+    "vw34": {
+      "name": "VW workshop manual, Transfer box and final drive, edition 08.2007",
+      "kind": "factory",
+      "url": "",
+      "note": "Touareg from 2003. Cited, not copied."
+    },
+    "notes": {
+      "name": "Installation notes, original source not named",
+      "kind": "notes",
+      "url": "",
+      "note": "Sent in by the owner. Not checked against a truck or a VW manual."
     }
-   ],
-   "note": "Alternate sides as you tighten so the bolts do not bind. A small gap between the bushings is normal."
   },
-  {
-   "id": "shoulder",
-   "name": "Shoulder bolts, carrier to brace, 13 mm",
-   "also": "jxb damper",
-   "values": [
+  "torque": [
     {
-     "nm": 19,
-     "written": "19 Nm",
-     "source": "jxbvideo"
-    }
-   ],
-   "note": "For the JXB carrier only."
-  },
-  {
-   "id": "brace",
-   "name": "Tunnel brace to body, six 16 mm bolts",
-   "also": "bracket crossmember cross mount",
-   "values": [
-    {
-     "nm": 60,
-     "written": "60 Nm",
-     "source": "clubdiy"
+      "id": "clamp",
+      "name": "Carrier clamp bolts, 5 mm Allen",
+      "also": "jxb carrier halves allen",
+      "values": [
+        {
+          "nm": 10,
+          "written": "10 Nm",
+          "source": "jxbvideo"
+        }
+      ],
+      "note": "Alternate sides as you tighten so the bolts do not bind. A small gap between the bushings is normal."
     },
     {
-     "nm": 60,
-     "written": "60 Nm",
-     "source": "pelican"
-    }
-   ],
-   "note": "The manufacturer shows a 16 mm socket for these bolts but gives no torque value."
-  },
-  {
-   "id": "carrier-old",
-   "name": "Factory carrier to brace, two 13 mm bolts",
-   "also": "center bearing bracket original",
-   "values": [
-    {
-     "nm": 20,
-     "written": "20 Nm",
-     "source": "clubdiy"
-    }
-   ],
-   "note": "Only if you reinstall the factory carrier."
-  },
-  {
-   "id": "shift-motor",
-   "name": "Transfer case motor to transfer case, three bolts",
-   "also": "shift servo stepper v253 bolts",
-   "values": [
-    {
-     "nm": 27,
-     "written": "27 Nm",
-     "source": "shopcopy"
+      "id": "shoulder",
+      "name": "Shoulder bolts, carrier to brace, 13 mm",
+      "also": "jxb damper",
+      "values": [
+        {
+          "nm": 19,
+          "written": "19 Nm",
+          "source": "jxbvideo"
+        }
+      ],
+      "note": "For the JXB carrier only."
     },
     {
-     "nm": 20,
-     "written": "15 ft-lbs (20 Nm)",
-     "source": "notes"
-    }
-   ],
-   "note": "The bolts take a 10 mm socket, confirmed on this truck. Both values are high for the thread size that usually means, so confirm the torque in the VW manual."
-  },
-  {
-   "id": "shift-holder",
-   "name": "Motor strap to transfer case, two bolts",
-   "also": "shift servo stepper bracket strap v253",
-   "values": [
+      "id": "brace",
+      "name": "Tunnel brace to body, six 16 mm bolts",
+      "also": "bracket crossmember cross mount",
+      "values": [
+        {
+          "nm": 60,
+          "written": "60 Nm",
+          "source": "clubdiy"
+        },
+        {
+          "nm": 60,
+          "written": "60 Nm",
+          "source": "pelican"
+        }
+      ],
+      "note": "The manufacturer shows a 16 mm socket for these bolts but gives no torque value."
+    },
     {
-     "nm": 14,
-     "written": "14 Nm",
-     "source": "shopcopy"
+      "id": "carrier-old",
+      "name": "Factory carrier to brace, two 13 mm bolts",
+      "also": "center bearing bracket original",
+      "values": [
+        {
+          "nm": 20,
+          "written": "20 Nm",
+          "source": "clubdiy"
+        }
+      ],
+      "note": "Only if you reinstall the factory carrier."
+    },
+    {
+      "id": "shift-motor",
+      "name": "Transfer case motor to transfer case, three bolts",
+      "also": "shift servo stepper v253 bolts",
+      "values": [
+        {
+          "nm": 27,
+          "written": "27 Nm",
+          "source": "shopcopy"
+        },
+        {
+          "nm": 20,
+          "written": "15 ft-lbs (20 Nm)",
+          "source": "notes"
+        }
+      ],
+      "note": "The bolts take a 10 mm socket, confirmed on this truck. Both values are high for the thread size that usually means, so confirm the torque in the VW manual."
+    },
+    {
+      "id": "shift-holder",
+      "name": "Motor strap to transfer case, two bolts",
+      "also": "shift servo stepper bracket strap v253",
+      "values": [
+        {
+          "nm": 14,
+          "written": "14 Nm",
+          "source": "shopcopy"
+        }
+      ],
+      "note": "The instructions call this part the holder."
     }
-   ],
-   "note": "The instructions call this part the holder."
-  }
- ],
- "facts": [
-  {
-   "id": "why",
-   "name": "Why it fails",
-   "value": "5° driveline misalignment",
-   "source": "jxb",
-   "page": "",
-   "also": "cause misalignment guibo center support bearing"
-  },
-  {
-   "id": "bolts",
-   "name": "Brace bolts",
-   "value": "2 front, 2 middle, 2 rear",
-   "source": "clubswap",
-   "page": "",
-   "also": "six 16 mm where tunnel brace"
-  },
-  {
-   "name": "Transfer case motor part numbers",
-   "value": "0AD341601C or E",
-   "also": "stepper servo shift v253 0ad341601c 0ad341601e",
-   "source": "ecs"
-  },
-  {
-   "name": "Motor spline position, low range selected",
-   "value": "About 10°",
-   "also": "transfer case motor stepper servo alignment angle",
-   "source": "shopcopy"
-  },
-  {
-   "name": "Motor spline position, low range not selected",
-   "value": "About 60°",
-   "also": "transfer case motor stepper servo alignment angle",
-   "source": "vw34"
-  },
-  {
-   "name": "How the transfer case motor works",
-   "value": "Motor, gears, cam, arm",
-   "also": "stepper servo shift center differential lock planetary clutch",
-   "source": "ssp302"
-  },
-  {
-   "name": "Does a used transfer case motor need coding?",
-   "value": "Not on this truck",
-   "also": "vag com vagcom vcds coding code programming stepper servo shift v253 ebay",
-   "source": "owner"
-  },
-  {
-   "name": "Transfer case motor socket sizes",
-   "value": "10 mm motor bolts, 8 mm strap bolts",
-   "also": "socket bolt size stepper servo shift v253 10mm 8mm 13mm",
-   "source": "owner"
-  }
- ],
- "tools": [
-  {
-   "id": "jack",
-   "name": "Floor jack and stands, or a lift",
-   "also": "jack stands lift axle jack mode jackmode air suspension parking brake chocks",
-   "photo": "jack",
-   "use": [
-    "Park on flat, hard ground. Set the parking brake and chock the wheels that stay on the ground.",
-    "With air suspension, lower the truck all the way, then turn on jack mode. Always do this before you jack it up.",
-    "Lift only at the marked jacking points.",
-    "Set the stands, lower the car onto them, then push on the car to make sure it does not move."
-   ],
-   "pinch": "There is no safe substitute. Borrow stands or rent time on a lift.",
-   "never": "Never get under a car supported only by a jack, bricks or wood blocks. Never release the parking brake while the truck is jacked up."
-  },
-  {
-   "id": "ratchet",
-   "name": "Ratchet with 13 and 16 mm sockets",
-   "also": "13mm 16mm socket extension thin wall",
-   "photo": "ratchet",
-   "use": [
-    "Use the shortest extension that reaches.",
-    "Start every bolt by hand.",
-    "If you use a swivel joint, keep it as straight as you can. It slips more easily at an angle."
-   ],
-   "pinch": "A bit holder turned with a small wrench. It is slow, but it fits where a ratchet will not.",
-   "never": "Never start a bolt with the ratchet. You can cross-thread it.",
-   "line": "Thin-walled sockets fit better beside the carrier"
-  },
-  {
-   "id": "ratchet-38",
-   "name": "3/8 ratchet, extensions and universal joint",
-   "also": "3/8 drive ratchet extension swivel u-joint wobble socket 10mm 8mm 10 mm 8 mm",
-   "photo": "ratchet",
-   "use": [
-    "Use extensions to bring the ratchet out to where you have room to turn it.",
-    "Put the universal joint next to the socket to get around the motor.",
-    "Keep the joint as straight as you can. It slips more easily at an angle."
-   ],
-   "pinch": "A wobble extension in place of the universal joint.",
-   "never": "Never start a bolt with the ratchet. You can cross-thread it.",
-   "line": "The setup used on this truck, with 10 mm and 8 mm sockets"
-  },
-  {
-   "id": "allen",
-   "name": "5 mm Allen bit",
-   "also": "hex key allen 5mm",
-   "photo": "bits",
-   "line": "For the two clamp bolts",
-   "use": [
-    "Seat the bit fully before you turn it.",
-    "Reach the bolts through the access holes in the brace.",
-    "Tighten each side a little at a time."
-   ],
-   "pinch": "An L-shaped 5 mm Allen key. Finish with a torque wrench when you can.",
-   "never": "Never fully tighten one side first. The halves will tilt and the bolts will bind."
-  },
-  {
-   "id": "blade",
-   "name": "Utility knife and pliers",
-   "also": "razor blade knife cut rubber pliers",
-   "photo": "blade",
-   "line": "A new blade and a spare",
-   "use": [
-    "Cut the rubber all the way around, close to the metal frame.",
-    "Pull the strip away with the pliers as you go.",
-    "Cut away from your hand. The rubber can give way suddenly."
-   ],
-   "pinch": "Any sharp, stiff blade. A dull blade is more likely to slip and cut you.",
-   "never": "Never cut down to bare metal on the bearing. Leave the last layer of rubber."
-  },
-  {
-   "id": "cutter",
-   "name": "Cut-off tool, or a hacksaw blade",
-   "also": "body saw sawzall cutoff wheel grinder hacksaw",
-   "photo": "cutter",
-   "line": "Cuts the old frame so the shaft can stay in the truck",
-   "use": [
-    "Wear eye and ear protection. Cover the shaft and the plastic behind it with a wet rag.",
-    "Pull the frame forward, clear of the bearing.",
-    "Cut one side, then the other. Let the metal cool before you touch it."
-   ],
-   "pinch": "A hacksaw blade with tape around one end. It is slow, but it makes no sparks.",
-   "never": "Never let the cutting disc touch the shaft. A nick can cause a crack or a vibration."
-  },
-  {
-   "id": "torque-small",
-   "name": "Small torque wrench",
-   "also": "torque wrench 1/4 3/8 click low range 5 25 nm",
-   "photo": "torque",
-   "use": [
-    "Unlock the handle and set it to the torque value.",
-    "Hold the grip, not the head. Pull slowly, at a right angle.",
-    "Stop at the first click. Clicking it again can over-tighten the bolt.",
-    "Turn it back to its lowest setting before you put it away."
-   ],
-   "pinch": "A luggage scale. Hook it on the ratchet handle and pull at a right angle. Use the calculator below. Many parts stores also lend torque wrenches.",
-   "never": "Never loosen a bolt with it. That can throw off its calibration.",
-   "sum": true,
-   "line": "5 to 25 Nm, for small bolts in aluminum",
-   "range": [
-    5,
-    25
-   ]
-  },
-  {
-   "id": "torque-mid",
-   "name": "Medium torque wrench",
-   "also": "torque wrench 3/8 click 10 60 nm",
-   "photo": "torque",
-   "sum": true,
-   "range": [
-    10,
-    60
-   ],
-   "use": [
-    "Unlock the handle and set it to the torque value.",
-    "Hold the grip, not the head. Pull slowly, at a right angle.",
-    "Stop at the first click."
-   ],
-   "pinch": "A luggage scale. Hook it on the ratchet handle and pull at a right angle. Use the calculator below.",
-   "never": "Never loosen a bolt with it. That can throw off its calibration.",
-   "line": "10 to 60 Nm, for the transfer case motor bolts"
-  },
-  {
-   "id": "torque-big",
-   "name": "Big torque wrench",
-   "also": "torque wrench 1/2 click 40 200 nm brace 60",
-   "photo": "torque",
-   "use": [
-    "Set it to the torque value.",
-    "Start all six bolts by hand, then tighten them evenly until snug.",
-    "Stop at the first click."
-   ],
-   "pinch": "A luggage scale and a long breaker bar, only to get home. Check the bolts with a real torque wrench the same day.",
-   "never": "Never stand on it or use it to break a bolt loose.",
-   "sum": true,
-   "line": "40 to 200 Nm, for the six brace bolts",
-   "range": [
-    40,
-    200
-   ]
-  }
- ],
- "parts": [
-  {
-   "id": "bearing",
-   "name": "Center support bearing",
-   "about": "Holds the middle of the driveshaft. The JXB carrier clamps around it, so you reuse it.",
-   "source": "jxbvideo",
-   "also": "centre carrier bearing cardan"
-  },
-  {
-   "id": "rubber",
-   "name": "Factory rubber",
-   "about": "The thin rubber between the bearing and the frame. This is the part that tears.",
-   "source": "eurowise",
-   "also": "bushing torn center support"
-  },
-  {
-   "id": "frame",
-   "name": "Factory carrier frame",
-   "about": "The metal ring and mount around the rubber. You have to cut it to remove it.",
-   "source": "jxbvideo",
-   "also": "bracket ring"
-  },
-  {
-   "id": "old-bolts",
-   "name": "Two 13 mm bolts",
-   "about": "Hold the factory carrier to the brace.",
-   "source": "jxbvideo",
-   "also": "screws carrier bolt"
-  },
-  {
-   "id": "brace",
-   "name": "Factory tunnel brace",
-   "about": "The steel bridge under the shaft.",
-   "source": "jxbvideo",
-   "also": "crossmember bracket"
-  },
-  {
-   "id": "brace-bolts",
-   "name": "Six 16 mm bolts",
-   "about": "Hold the brace to the body: two front, two middle, two rear.",
-   "source": "clubswap",
-   "also": "screws brace bolt"
-  },
-  {
-   "id": "jxb-brace",
-   "name": "JXB tunnel brace",
-   "about": "Optional. Its access holes let you clamp the carrier without lowering the shaft.",
-   "source": "jxb",
-   "also": "upgrade aftermarket"
-  },
-  {
-   "id": "lower",
-   "name": "JXB carrier, lower half",
-   "about": "Bolts to the brace on the bench. The text faces the front of the truck.",
-   "source": "jxbvideo",
-   "also": "upgrade aftermarket carrier"
-  },
-  {
-   "id": "upper",
-   "name": "JXB carrier, upper half",
-   "about": "Goes over the bearing first. The text faces the front of the truck.",
-   "source": "jxbvideo",
-   "also": "upgrade aftermarket carrier"
-  },
-  {
-   "id": "bush-low",
-   "name": "Clamping bushing, lower",
-   "about": "The Street version is softer and quieter. The Track version is about twice as stiff. This truck has the Street version.",
-   "source": "jxb",
-   "also": "jxb street track polyurethane"
-  },
-  {
-   "id": "bush-up",
-   "name": "Clamping bushing, upper",
-   "about": "Sits in the upper half, over the bearing. This truck has the Street version.",
-   "source": "jxbvideo",
-   "also": "jxb street track polyurethane"
-  },
-  {
-   "id": "dampers",
-   "name": "Four isolation dampers",
-   "about": "Two below the brace, two above it. They reduce noise in the cabin.",
-   "source": "jxbvideo",
-   "also": "jxb rubber washers"
-  },
-  {
-   "id": "shoulder-bolts",
-   "name": "Shoulder bolts and washers",
-   "about": "Go up through the brace and the dampers, and screw into the lower half.",
-   "source": "jxbvideo",
-   "also": "jxb screws fender washer"
-  },
-  {
-   "id": "clamp-bolts",
-   "name": "Two Allen clamp bolts",
-   "about": "Pull the two halves together.",
-   "source": "jxbvideo",
-   "also": "jxb screws"
-  },
-  {
-   "id": "hoses",
-   "name": "Heater hose ring",
-   "about": "Eight 1 inch pieces of 5/8 inch hose, tied around the bearing.",
-   "source": "rennlist",
-   "also": "jimi fix zip ties"
-  },
-  {
-   "id": "shaft-front",
-   "name": "Driveshaft, front half",
-   "about": "Runs from the transfer case to the bearing.",
-   "source": "jxbvideo",
-   "also": "propshaft cardan prop"
-  },
-  {
-   "id": "joint",
-   "name": "Joint behind the bearing",
-   "about": "Where the two halves of the shaft meet.",
-   "source": "uro",
-   "also": "cv joint boot"
-  },
-  {
-   "id": "shaft-rear",
-   "name": "Driveshaft, rear half",
-   "about": "Runs back to the rear differential.",
-   "source": "jxbvideo",
-   "also": "propshaft cardan prop"
-  },
-  {
-   "id": "flex",
-   "name": "Flex disc",
-   "about": "The rubber coupling at the front. JXB found old ones often run smoother than new.",
-   "source": "jxb",
-   "also": "guibo giubo coupling"
-  },
-  {
-   "id": "transfer",
-   "name": "Transfer case",
-   "about": "Sends power to the front and rear axles. The motor side is drawn from photos. The rest is simplified.",
-   "source": "jxbvideo",
-   "also": "",
-   "view": "motor"
-  },
-  {
-   "id": "diff",
-   "name": "Rear differential",
-   "about": "Shape simplified.",
-   "source": "practice",
-   "also": "locker rear diff"
-  },
-  {
-   "id": "exhaust",
-   "name": "Exhaust",
-   "about": "Runs close to the brace and gets hot. Shape simplified.",
-   "source": "jxbvideo",
-   "also": "pipes"
-  },
-  {
-   "id": "tank",
-   "name": "Plastic beside the shaft",
-   "about": "Plastic parts sit close to where you cut. Shape simplified.",
-   "source": "jxbvideo",
-   "also": ""
-  },
-  {
-   "id": "body",
-   "name": "Body",
-   "about": "The part of the body the brace bolts to.",
-   "source": "jxbvideo",
-   "also": "floor crossmember"
-  },
-  {
-   "id": "shift-motor",
-   "name": "Transfer case motor (V253)",
-   "about": "Shifts the transfer case between high and low range and works the center differential lock. The position sensor is inside it. Shape and position drawn from photos.",
-   "source": "photos",
-   "also": "stepper servo shift actuator 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460101",
-   "view": "motor"
-  },
-  {
-   "id": "motor-bolts",
-   "name": "Two motor bolts in view",
-   "about": "Hold the motor to the transfer case. They have hex heads in most photos. They take a 10 mm socket.",
-   "source": "vw34",
-   "also": "stepper servo screws",
-   "view": "motor"
-  },
-  {
-   "id": "motor-bolts-hidden",
-   "name": "Hidden third motor bolt",
-   "about": "On the far side of the motor, toward the front of the truck and near the top. Easy to miss from below. Takes a 10 mm socket.",
-   "source": "vw34",
-   "also": "stepper servo screws",
-   "view": "motor"
-  },
-  {
-   "id": "motor-holder",
-   "name": "Motor strap",
-   "about": "Holds the round end of the motor. Two bolts, smaller than the motor bolts, go into the transfer case.",
-   "source": "shopcopy-off",
-   "also": "holder bracket clamp stepper servo",
-   "view": "motor"
-  },
-  {
-   "id": "motor-plugs",
-   "name": "Motor connectors",
-   "about": "Two connectors on the motor and one lower down on the transfer case. Check the pins for corrosion.",
-   "source": "shopcopy-off",
-   "also": "plugs wiring harness stepper servo",
-   "view": "motor"
-  },
-  {
-   "id": "motor-seal",
-   "name": "Motor seal ring",
-   "about": "Sits in the groove on the transfer case and keeps the oil in.",
-   "source": "vw34",
-   "also": "o-ring oring gasket stepper servo",
-   "view": "motor"
-  },
-  {
-   "id": "shift-shaft",
-   "name": "Shift shaft",
-   "about": "The splined shaft the motor turns. One spline is wider than the rest, so the motor fits only one way.",
-   "source": "vw34",
-   "also": "stepper servo splines teeth",
-   "view": "motor"
-  }
- ],
- "build": {
-  "source": "owner",
-  "saved": [
-   {
-    "name": "Intake manifold rebuilt",
-    "paid": 700,
-    "quoted": 4400,
-    "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines."
-   },
-   {
-    "name": "Control arms and tie rods",
-    "paid": 800,
-    "quoted": 4000,
-    "note": "All uppers and lowers, from Eurowise."
-   },
-   {
-    "name": "Timing and water pump",
-    "paid": 1000,
-    "quoted": 3800,
-    "note": "Under $1,000 for parts and help. Counted here as $1,000."
-   },
-   {
-    "name": "Brakes",
-    "paid": 600,
-    "quoted": 3200,
-    "note": "EBC Yellowstuff pads and OEM rotors. The quote was $800 per wheel. Counted here for four wheels."
-   },
-   {
-    "name": "Transfer case stepper motor",
-    "paid": 70,
-    "quoted": 2500,
-    "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
-   },
-   {
-    "name": "Alternator",
-    "paid": 400,
-    "quoted": 1000,
-    "ownHours": 4,
-    "shopHours": 21,
-    "note": "Part prices only."
-   }
   ],
-  "has": [
-   "JXB center support bearing carrier with Street bushings",
-   "12K Apex winch behind the bumper, synthetic line through the lower grille",
-   "Magnetic VW emblem that lifts off to reach the winch controls",
-   "Air suspension with Eurowise protection",
-   "Rear locking differential",
-   "265/65R18 Pirelli Scorpion All Terrain Plus",
-   "Tow package, hitch and brake controller",
-   "190A alternator, new battery, 800W EcoFlow alternator charger",
-   "Braided steel brake lines",
-   "Lock box in place of the spare tire, next to the air compressor"
+  "facts": [
+    {
+      "id": "why",
+      "name": "Why it fails",
+      "value": "5° driveline misalignment",
+      "source": "jxb",
+      "page": "",
+      "also": "cause misalignment guibo center support bearing"
+    },
+    {
+      "id": "bolts",
+      "name": "Brace bolts",
+      "value": "2 front, 2 middle, 2 rear",
+      "source": "clubswap",
+      "page": "",
+      "also": "six 16 mm where tunnel brace"
+    },
+    {
+      "name": "Transfer case motor part numbers",
+      "value": "0AD341601C or E",
+      "also": "stepper servo shift v253 0ad341601c 0ad341601e",
+      "source": "ecs"
+    },
+    {
+      "name": "Motor spline position, low range selected",
+      "value": "About 10°",
+      "also": "transfer case motor stepper servo alignment angle",
+      "source": "shopcopy"
+    },
+    {
+      "name": "Motor spline position, low range not selected",
+      "value": "About 60°",
+      "also": "transfer case motor stepper servo alignment angle",
+      "source": "vw34"
+    },
+    {
+      "name": "How the transfer case motor works",
+      "value": "Motor, gears, cam, arm",
+      "also": "stepper servo shift center differential lock planetary clutch",
+      "source": "ssp302"
+    },
+    {
+      "name": "Does a used transfer case motor need coding?",
+      "value": "Not on this truck",
+      "also": "vag com vagcom vcds coding code programming stepper servo shift v253 ebay",
+      "source": "owner"
+    },
+    {
+      "name": "Transfer case motor socket sizes",
+      "value": "10 mm motor bolts, 8 mm strap bolts",
+      "also": "socket bolt size stepper servo shift v253 10mm 8mm 13mm",
+      "source": "owner"
+    }
+  ],
+  "tools": [
+    {
+      "id": "jack",
+      "name": "Floor jack and stands, or a lift",
+      "also": "jack stands lift axle jack mode jackmode air suspension parking brake chocks",
+      "photo": "jack",
+      "use": [
+        "Park on flat, hard ground. Set the parking brake and chock the wheels that stay on the ground.",
+        "With air suspension, lower the truck all the way, then turn on jack mode. Always do this before you jack it up.",
+        "Lift only at the marked jacking points.",
+        "Set the stands, lower the car onto them, then push on the car to make sure it does not move."
+      ],
+      "pinch": "There is no safe substitute. Borrow stands or rent time on a lift.",
+      "never": "Never get under a car supported only by a jack, bricks or wood blocks. Never release the parking brake while the truck is jacked up."
+    },
+    {
+      "id": "ratchet",
+      "name": "Ratchet with 13 and 16 mm sockets",
+      "also": "13mm 16mm socket extension thin wall",
+      "photo": "ratchet",
+      "use": [
+        "Use the shortest extension that reaches.",
+        "Start every bolt by hand.",
+        "If you use a swivel joint, keep it as straight as you can. It slips more easily at an angle."
+      ],
+      "pinch": "A bit holder turned with a small wrench. It is slow, but it fits where a ratchet will not.",
+      "never": "Never start a bolt with the ratchet. You can cross-thread it.",
+      "line": "Thin-walled sockets fit better beside the carrier"
+    },
+    {
+      "id": "ratchet-38",
+      "name": "3/8 ratchet, extensions and universal joint",
+      "also": "3/8 drive ratchet extension swivel u-joint wobble socket 10mm 8mm 10 mm 8 mm",
+      "photo": "ratchet",
+      "use": [
+        "Use extensions to bring the ratchet out to where you have room to turn it.",
+        "Put the universal joint next to the socket to get around the motor.",
+        "Keep the joint as straight as you can. It slips more easily at an angle."
+      ],
+      "pinch": "A wobble extension in place of the universal joint.",
+      "never": "Never start a bolt with the ratchet. You can cross-thread it.",
+      "line": "The setup used on this truck, with 10 mm and 8 mm sockets"
+    },
+    {
+      "id": "allen",
+      "name": "5 mm Allen bit",
+      "also": "hex key allen 5mm",
+      "photo": "bits",
+      "line": "For the two clamp bolts",
+      "use": [
+        "Seat the bit fully before you turn it.",
+        "Reach the bolts through the access holes in the brace.",
+        "Tighten each side a little at a time."
+      ],
+      "pinch": "An L-shaped 5 mm Allen key. Finish with a torque wrench when you can.",
+      "never": "Never fully tighten one side first. The halves will tilt and the bolts will bind."
+    },
+    {
+      "id": "blade",
+      "name": "Utility knife and pliers",
+      "also": "razor blade knife cut rubber pliers",
+      "photo": "blade",
+      "line": "A new blade and a spare",
+      "use": [
+        "Cut the rubber all the way around, close to the metal frame.",
+        "Pull the strip away with the pliers as you go.",
+        "Cut away from your hand. The rubber can give way suddenly."
+      ],
+      "pinch": "Any sharp, stiff blade. A dull blade is more likely to slip and cut you.",
+      "never": "Never cut down to bare metal on the bearing. Leave the last layer of rubber."
+    },
+    {
+      "id": "cutter",
+      "name": "Cut-off tool, or a hacksaw blade",
+      "also": "body saw sawzall cutoff wheel grinder hacksaw",
+      "photo": "cutter",
+      "line": "Cuts the old frame so the shaft can stay in the truck",
+      "use": [
+        "Wear eye and ear protection. Cover the shaft and the plastic behind it with a wet rag.",
+        "Pull the frame forward, clear of the bearing.",
+        "Cut one side, then the other. Let the metal cool before you touch it."
+      ],
+      "pinch": "A hacksaw blade with tape around one end. It is slow, but it makes no sparks.",
+      "never": "Never let the cutting disc touch the shaft. A nick can cause a crack or a vibration."
+    },
+    {
+      "id": "torque-small",
+      "name": "Small torque wrench",
+      "also": "torque wrench 1/4 3/8 click low range 5 25 nm",
+      "photo": "torque",
+      "use": [
+        "Unlock the handle and set it to the torque value.",
+        "Hold the grip, not the head. Pull slowly, at a right angle.",
+        "Stop at the first click. Clicking it again can over-tighten the bolt.",
+        "Turn it back to its lowest setting before you put it away."
+      ],
+      "pinch": "A luggage scale. Hook it on the ratchet handle and pull at a right angle. Use the calculator below. Many parts stores also lend torque wrenches.",
+      "never": "Never loosen a bolt with it. That can throw off its calibration.",
+      "sum": true,
+      "line": "5 to 25 Nm, for small bolts in aluminum",
+      "range": [5, 25]
+    },
+    {
+      "id": "torque-mid",
+      "name": "Medium torque wrench",
+      "also": "torque wrench 3/8 click 10 60 nm",
+      "photo": "torque",
+      "sum": true,
+      "range": [10, 60],
+      "use": [
+        "Unlock the handle and set it to the torque value.",
+        "Hold the grip, not the head. Pull slowly, at a right angle.",
+        "Stop at the first click."
+      ],
+      "pinch": "A luggage scale. Hook it on the ratchet handle and pull at a right angle. Use the calculator below.",
+      "never": "Never loosen a bolt with it. That can throw off its calibration.",
+      "line": "10 to 60 Nm, for the transfer case motor bolts"
+    },
+    {
+      "id": "torque-big",
+      "name": "Big torque wrench",
+      "also": "torque wrench 1/2 click 40 200 nm brace 60",
+      "photo": "torque",
+      "use": [
+        "Set it to the torque value.",
+        "Start all six bolts by hand, then tighten them evenly until snug.",
+        "Stop at the first click."
+      ],
+      "pinch": "A luggage scale and a long breaker bar, only to get home. Check the bolts with a real torque wrench the same day.",
+      "never": "Never stand on it or use it to break a bolt loose.",
+      "sum": true,
+      "line": "40 to 200 Nm, for the six brace bolts",
+      "range": [40, 200]
+    }
+  ],
+  "parts": [
+    {
+      "id": "bearing",
+      "name": "Center support bearing",
+      "about": "Holds the middle of the driveshaft. The JXB carrier clamps around it, so you reuse it.",
+      "source": "jxbvideo",
+      "also": "centre carrier bearing cardan"
+    },
+    {
+      "id": "rubber",
+      "name": "Factory rubber",
+      "about": "The thin rubber between the bearing and the frame. This is the part that tears.",
+      "source": "eurowise",
+      "also": "bushing torn center support"
+    },
+    {
+      "id": "frame",
+      "name": "Factory carrier frame",
+      "about": "The metal ring and mount around the rubber. You have to cut it to remove it.",
+      "source": "jxbvideo",
+      "also": "bracket ring"
+    },
+    {
+      "id": "old-bolts",
+      "name": "Two 13 mm bolts",
+      "about": "Hold the factory carrier to the brace.",
+      "source": "jxbvideo",
+      "also": "screws carrier bolt"
+    },
+    {
+      "id": "brace",
+      "name": "Factory tunnel brace",
+      "about": "The steel bridge under the shaft.",
+      "source": "jxbvideo",
+      "also": "crossmember bracket"
+    },
+    {
+      "id": "brace-bolts",
+      "name": "Six 16 mm bolts",
+      "about": "Hold the brace to the body: two front, two middle, two rear.",
+      "source": "clubswap",
+      "also": "screws brace bolt"
+    },
+    {
+      "id": "jxb-brace",
+      "name": "JXB tunnel brace",
+      "about": "Optional. Its access holes let you clamp the carrier without lowering the shaft.",
+      "source": "jxb",
+      "also": "upgrade aftermarket"
+    },
+    {
+      "id": "lower",
+      "name": "JXB carrier, lower half",
+      "about": "Bolts to the brace on the bench. The text faces the front of the truck.",
+      "source": "jxbvideo",
+      "also": "upgrade aftermarket carrier"
+    },
+    {
+      "id": "upper",
+      "name": "JXB carrier, upper half",
+      "about": "Goes over the bearing first. The text faces the front of the truck.",
+      "source": "jxbvideo",
+      "also": "upgrade aftermarket carrier"
+    },
+    {
+      "id": "bush-low",
+      "name": "Clamping bushing, lower",
+      "about": "The Street version is softer and quieter. The Track version is about twice as stiff. This truck has the Street version.",
+      "source": "jxb",
+      "also": "jxb street track polyurethane"
+    },
+    {
+      "id": "bush-up",
+      "name": "Clamping bushing, upper",
+      "about": "Sits in the upper half, over the bearing. This truck has the Street version.",
+      "source": "jxbvideo",
+      "also": "jxb street track polyurethane"
+    },
+    {
+      "id": "dampers",
+      "name": "Four isolation dampers",
+      "about": "Two below the brace, two above it. They reduce noise in the cabin.",
+      "source": "jxbvideo",
+      "also": "jxb rubber washers"
+    },
+    {
+      "id": "shoulder-bolts",
+      "name": "Shoulder bolts and washers",
+      "about": "Go up through the brace and the dampers, and screw into the lower half.",
+      "source": "jxbvideo",
+      "also": "jxb screws fender washer"
+    },
+    {
+      "id": "clamp-bolts",
+      "name": "Two Allen clamp bolts",
+      "about": "Pull the two halves together.",
+      "source": "jxbvideo",
+      "also": "jxb screws"
+    },
+    {
+      "id": "hoses",
+      "name": "Heater hose ring",
+      "about": "Eight 1 inch pieces of 5/8 inch hose, tied around the bearing.",
+      "source": "rennlist",
+      "also": "jimi fix zip ties"
+    },
+    {
+      "id": "shaft-front",
+      "name": "Driveshaft, front half",
+      "about": "Runs from the transfer case to the bearing.",
+      "source": "jxbvideo",
+      "also": "propshaft cardan prop"
+    },
+    {
+      "id": "joint",
+      "name": "Joint behind the bearing",
+      "about": "Where the two halves of the shaft meet.",
+      "source": "uro",
+      "also": "cv joint boot"
+    },
+    {
+      "id": "shaft-rear",
+      "name": "Driveshaft, rear half",
+      "about": "Runs back to the rear differential.",
+      "source": "jxbvideo",
+      "also": "propshaft cardan prop"
+    },
+    {
+      "id": "flex",
+      "name": "Flex disc",
+      "about": "The rubber coupling at the front. JXB found old ones often run smoother than new.",
+      "source": "jxb",
+      "also": "guibo giubo coupling"
+    },
+    {
+      "id": "transfer",
+      "name": "Transfer case",
+      "about": "Sends power to the front and rear axles. The motor side is drawn from photos. The rest is simplified.",
+      "source": "jxbvideo",
+      "also": "",
+      "view": "motor"
+    },
+    {
+      "id": "diff",
+      "name": "Rear differential",
+      "about": "Shape simplified.",
+      "source": "practice",
+      "also": "locker rear diff"
+    },
+    {
+      "id": "exhaust",
+      "name": "Exhaust",
+      "about": "Runs close to the brace and gets hot. Shape simplified.",
+      "source": "jxbvideo",
+      "also": "pipes"
+    },
+    {
+      "id": "tank",
+      "name": "Plastic beside the shaft",
+      "about": "Plastic parts sit close to where you cut. Shape simplified.",
+      "source": "jxbvideo",
+      "also": ""
+    },
+    {
+      "id": "body",
+      "name": "Body",
+      "about": "The part of the body the brace bolts to.",
+      "source": "jxbvideo",
+      "also": "floor crossmember"
+    },
+    {
+      "id": "shift-motor",
+      "name": "Transfer case motor (V253)",
+      "about": "Shifts the transfer case between high and low range and works the center differential lock. The position sensor is inside it. Shape and position drawn from photos.",
+      "source": "photos",
+      "also": "stepper servo shift actuator 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460101",
+      "view": "motor"
+    },
+    {
+      "id": "motor-bolts",
+      "name": "Two motor bolts in view",
+      "about": "Hold the motor to the transfer case. They have hex heads in most photos. They take a 10 mm socket.",
+      "source": "vw34",
+      "also": "stepper servo screws",
+      "view": "motor"
+    },
+    {
+      "id": "motor-bolts-hidden",
+      "name": "Hidden third motor bolt",
+      "about": "On the far side of the motor, toward the front of the truck and near the top. Easy to miss from below. Takes a 10 mm socket.",
+      "source": "vw34",
+      "also": "stepper servo screws",
+      "view": "motor"
+    },
+    {
+      "id": "motor-holder",
+      "name": "Motor strap",
+      "about": "Holds the round end of the motor. Two bolts, smaller than the motor bolts, go into the transfer case.",
+      "source": "shopcopy-off",
+      "also": "holder bracket clamp stepper servo",
+      "view": "motor"
+    },
+    {
+      "id": "motor-plugs",
+      "name": "Motor connectors",
+      "about": "Two connectors on the motor and one lower down on the transfer case. Check the pins for corrosion.",
+      "source": "shopcopy-off",
+      "also": "plugs wiring harness stepper servo",
+      "view": "motor"
+    },
+    {
+      "id": "motor-seal",
+      "name": "Motor seal ring",
+      "about": "Sits in the groove on the transfer case and keeps the oil in.",
+      "source": "vw34",
+      "also": "o-ring oring gasket stepper servo",
+      "view": "motor"
+    },
+    {
+      "id": "shift-shaft",
+      "name": "Shift shaft",
+      "about": "The splined shaft the motor turns. One spline is wider than the rest, so the motor fits only one way.",
+      "source": "vw34",
+      "also": "stepper servo splines teeth",
+      "view": "motor"
+    }
+  ],
+  "build": {
+    "source": "owner",
+    "saved": [
+      {
+        "name": "Intake manifold rebuilt",
+        "paid": 700,
+        "quoted": 4400,
+        "note": "Custom CNC aluminum parts, new solenoids, gaskets and vacuum lines."
+      },
+      {
+        "name": "Control arms and tie rods",
+        "paid": 800,
+        "quoted": 4000,
+        "note": "All uppers and lowers, from Eurowise."
+      },
+      {
+        "name": "Timing and water pump",
+        "paid": 1000,
+        "quoted": 3800,
+        "note": "Under $1,000 for parts and help. Counted here as $1,000."
+      },
+      {
+        "name": "Brakes",
+        "paid": 600,
+        "quoted": 3200,
+        "note": "EBC Yellowstuff pads and OEM rotors. The quote was $800 per wheel. Counted here for four wheels."
+      },
+      {
+        "name": "Transfer case stepper motor",
+        "paid": 70,
+        "quoted": 2500,
+        "note": "A used motor from eBay, installed in 20 minutes including cleanup. The owner was told it needed coding with VAG-COM. It did not, and it fixed the problem."
+      },
+      {
+        "name": "Alternator",
+        "paid": 400,
+        "quoted": 1000,
+        "ownHours": 4,
+        "shopHours": 21,
+        "note": "Part prices only."
+      }
+    ],
+    "has": [
+      "JXB center support bearing carrier with Street bushings",
+      "12K Apex winch behind the bumper, synthetic line through the lower grille",
+      "Magnetic VW emblem that lifts off to reach the winch controls",
+      "Air suspension with Eurowise protection",
+      "Rear locking differential",
+      "265/65R18 Pirelli Scorpion All Terrain Plus",
+      "Tow package, hitch and brake controller",
+      "190A alternator, new battery, 800W EcoFlow alternator charger",
+      "Braided steel brake lines",
+      "Lock box in place of the spare tire, next to the air compressor"
+    ]
+  },
+  "jobs": [
+    {
+      "id": "center-bearing",
+      "name": "Center support bearing, JXB carrier",
+      "also": "centre carrier bearing driveshaft propshaft cardan thump knock clunk vibration jxb support 7l cayenne 955 957",
+      "line": "A common upgrade. The driveshaft stays in the truck",
+      "tools": ["jack", "ratchet", "blade", "cutter", "allen", "torque-small", "torque-big"],
+      "warn": "These steps follow the manufacturer's video and use its optional brace. The 3D shapes are based on its pictures and have not been measured on a truck yet.",
+      "ways": [
+        {
+          "name": "JXB carrier",
+          "cost": "From $299.99",
+          "text": "Clamps around your existing bearing. The driveshaft stays in the truck.",
+          "source": "jxb"
+        },
+        {
+          "name": "With or without the JXB brace",
+          "cost": "About 1 hour with it, 1.5 to 2 without",
+          "text": "A seller's estimate for a first-timer. Without the JXB brace, you have to lower the front of the driveshaft.",
+          "source": "eurowise"
+        },
+        {
+          "name": "Hose and zip ties",
+          "cost": "A piece of heater hose",
+          "text": "The “Jimi fix”. Some owners swear by it. One reported a slight vibration at 65 mph, and others would not use it.",
+          "source": "clubtalk"
+        },
+        {
+          "name": "Press in a new bearing",
+          "cost": "Driveshaft removal and a press",
+          "text": "The right repair if the bearing itself is noisy. Mark the driveshaft before you take it apart and line up the marks when you reassemble it.",
+          "source": "uro"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Confirm the problem",
+          "text": "A thump under the floor when you accelerate from a stop points to torn rubber. A chirping noise points to the bearing itself. This carrier reuses the bearing, so it will not fix that noise.",
+          "source": "rennclamp",
+          "shows": ["bearing", "rubber"]
+        },
+        {
+          "title": "Raise and support the truck",
+          "text": "The owner of this truck did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
+          "source": "practice",
+          "danger": true,
+          "tools": ["jack"],
+          "shows": ["exhaust"]
+        },
+        {
+          "title": "Remove the two 13 mm bolts",
+          "text": "These bolts hold the old carrier to the brace. Remove them first.",
+          "source": "jxbvideo",
+          "takes": ["old-bolts"],
+          "tools": ["ratchet"]
+        },
+        {
+          "title": "Remove the brace",
+          "text": "Remove the six 16 mm bolts and lower the brace. Save the bolts. You will reuse them.",
+          "source": "jxbvideo",
+          "takes": ["brace-bolts", "brace"],
+          "tools": ["ratchet"]
+        },
+        {
+          "title": "Cut the rubber",
+          "text": "Cut all the way around until the metal frame is free of the bearing.",
+          "source": "jxbvideo",
+          "takes": ["rubber"],
+          "tools": ["blade"]
+        },
+        {
+          "title": "Cut the frame off",
+          "text": "Pull the frame forward, clear of the bearing. Cut both sides and remove it in two pieces. Shield the plastic next to it from sparks.",
+          "source": "jxbvideo",
+          "danger": true,
+          "takes": ["frame"],
+          "shows": ["tank"],
+          "tools": ["cutter"]
+        },
+        {
+          "title": "Trim the leftover rubber",
+          "text": "Cut the leftover rib flush with the base layer of rubber. Do not cut down to bare metal.",
+          "source": "jxbvideo",
+          "shows": ["bearing"],
+          "tools": ["blade"]
+        },
+        {
+          "title": "Assemble the lower half on the brace",
+          "text": "Do this on the bench. Push two dampers up through the large recessed holes and place the other two on top, facing down. Run the shoulder bolts through them and thread them into the lower half. The flat side of the brace and the text both face the front of the truck.",
+          "source": "jxbvideo",
+          "brings": ["jxb-brace", "lower", "bush-low", "dampers", "shoulder-bolts"],
+          "torque": ["shoulder"],
+          "tools": ["ratchet", "torque-small"]
+        },
+        {
+          "title": "Fit the upper half over the bearing",
+          "text": "Put the bushing in the upper half and slide it over the bearing, with the text facing the front of the truck.",
+          "source": "jxbvideo",
+          "brings": ["upper", "bush-up"],
+          "fits": ["upper", "bush-up"]
+        },
+        {
+          "title": "Raise the brace and clamp the carrier",
+          "text": "Lift the lower half to meet the upper half. Tighten the two Allen bolts through the access holes, a little at a time on each side.",
+          "source": "jxbvideo",
+          "brings": ["clamp-bolts"],
+          "fits": ["jxb-brace", "lower", "bush-low", "dampers", "shoulder-bolts", "clamp-bolts"],
+          "torque": ["clamp"],
+          "tools": ["allen", "torque-small"]
+        },
+        {
+          "title": "Reinstall the six brace bolts",
+          "text": "Start all six by hand before you tighten any.",
+          "source": "jxbvideo",
+          "fits": ["brace-bolts"],
+          "torque": ["brace"],
+          "tools": ["ratchet", "torque-big"]
+        },
+        {
+          "title": "Test drive and recheck",
+          "text": "Drive up a gentle hill and listen for the thump. Then check all the bolts again.",
+          "source": "practice",
+          "shows": ["shaft-front", "shaft-rear"]
+        }
+      ],
+      "videos": [
+        {
+          "id": "37znicXFa_U",
+          "title": "JXB installation video",
+          "by": "JXB Performance"
+        },
+        {
+          "id": "5lKjvOC879M",
+          "title": "Installation on a VW Touareg, 31 minutes",
+          "by": "EuroMotive"
+        },
+        {
+          "id": "nadGj_fLZPM",
+          "title": "T1 Touareg and Cayenne, carrier upgrade",
+          "by": "WeAudiHere"
+        }
+      ],
+      "done": "The owner installed the JXB carrier with the Street bushings, and did it without jack stands. They just used the air suspension's Xtra level for room to work."
+    },
+    {
+      "id": "transfer-motor",
+      "name": "Transfer case motor",
+      "view": "motor",
+      "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension without a jack no jack",
+      "line": "The motor that shifts between high and low range",
+      "tools": ["ratchet-38", "torque-mid"],
+      "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. The owner confirmed the socket sizes on this truck.",
+      "ways": [
+        {
+          "name": "Used motor",
+          "cost": "$70 and 20 minutes on this truck, including cleanup",
+          "text": "The owner was told a replacement motor had to be coded with VAG-COM. They bought a used one on eBay for $70, installed it in 20 minutes, and did not need to code it. It fixed the problem. A local shop had quoted $2,500.",
+          "source": "owner"
+        },
+        {
+          "name": "New motor",
+          "cost": "Price varies",
+          "text": "A new motor comes set to the low range position, so the shaft on the transfer case should match it before you fit it.",
+          "source": "shopcopy-off"
+        },
+        {
+          "name": "Motor and control module",
+          "cost": "Two parts",
+          "text": "Two Cayenne owners replaced the motor and stayed stuck in low range until they also replaced the control module, which is under the passenger seat.",
+          "source": "rennlow"
+        },
+        {
+          "name": "Refurbish your motor",
+          "cost": "Your time",
+          "text": "One owner reported success on a 2004 V6. The steps are in the thread.",
+          "source": "clubrefurb"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Confirm the problem",
+          "text": "Scan for fault codes before you buy a motor. Owners with this fault have reported a flashing range selector and codes 02033, 02039 and 02042. A bad connector, a wiring fault or the control module can cause the same symptoms.",
+          "source": "clubstep",
+          "shows": ["shift-motor"]
+        },
+        {
+          "title": "Select low range",
+          "text": "If the truck still shifts, turn the ignition on, turn the selector to LOW, and turn the ignition off. This matches the position a new motor comes set to. If you are refitting the same motor, you can skip this step.",
+          "source": "shopcopy-off",
+          "shows": ["shift-shaft"]
+        },
+        {
+          "title": "Put the truck in jack mode",
+          "text": "The owner of this truck was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
+          "source": "owner",
+          "danger": true,
+          "shows": ["transfer"]
+        },
+        {
+          "title": "Unplug the connectors",
+          "text": "Work from under the passenger side. Remove the shield above the motor if your truck has one. Unplug the two connectors on the motor and the one lower down on the transfer case. Check the pins for corrosion.",
+          "source": "shopcopy-off",
+          "takes": ["motor-plugs"]
+        },
+        {
+          "title": "Remove the motor strap",
+          "text": "Use an 8 mm socket to remove the two smaller bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
+          "source": "shopcopy-off",
+          "takes": ["motor-holder"],
+          "tools": ["ratchet-38"]
+        },
+        {
+          "title": "Remove the two bolts you can see",
+          "text": "Three bolts hold the motor. Two of them are in view from below and behind the motor. Remove those first with a 10 mm socket.",
+          "source": "vw34",
+          "takes": ["motor-bolts"],
+          "tools": ["ratchet-38"]
+        },
+        {
+          "title": "Remove the hidden third bolt",
+          "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Reach it with the 10 mm socket, extensions and the universal joint. Hold the motor as the bolt comes free.",
+          "source": "vw34",
+          "takes": ["motor-bolts-hidden"],
+          "tools": ["ratchet-38"],
+          "aim": [-1.15, 0.3, 0.6]
+        },
+        {
+          "title": "Pull the motor off",
+          "text": "Pull the motor straight off the shaft. If it sticks, make sure all three bolts are out, then pry gently and evenly. The shaft can bend. Have a rag ready for a few drops of oil.",
+          "source": "clubstep",
+          "takes": ["shift-motor", "motor-seal"]
+        },
+        {
+          "title": "Set the spline in the motor",
+          "text": "Hold the motor with the mounting face toward you and the square pocket at the top. If low range is not selected, the wide spline should point about 60° clockwise from straight up. If low range is selected, the third-party copy gives about 10°. Turn the spline with a screwdriver if needed.",
+          "source": "vw34",
+          "danger": true,
+          "shows": ["shift-shaft"],
+          "dial": 60
+        },
+        {
+          "title": "Fit the seal and the motor",
+          "text": "Clean the mounting face on the transfer case with a rag and brake cleaner, and keep both out of the opening. Replace the O-ring if it is worn or missing, and make sure it sits fully in its groove. Some notes suggest a bead of RTV sealant, but the VW page shows an O-ring. Line up the wide spline in the motor with the wide spline on the shaft. Slide the motor onto the dowel sleeves by hand until it sits flat. Do not pull it in with the bolts.",
+          "source": "vw34",
+          "fits": ["motor-seal", "shift-motor"],
+          "shows": ["shift-shaft"]
+        },
+        {
+          "title": "Install the three bolts",
+          "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly. Sources disagree on the torque: the third-party copy gives 27 Nm, and one set of notes gives 20 Nm. Both are high for the thread size a 10 mm head usually means, so confirm the value in the VW manual before you use either one.",
+          "source": "shopcopy",
+          "fits": ["motor-bolts-hidden", "motor-bolts"],
+          "torque": ["shift-motor"],
+          "tools": ["ratchet-38", "torque-mid"]
+        },
+        {
+          "title": "Reinstall the strap and connectors",
+          "text": "Bolt the strap to the transfer case. Plug in all three connectors until they click. A little dielectric grease helps keep water out, but it is optional. Then refit the shield if your truck has one.",
+          "source": "shopcopy",
+          "fits": ["motor-holder", "motor-plugs"],
+          "torque": ["shift-holder"],
+          "tools": ["ratchet-38", "torque-mid"]
+        },
+        {
+          "title": "Check the transfer case fluid",
+          "text": "Check the fluid level before you drive. This manual does not have the level procedure yet, so use the factory instructions.",
+          "source": "shopcopy",
+          "shows": ["transfer"]
+        },
+        {
+          "title": "Clear the codes and test it",
+          "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on this truck needed no coding. Some notes suggest running the VCDS basic settings if you have it. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
+          "source": "rennlow",
+          "shows": ["shift-motor"]
+        }
+      ],
+      "videos": [],
+      "done": "The owner was able to do this without a jack. They raised the air suspension to Xtra level, turned on jack mode and slid underneath, with no jack stands or wheel chocks. The used motor cost $70 on eBay. The job took 20 minutes including cleanup, and needed no coding."
+    },
+    {
+      "id": "hose-fix",
+      "name": "Center support bearing, hose fix",
+      "also": "jimi fix zip tie heater hose carrier bearing driveshaft cheap pinch",
+      "line": "A cheap temporary fix that owners disagree about",
+      "tools": ["jack", "ratchet", "blade", "torque-small", "torque-big"],
+      "warn": "This is an owner's fix, not a factory repair. It will not fix a noisy bearing.",
+      "ways": [
+        {
+          "name": "JXB carrier",
+          "cost": "From $299.99",
+          "text": "Clamps around your existing bearing. The driveshaft stays in the truck.",
+          "source": "jxb"
+        },
+        {
+          "name": "With or without the JXB brace",
+          "cost": "About 1 hour with it, 1.5 to 2 without",
+          "text": "A seller's estimate for a first-timer. Without the JXB brace, you have to lower the front of the driveshaft.",
+          "source": "eurowise"
+        },
+        {
+          "name": "Hose and zip ties",
+          "cost": "A piece of heater hose",
+          "text": "The “Jimi fix”. Some owners swear by it. One reported a slight vibration at 65 mph, and others would not use it.",
+          "source": "clubtalk"
+        },
+        {
+          "name": "Press in a new bearing",
+          "cost": "Driveshaft removal and a press",
+          "text": "The right repair if the bearing itself is noisy. Mark the driveshaft before you take it apart and line up the marks when you reassemble it.",
+          "source": "uro"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Raise and support the truck",
+          "text": "Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
+          "source": "practice",
+          "danger": true,
+          "tools": ["jack"],
+          "shows": ["exhaust"]
+        },
+        {
+          "title": "Remove the brace",
+          "text": "Remove the two 13 mm bolts, then the six 16 mm bolts. Lower the brace and save all the bolts.",
+          "source": "jxbvideo",
+          "takes": ["old-bolts", "brace-bolts", "brace"],
+          "tools": ["ratchet"]
+        },
+        {
+          "title": "Remove the torn rubber",
+          "text": "Cut away any loose rubber. Leave the metal frame on the shaft.",
+          "source": "practice",
+          "takes": ["rubber"],
+          "tools": ["blade"]
+        },
+        {
+          "title": "Make the hose ring",
+          "text": "Cut eight 1 inch pieces of 5/8 inch heater hose. Tie them side by side in a chain around the bearing. Space them evenly.",
+          "source": "rennlist",
+          "brings": ["hoses"],
+          "tools": ["blade"]
+        },
+        {
+          "title": "Fit the frame over the hose ring",
+          "text": "Slide the frame over the hoses and tie each piece to it. Do not overtighten the ties. One owner got a slight vibration that way.",
+          "source": "rennlist",
+          "fits": ["hoses"],
+          "shows": ["frame"]
+        },
+        {
+          "title": "Reinstall the brace",
+          "text": "Install the six outer bolts first, then the two 13 mm bolts. This order keeps the brace from twisting the frame.",
+          "source": "rennlist",
+          "fits": ["brace", "brace-bolts", "old-bolts"],
+          "torque": ["brace", "carrier-old"],
+          "tools": ["ratchet", "torque-small", "torque-big"]
+        }
+      ],
+      "videos": [
+        {
+          "id": "8iOVZmNL5is",
+          "title": "Cayenne 955/957, the Jimi fix",
+          "by": "regular mechanic"
+        },
+        {
+          "id": "eCTit6usGLQ",
+          "title": "Touareg driveshaft bearing for free",
+          "by": "Joshua Vallem"
+        }
+      ]
+    }
   ]
- },
- "jobs": [
-  {
-   "id": "center-bearing",
-   "name": "Center support bearing, JXB carrier",
-   "also": "centre carrier bearing driveshaft propshaft cardan thump knock clunk vibration jxb support 7l cayenne 955 957",
-   "line": "A common upgrade. The driveshaft stays in the truck",
-   "tools": [
-    "jack",
-    "ratchet",
-    "blade",
-    "cutter",
-    "allen",
-    "torque-small",
-    "torque-big"
-   ],
-   "warn": "These steps follow the manufacturer's video and use its optional brace. The 3D shapes are based on its pictures and have not been measured on a truck yet.",
-   "ways": [
-    {
-     "name": "JXB carrier",
-     "cost": "From $299.99",
-     "text": "Clamps around your existing bearing. The driveshaft stays in the truck.",
-     "source": "jxb"
-    },
-    {
-     "name": "With or without the JXB brace",
-     "cost": "About 1 hour with it, 1.5 to 2 without",
-     "text": "A seller's estimate for a first-timer. Without the JXB brace, you have to lower the front of the driveshaft.",
-     "source": "eurowise"
-    },
-    {
-     "name": "Hose and zip ties",
-     "cost": "A piece of heater hose",
-     "text": "The “Jimi fix”. Some owners swear by it. One reported a slight vibration at 65 mph, and others would not use it.",
-     "source": "clubtalk"
-    },
-    {
-     "name": "Press in a new bearing",
-     "cost": "Driveshaft removal and a press",
-     "text": "The right repair if the bearing itself is noisy. Mark the driveshaft before you take it apart and line up the marks when you reassemble it.",
-     "source": "uro"
-    }
-   ],
-   "steps": [
-    {
-     "title": "Confirm the problem",
-     "text": "A thump under the floor when you accelerate from a stop points to torn rubber. A chirping noise points to the bearing itself. This carrier reuses the bearing, so it will not fix that noise.",
-     "source": "rennclamp",
-     "shows": [
-      "bearing",
-      "rubber"
-     ]
-    },
-    {
-     "title": "Raise and support the truck",
-     "text": "The owner of this truck did this job at Xtra level, without jack stands. Our advice is to support the truck, because air suspension can lose height while you are underneath. Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
-     "source": "practice",
-     "danger": true,
-     "tools": [
-      "jack"
-     ],
-     "shows": [
-      "exhaust"
-     ]
-    },
-    {
-     "title": "Remove the two 13 mm bolts",
-     "text": "These bolts hold the old carrier to the brace. Remove them first.",
-     "source": "jxbvideo",
-     "takes": [
-      "old-bolts"
-     ],
-     "tools": [
-      "ratchet"
-     ]
-    },
-    {
-     "title": "Remove the brace",
-     "text": "Remove the six 16 mm bolts and lower the brace. Save the bolts. You will reuse them.",
-     "source": "jxbvideo",
-     "takes": [
-      "brace-bolts",
-      "brace"
-     ],
-     "tools": [
-      "ratchet"
-     ]
-    },
-    {
-     "title": "Cut the rubber",
-     "text": "Cut all the way around until the metal frame is free of the bearing.",
-     "source": "jxbvideo",
-     "takes": [
-      "rubber"
-     ],
-     "tools": [
-      "blade"
-     ]
-    },
-    {
-     "title": "Cut the frame off",
-     "text": "Pull the frame forward, clear of the bearing. Cut both sides and remove it in two pieces. Shield the plastic next to it from sparks.",
-     "source": "jxbvideo",
-     "danger": true,
-     "takes": [
-      "frame"
-     ],
-     "shows": [
-      "tank"
-     ],
-     "tools": [
-      "cutter"
-     ]
-    },
-    {
-     "title": "Trim the leftover rubber",
-     "text": "Cut the leftover rib flush with the base layer of rubber. Do not cut down to bare metal.",
-     "source": "jxbvideo",
-     "shows": [
-      "bearing"
-     ],
-     "tools": [
-      "blade"
-     ]
-    },
-    {
-     "title": "Assemble the lower half on the brace",
-     "text": "Do this on the bench. Push two dampers up through the large recessed holes and place the other two on top, facing down. Run the shoulder bolts through them and thread them into the lower half. The flat side of the brace and the text both face the front of the truck.",
-     "source": "jxbvideo",
-     "brings": [
-      "jxb-brace",
-      "lower",
-      "bush-low",
-      "dampers",
-      "shoulder-bolts"
-     ],
-     "torque": [
-      "shoulder"
-     ],
-     "tools": [
-      "ratchet",
-      "torque-small"
-     ]
-    },
-    {
-     "title": "Fit the upper half over the bearing",
-     "text": "Put the bushing in the upper half and slide it over the bearing, with the text facing the front of the truck.",
-     "source": "jxbvideo",
-     "brings": [
-      "upper",
-      "bush-up"
-     ],
-     "fits": [
-      "upper",
-      "bush-up"
-     ]
-    },
-    {
-     "title": "Raise the brace and clamp the carrier",
-     "text": "Lift the lower half to meet the upper half. Tighten the two Allen bolts through the access holes, a little at a time on each side.",
-     "source": "jxbvideo",
-     "brings": [
-      "clamp-bolts"
-     ],
-     "fits": [
-      "jxb-brace",
-      "lower",
-      "bush-low",
-      "dampers",
-      "shoulder-bolts",
-      "clamp-bolts"
-     ],
-     "torque": [
-      "clamp"
-     ],
-     "tools": [
-      "allen",
-      "torque-small"
-     ]
-    },
-    {
-     "title": "Reinstall the six brace bolts",
-     "text": "Start all six by hand before you tighten any.",
-     "source": "jxbvideo",
-     "fits": [
-      "brace-bolts"
-     ],
-     "torque": [
-      "brace"
-     ],
-     "tools": [
-      "ratchet",
-      "torque-big"
-     ]
-    },
-    {
-     "title": "Test drive and recheck",
-     "text": "Drive up a gentle hill and listen for the thump. Then check all the bolts again.",
-     "source": "practice",
-     "shows": [
-      "shaft-front",
-      "shaft-rear"
-     ]
-    }
-   ],
-   "videos": [
-    {
-     "id": "37znicXFa_U",
-     "title": "JXB installation video",
-     "by": "JXB Performance"
-    },
-    {
-     "id": "5lKjvOC879M",
-     "title": "Installation on a VW Touareg, 31 minutes",
-     "by": "EuroMotive"
-    },
-    {
-     "id": "nadGj_fLZPM",
-     "title": "T1 Touareg and Cayenne, carrier upgrade",
-     "by": "WeAudiHere"
-    }
-   ],
-   "done": "The owner installed the JXB carrier with the Street bushings, and did it without jack stands. They just used the air suspension's Xtra level for room to work."
-  },
-  {
-   "id": "transfer-motor",
-   "name": "Transfer case motor",
-   "view": "motor",
-   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension without a jack no jack",
-   "line": "The motor that shifts between high and low range",
-   "tools": [
-    "ratchet-38",
-    "torque-mid"
-   ],
-   "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. The owner confirmed the socket sizes on this truck.",
-   "ways": [
-    {
-     "name": "Used motor",
-     "cost": "$70 and 20 minutes on this truck, including cleanup",
-     "text": "The owner was told a replacement motor had to be coded with VAG-COM. They bought a used one on eBay for $70, installed it in 20 minutes, and did not need to code it. It fixed the problem. A local shop had quoted $2,500.",
-     "source": "owner"
-    },
-    {
-     "name": "New motor",
-     "cost": "Price varies",
-     "text": "A new motor comes set to the low range position, so the shaft on the transfer case should match it before you fit it.",
-     "source": "shopcopy-off"
-    },
-    {
-     "name": "Motor and control module",
-     "cost": "Two parts",
-     "text": "Two Cayenne owners replaced the motor and stayed stuck in low range until they also replaced the control module, which is under the passenger seat.",
-     "source": "rennlow"
-    },
-    {
-     "name": "Refurbish your motor",
-     "cost": "Your time",
-     "text": "One owner reported success on a 2004 V6. The steps are in the thread.",
-     "source": "clubrefurb"
-    }
-   ],
-   "steps": [
-    {
-     "title": "Confirm the problem",
-     "text": "Scan for fault codes before you buy a motor. Owners with this fault have reported a flashing range selector and codes 02033, 02039 and 02042. A bad connector, a wiring fault or the control module can cause the same symptoms.",
-     "source": "clubstep",
-     "shows": [
-      "shift-motor"
-     ]
-    },
-    {
-     "title": "Select low range",
-     "text": "If the truck still shifts, turn the ignition on, turn the selector to LOW, and turn the ignition off. This matches the position a new motor comes set to. If you are refitting the same motor, you can skip this step.",
-     "source": "shopcopy-off",
-     "shows": [
-      "shift-shaft"
-     ]
-    },
-    {
-     "title": "Put the truck in jack mode",
-     "text": "The owner of this truck was able to do the job without a jack. They raised the air suspension to Xtra level, turned on jack mode and worked with all four wheels on the ground. They did not use jack stands or wheel chocks. Our advice: park on flat ground, set the parking brake, chock the wheels and add jack stands under the frame, because air suspension can lose height while you are underneath. With steel springs, use a lift or a jack and stands. If you do jack up a truck with air suspension, lower it all the way and turn on jack mode first. Let the exhaust cool completely.",
-     "source": "owner",
-     "danger": true,
-     "shows": [
-      "transfer"
-     ]
-    },
-    {
-     "title": "Unplug the connectors",
-     "text": "Work from under the passenger side. Remove the shield above the motor if your truck has one. Unplug the two connectors on the motor and the one lower down on the transfer case. Check the pins for corrosion.",
-     "source": "shopcopy-off",
-     "takes": [
-      "motor-plugs"
-     ]
-    },
-    {
-     "title": "Remove the motor strap",
-     "text": "Use an 8 mm socket to remove the two smaller bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
-     "source": "shopcopy-off",
-     "takes": [
-      "motor-holder"
-     ],
-     "tools": [
-      "ratchet-38"
-     ]
-    },
-    {
-     "title": "Remove the two bolts you can see",
-     "text": "Three bolts hold the motor. Two of them are in view from below and behind the motor. Remove those first with a 10 mm socket.",
-     "source": "vw34",
-     "takes": [
-      "motor-bolts"
-     ],
-     "tools": [
-      "ratchet-38"
-     ]
-    },
-    {
-     "title": "Remove the hidden third bolt",
-     "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Reach it with the 10 mm socket, extensions and the universal joint. Hold the motor as the bolt comes free.",
-     "source": "vw34",
-     "takes": [
-      "motor-bolts-hidden"
-     ],
-     "tools": [
-      "ratchet-38"
-     ],
-     "aim": [
-      -1.15,
-      0.3,
-      0.6
-     ]
-    },
-    {
-     "title": "Pull the motor off",
-     "text": "Pull the motor straight off the shaft. If it sticks, make sure all three bolts are out, then pry gently and evenly. The shaft can bend. Have a rag ready for a few drops of oil.",
-     "source": "clubstep",
-     "takes": [
-      "shift-motor",
-      "motor-seal"
-     ]
-    },
-    {
-     "title": "Set the spline in the motor",
-     "text": "Hold the motor with the mounting face toward you and the square pocket at the top. If low range is not selected, the wide spline should point about 60° clockwise from straight up. If low range is selected, the third-party copy gives about 10°. Turn the spline with a screwdriver if needed.",
-     "source": "vw34",
-     "danger": true,
-     "shows": [
-      "shift-shaft"
-     ],
-     "dial": 60
-    },
-    {
-     "title": "Fit the seal and the motor",
-     "text": "Clean the mounting face on the transfer case with a rag and brake cleaner, and keep both out of the opening. Replace the O-ring if it is worn or missing, and make sure it sits fully in its groove. Some notes suggest a bead of RTV sealant, but the VW page shows an O-ring. Line up the wide spline in the motor with the wide spline on the shaft. Slide the motor onto the dowel sleeves by hand until it sits flat. Do not pull it in with the bolts.",
-     "source": "vw34",
-     "fits": [
-      "motor-seal",
-      "shift-motor"
-     ],
-     "shows": [
-      "shift-shaft"
-     ]
-    },
-    {
-     "title": "Install the three bolts",
-     "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly. Sources disagree on the torque: the third-party copy gives 27 Nm, and one set of notes gives 20 Nm. Both are high for the thread size a 10 mm head usually means, so confirm the value in the VW manual before you use either one.",
-     "source": "shopcopy",
-     "fits": [
-      "motor-bolts-hidden",
-      "motor-bolts"
-     ],
-     "torque": [
-      "shift-motor"
-     ],
-     "tools": [
-      "ratchet-38",
-      "torque-mid"
-     ]
-    },
-    {
-     "title": "Reinstall the strap and connectors",
-     "text": "Bolt the strap to the transfer case. Plug in all three connectors until they click. A little dielectric grease helps keep water out, but it is optional. Then refit the shield if your truck has one.",
-     "source": "shopcopy",
-     "fits": [
-      "motor-holder",
-      "motor-plugs"
-     ],
-     "torque": [
-      "shift-holder"
-     ],
-     "tools": [
-      "ratchet-38",
-      "torque-mid"
-     ]
-    },
-    {
-     "title": "Check the transfer case fluid",
-     "text": "Check the fluid level before you drive. This manual does not have the level procedure yet, so use the factory instructions.",
-     "source": "shopcopy",
-     "shows": [
-      "transfer"
-     ]
-    },
-    {
-     "title": "Clear the codes and test it",
-     "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. The used motor on this truck needed no coding. Some notes suggest running the VCDS basic settings if you have it. Cayenne owners disagree: some reported no coding, and others said the motor and control module must be matched. If it still faults, check the control module next.",
-     "source": "rennlow",
-     "shows": [
-      "shift-motor"
-     ]
-    }
-   ],
-   "videos": [],
-   "done": "The owner was able to do this without a jack. They raised the air suspension to Xtra level, turned on jack mode and slid underneath, with no jack stands or wheel chocks. The used motor cost $70 on eBay. The job took 20 minutes including cleanup, and needed no coding."
-  },
-  {
-   "id": "hose-fix",
-   "name": "Center support bearing, hose fix",
-   "also": "jimi fix zip tie heater hose carrier bearing driveshaft cheap pinch",
-   "line": "A cheap temporary fix that owners disagree about",
-   "tools": [
-    "jack",
-    "ratchet",
-    "blade",
-    "torque-small",
-    "torque-big"
-   ],
-   "warn": "This is an owner's fix, not a factory repair. It will not fix a noisy bearing.",
-   "ways": [
-    {
-     "name": "JXB carrier",
-     "cost": "From $299.99",
-     "text": "Clamps around your existing bearing. The driveshaft stays in the truck.",
-     "source": "jxb"
-    },
-    {
-     "name": "With or without the JXB brace",
-     "cost": "About 1 hour with it, 1.5 to 2 without",
-     "text": "A seller's estimate for a first-timer. Without the JXB brace, you have to lower the front of the driveshaft.",
-     "source": "eurowise"
-    },
-    {
-     "name": "Hose and zip ties",
-     "cost": "A piece of heater hose",
-     "text": "The “Jimi fix”. Some owners swear by it. One reported a slight vibration at 65 mph, and others would not use it.",
-     "source": "clubtalk"
-    },
-    {
-     "name": "Press in a new bearing",
-     "cost": "Driveshaft removal and a press",
-     "text": "The right repair if the bearing itself is noisy. Mark the driveshaft before you take it apart and line up the marks when you reassemble it.",
-     "source": "uro"
-    }
-   ],
-   "steps": [
-    {
-     "title": "Raise and support the truck",
-     "text": "Park on flat ground, set the parking brake and chock the wheels. With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Then raise it and support it on jack stands, or use a lift. Leave the parking brake on the whole time the truck is up. Let the exhaust cool completely.",
-     "source": "practice",
-     "danger": true,
-     "tools": [
-      "jack"
-     ],
-     "shows": [
-      "exhaust"
-     ]
-    },
-    {
-     "title": "Remove the brace",
-     "text": "Remove the two 13 mm bolts, then the six 16 mm bolts. Lower the brace and save all the bolts.",
-     "source": "jxbvideo",
-     "takes": [
-      "old-bolts",
-      "brace-bolts",
-      "brace"
-     ],
-     "tools": [
-      "ratchet"
-     ]
-    },
-    {
-     "title": "Remove the torn rubber",
-     "text": "Cut away any loose rubber. Leave the metal frame on the shaft.",
-     "source": "practice",
-     "takes": [
-      "rubber"
-     ],
-     "tools": [
-      "blade"
-     ]
-    },
-    {
-     "title": "Make the hose ring",
-     "text": "Cut eight 1 inch pieces of 5/8 inch heater hose. Tie them side by side in a chain around the bearing. Space them evenly.",
-     "source": "rennlist",
-     "brings": [
-      "hoses"
-     ],
-     "tools": [
-      "blade"
-     ]
-    },
-    {
-     "title": "Fit the frame over the hose ring",
-     "text": "Slide the frame over the hoses and tie each piece to it. Do not overtighten the ties. One owner got a slight vibration that way.",
-     "source": "rennlist",
-     "fits": [
-      "hoses"
-     ],
-     "shows": [
-      "frame"
-     ]
-    },
-    {
-     "title": "Reinstall the brace",
-     "text": "Install the six outer bolts first, then the two 13 mm bolts. This order keeps the brace from twisting the frame.",
-     "source": "rennlist",
-     "fits": [
-      "brace",
-      "brace-bolts",
-      "old-bolts"
-     ],
-     "torque": [
-      "brace",
-      "carrier-old"
-     ],
-     "tools": [
-      "ratchet",
-      "torque-small",
-      "torque-big"
-     ]
-    }
-   ],
-   "videos": [
-    {
-     "id": "8iOVZmNL5is",
-     "title": "Cayenne 955/957, the Jimi fix",
-     "by": "regular mechanic"
-    },
-    {
-     "id": "eCTit6usGLQ",
-     "title": "Touareg driveshaft bearing for free",
-     "by": "Joshua Vallem"
-    }
-   ]
-  }
- ]
 }

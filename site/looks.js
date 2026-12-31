@@ -3,23 +3,61 @@
 export const LOOKS = ['line', 'simple', 'real'];
 
 export function drawn(THREE, renderer) {
-  const target = new THREE.WebGLRenderTarget(4, 4, { count: 2, type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-  const vertexShader = 'out vec3 n; out float d; out vec2 u; void main() { u = uv; n = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.0); d = -p.z; gl_Position = projectionMatrix * p; }';
+  const target = new THREE.WebGLRenderTarget(4, 4, {
+    count: 2,
+    type: THREE.HalfFloatType,
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+  });
+  const vertexShader =
+    'out vec3 n; out float d; out vec2 u; void main() { u = uv; n = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.0); d = -p.z; gl_Position = projectionMatrix * p; }';
   const fragmentShader = `precision highp float; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 n; in float d; in vec2 u;
     uniform vec3 color; uniform float alpha, id, mapped, hot, mid; uniform sampler2D skin;
     void main() { if (alpha < 0.02) discard; vec3 m = normalize(n); if (!gl_FrontFacing) m = -m;
       vec3 c = mapped > 0.5 ? texture(skin, u, 2.6).rgb : color; a = vec4(pow(c, vec3(1.0 / 2.2)), alpha); b = vec4(m.xy, id + hot * 0.4, d - mid); }`;
   // depth is kept from the middle of the model, not from the camera: half floats are fine there and coarse far away, which drew bands on curves
-  const mid = { value: 0 }; let count = 0;
+  const mid = { value: 0 };
+  let count = 0;
   // the id channel also carries how lit a part is, as its fraction
   const plate = (o) => {
-    const s = o.material, map = s.map ?? null;
-    return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, side: THREE.DoubleSide, blending: THREE.NoBlending,
-      uniforms: { mid, color: { value: s.color }, alpha: { value: 1 }, hot: { value: 0 }, id: { value: map ? 0 : 1 + (count++ % 240) }, mapped: { value: map ? 1 : 0 }, skin: { value: map } } });
+    const s = o.material,
+      map = s.map ?? null;
+    return new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader,
+      fragmentShader,
+      side: THREE.DoubleSide,
+      blending: THREE.NoBlending,
+      uniforms: {
+        mid,
+        color: { value: s.color },
+        alpha: { value: 1 },
+        hot: { value: 0 },
+        id: { value: map ? 0 : 1 + (count++ % 240) },
+        mapped: { value: map ? 1 : 0 },
+        skin: { value: map },
+      },
+    });
   };
   const ink = new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { ta: { value: target.textures[0] }, tb: { value: target.textures[1] }, px: { value: new THREE.Vector2() }, taps: { value: 1 }, simple: { value: 0 }, fill: { value: 1 }, line: { value: 1 }, soft: { value: 0 }, fine: { value: 1 } },
+    glslVersion: THREE.GLSL3,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: {
+      ta: { value: target.textures[0] },
+      tb: { value: target.textures[1] },
+      px: { value: new THREE.Vector2() },
+      taps: { value: 1 },
+      simple: { value: 0 },
+      fill: { value: 1 },
+      line: { value: 1 },
+      soft: { value: 0 },
+      fine: { value: 1 },
+    },
     vertexShader: 'out vec2 u; void main() { u = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `precision highp float; in vec2 u; out vec4 o; uniform sampler2D ta, tb; uniform vec2 px; uniform float taps, simple, fill, line, soft, fine;
       float luma(vec3 c) { return dot(c, vec3(0.3, 0.6, 0.1)); }
@@ -40,19 +78,57 @@ export function drawn(THREE, renderer) {
       }
       void main() { if (taps < 1.5) { o = one(u); return; } o = (one(u + px * vec2(0.25, 0.25)) + one(u + px * vec2(-0.25, 0.25)) + one(u + px * vec2(0.25, -0.25)) + one(u + px * vec2(-0.25, -0.25))) * 0.25; }`,
   });
-  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), ink), page = new THREE.Scene(), flat = new THREE.Camera(); sheet.frustumCulled = false; page.add(sheet);
-  const plates = new Map(), was = new THREE.Vector2();
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), ink),
+    page = new THREE.Scene(),
+    flat = new THREE.Camera();
+  sheet.frustumCulled = false;
+  page.add(sheet);
+  const plates = new Map(),
+    was = new THREE.Vector2();
 
   return {
     // draw one group over what is already on the canvas
     draw(scene, camera, group, others, { simple, fill, line, soft, fine = 1, away = 0 }) {
       mid.value = away;
-      renderer.getDrawingBufferSize(was); const more = renderer.getPixelRatio() < 1.5 ? 2 : 1, w = was.x * more, h = was.y * more; if (target.width !== w || target.height !== h) target.setSize(w, h);
-      const shown = others.map((o) => o.visible); others.forEach((o) => { o.visible = false; });
-      const real = []; group.traverse((o) => { if (!o.isMesh) return; if (!plates.has(o)) plates.set(o, plate(o)); const p = plates.get(o); p.uniforms.alpha.value = soft ? 1 : o.material.opacity; p.uniforms.hot.value = soft ? 0 : o.material.userData.hot ?? 0; real.push([o, o.material]); o.material = p; });
-      const env = scene.environment; scene.environment = null; renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); scene.environment = env;
-      for (const [o, m] of real) o.material = m; others.forEach((o, i) => { o.visible = shown[i]; });
-      const v = ink.uniforms; v.px.value.set(more / w, more / h); v.taps.value = more; v.simple.value = simple; v.fill.value = fill; v.line.value = line; v.soft.value = soft; v.fine.value = fine;
+      renderer.getDrawingBufferSize(was);
+      const more = renderer.getPixelRatio() < 1.5 ? 2 : 1,
+        w = was.x * more,
+        h = was.y * more;
+      if (target.width !== w || target.height !== h) target.setSize(w, h);
+      const shown = others.map((o) => o.visible);
+      others.forEach((o) => {
+        o.visible = false;
+      });
+      const real = [];
+      group.traverse((o) => {
+        if (!o.isMesh) return;
+        if (!plates.has(o)) plates.set(o, plate(o));
+        const p = plates.get(o);
+        p.uniforms.alpha.value = soft ? 1 : o.material.opacity;
+        p.uniforms.hot.value = soft ? 0 : (o.material.userData.hot ?? 0);
+        real.push([o, o.material]);
+        o.material = p;
+      });
+      const env = scene.environment;
+      scene.environment = null;
+      renderer.setRenderTarget(target);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      scene.environment = env;
+      for (const [o, m] of real) o.material = m;
+      others.forEach((o, i) => {
+        o.visible = shown[i];
+      });
+      const v = ink.uniforms;
+      v.px.value.set(more / w, more / h);
+      v.taps.value = more;
+      v.simple.value = simple;
+      v.fill.value = fill;
+      v.line.value = line;
+      v.soft.value = soft;
+      v.fine.value = fine;
       renderer.render(page, flat);
     },
   };
