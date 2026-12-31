@@ -1,5 +1,7 @@
 # The living manual
 
+**[See it live](https://living-manual-three.vercel.app)**
+
 A proof of concept: a repair manual you can take apart. Search what you are fixing, lay out your tools, and step through the job while the parts come off and go back on. It starts with a 2006 VW Touareg V8 and its center support bearing.
 
 **Do not wrench from it yet.** The shapes are drawn from pictures and every size is an estimate.
