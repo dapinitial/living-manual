@@ -106,6 +106,7 @@ function job(j, n) {
       h('div', { class: 'go' }, h('button', { type: 'button', disabled: i === 0, onclick: () => go('steps', i - 1) }, 'Back'), h('button', { type: 'button', class: 'next', disabled: i === j.steps.length - 1, onclick: () => go('steps', i + 1) }, i === j.steps.length - 1 ? 'Done' : j.steps[i + 1].title)),
       (s.torque || []).map((id) => torqueRow(by(m.torque, id)))));
     world?.look(j.view || (j.car ? 'car' : 'engine'));
+    world?.aim?.(s.aim);
     if (m.scene) world?.pose(j.steps, i); else if (s.back) world?.job([], j.steps.slice(0, i).flatMap((x) => x.takes || []), true); else world?.job(j.steps.slice(0, i).flatMap((x) => x.takes || []), [...(s.takes || [])], false, s.shows || []);
   } else if (tab === 'torque') { view.append(...(list.length ? list.map((id) => torqueRow(by(m.torque, id))) : [h('p', {}, 'No torque values for this job.')])); world?.look(j.view || 'engine'); still(); }
   else view.append(...j.videos.map((v) => h('a', { class: 'row', href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener' }, h('b', {}, v.title), h('p', {}, `${v.by}, on YouTube`))));

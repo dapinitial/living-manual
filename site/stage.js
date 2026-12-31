@@ -77,6 +77,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
     slow = far < 4e-4 ? slow + 1 : 0; if (slow > 3) running = false; else requestAnimationFrame(frame);
   }
   const look = (v) => { if (mode === v) return; mode = v; const s = VIEWS[v]; [to.x, to.y, to.z] = s.at; Object.assign(to, { r: s.r, e: s.e, ghost: s.ghost }); to.a = s.a + Math.round((now.a - s.a) / (Math.PI * 2)) * Math.PI * 2; wake(); };
+  // a step can ask for its own side of the machine; the next one goes back to the usual view
+  let aimed = false; const aim = (v) => { const s = VIEWS[mode]; if (!v && !aimed) return; aimed = !!v; const [a, e, r] = v || [s.a, s.e, s.r]; to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2; to.e = e; to.r = r; wake(); };
   const each = (f) => { for (const [id, p] of live) f(id, p.to); wake(); };
 
   // drag to turn, wheel or pinch to come closer, tap a part to ask about it
@@ -96,7 +98,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
   new ResizeObserver(fit).observe(canvas); fit();
 
   return {
-    look, turn(a, e) { to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2; to.e = e; wake(); }, style(v) { style = v; wake(); }, apart(v) { openTo = v; wake(); },
+    look, aim, turn(a, e) { to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2; to.e = e; wake(); }, style(v) { style = v; wake(); }, apart(v) { openTo = v; wake(); },
     // a new part takes the place of the old ones it replaces
     show(ids) { const isNew = ids.some((id) => added.has(id)); each((id, p) => { p.out = 0; p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +added.has(id); p.hot = ids.includes(id) ? 1 : 0; if (mode === 'motor' && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1; }); if (isNew && ids.includes('hoses')) for (const [id, p] of live) if (added.has(id)) p.to.gone = +(id !== 'hoses'); else p.to.gone = +(id === 'rubber'); else if (isNew) live.get('hoses').to.gone = 1; },
     // what only surrounds the job stays out of the way until a step points at it

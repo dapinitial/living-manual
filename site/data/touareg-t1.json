@@ -590,8 +590,16 @@
   },
   {
    "id": "motor-bolts",
-   "name": "Three motor bolts",
+   "name": "Two motor bolts in view",
    "about": "Hold the motor to the transfer case. They have hex heads in most photos. The size is not confirmed yet.",
+   "source": "vw34",
+   "also": "stepper servo screws",
+   "view": "motor"
+  },
+  {
+   "id": "motor-bolts-hidden",
+   "name": "Hidden third motor bolt",
+   "about": "On the far side of the motor, toward the front of the truck and near the top. Easy to miss from below.",
    "source": "vw34",
    "also": "stepper servo screws",
    "view": "motor"
@@ -993,16 +1001,39 @@
      ]
     },
     {
-     "title": "Remove the motor",
-     "text": "Remove the three bolts and pull the motor straight off the shaft. If it sticks, pry gently and evenly. The shaft can bend. Have a rag ready for a few drops of oil.",
-     "source": "clubstep",
+     "title": "Remove the two bolts you can see",
+     "text": "Three bolts hold the motor. Two of them are in view from below and behind the motor. Remove those first.",
+     "source": "vw34",
      "takes": [
-      "motor-bolts",
-      "shift-motor",
-      "motor-seal"
+      "motor-bolts"
      ],
      "tools": [
       "ratchet"
+     ]
+    },
+    {
+     "title": "Remove the hidden third bolt",
+     "text": "The third bolt is on the far side of the motor, toward the front of the truck and near the top. The view turns here to show it, with the other two bolts already out. Hold the motor as the bolt comes free.",
+     "source": "vw34",
+     "takes": [
+      "motor-bolts-hidden"
+     ],
+     "tools": [
+      "ratchet"
+     ],
+     "aim": [
+      -1.15,
+      0.3,
+      0.6
+     ]
+    },
+    {
+     "title": "Pull the motor off",
+     "text": "Pull the motor straight off the shaft. If it sticks, make sure all three bolts are out, then pry gently and evenly. The shaft can bend. Have a rag ready for a few drops of oil.",
+     "source": "clubstep",
+     "takes": [
+      "shift-motor",
+      "motor-seal"
      ]
     },
     {
@@ -1029,9 +1060,10 @@
     },
     {
      "title": "Install the three bolts",
-     "text": "Start all three by hand, then tighten them evenly.",
+     "text": "Start all three by hand, beginning with the hidden one. Then tighten them evenly.",
      "source": "shopcopy",
      "fits": [
+      "motor-bolts-hidden",
       "motor-bolts"
      ],
      "torque": [

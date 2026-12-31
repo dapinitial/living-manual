@@ -38,10 +38,12 @@ export function buildShifter(THREE, k, tc) {
   const wire = (mt, dx, r = 1.7) => pipe(g, mt, [[20 + dx, 36, -26], [24 + dx, 54, -28], [28 + dx, 58, -40], [30 + dx, 57, -54]], r, 30); wire(orange, 0); wire(red, 4); wire(black, -5, 2.6);
 
   // what holds it
-  const bolts = turned(part('motor-bolts', -190, 0, 0)); for (const [x, y] of EARS) { put(bolts, extrude(circle(8.4), 2.4, 0.4), m.zinc, x, y, -16); put(bolts, extrude(hex(13), 7, 1), m.zinc, x, y, -20.5); put(bolts, new THREE.CylinderGeometry(4, 4, 34, 20).rotateX(PI / 2), m.zinc, x, y, 2); }
+  // two bolts can be seen from below and behind; the third is on the far side
+  const bolts = turned(part('motor-bolts', -190, 0, 0)), hidden = turned(part('motor-bolts-hidden', -120, 0, 0));
+  EARS.forEach(([x, y], i) => { const b = i ? bolts : hidden; put(b, extrude(circle(8.4), 2.4, 0.4), m.zinc, x, y, -16); put(b, extrude(hex(13), 7, 1), m.zinc, x, y, -20.5); put(b, new THREE.CylinderGeometry(4, 4, 34, 20).rotateX(PI / 2), m.zinc, x, y, 2); });
   // the strap around the motor: two feet, two bolts into the case
   const holder = turned(part('motor-holder', -90, -70, 30)); put(holder, spin([[31.2, -90], [34, -90], [36, -94], [34, -98], [33, -101], [34, -104], [36, -108], [34, -112], [31.2, -112]]), m.zinc, 0, 0, 0);
-  for (const [x, y] of [[-38, -40], [-47, 24]]) {
+  for (const [x, y] of [[-38, -40], [-30, 47]]) {
     put(holder, extrude(arm(x, y, 11, 9, 4.4), 3.5, 0.6), m.zinc, 0, 0, -88); put(holder, extrude(circle(6.6), 2, 0.4), m.zinc, x, y, -90.8); put(holder, extrude(hex(10), 5.6, 0.9), m.zinc, x, y, -94.5);
     put(pad, new THREE.CylinderGeometry(9, 12, 84, 28).rotateX(PI / 2), m.cast, x - 1, y, -44); put(pad, extrude(round(26, 12, 4), 80, 1), m.cast, x - 14, y, -42);
   }
