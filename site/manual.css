@@ -135,3 +135,7 @@ body:not([data-view=home]) :is(.units button:not([aria-pressed=true]), .apart) {
 .apart { padding: 8px 12px; margin: 0 -12px -8px; }
 @media (max-width: 760px) { body:is([data-view=find], [data-view=build]) main { background: var(--paper); } }
 @media (max-width: 760px) { body:not([data-view=home]) .panel { padding-bottom: 0; } body:not([data-view=home]) .home { background: var(--paper); padding: 6px 8px; margin-left: -8px; } .go { z-index: 1; padding-bottom: 14px; } }
+
+/* a small drawing inside a step */
+.dial { margin: 6px 0 14px; display: flex; align-items: center; gap: 18px; } .dial svg { width: 190px; flex: none; } .dial figcaption { font-size: 15px; color: var(--soft, inherit); max-width: 14em; }
+@media (max-width: 760px) { .dial svg { width: 150px; } }

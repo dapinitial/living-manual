@@ -36,7 +36,7 @@ function torqueRow(t) {
 }
 const toolRow = (t) => h('button', { type: 'button', class: 'row', onclick: () => openTool(t) }, h('b', {}, t.name), h('p', {}, t.line || t.use[0]));
 const jobRow = (j) => h('button', { type: 'button', class: 'row', onclick: () => { tab = 'tools'; location.hash = `job/${j.id}`; } }, h('b', {}, j.name), h('p', {}, `${j.line}. ${j.steps.length} steps, ${j.tools.length} tools.`));
-const partRow = (p) => h('button', { type: 'button', class: 'row', onclick: () => { world?.show([p.id]); } }, h('b', {}, p.name), h('p', {}, p.about));
+const partRow = (p) => h('button', { type: 'button', class: 'row', onclick: () => { world?.look(p.view || 'find'); world?.show([p.id]); } }, h('b', {}, p.name), h('p', {}, p.about));
 const factRow = (f) => h('div', { class: 'row' }, h('b', {}, f.name), h('div', { class: 'big' }, f.value), source(f.source, f.page ? `Page ${f.page}` : ''));
 
 function results(q) {
@@ -51,7 +51,7 @@ function results(q) {
   add('Tools', r.tools, toolRow); add('Parts', r.parts, partRow);
   if (!r.count) out.push(h('div', { class: 'empty' }, h('p', { class: 'big' }, 'No results.'), h('p', {}, 'Try one word, like “bearing”, “brace” or “torque”.')));
   panel.replaceChildren(...out); panel.scrollTop = 0;
-  world?.look('find'); world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
+  world?.look(r.parts[0]?.view || r.jobs[0]?.view || 'find'); world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
 }
 
 function openTool(t) {
@@ -62,7 +62,7 @@ function openTool(t) {
   const say = h('div', { class: 'say' }, h('h2', {}, t.name), t.line ? h('p', { class: 'soft' }, t.line) : null,
     h('h3', {}, 'How to use it'), h('ol', {}, t.use.map((x) => h('li', {}, x))), h('h3', {}, 'In a pinch'), h('p', {}, t.pinch), h('p', { class: 'never' }, h('br'), t.never));
   if (t.sum) {
-    const big = t.id === 'torque-big', out = h('output', {}), a = h('input', { type: 'range', min: big ? 40 : 5, max: big ? 200 : 25, step: 1, value: big ? 120 : 10 }), b = h('input', { type: 'range', min: 10, max: 60, step: 1, value: big ? 50 : 20 });
+    const [min, max] = t.range, big = min >= 40, out = h('output', {}), a = h('input', { type: 'range', min, max, step: 1, value: big ? 60 : Math.round(min * 2) }), b = h('input', { type: 'range', min: 10, max: 60, step: 1, value: big ? 50 : 20 });
     const la = h('span', {}), lb = h('span', {}), work = () => { const p = pull(+a.value, b.value / 100), v = both(+a.value); la.textContent = `Torque: ${v.nm} Nm, ${v.lb} lb ft`; lb.textContent = `Handle length: ${b.value} cm`; out.textContent = `Pull to ${p.kg} kg, or ${p.lb} lb`; };
     a.oninput = b.oninput = work; work();
     say.append(h('div', { class: 'sum' }, h('h3', {}, 'With a luggage scale'), h('label', {}, la, a), h('label', {}, lb, b), out, h('p', { class: 'src' }, 'Measure from the center of the bolt to the hook. Pull at a right angle.')));
@@ -71,6 +71,14 @@ function openTool(t) {
   sheet.showModal(); sheet.scrollTop = 0;
 }
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+// the face of the transfer case motor, drawn for this manual: the pocket is up, and the wide spline sits at the angle given
+function dial(deg) {
+  const a = deg * Math.PI / 180, at = (r, t = a) => `${(Math.sin(t) * r).toFixed(1)} ${(-Math.cos(t) * r).toFixed(1)}`, teeth = Array.from({ length: 11 }, (_, i) => { const t = a + (i + 1) * Math.PI / 6; return `M${at(15, t)}L${at(20, t)}`; }).join('');
+  const f = h('figure', { class: 'dial' }), ear = (x, y) => `<circle cx="${x}" cy="${y}" r="10"/><circle cx="${x}" cy="${y}" r="4"/>`;
+  f.innerHTML = `<svg viewBox="-84 -84 168 152" role="img" aria-label="Motor face with the pocket at the top. The wide spline points about ${deg} degrees clockwise from straight up."><g fill="none" stroke="currentColor" stroke-width="2">${ear(-52, -24)}${ear(56, 10)}${ear(0, 55)}<path fill="var(--paper)" d="M-24 -34V-56Q-24 -62 -18 -62H18Q24 -62 24 -56V-34A42 42 0 1 1 -24 -34Z"/><circle r="20"/><path d="${teeth}"/></g><path d="M0 -20V-78" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M${at(20)}L${at(76)}" stroke="var(--hot)" stroke-width="2"/><path d="M${at(12)}L${at(21)}" stroke="var(--hot)" stroke-width="9"/><path d="M0 -70A70 70 0 0 1 ${at(70)}" fill="none" stroke="var(--hot)" stroke-width="2"/><text x="${(Math.sin(a / 2) * 82 + 4).toFixed(1)}" y="${(-Math.cos(a / 2) * 82 + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${deg}°</text></svg>`;
+  f.append(h('figcaption', {}, 'Mounting face toward you. Low range not selected.')); return f;
+}
 
 function job(j, n) {
   body.dataset.view = 'job'; input.value = '';
@@ -81,7 +89,7 @@ function job(j, n) {
   const view = h('div', { class: 'job' }, h('h1', {}, j.name), h('p', { class: 'warn' }, j.warn), tabs);
   if (tab === 'ways' && !j.ways) tab = 'tools';
   const still = () => (m.scene ? world?.pose(j.steps, -1) : world?.job([], []));
-  if (tab === 'ways') { view.append(...j.ways.map((w) => h('div', { class: 'row' }, h('b', {}, w.name), h('div', { class: 'cost' }, w.cost), h('p', {}, w.text), source(w.source)))); world?.look('engine'); still(); }
+  if (tab === 'ways') { view.append(...j.ways.map((w) => h('div', { class: 'row' }, h('b', {}, w.name), h('div', { class: 'cost' }, w.cost), h('p', {}, w.text), source(w.source)))); world?.look(j.view || 'engine'); still(); }
   else if (tab === 'tools') {
     const count = h('p', { class: 'count' }), say = () => { const n2 = j.tools.filter((t) => got.has(t)).length; count.textContent = n2 === j.tools.length ? 'You have all the tools.' : `${n2} of ${j.tools.length} tools ready`; }; say();
     view.append(count, h('div', { class: 'mat' }, j.tools.map((id) => {
@@ -90,16 +98,16 @@ function job(j, n) {
         h('label', { class: 'have' }, h('input', { type: 'checkbox', checked: got.has(id), onchange: (e) => { got[e.target.checked ? 'add' : 'delete'](id); box.classList.toggle('got', e.target.checked); store.set(`manual-got-${m.machine.id}`, [...got]); say(); } }), 'Got it'));
       return box;
     })), h('div', { class: 'go' }, h('button', { type: 'button', class: 'next', onclick: () => go('steps') }, 'Start the job')));
-    world?.look(j.car ? 'car' : 'engine'); still();
+    world?.look(j.view || (j.car ? 'car' : 'engine')); still();
   } else if (tab === 'steps') {
     const i = Math.min(Math.max(n ?? 0, 0), j.steps.length - 1), s = j.steps[i];
-    view.append(h('div', { class: 'step' }, h('p', { class: 'n' }, `Step ${i + 1} of ${j.steps.length}`), h('h3', {}, s.title), s.danger ? h('p', { class: 'stop' }, 'Do not skip this step.') : null, h('p', {}, s.text), source(s.source),
+    view.append(h('div', { class: 'step' }, h('p', { class: 'n' }, `Step ${i + 1} of ${j.steps.length}`), h('h3', {}, s.title), s.danger ? h('p', { class: 'stop' }, 'Do not skip this step.') : null, h('p', {}, s.text), s.dial ? dial(s.dial) : null, source(s.source),
       s.tools?.length ? h('div', { class: 'uses' }, s.tools.map((id) => h('button', { type: 'button', onclick: () => openTool(by(m.tools, id)) }, by(m.tools, id).name))) : null,
       h('div', { class: 'go' }, h('button', { type: 'button', disabled: i === 0, onclick: () => go('steps', i - 1) }, 'Back'), h('button', { type: 'button', class: 'next', disabled: i === j.steps.length - 1, onclick: () => go('steps', i + 1) }, i === j.steps.length - 1 ? 'Done' : j.steps[i + 1].title)),
       (s.torque || []).map((id) => torqueRow(by(m.torque, id)))));
-    world?.look(j.car ? 'car' : 'engine');
+    world?.look(j.view || (j.car ? 'car' : 'engine'));
     if (m.scene) world?.pose(j.steps, i); else if (s.back) world?.job([], j.steps.slice(0, i).flatMap((x) => x.takes || []), true); else world?.job(j.steps.slice(0, i).flatMap((x) => x.takes || []), [...(s.takes || [])], false, s.shows || []);
-  } else if (tab === 'torque') { view.append(...(list.length ? list.map((id) => torqueRow(by(m.torque, id))) : [h('p', {}, 'No torque values for this job.')])); world?.look('engine'); still(); }
+  } else if (tab === 'torque') { view.append(...(list.length ? list.map((id) => torqueRow(by(m.torque, id))) : [h('p', {}, 'No torque values for this job.')])); world?.look(j.view || 'engine'); still(); }
   else view.append(...j.videos.map((v) => h('a', { class: 'row', href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener' }, h('b', {}, v.title), h('p', {}, `${v.by}, on YouTube`))));
   const top = panel.dataset.job === `${j.id}/${tab}` ? panel.scrollTop : 0; panel.dataset.job = `${j.id}/${tab}`;
   panel.replaceChildren(view); panel.scrollTop = tab === 'steps' ? 0 : top;

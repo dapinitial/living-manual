@@ -39,7 +39,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
   const added = fresh(manual.jobs), removed = new Set(manual.jobs.flatMap((j) => (j.steps.some((x) => x.brings) ? j.steps.flatMap((x) => x.takes || []) : [])));
   for (const id of added) { const p = live.get(id); p.gone = p.to.gone = 1; }
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
-  const VIEWS = bare ? { home: { at: [0, -0.02, 0.04], r: 3.5, a: 0.95, e: -0.5, ghost: 1 }, find: { ...near, r: 1.5 }, engine: near, car: near, inside: near } : { home: { at: [0, 0.62, 0], r: 8.4, a: 0.72, e: 0.13, ghost: 0 }, car: { at: [0, 0.6, 0], r: 7.6, a: 0.95, e: 0.12, ghost: 0 }, inside: { at: [0, 0.62, 0.25], r: 6.4, a: 0.72, e: 0.32, ghost: 1 }, find: { at: [0, 0.72, 1.36], r: 3.5, a: 0.66, e: 0.5, ghost: 1 }, engine: { at: [0, 0.76, 1.38], r: 2.9, a: 0.62, e: 0.52, ghost: 1 } };
+  const VIEWS = bare ? { home: { at: [0, -0.02, 0.04], r: 3.5, a: 0.95, e: -0.5, ghost: 1 }, find: { ...near, r: 1.5 }, engine: near, car: near, inside: near, motor: { at: [-0.15, -0.04, 0.73], r: 1.2, a: -2.62, e: -0.3, ghost: 1 } } : { home: { at: [0, 0.62, 0], r: 8.4, a: 0.72, e: 0.13, ghost: 0 }, car: { at: [0, 0.6, 0], r: 7.6, a: 0.95, e: 0.12, ghost: 0 }, inside: { at: [0, 0.62, 0.25], r: 6.4, a: 0.72, e: 0.32, ghost: 1 }, find: { at: [0, 0.72, 1.36], r: 3.5, a: 0.66, e: 0.5, ghost: 1 }, engine: { at: [0, 0.76, 1.38], r: 2.9, a: 0.62, e: 0.52, ghost: 1 } };
   const now = bare ? { x: 0, y: 0, z: 0, r: 4, a: 0.6, e: -0.4, ghost: 1 } : { x: 0, y: 0.62, z: 0, r: 9.4, a: 0.3, e: 0.13, ghost: 0 }, to = { ...now, r: 8.4, a: 0.72 }, NEAR = bare ? 0.4 : 1.3, FAR = bare ? 6 : 12;
   const pen = drawn(THREE, renderer); let mode = '', open = 0, openTo = 0, slow = 0, w = 0, hgt = 0, side = 0, drop = 0;
   const wake = () => { slow = 0; if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
@@ -65,7 +65,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
     for (const p of live.values()) {
       for (const k2 of ['out', 'gone', 'hot']) ease(p, k2, p.to[k2]);
       const o = p.g.userData.off, far2 = Math.max(p.out, open) + p.gone * 0.5; p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
-      p.g.visible = p.gone < 0.98;
+      p.g.visible = p.gone < (style !== 'real' && p.to.gone && ['exhaust', 'tank'].includes(p.g.userData.id) ? 0.05 : 0.98);   // a fading shape would blank out the drawing behind it
       for (const s of p.mats) { s.userData.hot = p.hot; s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82); s.emissive.copy(HOT); s.emissiveIntensity = p.hot * 0.1; const clear = p.gone > 0.01; if (s.transparent !== clear) { s.transparent = clear; s.needsUpdate = true; } s.opacity = 1 - p.gone; }
     }
     // the model sits in the part of the screen the words leave free
@@ -98,7 +98,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, style = 'li
   return {
     look, turn(a, e) { to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2; to.e = e; wake(); }, style(v) { style = v; wake(); }, apart(v) { openTo = v; wake(); },
     // a new part takes the place of the old ones it replaces
-    show(ids) { const isNew = ids.some((id) => added.has(id)); each((id, p) => { p.out = 0; p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +added.has(id); p.hot = ids.includes(id) ? 1 : 0; }); if (isNew && ids.includes('hoses')) for (const [id, p] of live) if (added.has(id)) p.to.gone = +(id !== 'hoses'); else p.to.gone = +(id === 'rubber'); else if (isNew) live.get('hoses').to.gone = 1; },
+    show(ids) { const isNew = ids.some((id) => added.has(id)); each((id, p) => { p.out = 0; p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +added.has(id); p.hot = ids.includes(id) ? 1 : 0; if (mode === 'motor' && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1; }); if (isNew && ids.includes('hoses')) for (const [id, p] of live) if (added.has(id)) p.to.gone = +(id !== 'hoses'); else p.to.gone = +(id === 'rubber'); else if (isNew) live.get('hoses').to.gone = 1; },
     // what only surrounds the job stays out of the way until a step points at it
     pose(steps, i) { const at = pose(steps, i); each((id, p) => Object.assign(p, at.get(id) ?? { gone: added.has(id) ? 1 : 0, out: 0, hot: 0 })); if (i >= 0) for (const id of steps[i].shows || []) if (live.has(id)) live.get(id).to.hot = 1; for (const id of ['exhaust', 'tank']) live.get(id).to.gone = +!live.get(id).to.hot; wake(); },
     job(gone, taking, back, shows = []) { each((id, p) => { p.gone = gone.includes(id) ? 1 : 0; p.out = !back && taking.includes(id) ? 1 : 0; p.hot = (!back && taking.includes(id)) || shows.includes(id) ? 1 : 0; }); },

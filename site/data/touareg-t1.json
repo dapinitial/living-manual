@@ -9,6 +9,7 @@
  "scene": "driveline",
  "try": [
   "center support bearing",
+  "transfer case motor",
   "jxb",
   "torque specs",
   "hose fix"
@@ -85,6 +86,66 @@
    "kind": "practice",
    "url": "",
    "note": "Written for this manual. Not from a VW document."
+  },
+  "shopcopy": {
+   "name": "Touareg workshop instructions, third-party copy",
+   "kind": "copy",
+   "url": "https://www.vwmanual.ru/en/touareg/1/transmission/manual/ustanovka-elektrodvigatelya-razdatochnoy-korobki-v253",
+   "note": "A copy of workshop instructions on another site. It does not say which engines it covers."
+  },
+  "shopcopy-off": {
+   "name": "Touareg workshop instructions, removal, third-party copy",
+   "kind": "copy",
+   "url": "https://www.vwmanual.ru/en/touareg/1/transmission/manual/snyatie-elektrodvigatelya-razdatochnoy-korobki-v253",
+   "note": "A copy of workshop instructions on another site. It does not say which engines it covers."
+  },
+  "clubstep": {
+   "name": "ClubTouareg, stepper motor threads",
+   "kind": "forum",
+   "url": "https://www.clubtouareg.com/threads/stepper-motor-fix.196313/",
+   "note": "Seen only in search results. We could not open the pages."
+  },
+  "clubrefurb": {
+   "name": "ClubTouareg, 2004 V6 transfer case motor refurbish",
+   "kind": "forum",
+   "url": "https://www.clubtouareg.com/threads/touareg-2004-v6-transfer-case-motor-refurbish-successful.298920/",
+   "note": "We could not open the page to read the steps."
+  },
+  "rennservo": {
+   "name": "Rennlist, Transfer case servo motor",
+   "kind": "forum",
+   "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/865302-transfer-case-servo-motor.html",
+   "note": "Porsche Cayenne 955, which shares this platform."
+  },
+  "rennlow": {
+   "name": "Rennlist, Stuck in 4LO after motor replacement",
+   "kind": "forum",
+   "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/1123562-stuck-in-4lo-even-after-trans-case-motor-replacement.html",
+   "note": "Porsche Cayenne 955, which shares this platform."
+  },
+  "ecs": {
+   "name": "ECS Tuning, transfer case parts",
+   "kind": "shop",
+   "url": "https://www.ecstuning.com/Volkswagen-Touareg_3--V8/Drivetrain/Transfer_Case/",
+   "note": "Check which revision fits your truck before you buy."
+  },
+  "ssp302": {
+   "name": "VW Self-Study Program 302",
+   "kind": "factory",
+   "url": "",
+   "note": "A diagram of the center differential lock. It gives no torque values."
+  },
+  "photos": {
+   "name": "Photos of the motor on a truck",
+   "kind": "photo",
+   "url": "",
+   "note": "Reference photos. Not included in this manual."
+  },
+  "vw34": {
+   "name": "VW workshop manual, Transfer box and final drive, edition 08.2007",
+   "kind": "factory",
+   "url": "",
+   "note": "Touareg from 2003. Cited, not copied."
   }
  },
  "torque": [
@@ -144,6 +205,32 @@
     }
    ],
    "note": "Only if you reinstall the factory carrier."
+  },
+  {
+   "id": "shift-motor",
+   "name": "Transfer case motor to transfer case, three bolts",
+   "also": "shift servo stepper v253 bolts",
+   "values": [
+    {
+     "nm": 27,
+     "written": "27 Nm",
+     "source": "shopcopy"
+    }
+   ],
+   "note": "The bolt size is not confirmed yet."
+  },
+  {
+   "id": "shift-holder",
+   "name": "Motor strap to transfer case, two bolts",
+   "also": "shift servo stepper bracket strap v253",
+   "values": [
+    {
+     "nm": 14,
+     "written": "14 Nm",
+     "source": "shopcopy"
+    }
+   ],
+   "note": "The instructions call this part the holder."
   }
  ],
  "facts": [
@@ -162,6 +249,30 @@
    "source": "clubswap",
    "page": "",
    "also": "six 16 mm where tunnel brace"
+  },
+  {
+   "name": "Transfer case motor part numbers",
+   "value": "0AD341601C or E",
+   "also": "stepper servo shift v253 0ad341601c 0ad341601e",
+   "source": "ecs"
+  },
+  {
+   "name": "Motor spline position, low range selected",
+   "value": "About 10°",
+   "also": "transfer case motor stepper servo alignment angle",
+   "source": "shopcopy"
+  },
+  {
+   "name": "Motor spline position, low range not selected",
+   "value": "About 60°",
+   "also": "transfer case motor stepper servo alignment angle",
+   "source": "vw34"
+  },
+  {
+   "name": "How the transfer case motor works",
+   "value": "Motor, gears, cam, arm",
+   "also": "stepper servo shift center differential lock planetary clutch",
+   "source": "ssp302"
   }
  ],
  "tools": [
@@ -248,7 +359,30 @@
    "pinch": "A luggage scale. Hook it on the ratchet handle and pull at a right angle. Use the calculator below. Many parts stores also lend torque wrenches.",
    "never": "Never loosen a bolt with it. That can throw off its calibration.",
    "sum": true,
-   "line": "5 to 25 Nm, for small bolts in aluminum"
+   "line": "5 to 25 Nm, for small bolts in aluminum",
+   "range": [
+    5,
+    25
+   ]
+  },
+  {
+   "id": "torque-mid",
+   "name": "Medium torque wrench",
+   "also": "torque wrench 3/8 click 10 60 nm",
+   "photo": "torque",
+   "sum": true,
+   "range": [
+    10,
+    60
+   ],
+   "use": [
+    "Unlock the handle and set it to the torque value.",
+    "Hold the grip, not the head. Pull slowly, at a right angle.",
+    "Stop at the first click."
+   ],
+   "pinch": "A luggage scale. Hook it on the ratchet handle and pull at a right angle. Use the calculator below.",
+   "never": "Never loosen a bolt with it. That can throw off its calibration.",
+   "line": "10 to 60 Nm, for the transfer case motor bolts"
   },
   {
    "id": "torque-big",
@@ -263,7 +397,11 @@
    "pinch": "A luggage scale and a long breaker bar, only to get home. Check the bolts with a real torque wrench the same day.",
    "never": "Never stand on it or use it to break a bolt loose.",
    "sum": true,
-   "line": "40 to 200 Nm, for the six brace bolts"
+   "line": "40 to 200 Nm, for the six brace bolts",
+   "range": [
+    40,
+    200
+   ]
   }
  ],
  "parts": [
@@ -403,9 +541,10 @@
   {
    "id": "transfer",
    "name": "Transfer case",
-   "about": "Sends power to the front and rear axles. Shape simplified.",
+   "about": "Sends power to the front and rear axles. The motor side is drawn from photos. The rest is simplified.",
    "source": "jxbvideo",
-   "also": ""
+   "also": "",
+   "view": "motor"
   },
   {
    "id": "diff",
@@ -434,6 +573,54 @@
    "about": "The part of the body the brace bolts to.",
    "source": "jxbvideo",
    "also": "floor crossmember"
+  },
+  {
+   "id": "shift-motor",
+   "name": "Transfer case motor (V253)",
+   "about": "Shifts the transfer case between high and low range and works the center differential lock. The position sensor is inside it. Shape and position drawn from photos.",
+   "source": "photos",
+   "also": "stepper servo shift actuator 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460101",
+   "view": "motor"
+  },
+  {
+   "id": "motor-bolts",
+   "name": "Three motor bolts",
+   "about": "Hold the motor to the transfer case. They have hex heads in most photos. The size is not confirmed yet.",
+   "source": "vw34",
+   "also": "stepper servo screws",
+   "view": "motor"
+  },
+  {
+   "id": "motor-holder",
+   "name": "Motor strap",
+   "about": "Holds the round end of the motor. Two bolts go into the transfer case.",
+   "source": "shopcopy-off",
+   "also": "holder bracket clamp stepper servo",
+   "view": "motor"
+  },
+  {
+   "id": "motor-plugs",
+   "name": "Motor connectors",
+   "about": "Two connectors on the motor and one lower down on the transfer case. Check the pins for corrosion.",
+   "source": "shopcopy-off",
+   "also": "plugs wiring harness stepper servo",
+   "view": "motor"
+  },
+  {
+   "id": "motor-seal",
+   "name": "Motor seal ring",
+   "about": "Sits in the groove on the transfer case and keeps the oil in.",
+   "source": "vw34",
+   "also": "o-ring oring gasket stepper servo",
+   "view": "motor"
+  },
+  {
+   "id": "shift-shaft",
+   "name": "Shift shaft",
+   "about": "The splined shaft the motor turns. One spline is wider than the rest, so the motor fits only one way.",
+   "source": "vw34",
+   "also": "stepper servo splines teeth",
+   "view": "motor"
   }
  ],
  "build": {
@@ -712,6 +899,177 @@
      "by": "WeAudiHere"
     }
    ]
+  },
+  {
+   "id": "transfer-motor",
+   "name": "Transfer case motor",
+   "view": "motor",
+   "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042",
+   "line": "The motor that shifts between high and low range",
+   "tools": [
+    "jack",
+    "ratchet",
+    "torque-mid"
+   ],
+   "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. Bolt sizes have not been checked on a truck yet.",
+   "ways": [
+    {
+     "name": "Used motor",
+     "cost": "$70 on this truck",
+     "text": "Bought on eBay against a $2,500 shop quote. It worked without programming.",
+     "source": "owner"
+    },
+    {
+     "name": "New motor",
+     "cost": "Price varies",
+     "text": "A new motor comes set to the low range position, so the shaft on the transfer case should match it before you fit it.",
+     "source": "shopcopy-off"
+    },
+    {
+     "name": "Motor and control module",
+     "cost": "Two parts",
+     "text": "Two Cayenne owners replaced the motor and stayed stuck in low range until they also replaced the control module, which is under the passenger seat.",
+     "source": "rennlow"
+    },
+    {
+     "name": "Refurbish your motor",
+     "cost": "Your time",
+     "text": "One owner reported success on a 2004 V6. The steps are in the thread.",
+     "source": "clubrefurb"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Confirm the problem",
+     "text": "Scan for fault codes before you buy a motor. Owners with this fault have reported a flashing range selector and codes 02033, 02039 and 02042. A bad connector, a wiring fault or the control module can cause the same symptoms.",
+     "source": "clubstep",
+     "shows": [
+      "shift-motor"
+     ]
+    },
+    {
+     "title": "Select low range",
+     "text": "If the truck still shifts, turn the ignition on, turn the selector to LOW, and turn the ignition off. This matches the position a new motor comes set to. If you are refitting the same motor, you can skip this step.",
+     "source": "shopcopy-off",
+     "shows": [
+      "shift-shaft"
+     ]
+    },
+    {
+     "title": "Raise and support the truck",
+     "text": "Set the parking brake, chock the wheels, and use jack stands or a lift. Do not rely on Park. With the motor off, the transfer case may not hold the truck. Follow the air suspension jacking steps in your owner's manual, and let the exhaust cool completely.",
+     "source": "practice",
+     "danger": true,
+     "tools": [
+      "jack"
+     ],
+     "shows": [
+      "transfer"
+     ]
+    },
+    {
+     "title": "Unplug the connectors",
+     "text": "Work from under the passenger side. Remove the shield above the motor if your truck has one. Unplug the two connectors on the motor and the one lower down on the transfer case. Check the pins for corrosion.",
+     "source": "shopcopy-off",
+     "takes": [
+      "motor-plugs"
+     ]
+    },
+    {
+     "title": "Remove the motor strap",
+     "text": "Remove the two bolts that hold the strap to the transfer case, then take the strap off the round end of the motor.",
+     "source": "shopcopy-off",
+     "takes": [
+      "motor-holder"
+     ],
+     "tools": [
+      "ratchet"
+     ]
+    },
+    {
+     "title": "Remove the motor",
+     "text": "Remove the three bolts and pull the motor straight off the shaft. If it sticks, pry gently and evenly. The shaft can bend. Have a rag ready for a few drops of oil.",
+     "source": "clubstep",
+     "takes": [
+      "motor-bolts",
+      "shift-motor",
+      "motor-seal"
+     ],
+     "tools": [
+      "ratchet"
+     ]
+    },
+    {
+     "title": "Set the spline in the motor",
+     "text": "Hold the motor with the mounting face toward you and the square pocket at the top. If low range is not selected, the wide spline should point about 60° clockwise from straight up. If low range is selected, the third-party copy gives about 10°. Turn the spline with a screwdriver if needed.",
+     "source": "vw34",
+     "danger": true,
+     "shows": [
+      "shift-shaft"
+     ],
+     "dial": 60
+    },
+    {
+     "title": "Fit the seal and the motor",
+     "text": "Make sure the O-ring sits fully in its groove. Line up the wide spline in the motor with the wide spline on the shaft. Slide the motor onto the dowel sleeves by hand until it sits flat. Do not pull it in with the bolts.",
+     "source": "vw34",
+     "fits": [
+      "motor-seal",
+      "shift-motor"
+     ],
+     "shows": [
+      "shift-shaft"
+     ]
+    },
+    {
+     "title": "Install the three bolts",
+     "text": "Start all three by hand, then tighten them evenly.",
+     "source": "shopcopy",
+     "fits": [
+      "motor-bolts"
+     ],
+     "torque": [
+      "shift-motor"
+     ],
+     "tools": [
+      "ratchet",
+      "torque-mid"
+     ]
+    },
+    {
+     "title": "Reinstall the strap and connectors",
+     "text": "Bolt the strap to the transfer case. Plug in all three connectors and refit the shield if your truck has one.",
+     "source": "shopcopy",
+     "fits": [
+      "motor-holder",
+      "motor-plugs"
+     ],
+     "torque": [
+      "shift-holder"
+     ],
+     "tools": [
+      "ratchet",
+      "torque-mid"
+     ]
+    },
+    {
+     "title": "Check the transfer case fluid",
+     "text": "Check the fluid level before you drive. This manual does not have the level procedure yet, so use the factory instructions.",
+     "source": "shopcopy",
+     "shows": [
+      "transfer"
+     ]
+    },
+    {
+     "title": "Clear the codes and test it",
+     "text": "Clear the fault codes, then shift between high and low range while stopped in neutral. If it still faults, check the control module next. Several Cayenne owners needed no programming, but one was told the motor and module must be matched.",
+     "source": "rennlow",
+     "shows": [
+      "shift-motor"
+     ]
+    }
+   ],
+   "videos": []
   },
   {
    "id": "hose-fix",

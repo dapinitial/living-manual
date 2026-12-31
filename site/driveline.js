@@ -1,6 +1,8 @@
 // driveline.js: the Touareg's driveshaft, its center bearing and what holds it. Millimetres; +z is the front, -x is the truck's right, y is up.
 // The shaft's centre line is y = 0 and the bearing sits at z = 0. Drawn from the carrier maker's pictures and video.
 // Nothing here has been measured on a truck: every size is an estimate until one is.
+import { buildShifter } from './shifter.js';
+
 export function buildDriveline(THREE) {
   const root = new THREE.Group(), parts = new Map(), PI = Math.PI;
   const mat = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
@@ -84,9 +86,15 @@ export function buildDriveline(THREE) {
   const shell = part('body', 0, 260, 0);
   for (const s of [-1, 1]) { add(shell, extrude(round(210, 54, 12), 190, 4), body, s * 232, -27, 0); for (const z of [92, -92]) add(shell, extrude(round(74, 52, 6), 42, 3), body, s * 100, -31, z); add(shell, extrude(round(34, 98, 5), 44, 3), body, s * 118, -53, 0); }
   const tunnel = S(); tunnel.moveTo(-330, 0); tunnel.lineTo(-150, 0); tunnel.bezierCurveTo(-120, 150, 120, 150, 150, 0); tunnel.lineTo(330, 0); tunnel.lineTo(330, 6); tunnel.lineTo(156, 6); tunnel.bezierCurveTo(124, 158, -124, 158, -156, 6); tunnel.lineTo(-330, 6); tunnel.closePath(); add(shell, extrude(tunnel, 620, 1), body, 0, 0, 0);
-  const tc = part('transfer', 0, 0, 330); add(tc, spin([[0, 672], [46, 672], [46, 700], [78, 708], [96, 740], [120, 790], [128, 880], [128, 985], [0, 985]], 48), cast); add(tc, extrude(yoke, 10, 2), steel, 0, 0, 655).rotation.z = PI / 3; for (let i = 0; i < 12; i++) { const a = i * PI / 6, rib = add(tc, new THREE.BoxGeometry(6, 26, 190), cast, Math.cos(a) * 124, Math.sin(a) * 124, 880); rib.rotation.z = a - PI / 2; } add(tc, extrude(round(170, 210, 50), 180, 10), cast, 130, -40, 885);
+  const tc = part('transfer', 0, 0, 330); add(tc, spin([[0, 672], [46, 672], [46, 700], [78, 708], [96, 740], [120, 790], [128, 880], [128, 985], [0, 985]], 48), cast); add(tc, extrude(yoke, 10, 2), steel, 0, 0, 655).rotation.z = PI / 3; for (let i = 0; i < 12; i++) { const a = i * PI / 6, rib = add(tc, new THREE.BoxGeometry(6, 26, 190), cast, Math.cos(a) * 124, Math.sin(a) * 124, 880); rib.rotation.z = a - PI / 2; } 
+  // the lower lobe, on the passenger side: a round cover with ribs like a fan, bolted around its edge
+  const LX = -128, LY = -92, lobe = (r) => { const s = S(); s.absarc(0, 0, r, 0, PI * 2); return s; }; add(tc, extrude(lobe(98), 170, 6), cast, LX, LY, 872); add(tc, extrude(lobe(106), 12, 2), cast, LX, LY, 792); add(tc, spin([[0, 768], [34, 768], [40, 773], [88, 782], [96, 790]], 72), cast, LX, LY, 0);
+  add(tc, spin([[0, 957], [46, 957], [42, 1000], [34, 1010], [34, 1040], [62, 1042], [62, 1056], [24, 1056], [24, 1046], [0, 1046]], 56), steel, LX, LY, 0); for (let i = 0; i < 6; i++) { const a = i * PI / 3; add(tc, extrude(hex(13), 8, 1), zinc, LX + Math.cos(a) * 48, LY + Math.sin(a) * 48, 1037); }   // the front driveshaft bolts here
+  for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2, rib = add(tc, new THREE.BoxGeometry(46, 2.6, 10), cast, LX + Math.cos(a) * 66, LY + Math.sin(a) * 66, 776); rib.rotation.z = a; }
+  for (let i = 0; i < 9; i++) { const a = (i + 0.5) / 9 * PI * 2, x = LX + Math.cos(a) * 104, y = LY + Math.sin(a) * 104; add(tc, extrude(lobe(11), 22, 2), cast, x, y, 794); add(tc, extrude(hex(13), 7, 1), zinc, x, y, 779); }
+  buildShifter(THREE, { part, add, S, extrude, round, hole, hex, spin, pipe, mat, m: { cast, zinc, steel } }, tc);
   const diff = part('diff', 0, 0, -380); add(diff, spin([[0, -826], [58, -826], [58, -840], [50, -850], [64, -880], [112, -930], [132, -990], [126, -1060], [92, -1104], [0, -1112]], 48), cast); for (const s of [-1, 1]) add(diff, new THREE.CylinderGeometry(52, 62, 100, 36).rotateZ(s * PI / 2), cast, s * 148, 0, -990); for (let i = 0; i < 8; i++) { const a = i * PI / 4; add(diff, extrude(hex(14), 10, 1), zinc, Math.cos(a) * 84, Math.sin(a) * 84, -1106); }
-  const ex = part('exhaust', -240, -60, 0); for (const [x, y] of [[-196, -84], [-262, -92]]) { pipe(ex, hot, [[x - 20, y + 20, 840], [x, y, 560], [x, y - 6, 200], [x, y - 6, -200], [x - 10, y, -640], [x - 30, y + 20, -980]], 27); for (const z of [250, 120]) { const c = add(ex, new THREE.TorusGeometry(31, 5, 12, 40), hot, x, y - 6, z); c.scale.z = 1.6; } }
+  const ex = part('exhaust', -240, -60, 0); for (const [x, y] of [[-196, -84], [-262, -92]]) { pipe(ex, hot, [[x - 76, y - 40, 840], [x - 30, y - 20, 600], [x, y - 6, 200], [x, y - 6, -200], [x - 10, y, -640], [x - 30, y + 20, -980]], 27); for (const z of [250, 120]) { const c = add(ex, new THREE.TorusGeometry(31, 5, 12, 40), hot, x, y - 6, z); c.scale.z = 1.6; } }
   add(ex, spin([[27, 300], [58, 330], [64, 350], [64, 520], [58, 540], [27, 570]], 40), hot, -229, -90, 0).scale.set(1.2, 0.95, 1);
   const tank = part('tank', 260, -40, 0); add(tank, extrude(round(190, 150, 40), 560, 26), plastic, 262, -98, -430); add(tank, extrude(round(120, 90, 30), 420, 20), plastic, 240, -92, 420);
   return { root, parts };
