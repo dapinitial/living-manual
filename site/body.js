@@ -3,12 +3,14 @@
 // 2004 to 2006 trucks, and the main points are measured from one (see tests/body.test.mjs). The body is two skins: the lower one up to the belt line, and the cabin with its windows above it.
 // The hood, the doors and the liftgate are cut out of those skins, so each one opens and leaves a real hole.
 
+import { crossBar } from './bars.js';
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
 import { buildFront } from './front.js';
 import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
+import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
 import { frontWindow } from './windows.js';
 
 const PI = Math.PI;
@@ -1012,13 +1014,14 @@ export function buildBody(THREE, k) {
     ],
     [[shell, paint]],
   );
-  mesh(
-    shell,
+  carve(
     around.map((s) => {
       const [x, y, z] = cabin(s, 1);
       return acrossTruck.map((q) => [x * q, y + roofCrown(z) * (1 - q * q), z]);
     }),
-    paint,
+    around.map(() => acrossTruck.map((q) => [q, 0])),
+    [{ where: [sunroofHole] }],
+    [[shell, paint]],
   );
   // the edges you see when a panel is open: a strip from the paint toward the inside
   const edge = (g, points, deep, material = trim) =>
@@ -1578,14 +1581,16 @@ export function buildBody(THREE, k) {
 
   // the bars slide on low tracks; these are pushed together at the back, where they make one shape in the wind
   const bars = part('cross-bars', 0, 1150, 0);
+  const roofHalf = (z) => roofX(find((q) => roofZ(q), 0, 9, z));
   const roofAt = (x, z) => {
-    const s = find((q) => roofZ(q), 0, 9, z);
-    return roofEdge(z) + roofCrown(z) * (1 - (x / roofX(s)) ** 2);
+    return roofEdge(z) + roofCrown(z) * (1 - (x / roofHalf(z)) ** 2);
   };
+  HINGE.sunroof = { at: [0, roofAt(0, SUNROOF.front), SUNROOF.front], axis: 'x', angle: 0.09 };
+  buildRoof(THREE, k, hang, { mesh, carve, roofAt, roofHalf });
   // four grooves with round ends run along the back of the roof, each with a raised strip in the middle
   for (const x of [-345, -115, 115, 345]) {
     const along = (half, up) => {
-      const [a, b] = [90 - half, -1180 + half],
+      const [a, b] = [-70 - half, -1180 + half],
         rows = steps(b, a, 30),
         oval = [
           ...steps(0, PI, 14).map((t) => [x + half * Math.cos(t), a + half * Math.sin(t)]),
@@ -1641,44 +1646,27 @@ export function buildBody(THREE, k) {
         roofAt(566, z) + 11,
         z,
       );
-  // the bars sit together at the back, and slide apart along the tracks to carry a box
-  const REST = { 'bar-front': -1096, 'bar-rear': -1192 },
-    APART = { 'bar-front': 60, 'bar-rear': -720 };
-  for (const [name, z] of Object.entries(REST)) {
-    const y = roofAt(566, z);
-    HINGE[name] = { at: [0, 0, 0], slide: [0, roofAt(566, APART[name]) - y, APART[name] - z] };
-    const bar = hang(bars, name);
-    for (const side of [1, -1]) {
-      // a foot with sloped ends, and a small cover over its lock on the outside
-      const foot = add(
-        bar,
-        extrude(
-          poly([
-            [-47, -40],
-            [47, -40],
-            [30, 30],
-            [18, 40],
-            [-18, 40],
-            [-30, 30],
-          ]),
-          44,
-          10,
-        ),
-        trim,
-        side * 566,
-        y + 44,
-        z,
-      );
-      foot.rotation.y = PI / 2;
-      // the cover folds down to reach the lever that locks the bar into a notch
-      add(bar, extrude(round(52, 50, 8), 5, 1.5), m.black, side * 589, y + 42, z).rotation.y = PI / 2;
-      add(bar, new THREE.BoxGeometry(3, 4, 30), m.steel, side * 592, y + 58, z);
-    }
-    const top = steps(-566, 566, 20).map((x) => [x, 78 + 22 * (1 - (x / 566) ** 2), 0]);
-    // flat and wide, like a wing
-    const wing = pipe(bar, trim, top, 17, 40);
-    wing.position.set(0, y, z);
-    wing.scale.z = 2.5;
+  // the bars sit together at the back, where their feet make one fin, and slide apart along the tracks to carry a box
+  const SEAM = -1000,
+    APART = { 'bar-front': 28, 'bar-rear': -688 };
+  for (const [name, way] of [
+    ['bar-front', 1],
+    ['bar-rear', -1],
+  ]) {
+    const y = roofAt(566, SEAM);
+    HINGE[name] = { at: [0, 0, 0], slide: [0, roofAt(566, APART[name]) - y, APART[name] - SEAM] };
+    const bar = hang(bars, name),
+      z = SEAM + way * 1.5;
+    crossBar(THREE, bar, way, {
+      add,
+      pipe,
+      mesh,
+      paint: trim,
+      dark: m.black,
+      steel: m.steel,
+      at: [0, y, z],
+      ground: (along) => roofAt(566, z + along) - y,
+    });
   }
 
   // the roof box: 92 x 36 x 16 inches, as Yakima lists it. Seen from the back (0) to the front (1), each slice has a half width,
@@ -1757,7 +1745,7 @@ export function buildBody(THREE, k) {
       add(carried, new THREE.CylinderGeometry(9, 9, 14, 20).rotateZ(PI / 2), m.steel, x, y - 6, z);
     }
   // the clamps that hold it to the bars, 21 inches apart
-  for (const z of Object.values(APART))
+  for (const z of [APART['bar-front'] + 32, APART['bar-rear'] - 32])
     for (const side of [1, -1]) {
       add(carried, new THREE.BoxGeometry(46, 12, 120), m.black, side * 267, REST_ON - 4, z);
       for (const end of [1, -1])

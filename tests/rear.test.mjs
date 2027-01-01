@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { CARGO, wallAt } from '../site/cargo.js';
 import { AXLE, hiddenCorner, RIDE, rideRow } from '../site/corners.js';
 import { AIR_TANKS } from '../site/rear.js';
 import { find } from '../site/search.js';
@@ -153,6 +154,18 @@ test('the bottom of each rear strut bolts to an ear on the knuckle, clear of the
   assert.ok(gap('rear-axle-shafts', low) > 3, 'the shaft passes beside the strut');
   const row = rideRow(RIDE['rear-struts'], 85);
   assert.ok(Math.abs(row[1] * foot.y + row[2] + 85) < 0.01, 'the bottom stays with the wheel when the body rises');
+});
+
+test('the rear struts stand between the cargo wall and the tire, so nothing comes through into the cargo area', () => {
+  const tire = Math.min(
+    ...points('tires-at')
+      .filter((p) => p.x > 0 && p.z < 0)
+      .map((p) => p.x),
+  );
+  for (const p of points('rear-struts')) {
+    if (p.x > 0 && p.y > CARGO.floor) assert.ok(p.x > wallAt(p.y, p.z)[0], `x ${p.x.toFixed()} at y ${p.y.toFixed()}`);
+    if (p.x > 0 && p.y > 0 && p.y < 395) assert.ok(p.x < tire, `x ${p.x.toFixed()} is in the tire`);
+  }
 });
 
 test('from front to back: toe link, axle shaft, strut, sway bar', () => {

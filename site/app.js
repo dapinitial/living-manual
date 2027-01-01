@@ -1186,6 +1186,8 @@ const OPENERS = [
   ['Hood', ['hood'], [0.62, 0.36]],
   ['Doors', DOORS, [1.05, 0.22]],
   ['Rear hatch', ['liftgate'], [2.55, 0.16]],
+  ['Sunroof', ['sunroof'], [0.9, 0.5]],
+  ['Roof bars', ['bar-front', 'bar-rear'], [2.2, 0.35]],
   ['Hatch glass', ['glass'], [2.55, 0.3]],
   ['Spare tire', by(m.parts, 'cargo-floor').opens, SPARE_TURN],
 ];

@@ -820,7 +820,7 @@ export function buildCorners(THREE, k, letters) {
           [44, long + 16],
           [20, long + 24],
           [0, long + 25],
-        ].map(([r, y]) => new THREE.Vector2(r, y)),
+        ].map(([r, y]) => new THREE.Vector2(r * 0.7, y)),
         56,
       ),
       m.cast,
@@ -828,7 +828,7 @@ export function buildCorners(THREE, k, letters) {
     add(lean, rod(13, 250).rotateX(PI / 2), m.cast, 0, long, 0);
     for (let i = 0; i < 4; i++) {
       const t = PI / 4 + (i * PI) / 2;
-      add(lean, flat(extrude(hex(13), 9, 1)), m.zinc, Math.cos(t) * 64, long + 5, Math.sin(t) * 64);
+      add(lean, flat(extrude(hex(13), 9, 1)), m.zinc, Math.cos(t) * 46, long + 5, Math.sin(t) * 46);
     }
     for (const end of [-1, 1]) {
       const z = end * 108,
@@ -854,9 +854,11 @@ export function buildCorners(THREE, k, letters) {
   };
   const strut = (w, spec, mount) => {
     const { lean, long } = leaning(w, spec);
+    // the rear air spring is slimmer
+    const slim = mount ? 0.72 : 1;
     const turned = (points) =>
       new THREE.LatheGeometry(
-        points.map(([r, y]) => new THREE.Vector2(r, y)),
+        points.map(([r, y]) => new THREE.Vector2(r * slim, y)),
         56,
       );
     if (mount) {
@@ -938,11 +940,17 @@ export function buildCorners(THREE, k, letters) {
     pipe(
       lean,
       m.hose,
-      [
-        [-50, long - 30, 0],
-        [-90, long - 24, 10],
-        [-130, long - 60, 30],
-      ],
+      mount
+        ? [
+            [0, long - 32, 34],
+            [-4, long - 30, 78],
+            [-8, long - 70, 112],
+          ]
+        : [
+            [-50, long - 30, 0],
+            [-90, long - 24, 10],
+            [-130, long - 60, 30],
+          ],
       4,
       24,
     );
@@ -980,7 +988,8 @@ export function buildCorners(THREE, k, letters) {
     },
     80,
   );
-  const REAR_STRUT = { foot: [600, -92], top: [540, 440], z: -70 };
+  // it leans out at the top, into the space between the cargo wall and the tire
+  const REAR_STRUT = { foot: [600, -92], top: [640, 440], z: -70 };
   let clamps;
   const back = corner('rear-struts', 130, rear, (w) => {
     const held = strut(w, REAR_STRUT, rearMount);

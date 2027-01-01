@@ -577,6 +577,18 @@
       "kind": "copy",
       "url": "https://carcomplaints.com/Volkswagen/Touareg/2006/tsbs/tsb-tt571202.shtml",
       "note": "Listed for the 2006 Touareg."
+    },
+    "cabin-photos": {
+      "name": "Photos of first-generation interiors",
+      "kind": "photo",
+      "url": "",
+      "note": "Sent by the owner of the truck, from several trucks. Not included in this manual."
+    },
+    "roof-photos": {
+      "name": "Photos of first-generation roofs",
+      "kind": "photo",
+      "url": "",
+      "note": "Two square side views, one from inside and one from above, sent by the owner. Not included in this manual."
     }
   },
   "torque": [
@@ -2634,7 +2646,7 @@
     {
       "id": "rear-struts",
       "name": "Rear air struts",
-      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom to an ear on the knuckle. It stands behind the axle shaft.",
+      "about": "An air spring and a shock absorber in one unit. Four bolts hold the top, two at each end of the mount, and one bolt and nut hold the bottom to an ear on the knuckle. It stands behind the axle shaft. How far it leans is an estimate.",
       "source": "arnottrear",
       "also": "air suspension shock airbag bag spring",
       "view": "rear",
@@ -3936,9 +3948,28 @@
       "zone": "shell"
     },
     {
+      "id": "sunroof",
+      "name": "Sunroof",
+      "about": "Glass that tilts up at the back. The dial between the sun visors works it. It also slides open, which is not drawn yet. The size comes from photos and is an estimate.",
+      "source": "roof-photos",
+      "also": "moonroof moon roof glass roof tilt leak",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["sunroof"]
+    },
+    {
+      "id": "roof-antenna",
+      "name": "Roof antenna",
+      "about": "A short whip in the middle of the roof, near the rear hatch. It leans back. The size comes from a photo and is an estimate.",
+      "source": "roof-photos",
+      "also": "aerial radio mast whip reception",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
       "id": "cross-bars",
       "name": "Sliding roof cross bars",
-      "about": "Two bars that slide along low tracks on the roof. Drawn slid together at the back. Some trucks have long side rails instead. The cover on each foot folds down to reach the lever that locks the bar into a notch in the track.",
+      "about": "Two bars that slide along low tracks on the roof. Each foot is upright on one side and sloped on the other, so the two make one fin when they are together at the back. Slide them apart to carry a box. Some trucks have long side rails instead. The cover on each foot folds down to reach the lever that locks the bar into a notch in the track.",
       "source": "owner",
       "also": "rack rails roof rack cargo box crossbars",
       "view": "outside",
@@ -3987,8 +4018,8 @@
     {
       "id": "seats-rear",
       "name": "Rear seats",
-      "about": "Two sections that fold on their own. The wider one is on the passenger's side, with the middle place and the armrest. The layout comes from photos. How the cushions and backs move is an estimate until we have the owner's manual page.",
-      "source": "cargophotos",
+      "about": "Two sections that fold on their own. The wider one is on the passenger's side, with the middle place and the armrest. The seat bottoms flip forward first, and then the backs fold flat. The bottoms also come out, the owner says.",
+      "source": "owner",
       "also": "back bench split folding headrests armrest",
       "view": "cabin",
       "zone": "cabin",
@@ -4126,10 +4157,19 @@
       "zone": "cabin"
     },
     {
+      "id": "headliner",
+      "name": "Headliner, visors and grab handles",
+      "about": "The cloth under the roof, with the sun visors, the front lamps and the sunroof dial. It shows only from below, so you can look down into the cabin. Drawn from a photo and not measured.",
+      "source": "roof-photos",
+      "also": "roof lining sun visor map light dome light grab handle sagging",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
       "id": "dashboard",
       "name": "Dashboard and gauges",
-      "about": "The shape is an estimate.",
-      "source": "practice",
+      "about": "The gauges, the vents, the radio and the front climate controls, with wood and silver trim. Drawn from photos, and the sizes are estimates.",
+      "source": "cabin-photos",
       "also": "instrument cluster dash radio navigation vents",
       "view": "cabin",
       "zone": "cabin"
@@ -4158,6 +4198,15 @@
       "about": "The height knob, the damper switch and the lock button for jack mode are behind the shifter.",
       "source": "ssp302",
       "also": "center console 4xmotion low high gear lever jack mode air suspension knob",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "rear-climate",
+      "name": "Rear climate controls",
+      "about": "On the back of the center console, under two vents. Each side of the back seat sets its own temperature and has its own seat heater button. A factory option. The layout is drawn from a photo.",
+      "source": "cabin-photos",
+      "also": "four zone climatronic rear heated seat switch ac air conditioning back seat temperature",
       "view": "cabin",
       "zone": "cabin"
     },
@@ -6458,6 +6507,12 @@
           "away": [0, 550, 0]
         },
         {
+          "part": "sunroof"
+        },
+        {
+          "part": "roof-antenna"
+        },
+        {
           "part": "liftgate-glass",
           "away": [0, 350, -1000]
         },
@@ -6569,6 +6624,9 @@
       "aim": [2.5, 0.4],
       "items": [
         {
+          "part": "headliner"
+        },
+        {
           "part": "steering-wheel"
         },
         {
@@ -6576,6 +6634,9 @@
         },
         {
           "part": "parking-brake"
+        },
+        {
+          "part": "rear-climate"
         },
         {
           "part": "console"

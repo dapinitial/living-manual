@@ -51,6 +51,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'shade',
     'shade-cloth',
     'ski-door',
+    'sunroof',
   ];
   const seats = ['armrest', 'seat-back-left', 'seat-back-right', 'ski-door'];
   assert.deepEqual([...hinges.keys()].sort(), names);
@@ -67,6 +68,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     else if (name.startsWith('mats')) assert.ok(open.max.y - shut.max.y > 50, `${name} lifts out`);
     else if (seats.includes(name)) assert.ok(shut.max.y - open.max.y > 60, `${name} folds down`);
     else if (name.startsWith('shade')) assert.ok(shut.min.z - open.min.z > 400, `${name} pulls back`);
+    else if (name === 'sunroof') assert.ok(open.max.y - shut.max.y > 25, 'the back of the sunroof tilts up');
     else if (name === 'roof-box') assert.ok(shut.min.y - open.min.y > 300, 'the box comes down onto the bars');
     else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);
     swing(name, 0);
