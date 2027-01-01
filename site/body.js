@@ -5,6 +5,7 @@
 
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
+import { buildFront } from './front.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 
@@ -159,11 +160,15 @@ const clad = curve([
   [TAIL, 240],
   [-1452, 240],
   [-1440, 128],
-  [2320, 128],
-  [2400, 160],
-  [2600, 150],
-  [NOSE, 94],
+  [1500, 128],
+  [2280, 206],
+  [2380, 212],
+  [2460, 198],
+  [2560, 142],
+  [2640, 118],
+  [NOSE, 110],
 ]);
+export const paintEdge = clad;
 const bottom = (z) => {
   const d = Math.min(Math.abs(z - ARCH_F), Math.abs(z - ARCH_R));
   return Math.max(sill(z), d < ARCH ? ARCH_Y + Math.sqrt(ARCH * ARCH - d * d) : -1e9);
@@ -211,7 +216,7 @@ function deck(station, q) {
     [x, , at] = lower(station, edgeY), // the face leans back, so the crown follows where the metal really is
     crease = mix(720, 390, Math.min(1, Math.max(0, (at - 1250) / 1330))),
     ahead = Math.min(1, Math.max(0, (2560 - at) / 400)),
-    raised = at > 1000 ? (12 * ahead * (1 - q ** 8)) / (1 + Math.exp((x * q - crease) / 34)) : 0;
+    raised = at > 1000 ? (32 * ahead * (1 - q ** 8)) / (1 + Math.exp((x * q - crease) / 15)) : 0;
   return [x * q, edgeY + (crown(at) + raised) * (1 - q ** 2.6), at];
 }
 
@@ -535,6 +540,7 @@ export function buildBody(THREE, k) {
     red = mat(0xa01217, 0.1, 0.2),
     pale = mat(0xd9a3a0, 0.1, 0.2),
     amber = mat(0xe8780c, 0, 0.35),
+    wire = mat(0x5a5f63, 0.3, 0.5),
     plate = mat(0xd8dad8, 0, 0.6),
     chrome = mat(0xd4d8da, 0.85, 0.18),
     boxMat = mat(0x2b2e31, 0.1, 0.5);
@@ -1099,10 +1105,11 @@ export function buildBody(THREE, k) {
         );
     }
     // the lip around each wheel
-    for (const z0 of [ARCH_F, ARCH_R])
+    for (const z0 of [ARCH_F, ARCH_R]) {
+      const low = z0 === ARCH_F ? Math.asin((clad(2285) - ARCH_Y) / (ARCH + 3)) : 0.2; // the black trim is taller ahead of the front wheel
       for (const [from, to, material] of [
-        [0.2, PI - 0.2, paint],
-        [-0.14, 0.2, trim],
+        [low, PI - 0.2, paint],
+        [-0.14, low, trim],
         [PI - 0.2, PI + 0.14, trim],
       ])
         line(
@@ -1114,6 +1121,7 @@ export function buildBody(THREE, k) {
           0,
           material === paint ? 80 : 12,
         );
+    }
     for (const [i, z] of [330, -590].entries()) {
       const { g } = DOORS.filter((d) => d.side === side)[i];
       place(add(g, extrude(round(150, 58, 28), 4, 1), trim), on, z, 644, 1);
@@ -1136,44 +1144,13 @@ export function buildBody(THREE, k) {
 
   // the front: grille, lower openings, fog lights and side markers
   const grille = part('grille', 0, 0, 520);
-  const mouth = [
-    [-1.2, 410],
-    [1.2, 410],
-    [1.46, 572],
-    [-1.46, 572],
-  ];
-  const bar = (g, corners, v, material, r, out = 8) =>
-    line(
-      g,
-      nose,
-      steps(0.02, 0.98, 24).map((u) => spot(corners, u, v)),
-      material,
-      r,
-      out,
-    );
-  const grid = steps(0, 1, 60).map((u) => steps(0, 1, 16).map((v) => nose(...spot(mouth, u, v), 3).p.toArray()));
-  carve(
-    grid,
-    grid.map((row) => row.map(() => [0, 0])),
-    [{ where: [inHand] }],
-    [[grille, trim]],
+  const front = buildFront(
+    THREE,
+    { nose, spot, place, panel, mesh, add, carve, find },
+    { paint, trim, chrome, lens, bulb, amber, red, silver: mat(0xa9b1b5, 0.6, 0.28), wire },
+    { HAND, inHand },
   );
-  frame(grille, nose, mouth, chrome, 8, 7);
-  // the bars stop at the opening
-  for (const v of [0.26, 0.5, 0.74]) {
-    const y = spot(mouth, 0.5, v)[1],
-      half = Math.sqrt((HAND.r + 7) ** 2 - ((y - HAND.y) / HAND.lean) ** 2);
-    const end = find((u) => -nose(...spot(mouth, u, v)).p.x, 0.5, 1, -half);
-    for (const way of [1, -1])
-      line(
-        grille,
-        nose,
-        steps(end, 0.98, 14).map((u) => spot(mouth, way > 0 ? u : 1 - u, v)),
-        chrome,
-        5.5,
-        8,
-      );
-  }
+  front.grille(grille);
   const stock = part('grille-emblem', 0, 0, 640);
   emblem(stock, nose, 0, HAND.y, 80);
   place(add(stock, new THREE.CylinderGeometry(78, 78, 6, 56).rotateX(PI / 2), trim), nose, 0, HAND.y, 5); // closes the opening
@@ -1188,74 +1165,11 @@ export function buildBody(THREE, k) {
     HAND.y,
     2,
   );
-  const intake = [
-    [-1.16, 148],
-    [1.16, 148],
-    [1.3, 268],
-    [-1.3, 268],
-  ];
-  panel(grille, nose, intake, trim, 3);
-  frame(grille, nose, intake, paint, 9, 4);
-  bar(grille, intake, 0.56, paint, 10, 6);
-  panel(
-    grille,
-    nose,
-    [
-      [-1.5, 24],
-      [1.5, 24],
-      [1.6, 70],
-      [-1.6, 70],
-    ],
-    trim,
-    3,
-  );
   const heads = part('headlights', 0, 200, 420);
   const tails = part('taillights', 0, 200, -420);
   for (const side of [1, -1]) {
     const mirror = (corners) => corners.map(([s, y]) => [s * side, y]);
-    const vent = mirror([
-      [1.62, 184],
-      [3.9, 190],
-      [4.0, 308],
-      [1.62, 308],
-    ]);
-    panel(grille, nose, vent, trim, 3);
-    frame(grille, nose, vent, paint, 9, 4);
-    bar(grille, vent, 0.5, paint, 10, 6);
-    place(add(grille, new THREE.TorusGeometry(40, 5, 12, 40), trim), nose, 2.55 * side, 84, 4);
-    place(add(grille, new THREE.CylinderGeometry(38, 38, 8, 40).rotateX(PI / 2), lens), nose, 2.55 * side, 84, 3);
-    panel(
-      grille,
-      nose,
-      mirror([
-        [4.45, 182],
-        [5.2, 184],
-        [5.2, 218],
-        [4.45, 216],
-      ]),
-      amber,
-      5,
-      10,
-      2,
-    );
-
-    // one clear lens around the corner, with two round lamps behind it
-    const lamp = mirror([
-      [1.6, 450],
-      [4.6, 464],
-      [5.1, 586],
-      [1.94, 574],
-    ]);
-    panel(heads, nose, lamp, lens, 4, 36, 8);
-    frame(heads, nose, lamp, trim, 4, 3);
-    for (const [s, y, r] of [
-      [2.5, 523, 50],
-      [3.5, 530, 50],
-    ]) {
-      place(add(heads, new THREE.CylinderGeometry(r, r, 6, 48).rotateX(PI / 2), trim), nose, s * side, y, 5);
-      place(add(heads, new THREE.TorusGeometry(r, 5, 12, 48), chrome), nose, s * side, y, 9);
-      place(add(heads, new THREE.SphereGeometry(r * 0.68, 32, 20), bulb), nose, s * side, y, 2).scale.z = 0.5;
-    }
+    front.headlight(heads, side);
     // the lamp is in two pieces: the inner one is on the liftgate
     const onGate = hang(tails, 'liftgate');
     for (const [g, cluster] of [
