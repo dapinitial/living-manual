@@ -4154,10 +4154,29 @@
       ]
     },
     {
+      "id": "oil-cooler",
+      "name": "Oil cooler",
+      "about": "A stack of thin plates on the filter housing. Coolant runs through it and cools the oil. Four bolts hold it, and its rubber seals are a place to look for an oil leak. The size is an estimate.",
+      "source": "partscopy",
+      "also": "oil leak heat exchanger filter housing 077117021P",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
+    },
+    {
       "id": "oil-filter",
       "name": "Oil filter housing",
-      "about": "The position is an estimate.",
-      "source": "ssp341",
+      "about": "On the passenger side, under the alternator, in the parts catalog drawing. It holds the filter and the oil cooler. The exact position is an estimate.",
+      "source": "partscopy",
       "also": "oil change cooler",
       "view": "bay-low",
       "zone": "engine",
@@ -7374,20 +7393,21 @@
         },
         {
           "part": "oil-filter-plug",
-          "away": [380, -300, 140]
+          "away": [-380, -300, 140]
         },
         {
           "part": "oil-filter-cap",
-          "away": [380, -220, 140]
+          "away": [-380, -220, 140]
         },
         {
           "part": "oil-filter-element",
-          "away": [380, -110, 140]
+          "away": [-380, -110, 140]
         },
         {
           "part": "oil-filter",
-          "away": [380, 0, 140]
+          "away": [-380, 0, 140]
         },
+        { "part": "oil-cooler", "away": [-240, 120, 140] },
         {
           "part": "oil-pan"
         },
@@ -8177,6 +8197,14 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2027-01-01",
+      "name": "Side of the engine the oil filter is on",
+      "hash": "find/Oil filter housing",
+      "was": "Drawn on the driver side, as an estimate.",
+      "now": "On the passenger side, next to the alternator, as the parts catalog drawing shows it.",
+      "source": "partscopy"
+    },
     {
       "date": "2027-01-01",
       "name": "Oil filter part number",

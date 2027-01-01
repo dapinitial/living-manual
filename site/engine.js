@@ -564,22 +564,36 @@ export function buildEngine(THREE, k) {
   add(plug, rod(16, 2), m.steel, 60, -205, 60); // the sealing washer
   add(plug, rod(7, 22), m.zinc, 60, -196, 60);
   add(plug, extrude(hex(10), 1, 0).rotateX(PI / 2), m.black, 60, -215, 60);
-  const filter = inLine('oil-filter', 200, -60, 140);
-  add(filter, rod(38, 50), alu, 172, -52, 330);
+  // The filter hangs under the alternator on the passenger's side, and its housing carries the oil cooler against the block.
+  // The catalog drawing gives the side and the order. The exact place and every size are estimates.
+  const FX = -176,
+    FZ = 400;
+  const filter = inLine('oil-filter', -200, -60, 140);
+  add(filter, rod(38, 48), alu, FX, -102, FZ);
+  add(filter, extrude(round(40, 30, 8), 30, 2), alu, FX + 16, -92, FZ - 30);
+  add(filter, extrude(round(100, 70, 12), 5, 0).rotateY(PI / 2), alu, -160, -48, FZ - 62);
+  for (const [y, z] of [
+    [-22, -100],
+    [-22, -24],
+    [-74, -100],
+  ])
+    add(filter, extrude(hex(13), 7, 0).rotateY(PI / 2), m.zinc, -165, y, FZ + z);
+  const cooler = inLine('oil-cooler', -90, -30, 60);
+  for (let i = 0; i < 5; i++)
+    add(cooler, extrude(round(78, 58, 10), 2.6, 0).rotateY(PI / 2), m.zinc, -154 + i * 3.8, -48, FZ - 62);
   // the cap screws up into the housing and holds the paper filter; a small plug in its middle lets the oil out first
   const cap = inLine('oil-filter-cap', 0, -170, 0);
-  add(cap, rod(38, 46), m.black, 172, -101, 330);
-  add(cap, extrude(hex(36), 12, 2).rotateX(PI / 2), m.black, 172, -128, 330);
-  const seal = add(cap, new THREE.TorusGeometry(37, 2.4, 10, 48), m.rubber, 172, -80, 330);
+  add(cap, rod(38, 46), m.black, FX, -151, FZ);
+  add(cap, extrude(hex(36), 12, 2).rotateX(PI / 2), m.black, FX, -178, FZ);
+  const seal = add(cap, new THREE.TorusGeometry(37, 2.4, 10, 48), m.rubber, FX, -130, FZ);
   seal.rotation.x = PI / 2;
   const small = inLine('oil-filter-plug', 0, -230, 0);
-  add(small, rod(8, 6), m.zinc, 172, -137, 330);
-  add(small, rod(4, 16), m.zinc, 172, -128, 330);
-  add(small, extrude(hex(5), 1, 0).rotateX(PI / 2), m.black, 172, -140, 330);
+  add(small, rod(8, 6), m.zinc, FX, -187, FZ);
+  add(small, rod(4, 16), m.zinc, FX, -178, FZ);
+  add(small, extrude(hex(5), 1, 0).rotateX(PI / 2), m.black, FX, -190, FZ);
   const element = inLine('oil-filter-element', 0, -85, 0);
-  add(element, rod(26, 76), paper, 172, -76, 330);
-  for (const y of [-113, -39]) add(element, rod(28, 4), m.black, 172, y, 330);
-  add(filter, extrude(round(80, 46, 10), 86, 4), alu, 146, -18, 330);
+  add(element, rod(26, 72), paper, FX, -126, FZ);
+  for (const y of [-161, -91]) add(element, rod(28, 4), m.black, FX, y, FZ);
   buildCover(THREE, k, { banks, cover });
 
   // gearbox

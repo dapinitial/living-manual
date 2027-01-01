@@ -56,7 +56,7 @@ From the catalog's own index for the 2006 to 2007 Touareg, engine group. Pages m
 ## Notes from those pages
 
 - **Oil filter.** The catalog says 077 115 562, and [Volkswagen Classic Parts](https://www.volkswagen-classic-parts.com/catalog/en_de/part/077115562) lists it for AXQ. [AutohausAZ](https://www.autohausaz.com/pn/077115562) sells it as Hengst E356HD56. The oil change guide gave 079 115 561 or Mann HU 7005 X. No page we could read lists either for this engine.
-- **Oil filter housing.** The drawing shows it at the front on the passenger side, with a coolant pipe to the alternator. Our model has it on the driver side as an estimate. A photo from below has to settle it.
+- **Oil filter housing.** The drawing shows it at the front on the passenger side, with a coolant pipe to the alternator. Our model follows it. The exact height and place are estimates until there is a photo from below.
 - **Alternator bolts.** M8 x 95 in the catalog and M8 x 90 in VW's 2006 book, page 29.
 - **Alternators.** Page 903-001 covers every engine and never names AXQ. Its parts depend on an alternator number from 1 to 9 that page 903-000 should explain. Do not take a pulley or regulator number from it yet.
 - **Page 903-040** uses a drawing of a different, narrower engine. Use its table only.
