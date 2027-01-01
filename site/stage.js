@@ -6,11 +6,13 @@ import {
   clashes,
   coversOf,
   hiddenCorner,
+  kneelOf,
   liftOf,
   needs,
   openNow,
   RIDE,
   rideRow,
+  stance,
   swingTo,
   zonesBehind,
 } from './corners.js';
@@ -147,6 +149,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       material.userData.own = material.color.clone();
       material.userData.solid = material.opacity; // less than 1 for glass
     }
+    // which axle each side of a suspension part belongs to
+    if (RIDE[id])
+      for (const wing of g.userData.wings || [])
+        wing.ahead = new THREE.Box3().setFromObject(wing.g).getCenter(new THREE.Vector3()).z > 0;
     live.set(id, {
       g,
       mats: [...own.values()],
@@ -256,7 +262,9 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const dust = buildDust(THREE);
   const ground = buildGround(THREE),
     solid = new THREE.MeshBasicMaterial({ colorWrite: false });
-  const height = { higher: 0, to: 0, was: 0, tires: 0, tiresTo: 0 }, // tires is how much taller the tires are than stock
+  const height = { higher: 0, to: 0, tires: 0, tiresTo: 0, kneel: 0, kneelTo: 0, jack: false },
+    // tires is how much taller the tires are than stock, and kneel how far the front has dropped
+    LOW = Math.min(...manual.levels.map((l) => l.mm)) - manual.levels.find((l) => l.usual).mm,
     row = new THREE.Matrix4();
   // a parts diagram moves each piece to its own place, and tells follow() where to put the numbers
   let laid = [],
@@ -410,12 +418,25 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
           g,
           s,
           s.comes && shownAnyway(s, g.userData.id) ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
-          height.higher + height.tires,
+          height.higher + height.tires + height.kneel * 0.55, // the boards stand a little ahead of the middle
         );
     for (const lift of lifts) lift.follow();
     ease(height, 'higher', height.to);
     ease(height, 'tires', height.tiresTo);
-    root.position.y = (height.higher + height.tires) * 0.001;
+    height.kneelTo = kneelOf({
+      hood: swings.get('hood').to === 1 && (whole || mode.startsWith('outside')),
+      higher: height.to,
+      low: LOW,
+      jack: height.jack,
+      was: height.kneelTo,
+    });
+    // air leaves slowly
+    const sink = height.kneelTo - height.kneel;
+    height.kneel = calm || Math.abs(sink) < 0.05 ? height.kneelTo : height.kneel + sink * (1 - Math.exp(-dt * 1.7));
+    far = Math.max(far, Math.abs(height.kneelTo - height.kneel));
+    const stand = stance(height.higher, height.kneel);
+    root.position.y = (stand.y + height.tires) * 0.001;
+    root.rotation.x = stand.pitch;
     ease(night, 'on', night.to);
     ease(night, 'dark', night.to);
     scene.environmentIntensity = 1 - 0.7 * night.dark;
@@ -438,8 +459,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       for (const wing of p.g.userData.wings || []) {
         wing.g.position.x = wing.x * wide;
         wing.g.position.y = (wing.y || 0) * wide + (wing.g.userData.drop || 0);
-        if (!p.ride || (!height.higher && !height.was)) continue;
-        const [kx, ky, c] = rideRow(p.ride, height.higher);
+        const higher = wing.ahead ? stand.front : stand.rear;
+        if (!p.ride || (!higher && !wing.was)) continue;
+        wing.was = higher;
+        const [kx, ky, c] = rideRow(p.ride, higher);
         wing.g.matrixAutoUpdate = false;
         wing.g.updateMatrix();
         wing.g.matrix.multiply(row.set(1, 0, 0, 0, kx, 1 + ky, 0, c, 0, 0, 1, 0, 0, 0, 0, 1));
@@ -465,7 +488,6 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         s.opacity = s.userData.solid * (1 - p.gone);
       }
     }
-    height.was = height.higher;
     // the model sits in the part of the screen the words leave free
     const phone = w <= 760,
       home = whole || mode === 'inside';
@@ -548,6 +570,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     for (const s of swings.values()) s.open = s.to;
     height.higher = height.to;
     height.tires = height.tiresTo;
+    height.kneel = height.kneelTo;
   };
   // full: the home page has no panel beside the 3D, so the truck sits in the middle
   const look = (v, full = v === 'home') => {
@@ -740,6 +763,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     isLit: () => night.to === 1,
     fogs: (color) => {
       lights.fogs(color);
+      wake();
+    },
+    // jack mode: the air suspension is off, so the truck stays at the height it has
+    jack(on) {
+      height.jack = on;
       wake();
     },
     // how much higher the body stands than usual, in millimeters

@@ -104,6 +104,12 @@
       "url": "https://www.clubtouareg.com/threads/diy-driveshaft-r-r.39579/page-6",
       "note": ""
     },
+    "clubhood": {
+      "name": "ClubTouareg, Problem with dealer service",
+      "kind": "forum",
+      "url": "https://www.clubtouareg.com/threads/problem-with-dealer-service.12410/",
+      "note": "Found through a search. We have not read the whole thread."
+    },
     "clubswap": {
       "name": "ClubTouareg, Replace your failing bearing support",
       "kind": "forum",
@@ -1528,6 +1534,13 @@
       "value": "Hold the lock button for more than 5 seconds",
       "also": "jackmode air suspension jacking ignition on parking brake set standing still",
       "source": "ssp302"
+    },
+    {
+      "name": "Does the front drop when you open the hood?",
+      "value": "Some owners say yes",
+      "also": "hood open front lowers kneel dip air suspension bonnet engine",
+      "source": "clubhood",
+      "note": "Owners disagree about this, and we have not found a VW page that explains it. The 3D truck drops its front to the loading level when you open the hood, unless jack mode is on. Keep your hands and feet clear of the wheels and bumper."
     },
     {
       "name": "What turns jack mode off",

@@ -547,6 +547,12 @@ export function buildDriveline(THREE) {
     ),
     cast,
   );
+  // the front of the case reaches up to the gearbox, which sits higher and slopes down to it
+  const neck = S();
+  neck.absarc(0, 0, 126, PI, PI * 2);
+  neck.absarc(0, 95, 92, 0, PI);
+  neck.closePath();
+  add(tc, extrude(neck, 46, 5, 16), cast, 0, 0, 970);
   add(tc, extrude(yoke, 10, 2), steel, 0, 0, 655).rotation.z = PI / 3;
   for (let i = 0; i < 12; i++) {
     const a = (i * PI) / 6,

@@ -42,8 +42,8 @@ export function buildEngine(THREE, k) {
     tankMat = mat(0xd9d6c6, 0, 0.5);
   // the engine and gearbox share one line, which drops toward the back
   const REAR = 1565,
-    HEIGHT = 80,
-    TILT = 0.07,
+    HEIGHT = 165,
+    TILT = 0.12,
     LONG = 420;
   const inLine = (id, x, y, z) => {
     const g = part(id, x, y, z),
@@ -254,12 +254,12 @@ export function buildEngine(THREE, k) {
         [side * 438, 468, 2062],
         [side * 404, 484, 2016],
         [side * 372, 490, 1984],
-        [side * 358, 492, 1880],
-        [side * 356, 490, 1760],
-        [side * 346, 478, 1600],
-        [side * 268, 444, 1478],
-        [side * 120, 380, 1424],
-        [0, 342, 1420],
+        [side * 366, 520, 1880],
+        [side * 372, 540, 1760],
+        [side * 360, 545, 1600],
+        [side * 272, 520, 1470],
+        [side * 120, 462, 1418],
+        [0, 430, 1414],
       ],
       29,
       60,
@@ -269,17 +269,17 @@ export function buildEngine(THREE, k) {
     air,
     m.rubber,
     [
-      [0, 342, 1400],
-      [0, 340, 1440],
-      [0, 337, 1478],
+      [0, 430, 1394],
+      [0, 427, 1434],
+      [0, 421, 1472],
     ],
     47,
     12,
   );
   const maf = part('air-meters', 0, 260, 300);
   for (const side of [-1, 1]) {
-    add(maf, along(37, 52), m.plastic, side * 361, 491, 1910);
-    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 361, 535, 1910);
+    add(maf, along(37, 52), m.plastic, side * 364, 512, 1910);
+    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 364, 556, 1910);
   }
   banks('exhaust-manifolds', -120, (b, side) => {
     for (const z of CYL) {
@@ -314,15 +314,15 @@ export function buildEngine(THREE, k) {
   const cats = part('catalysts', 0, -170, 0);
   const run = (pts) => pipe(cats, m.hot, pts, 27, 90);
   run([
-    [-222, 90, 1500],
-    [-250, 30, 1420],
+    [-222, 165, 1494],
+    [-250, 70, 1420],
     [-262, -50, 1200],
     [-296, -54, 960],
     [-292, -48, 840],
   ]);
   run([
-    [222, 90, 1500],
-    [250, 20, 1420],
+    [222, 165, 1494],
+    [250, 60, 1420],
     [214, -44, 1290],
     [238, -50, 1180],
     [240, -50, 1000],

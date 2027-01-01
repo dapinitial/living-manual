@@ -40,6 +40,8 @@ const BROW = [
   [498, 362, 168],
 ];
 
+const UP = 40; // how far the covers stand above the cylinder heads, to clear the intake runners
+
 export function buildCover(THREE, k, { banks, cover }) {
   const { add, extrude, round, flat, pipe, mat } = k;
   const silver = mat(0xb4b8ba, 0.7, 0.4),
@@ -58,7 +60,11 @@ export function buildCover(THREE, k, { banks, cover }) {
     geo.computeVertexNormals();
     return add(g, geo, material);
   };
-  const at = (i, t) => [mix(BACK[i][0], FRONT[i][0], t), mix(BACK[i][1], FRONT[i][1], t), mix(...LENGTH, t)];
+  const at = (i, t) => [
+    mix(BACK[i][0], FRONT[i][0], t),
+    mix(BACK[i][1], FRONT[i][1], t) + UP * (i < 5 ? 1 : 0.4),
+    mix(...LENGTH, t),
+  ];
   let middle;
   banks('engine-cover', 420, (b, side) => {
     // the covers sit level, not along the cylinders
@@ -87,7 +93,7 @@ export function buildCover(THREE, k, { banks, cover }) {
       const x = 186 + i * 6.4;
       sheet(
         g,
-        [0.1, 0.8].map((t) => [x, x + 2.6].map((e) => [e, mix(461, 454.5, t) + 1.2, mix(...LENGTH, t)])),
+        [0.1, 0.8].map((t) => [x, x + 2.6].map((e) => [e, mix(461, 454.5, t) + UP + 1.2, mix(...LENGTH, t)])),
         slot,
       );
     }
@@ -121,21 +127,21 @@ export function buildCover(THREE, k, { banks, cover }) {
   sheet(
     middle,
     BROW.map(([z, y, out]) => {
-      const row = across.map((u) => [u * out, y, z - 18 * u * u * (z > 400 ? 1 : 0)]),
+      const row = across.map((u) => [u * out, y + UP, z - 18 * u * u * (z > 400 ? 1 : 0)]),
         down = ([x, , back], side) => [x + side * 6, Math.min(y, 350), back - 8];
       return [down(row[0], -1), ...row, down(row.at(-1), 1)];
     }),
     cover,
   );
   // the bridge at the back of the window, with the round emblem over the oil filler
-  add(middle, flat(extrude(round(330, 42, 10), 10, 3)), cover, 0, 446, -18);
-  const cap = add(middle, new THREE.CylinderGeometry(36, 42, 20, 28), cover, 0, 462, -8);
+  add(middle, flat(extrude(round(330, 42, 10), 10, 3)), cover, 0, 446 + UP, -18);
+  const cap = add(middle, new THREE.CylinderGeometry(36, 42, 20, 28), cover, 0, 462 + UP, -8);
   cap.userData.piece = 'emblem';
-  add(middle, new THREE.TorusGeometry(25, 2.2, 6, 28).rotateX(PI / 2), silver, 0, 473, -8);
+  add(middle, new THREE.TorusGeometry(25, 2.2, 6, 28).rotateX(PI / 2), silver, 0, 473 + UP, -8);
   // V8, lying on the slope at the front edge of the window
   const badge = new THREE.Group();
   badge.userData = { id: 'engine-cover' };
-  badge.position.set(0, 455, 416);
+  badge.position.set(0, 455 + UP, 416);
   badge.rotation.x = -PI / 2 + 0.17;
   middle.add(badge);
   for (const [shape, along] of wideWord(THREE, 'V8', 30))

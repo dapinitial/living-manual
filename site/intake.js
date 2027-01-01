@@ -54,7 +54,7 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
     const a = (t * PI) / 2,
       s = Math.sin(a),
       c = Math.cos(a);
-    return [Math.sign(s) * Math.abs(s) ** 0.72 * 166 + s * out, 284 + 106 * c ** 0.8 + c * out];
+    return [Math.sign(s) * Math.abs(s) ** 0.72 * 166 + s * out, 284 + 158 * c ** 0.8 + c * out];
   };
   const runner = (z, t) => {
     let high = 0;

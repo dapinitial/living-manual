@@ -899,6 +899,23 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
   background-size: 6px 6px;
   background-repeat: no-repeat;
 }
+.ride {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.jack {
+  min-height: 44px;
+}
+.jack[aria-pressed="true"] {
+  color: var(--hot);
+  border-bottom: 2px solid var(--hot);
+  text-decoration: none;
+}
+.truck select:disabled {
+  opacity: 0.45;
+}
 .paints {
   margin: 10px 0;
   display: flex;

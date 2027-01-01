@@ -202,6 +202,7 @@ const diagramRow = (d) =>
     h('p', {}, `${d.items.length} pieces, all at once or one at a time.`),
   );
 const taller = () => tireLift(m.parts, worn(changesOf(truck, builds, picked)).fitted);
+let jacked = false; // jack mode: the air suspension is off
 function setLevel(id) {
   level = id;
   world?.raise(by(m.levels, id).mm - usual.mm);
@@ -222,6 +223,8 @@ const factRow = (f) =>
             onclick: () => {
               world?.look('outside');
               world?.show([]);
+              jacked = false;
+              world?.jack(false);
               setLevel(f.level);
             },
           },
@@ -1009,7 +1012,24 @@ function levelPicker() {
     { onchange: (e) => setLevel(e.target.value) },
     m.levels.map((l) => h('option', { value: l.id, selected: l.id === level }, `${l.name}, ${l.mm + taller()} mm`)),
   );
-  return h('label', { class: 'truck' }, 'Ride height', select);
+  const jack = h(
+    'button',
+    {
+      type: 'button',
+      class: 'see jack',
+      title: 'Turns the air suspension off, so the truck stays at the height it has',
+      onclick: () => setJack(!jacked),
+    },
+    'Jack mode',
+  );
+  const setJack = (on) => {
+    jacked = on;
+    world?.jack(on);
+    select.disabled = on;
+    jack.setAttribute('aria-pressed', String(on));
+  };
+  setJack(jacked);
+  return h('div', { class: 'ride' }, h('label', { class: 'truck' }, 'Ride height', select), jack);
 }
 
 // How far apart the truck is, from 0 to 100. Each page keeps its own, so a repair never leaves the home page in pieces.

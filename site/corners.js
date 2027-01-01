@@ -136,6 +136,17 @@ export function rideRow({ wheel, inner, outer, top, foot, share }, higher) {
   return [0, k, -k * top];
 }
 
+// With the hood open, the front drops to its lowest level, low, so the engine is easier to reach. Jack mode holds it where it is.
+export function kneelOf({ hood, higher, low, jack = false, was = 0 }) {
+  if (jack) return was;
+  return hood ? Math.min(0, low - higher) : 0;
+}
+// how the body stands when the front is lower than the rear by kneel: it tips over the rear axle
+export function stance(higher, kneel) {
+  const pitch = Math.asin(-kneel / (AXLE.front - AXLE.rear));
+  return { y: higher + AXLE.rear * Math.sin(pitch), pitch, front: higher + kneel, rear: higher };
+}
+
 export const hiddenCorner = (part, view, ids, covers = new Set(), pointed = ids) => {
   if (!part.zone || pointed.includes(part.id)) return false;
   const shown = SHOWN[view] || []; // zones, or a single part by its id
