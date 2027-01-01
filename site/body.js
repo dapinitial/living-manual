@@ -1396,10 +1396,14 @@ export function buildBody(THREE, k) {
   }
   // the wipers: one curved blade each, with a clip in the middle that holds it to the arm
   const wipers = part('wipers', 0, 1160, 90);
-  for (const [a, b, pivot] of [
-    [1.92, 0.42, 1.2],
-    [0.24, -1.3, -0.5],
+  // where a blade of this length ends, along a line that starts at a
+  const bladeEnd = (glass, a, [low, high], length) =>
+    find((b) => -glass(a, low, 9).p.distanceTo(glass(b, high, 9).p), a, a - 4, -length);
+  for (const [a, pivot] of [
+    [2.02, 1.1],
+    [0.44, -0.6],
   ]) {
+    const b = bladeEnd(windshield, a, [0.13, 0.18], 650); // 26 inches
     const along = (u) => [mix(a, b, u), 0.13 + 0.05 * u],
       over = (u, t, out) => windshield(along(u)[0], along(u)[1] + t, out).p.toArray();
     mesh(
@@ -1414,7 +1418,7 @@ export function buildBody(THREE, k) {
         ];
       }),
       trim,
-    );
+    ).userData.blade = true;
     // the rubber edge on the glass
     line(
       wipers,
@@ -1443,7 +1447,7 @@ export function buildBody(THREE, k) {
   line(
     hatch,
     backlight,
-    steps(0, 1.1, 8).map((s) => [-s, 0.16]),
+    steps(0, bladeEnd(backlight, 0, [0.16, 0.16], 330), 8).map((s) => [s, 0.16]), // 13 inches
     trim,
     7,
     14,

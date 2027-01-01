@@ -122,6 +122,15 @@ test('the wiper blades lie on the windshield, and come off without it', () => {
     g = box('glass');
   assert.ok(b.min.z > 1150 && b.max.z < 1400 && b.max.y < 860, 'at the bottom of the windshield');
   assert.ok(b.max.x - b.min.x > 900 && b.max.x < g.max.x, 'two blades across the glass');
+  const long = [];
+  parts.get('wipers').traverse((o) => {
+    if (!o.userData.blade) return;
+    const { position } = o.geometry.attributes,
+      points = Array.from({ length: position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(position, i));
+    long.push(points.at(-1).distanceTo(points[0]));
+  });
+  assert.equal(long.length, 2);
+  for (const mm of long) near(mm, 650, 6, 'a front blade is 26 inches');
 });
 
 test('the paint has no crease where the nose, the fenders and the doors meet', () => {

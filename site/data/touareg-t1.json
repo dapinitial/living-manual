@@ -140,6 +140,12 @@
       "url": "https://images.carid.com/uro-parts/items/pdf/955421020sup-installation-instructions.pdf",
       "note": ""
     },
+    "wipersizes": {
+      "name": "AutoFiles, Touareg wiper sizes by year",
+      "kind": "reference",
+      "url": "https://autofiles.com/wipers/volkswagen/touareg/",
+      "note": "A second seller, wiperblades.co.uk, lists the same lengths."
+    },
     "owner": {
       "name": "The owner's records",
       "kind": "owner",
@@ -3709,8 +3715,8 @@
     {
       "id": "wipers",
       "name": "Wipers",
-      "about": "Two blades on two arms. Drawn as one-piece curved blades with a clip in the middle. The lengths are estimates.",
-      "source": "practice",
+      "about": "Two blades on two arms. The front blades are 26 inches (650 mm) on both sides, and the rear blade is 13 inches. The front arms use side pins. Sources disagree on the width of the connector: a size chart says 0.85 inch (about 22 mm), and another answer says 17 mm for 2004 to 2007. Measure your arm before you buy an adapter.",
+      "source": "wipersizes",
       "also": "wiper blades windshield wipers arms rain-x rainx windscreen",
       "view": "outside",
       "zone": "shell"
