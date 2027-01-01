@@ -27,6 +27,7 @@ import { buildParty, TURN } from './party.js';
 import { fresh, pose } from './pose.js';
 import { KAF, kafAt } from './stickers.js';
 import * as THREE from './vendor/three/three.module.min.js';
+import { buildSpray, LASTS as WASHED, washing } from './washers.js';
 
 // a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
 function studio() {
@@ -265,7 +266,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const dust = buildDust(THREE);
   // the party in the back: how far it has come up, and how long it has been going
   const ball = buildParty(THREE, parts, root),
-    party = { on: 0, to: 0, time: 0 };
+    party = { on: 0, to: 0, time: 0 },
+    spray = buildSpray(THREE, parts, root);
+  let wash = null, // seconds since the headlight washers started
+    dim = 0; // the room goes dark to show a small light
   let mirrors = null;
   parts.get('party-lights').traverse((o) => {
     if (o.userData.piece === 'ball') mirrors = o;
@@ -332,6 +336,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (trip) {
       renderer.autoClear = false;
       renderer.render(dust.scene, camera);
+    }
+    if (wash !== null) {
+      renderer.autoClear = false;
+      renderer.render(spray.scene, camera);
     }
     if (night.on < 0.01 && party.on < 0.01) return;
     renderer.autoClear = false;
@@ -457,7 +465,16 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     root.position.y = (stand.y + height.tires) * 0.001;
     root.rotation.x = stand.pitch;
     ease(night, 'on', night.to);
-    ease(night, 'dark', Math.max(night.to, party.to));
+    ease(night, 'dark', Math.max(night.to, party.to, dim));
+    if (wash !== null) {
+      far = 1;
+      wash += dt;
+      const water = washing(wash);
+      swings.get('washers').to = +(wash < WASHED - 0.7);
+      // with less motion the water shows, but it holds still
+      spray.set(calm ? 1 : wash, water.spray, renderer.domElement.height);
+      if (wash >= WASHED) wash = null;
+    }
     ease(party, 'on', party.to);
     if (party.on > 0.01) {
       if (!calm) {
@@ -790,7 +807,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     },
     // open or shut any of the hinges; the 3D then shows what is behind them
     open(ids, on) {
-      for (const id of clashes(ids, on)) swings.get(id).to = 0;
+      const up = [...swings].filter(([, s]) => s.to).map(([id]) => id);
+      for (const id of clashes(ids, on, up)) swings.get(id).to = 0;
       for (const id of needs(ids, on)) swings.get(id).to = 1;
       for (const id of ids) swings.get(id).to = +on;
       if (mode.startsWith('outside')) this.show();
@@ -803,6 +821,17 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       wake();
     },
     isLit: () => night.to === 1,
+    // run the headlight washers once
+    wash() {
+      wash = 0;
+      wake();
+    },
+    // darken the room so a small lamp shows
+    dim(on) {
+      dim = 0.8 * on;
+      wake();
+    },
+    isDim: () => dim > 0,
     // the mirror ball and the string lights, in a dark room
     party(on) {
       party.to = +on;

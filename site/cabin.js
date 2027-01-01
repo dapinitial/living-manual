@@ -5,6 +5,7 @@ import { buildConsole, buildDash } from './dash.js';
 import { buildFloor } from './floor.js';
 import { buildPedals } from './pedals.js';
 import { AHEAD, buildSeats, LEATHER } from './seats.js';
+import { buildDrawer } from './stowage.js';
 import { walnut } from './wood.js';
 
 const PI = Math.PI;
@@ -31,6 +32,7 @@ export function buildCabin(THREE, k) {
   };
   const rod = (r, len, seg = 32) => new THREE.CylinderGeometry(r, r, len, seg);
   buildSeats(THREE, k, looks);
+  buildDrawer(THREE, k, looks, AHEAD);
   buildFloor(THREE, k);
   // thin wires in the cushion and the backrest
   const warmFront = hang(part('seat-heaters', 0, 760, 60), 'heaters');

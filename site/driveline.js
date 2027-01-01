@@ -9,6 +9,7 @@ import { buildEngine } from './engine.js';
 import { buildMats } from './mats.js';
 import { buildPower } from './power.js';
 import { buildRear } from './rear.js';
+import { buildRecovery } from './recovery.js';
 import { buildShifter } from './shifter.js';
 import { buildSpare } from './spare.js';
 import { buildSubframe } from './subframe.js';
@@ -714,6 +715,7 @@ export function buildDriveline(THREE) {
   buildWinch(THREE, kit, LETTERS);
   buildPower(THREE, kit);
   buildSpare(THREE, kit);
+  buildRecovery(THREE, kit);
   buildCabin(THREE, { ...kit, hang });
   buildMats(THREE, kit, LETTERS, hang);
   buildCamp(THREE, kit, hang);

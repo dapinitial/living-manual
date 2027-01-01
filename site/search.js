@@ -108,3 +108,7 @@ export const numbers = (t, unit = 'nm', sources = {}) => {
     printed = values.map((v) => both(v.nm)[unit]);
   return values.map((v) => v.nm).filter((_, i) => printed.indexOf(printed[i]) === i);
 };
+
+// the diagram a part is in, if it is in one
+export const diagramOf = (manual, id) =>
+  id && manual.diagrams.find((d) => d.items.some((i) => i.part === id || i.or === id));

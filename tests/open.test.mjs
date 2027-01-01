@@ -43,6 +43,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'driver-seat',
     'emblem',
     'glass',
+    'glove-box',
     'heaters',
     'holder-arms',
     'hood',
@@ -57,6 +58,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'seat-base-left',
     'seat-base-right',
     'seat-bottoms',
+    'seat-drawer',
     'shade',
     'shade-cloth',
     'show-bataleon',
@@ -67,6 +69,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'sunroof',
     'sunshade-left',
     'sunshade-right',
+    'tow-eyes',
+    'washers',
   ];
   const seats = ['armrest', 'seat-back-left', 'seat-back-right', 'ski-door'];
   assert.deepEqual([...hinges.keys()].sort(), names);
@@ -81,7 +85,11 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     else if (name.startsWith('sunshade')) assert.ok(open.max.y - shut.max.y > 250, `${name} pulls up`);
     else if (name === 'doors-off')
       continue; // tests/doors.test.mjs takes them off
+    else if (name === 'glove-box') assert.ok(shut.max.y - open.max.y > 20, 'the door tips down');
+    else if (name === 'seat-drawer') assert.ok(open.max.z - shut.max.z > 250, 'the drawer slides out');
     else if (name === 'party') assert.ok(hinges.get(name).groups[0].visible, 'the stove and the lights show');
+    else if (name === 'tow-eyes') assert.ok(hinges.get(name).groups[0].visible, 'the eyes show');
+    else if (name === 'washers') assert.ok(open.max.z - shut.max.z > 60, 'the nozzles slide out');
     else if (name === 'beads') assert.ok(hinges.get(name).groups[0].visible, 'the beads show');
     else if (name === 'heaters') assert.ok(hinges.get(name).groups[0].visible, 'the wires show');
     else if (name === 'driver-seat') assert.ok(shut.min.z - open.min.z > 200, 'the seat tips back');

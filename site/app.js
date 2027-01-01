@@ -22,7 +22,8 @@ import { callouts } from './callouts.js';
 import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
-import { both, find, kept, leading, numbers, pull, standing } from './search.js';
+import { HEADINGS, sections, turnTo } from './menu.js';
+import { both, diagramOf, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
 
 const $ = (s, at = document) => at.querySelector(s);
@@ -182,7 +183,7 @@ function swing(ids, open, shut = open, turn = null, also = []) {
       world?.open(ids, on);
       if (on && also.length) world?.open(also, true);
       if (on && turn) world?.turn(...turn);
-      for (const b of [button, ...openers.children]) b.say?.(); // one button can change what another one says
+      sayAll(button); // one button can change what another one says
     },
   });
   const say = () => {
@@ -191,9 +192,8 @@ function swing(ids, open, shut = open, turn = null, also = []) {
     if (open === shut) button.setAttribute('aria-pressed', String(on));
   };
   say();
-  return Object.assign(button, { say });
+  return Object.assign(button, { say, on: () => !!world?.isOpen(ids) });
 }
-const diagramOf = (id) => m.diagrams.find((d) => d.items.some((i) => i.part === id || i.or === id));
 const diagramRow = (d) =>
   h(
     'a',
@@ -297,7 +297,8 @@ function results(q) {
   if (!wantsNumber) add('Jobs', r.jobs, jobRow);
   const words = q.toLowerCase().split(/\s+/);
   const drawn = m.diagrams.filter(
-    (d) => d === diagramOf(r.parts[0]?.id) || words.every((x) => `${d.name} ${d.also || ''}`.toLowerCase().includes(x)),
+    (d) =>
+      d === diagramOf(m, r.parts[0]?.id) || words.every((x) => `${d.name} ${d.also || ''}`.toLowerCase().includes(x)),
   );
   add('Take it apart', drawn, diagramRow);
   add('Facts', r.facts, factRow);
@@ -318,6 +319,8 @@ function results(q) {
   panel.scrollTop = 0;
   world?.look(r.parts[0]?.view || r.jobs[0]?.view || r.facts[0]?.view || 'find');
   world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
+  // a small part brings its own close-up
+  if (r.parts[0]?.close) world?.turn(...r.parts[0].close);
 }
 
 function openTool(t) {
@@ -681,8 +684,8 @@ function changeRow({ key, build, change }) {
     change.note ? h('p', {}, change.note) : null,
     truck === 'mine' ? h('p', { class: 'src' }, `From ${build.name}`) : null,
     job ? h('p', {}, h('a', { href: `#job/${job.id}` }, `Do this job: ${job.name}`)) : null,
-    seen.length && diagramOf(seen[0].id)
-      ? h('p', {}, h('a', { href: `#diagram/${diagramOf(seen[0].id).id}` }, 'Take it apart, piece by piece'))
+    seen.length && diagramOf(m, seen[0].id)
+      ? h('p', {}, h('a', { href: `#diagram/${diagramOf(m, seen[0].id).id}` }, 'Take it apart, piece by piece'))
       : null,
     seen.length
       ? h('button', { type: 'button', class: 'see', onclick: () => showPart(seen) }, 'Show it on the truck')
@@ -1044,7 +1047,7 @@ function spreadTo(v) {
 }
 // the page goes dark with the truck's lights on, and only the home page does this
 const LIGHTS_TURN = [0.62, 0.13];
-const night = () => document.body.classList.toggle('night', !!(world?.isLit() || world?.isParty()));
+const night = () => document.body.classList.toggle('night', !!(world?.isLit() || world?.isParty() || world?.isDim()));
 function setLights(on) {
   world?.light(on);
   night();
@@ -1071,7 +1074,7 @@ function partyButton() {
   });
   button.textContent = 'Party in the back';
   button.setAttribute('aria-pressed', String(!!world?.isParty()));
-  return button;
+  return Object.assign(button, { on: () => !!world?.isParty() });
 }
 function lightsButton() {
   const button = h('button', {
@@ -1082,7 +1085,7 @@ function lightsButton() {
       if (on) putTogether();
       setLights(on);
       if (on) world?.turn(...LIGHTS_TURN);
-      button.say();
+      sayAll(button);
     },
   });
   button.say = () => {
@@ -1090,11 +1093,47 @@ function lightsButton() {
     button.setAttribute('aria-pressed', String(!!world?.isLit()));
   };
   button.say();
+  return Object.assign(button, { on: () => !!world?.isLit() });
+}
+// a button that does one thing and is done, with nothing left on
+const once = (name, act) => h('button', { type: 'button', class: 'see', onclick: act }, name);
+const restButton = () =>
+  once('REST: heat with the engine off', () => {
+    location.hash = '#find/REST button';
+  });
+const washersButton = () =>
+  once('Headlight washers', () => {
+    putTogether();
+    world?.turn(0.5, 0.1, { x: 0.25, y: 0.42, z: 2.3, r: 2.9 });
+    world?.wash();
+  });
+// the room goes dark enough to see the light in it
+function gloveBox() {
+  const turn = by(m.parts, 'glove-box').close,
+    button = swing(['glove-box'], 'Glove box', 'Glove box', turn);
+  button.addEventListener('click', () => {
+    world?.dim(button.on());
+    night();
+  });
   return button;
 }
+const has = (id) => worn(changesOf(truck, builds, picked)).fitted.has(id);
 // what you can change in the Cabin view
-const cabinOpeners = () => [
-  ...(worn(changesOf(truck, builds, picked)).fitted.has('seat-beads')
+const cabinOpeners = () => ({
+  Open: [
+    gloveBox(),
+    swing(
+      ['seat-drawer'],
+      'Drawer under the seat',
+      'Drawer under the seat',
+      [-0.95, 0.62, { x: -0.4, y: 0.22, z: 0.72, r: 1.9 }],
+      ['doors-off'],
+    ),
+    swing(by(m.parts, 'door-panels').opens, 'Doors', 'Doors', [2.3, 0.3, { x: 0.4, y: 0.45, z: 0.6, r: 4 }]),
+    swing(BED, 'Make a flat bed', 'Put the back seat up', [2.7, 0.62, { x: 0, y: 0.4, z: -0.9, r: 4.6 }]),
+  ],
+  'Take off': [swing(['doors-off'], 'Remove doors', 'Put doors back')],
+  Gear: has('seat-beads')
     ? [
         swing(['beads'], 'Put bead seat covers on', 'Remove bead seat covers', [
           2.4,
@@ -1102,37 +1141,89 @@ const cabinOpeners = () => [
           { x: 0, y: 0.6, z: 0.2, r: 4.2 },
         ]),
       ]
-    : []),
-  swing(['heaters'], 'Show heating wires', 'Hide heating wires'),
-  swing(by(m.parts, 'door-panels').opens, 'Doors', 'Doors', [2.3, 0.3, { x: 0.4, y: 0.45, z: 0.6, r: 4 }]),
-  swing(['doors-off'], 'Remove doors', 'Put doors back'),
-  swing(BED, 'Make a flat bed', 'Put the back seat up', [2.7, 0.62, { x: 0, y: 0.4, z: -0.9, r: 4.6 }]),
-];
-const outsideOpeners = () => [
-  ...openersFor().flatMap((opener) => {
-    const [name, ids, turn] = opener,
-      button = swing(ids, name, name, turn);
-    if (opener[0] === 'Hood')
-      return [
-        button,
-        swing(['covers'], 'Remove engine covers', 'Put engine covers back', BAY_TURN, ['hood']),
-        swing(['covers-timing'], 'Remove timing belt covers', 'Put timing belt covers back', BELT_TURN, ['hood']),
-      ];
-    if (opener[0] === 'Doors') return [button, swing(['doors-off'], 'Remove doors', 'Put doors back')];
-    return opener === SNOWBOARDS
-      ? [button, swing(BOARDS_OUT, 'Check them out', 'Put them back on the roof', CHECK_OUT)]
-      : [button];
-  }),
-  lightsButton(),
-  ...(worn(changesOf(truck, builds, picked)).fitted.has('party-lights') ? [partyButton()] : []),
-  swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
-  swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
-  // taking the mats out opens the hatch too, so you can see the floor
-  ...(worn(changesOf(truck, builds, picked)).fitted.has('cargo-liner')
-    ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
-    : []),
-];
-const showOpeners = () => openers.replaceChildren(...(around === 'cabin' ? cabinOpeners() : outsideOpeners()));
+    : [],
+  'Try it': [swing(['heaters'], 'Show heating wires', 'Hide heating wires'), restButton()],
+});
+function outsideOpeners() {
+  const gear = [ROOF_BARS, SNOWBOARDS, ROOF_BOX].map((o) => o[0]),
+    button = ([name, ids, turn]) => swing(ids, name, name, turn),
+    all = openersFor();
+  return {
+    Open: all.filter(([name]) => !gear.includes(name)).map(button),
+    'Take off': [
+      swing(['covers'], 'Remove engine covers', 'Put engine covers back', BAY_TURN, ['hood']),
+      swing(['covers-timing'], 'Remove timing belt covers', 'Put timing belt covers back', BELT_TURN, ['hood']),
+      swing(['doors-off'], 'Remove doors', 'Put doors back'),
+      swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
+      // taking the mats out opens the hatch too, so you can see the floor
+      ...(has('cargo-liner')
+        ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
+        : []),
+    ],
+    Gear: [
+      ...all.filter(([name]) => gear.includes(name)).map(button),
+      ...(has('board-carriers')
+        ? [swing(BOARDS_OUT, 'Check out the boards', 'Put the boards back on the roof', CHECK_OUT)]
+        : []),
+      ...(has('recovery-kit')
+        ? [swing(by(m.parts, 'recovery-kit').opens, 'Recovery kit', 'Recovery kit', KIT_TURN)]
+        : []),
+      ...(has('party-lights') ? [partyButton()] : []),
+    ],
+    'Try it': [
+      lightsButton(),
+      washersButton(),
+      swing(['tow-eyes'], 'Tow eyes, front and back', 'Tow eyes, front and back', TOW_TURN),
+      swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
+      restButton(),
+    ],
+  };
+}
+// the menu beside the truck: a few headings, with one open at a time
+let heading = 'Open';
+function showOpeners(pressed = null) {
+  const list = sections({
+    Angles: angles(),
+    ...(around === 'home' ? {} : around === 'cabin' ? cabinOpeners() : outsideOpeners()),
+  });
+  heading = turnTo(
+    heading,
+    pressed,
+    list.map((s) => s.name),
+  );
+  const focus = pressed && document.activeElement?.closest?.('.openers');
+  openers.replaceChildren(
+    ...list.map(({ name, items }) => {
+      const open = name === heading,
+        head = h('button', {
+          type: 'button',
+          class: 'head',
+          'aria-expanded': String(open),
+          'aria-controls': `menu-${HEADINGS.indexOf(name)}`,
+          onclick: () => showOpeners(name),
+        });
+      head.say = () => {
+        const on = items.filter((i) => i.on?.()).length;
+        head.replaceChildren(name, ...(on ? [h('small', {}, `${on} on`)] : []));
+      };
+      head.say();
+      return h(
+        'div',
+        { class: 'part' },
+        head,
+        h(
+          'div',
+          { class: 'list', id: `menu-${HEADINGS.indexOf(name)}`, role: 'group', 'aria-label': name, hidden: !open },
+          ...items,
+        ),
+      );
+    }),
+  );
+  if (focus) openers.querySelector(`[aria-controls="menu-${HEADINGS.indexOf(pressed)}"]`)?.focus();
+}
+const sayAll = (...also) => {
+  for (const b of [...also, ...openers.querySelectorAll('button')]) b.say?.();
+};
 let putTogether = () => {}; // the home page sets this
 // the whole truck, taken apart and put back together on the home page
 function wholeTruck() {
@@ -1206,6 +1297,7 @@ function openFor(j) {
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   page = kind ? `${kind}/${a}` : 'home';
+  world?.dim(false);
   if (page !== 'home') {
     setLights(false);
     if (world?.isParty()) setParty(false);
@@ -1247,7 +1339,6 @@ function route() {
     laidOut = '';
   }
   $('.apart')?.toggleAttribute('hidden', onDiagram ? !!b : body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
-  openers.hidden = around === 'home';
   showOpeners();
   if (!onDiagram) slide.value = spreads.get(page) || 0;
   world?.apart((spreads.get(page) || 0) / 100);
@@ -1282,6 +1373,7 @@ const goHome = (e) => {
 for (const a of document.querySelectorAll('.home, .back')) a.addEventListener('click', goHome);
 const homeTruck = h('div', { class: 'which' });
 $('.try').before(homeTruck);
+$('.try').addEventListener('pointerdown', (e) => e.preventDefault()); // keeps the search box active, so the list stays
 $('.try').append(
   ...m.try.map((q) =>
     h(
@@ -1355,11 +1447,13 @@ const OPENERS = [
   ['Doors', DOORS, [1.05, 0.22]],
   ['Rear hatch', ['liftgate'], [2.55, 0.16]],
   ['Sunroof', ['sunroof'], [0.9, 0.5]],
-  ['Roof bars', ['bar-front', 'bar-rear'], [2.2, 0.35]],
   ['Hatch glass', ['glass'], [2.55, 0.3]],
   ['Spare tire', by(m.parts, 'cargo-floor').opens, SPARE_TURN],
   ['Battery', by(m.parts, 'battery').opens, [1.6, 0.5, { x: 0.45, y: 0.55, z: 0.5, r: 3.6 }]],
 ];
+const ROOF_BARS = ['Roof bars', ['bar-front', 'bar-rear'], [2.2, 0.35]];
+const KIT_TURN = [2.95, 0.85, { x: 0, y: 0.25, z: -1.5, r: 2.7 }]; // down into the spare tire well
+const TOW_TURN = [-0.42, 0.06, { x: -0.25, y: 0.15, z: 2.2, r: 4 }]; // the front one; the back one shows from the Rear
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
 const MATS = ['mats', 'mats-cargo'];
 const BED = ['seat-back-left', 'seat-back-right', 'seat-bottoms'];
@@ -1374,6 +1468,7 @@ const openersFor = () => {
   const { fitted } = worn(changesOf(truck, builds, picked));
   return [
     ...OPENERS,
+    ROOF_BARS,
     ...[
       ['emblem-magnetic', EMBLEM],
       ['board-carriers', SNOWBOARDS],
@@ -1382,7 +1477,24 @@ const openersFor = () => {
     ].flatMap(([id, opener]) => (fitted.has(id) ? [opener] : [])),
   ];
 };
-const openers = h('div', { class: 'arounds openers', role: 'group', 'aria-label': 'Open the truck' });
+const openers = h('div', { class: 'openers', role: 'group', 'aria-label': 'Look around the truck' });
+const angles = () =>
+  (m.scene
+    ? [
+        ['From below', 0.95, -0.5],
+        ['Straight up', 0, -1.45],
+        ['Side', Math.PI / 2, -0.06],
+        ['Front', 0.12, -0.2],
+        ['Rear', Math.PI - 0.12, -0.2],
+      ]
+    : [
+        ['Front', 0, 0.08],
+        ['Side', Math.PI / 2, 0.05],
+        ['Back', Math.PI, 0.1],
+        ['Top', Math.PI / 2, 1.45],
+        ['Under', Math.PI / 2, -1.2],
+      ]
+  ).map(([n, a, e]) => h('button', { type: 'button', class: 'see', onclick: () => world?.turn(a, e) }, n));
 // walk round it, or see through it
 const inside = h(
   'button',
@@ -1399,28 +1511,7 @@ const inside = h(
   'See inside',
 );
 body.append(
-  h(
-    'div',
-    { class: 'round', role: 'group', 'aria-label': 'View angle' },
-    (m.scene
-      ? [
-          ['From below', 0.95, -0.5],
-          ['Straight up', 0, -1.45],
-          ['Side', Math.PI / 2, -0.06],
-          ['Front', 0.12, -0.2],
-          ['Rear', Math.PI - 0.12, -0.2],
-        ]
-      : [
-          ['Front', 0, 0.08],
-          ['Side', Math.PI / 2, 0.05],
-          ['Back', Math.PI, 0.1],
-          ['Top', Math.PI / 2, 1.45],
-          ['Under', Math.PI / 2, -1.2],
-        ]
-    ).map(([n, a, e]) => h('button', { type: 'button', onclick: () => world?.turn(a, e) }, n)),
-    m.scene ? arounds : inside,
-    openers,
-  ),
+  h('div', { class: 'round', role: 'group', 'aria-label': 'View angle' }, m.scene ? arounds : inside, openers),
 );
 const slide = h('input', {
   type: 'range',

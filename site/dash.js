@@ -2,6 +2,7 @@
 import { buildCluster } from './cluster.js';
 import { buildRadio } from './radio.js';
 import { skin } from './skin.js';
+import { buildGloveBox, DOOR, faceAt } from './stowage.js';
 
 const PI = Math.PI;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -32,7 +33,7 @@ function tools(THREE, { add, extrude, round }, looks) {
 
 export function buildDash(THREE, k, looks) {
   const { part, add, m } = k,
-    { dark, lower, wood, silver, deep, screen, red } = looks,
+    { dark, lower, wood, silver, deep, screen, red, mark } = looks,
     dash = new THREE.Group(),
     { named, plate, knob, vent } = tools(THREE, k, looks);
   // everything here is drawn from the floor up and then raised to the height in the side photo
@@ -54,16 +55,18 @@ export function buildDash(THREE, k, looks) {
       ),
       material,
     );
-  sheet(
-    [
-      [1010, 372],
-      [948, 392],
-      [902, 440],
-      [880, 505],
-      [872, 566],
-    ],
-    lower,
-  );
+  // the knees, with an opening for the glove box
+  const knees = [
+    [1010, 372],
+    [948, 392],
+    [902, 440],
+    [880, 505],
+    [872, 566],
+  ];
+  sheet(knees, lower, -745, DOOR.left, 6);
+  sheet(knees, lower, DOOR.right, 745, 20);
+  sheet([...knees.slice(0, 2), [faceAt(DOOR.low), DOOR.low]], lower, DOOR.left, DOOR.right, 6);
+  sheet([[faceAt(DOOR.high), DOOR.high], knees[4]], lower, DOOR.left, DOOR.right, 6);
   sheet(
     [
       [872, 566],
@@ -142,9 +145,8 @@ export function buildDash(THREE, k, looks) {
       'wood',
     );
   for (const s of [-1, 1]) vent(dash, 104, 66, s * 672, 690, 894);
-  // the glove box door and the light switch
-  plate(dash, 430, 112, 8, lower, -390, 480, 894, 22);
-  add(dash, new THREE.BoxGeometry(46, 10, 10), dark, -250, 510, 884);
+  buildGloveBox(THREE, k, looks, UP);
+  // the light switch
   knob(dash, 32, 20, m.black, 655, 500, 892);
   knob(dash, 20, 30, dark, 655, 500, 888);
 
@@ -178,8 +180,8 @@ export function buildDash(THREE, k, looks) {
   plate(stack, 262, 376, 40, silver, 0, -2, 20, 30);
   plate(stack, 240, 362, 10, dark, 0, -2, -19, 24);
   for (const s of [-1, 1]) vent(stack, 104, 56, s * 56, 146, -28);
-  // the radio comes out on its own, toward the seats
-  buildRadio(THREE, k, looks, { named, plate, knob }, (id) => {
+  // the radio and the climate controls each come out on their own, toward the seats
+  const own = (id) => {
     const g = new THREE.Group();
     g.userData = { id };
     g.position.copy(stack.position);
@@ -187,14 +189,50 @@ export function buildDash(THREE, k, looks) {
     g.rotation.copy(stack.rotation);
     part(id, 0, 340, 180).add(g);
     return g;
-  });
+  };
+  buildRadio(THREE, k, looks, { named, plate, knob }, own);
   for (const x of steps(-88, 88, 5)) plate(stack, 30, 18, 5, Math.abs(x) < 20 ? red : deep, x, -32, -28, 4);
-  plate(stack, 212, 98, 6, deep, 0, -98, -28, 10);
-  plate(stack, 92, 24, 3, screen, 0, -70, -33, 3);
+  const climate = own('climate-front');
+  plate(climate, 212, 98, 6, deep, 0, -98, -28, 10);
+  plate(climate, 92, 24, 3, screen, 0, -70, -33, 3);
+  // REST, the button that keeps the heater running after the engine is off. Its place in the row is an estimate
+  named(plate(climate, 30, 15, 5, dark, 0, -126, -33, 4), 'rest button');
+  const word = new THREE.Group();
+  word.userData = { id: 'climate-front' };
+  word.position.set(0, -126, -38.6);
+  word.rotation.y = PI;
+  climate.add(word);
+  for (const [x, strokes] of Object.entries({
+    '-9': [
+      [-2, 0, 0.9, 6],
+      [0, 2.6, 4, 0.9],
+      [0, 0, 4, 0.9],
+      [2, 1.3, 0.9, 2.6],
+      [1, -1.6, 0.9, 3],
+    ],
+    '-3': [
+      [-2, 0, 0.9, 6],
+      [0, 2.6, 4, 0.9],
+      [-0.4, 0, 3, 0.9],
+      [0, -2.6, 4, 0.9],
+    ],
+    3: [
+      [0, 2.6, 4, 0.9],
+      [-1.8, 1.3, 0.9, 2.6],
+      [0, 0, 4, 0.9],
+      [1.8, -1.3, 0.9, 2.6],
+      [0, -2.6, 4, 0.9],
+    ],
+    9: [
+      [0, 2.6, 4.6, 0.9],
+      [0, 0, 0.9, 6],
+    ],
+  }))
+    for (const [dx, y, w, h] of strokes) add(word, new THREE.BoxGeometry(w, h, 0.4), mark, +x + dx, y, 0);
   for (const s of [-1, 1]) {
-    for (const x of [22, 52]) for (const y of [-100, -124]) plate(stack, 26, 16, 5, dark, s * x, y, -33, 4);
-    knob(stack, 31, 14, silver, s * 92, -128, -38);
-    named(knob(stack, 24, 24, m.black, s * 92, -128, -44), 'climate knob');
+    for (const x of [22, 52]) for (const y of [-100, -124]) plate(climate, 26, 16, 5, dark, s * x, y, -33, 4);
+    knob(climate, 31, 14, silver, s * 92, -128, -38);
+    named(knob(climate, 24, 24, m.black, s * 92, -128, -44), 'climate knob');
   }
 }
 

@@ -85,3 +85,17 @@ test('the muffler slopes up toward the back, and its underside is about level wi
   assert.ok(low(-1720, -1600) > low(-1560, -1440) + 10, 'higher at the back');
   assert.ok(low(-1760, -1600) > -30, `${low(-1760, -1600)}`);
 });
+
+test('the fuel tank and its filler pipe stay behind the wheel well liner, so you cannot see them past the tire', () => {
+  const v = new THREE.Vector3();
+  let worst = null;
+  parts.get('fuel-tank').traverse((o) => {
+    const at = o.geometry?.attributes.position;
+    for (let i = 0; at && i < at.count; i++) {
+      v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
+      // the opening is a circle of 462 mm around z -960, y 45, and the liner's wall stands 695 mm from the middle
+      if (Math.abs(v.x) > 693 && Math.hypot(v.z + 960, v.y - 45) < 464) worst = v.toArray().map(Math.round);
+    }
+  });
+  assert.equal(worst, null);
+});

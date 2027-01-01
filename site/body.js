@@ -15,9 +15,12 @@ import { wideWord } from './lettering.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 import { plateFace } from './plate.js';
+import { buildTowEyes, RECOVERY_HINGES } from './recovery.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
 import { buildStickers } from './stickers.js';
+import { STOWAGE_HINGES } from './stowage.js';
 import { buildTail, LIP, lipTop, POCKET } from './tail.js';
+import { buildWashers, WASHER_HINGE } from './washers.js';
 import { frontWindow } from './windows.js';
 
 const PI = Math.PI;
@@ -679,6 +682,9 @@ export function buildBody(THREE, k) {
     glass: { at: [0, 1160, -1525], axis: 'x', angle: 1.2, on: 'liftgate', limit: 1.69 },
     'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
     ...SEAT_HINGES,
+    ...STOWAGE_HINGES,
+    ...RECOVERY_HINGES,
+    washers: WASHER_HINGE,
     // the mats lift out, and are out of sight when they are out
     mats: { at: [0, 134, 0], slide: [0, 90, 0], goes: true },
     'mats-cargo': { at: [0, 280, -1400], slide: [0, 130, -500], goes: true },
@@ -1369,9 +1375,13 @@ export function buildBody(THREE, k) {
     front.headlight(heads, side);
   }
 
+  buildWashers(THREE, { ...k, hang }, { nose, paint });
+
   // the back: liftgate, plate, badges and the dark lower bumper
   const sheetSteel = mat(0xb4b6b5, 0.6, 0.5);
   sheetSteel.side = THREE.DoubleSide;
+  const sAt = (x) => find((q) => -tailPlan.x(q), 0, 6, -x);
+  buildTowEyes(THREE, { ...k, hang }, { nose, tail, sAt, trim });
   buildTail(
     THREE,
     {
@@ -1385,7 +1395,7 @@ export function buildBody(THREE, k) {
       hang,
       extrude,
       round,
-      sAt: (x) => find((q) => -tailPlan.x(q), 0, 6, -x),
+      sAt,
     },
     {
       paint,

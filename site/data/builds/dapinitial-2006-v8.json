@@ -297,6 +297,22 @@
       "parts": ["camp-stove", "camp-drinks", "party-lights"]
     },
     {
+      "id": "recovery-kit",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Recovery kit",
+      "note": "A tree strap, a snatch block, a tow strap, two soft shackles and a line damper, to go with the winch. This is a suggested kit: the owner has not listed the pieces yet. It is drawn where the lock box goes, because there is no photo of the box to draw it from. Not counted as a change.",
+      "parts": ["recovery-kit"]
+    },
+    {
+      "id": "wine-bottle",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Bottle of wine in the cooled glove box",
+      "note": "For when you get to camp. Not counted as a change.",
+      "parts": ["wine-bottle"]
+    },
+    {
       "id": "outlet-115",
       "kind": "option",
       "system": "Body and interior",

@@ -380,12 +380,12 @@ export function buildEngine(THREE, k) {
     if (r > 50)
       for (let i = 0; i < 5; i++) {
         const a = (i * PI * 2) / 5;
-        add(sprockets, wheel(11, 34), m.black, x + Math.cos(a) * 36, y + Math.sin(a) * 36, FACE);
+        add(sprockets, wheel(11, 34, 0, 10), m.black, x + Math.cos(a) * 36, y + Math.sin(a) * 36, FACE);
       }
   }
   const tension = inLine('timing-tensioner', 0, 0, 220);
   for (const { x, y, r } of [cams[1], cams[5]]) {
-    add(tension, wheel(r - 1, 30, 9), m.zinc, x, y, FACE);
+    add(tension, wheel(r - 1, 30, 9, 28), m.zinc, x, y, FACE);
     add(tension, extrude(hex(15), 12, 1), m.zinc, x, y, FACE + 20);
   }
   add(tension, rod(11, 74), m.steel, -112, 34, FACE).rotation.z = 0.25;
@@ -446,7 +446,7 @@ export function buildEngine(THREE, k) {
   add(ribbed, ribbon(drive, 5, 24), belt, 0, 0, FACE + 52);
   for (const i of [2, 3, 4]) {
     const { x, y, r } = drive[i];
-    add(ribbed, wheel(r - 1, 26, 8), m.zinc, x, y, FACE + 52);
+    add(ribbed, wheel(r - 1, 26, 8, 28), m.zinc, x, y, FACE + 52);
     add(ribbed, extrude(hex(15), 14, 1), m.zinc, x, y, FACE + 70);
   }
   const alternator = (id, body, big) => {

@@ -493,7 +493,7 @@ main > * {
   border-radius: 0;
   background: none;
   padding: 0 0 0.06em;
-  font: 500 clamp(44px, 9.4vw, 148px) / 1.02 var(--cond);
+  font: 500 clamp(44px, 5.4vw, 84px) / 1.02 var(--cond);
   letter-spacing: -0.015em;
   outline: none;
   appearance: none;
@@ -1006,8 +1006,7 @@ body:not([data-view="home"]) .round {
     flex-direction: row;
     gap: 0 15px;
   }
-  .round button,
-  .openers .see {
+  .round button {
     min-height: 44px;
   }
   .round .in {
@@ -1306,11 +1305,6 @@ a.row:hover b {
 .opens .see {
   margin-bottom: 12px;
 }
-.openers .see {
-  margin: 0;
-  min-height: 36px;
-  text-decoration: none;
-}
 .arounds[hidden] {
   display: none;
 }
@@ -1373,17 +1367,6 @@ a.row:hover b {
   line-height: 1.1;
   letter-spacing: 0;
 }
-/* what opens stays on one line on a phone */
-@media (max-width: 760px) {
-  .openers {
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
-  }
-  .openers .see {
-    flex: none;
-  }
-}
 /* a bolt's torque value in a list of pieces */
 .piece .nm {
   font-weight: 600;
@@ -1433,55 +1416,6 @@ a.row:hover b {
     font-size: 16px;
   }
 }
-/* a shorter window: what opens gets its own column beside the views, so both stay clear of the heading */
-@media (min-width: 761px) and (max-height: 1300px) {
-  .round button,
-  .openers .see {
-    min-height: 32px;
-    padding: 6px 0;
-  }
-  .round .in,
-  .arounds {
-    margin-top: 8px;
-  }
-  .openers {
-    position: absolute;
-    top: 0;
-    right: calc(100% + 28px);
-    margin-top: 0;
-    white-space: nowrap;
-  }
-}
-@media (min-width: 761px) and (max-height: 880px) {
-  .round {
-    font-size: 17px;
-  }
-  .round button,
-  .openers .see {
-    min-height: 26px;
-    padding: 3px 0;
-    font-size: 17px;
-  }
-}
-/* a short window: the longest list of buttons still ends above the heading */
-@media (min-width: 761px) and (max-height: 800px) {
-  .openers .see {
-    min-height: 24px;
-    padding: 1px 0;
-  }
-  .openers {
-    gap: 0;
-  }
-}
-/* a small window: the buttons go in two columns, and the last one still ends above the heading */
-@media (min-width: 761px) and (max-width: 1000px) and (max-height: 800px) {
-  .openers {
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-items: end;
-    column-gap: 22px;
-  }
-}
 /* on a phone the way back takes the place of the name */
 @media (max-width: 760px) {
   body:not([data-view="home"]) .home {
@@ -1498,4 +1432,130 @@ a.row:hover b {
   body:not([data-view="home"]) .what {
     display: none;
   }
+}
+/* the menu beside the truck: a row that says what to show, then headings with one list open at a time */
+.round .arounds {
+  flex-direction: row;
+  gap: 18px;
+  margin: 0 0 10px;
+}
+.openers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.openers .part,
+.openers .list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.openers .list[hidden] {
+  display: none;
+}
+.openers .head {
+  min-height: 34px;
+  padding: 5px 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.openers .head::after {
+  content: "+";
+  display: inline-block;
+  width: 18px;
+  text-align: right;
+}
+.openers .head[aria-expanded="true"]::after {
+  content: "\2212";
+}
+.openers .head small {
+  margin-left: 8px;
+  font: 500 15px / 1 var(--cond);
+  color: var(--hot);
+}
+.openers .see {
+  margin: 0;
+  min-height: 28px;
+  padding: 3px 0;
+  text-decoration: none;
+}
+.openers .list {
+  padding: 0 18px 10px 0;
+}
+@media (max-width: 760px) {
+  /* the headings share one line, and the open list is the line under them */
+  .openers {
+    flex: 1 0 100%;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 14px;
+    min-width: 0;
+  }
+  .openers .part {
+    display: contents;
+  }
+  .openers .head {
+    font-size: 19px;
+  }
+  .openers .head::after {
+    content: none;
+  }
+  .openers .head[aria-expanded="true"] {
+    border-color: var(--ink);
+  }
+  .openers .head small {
+    margin-left: 4px;
+  }
+  .openers .list {
+    order: 1;
+    flex: 1 0 100%;
+    flex-direction: row;
+    gap: 16px;
+    max-width: 100%;
+    padding: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .openers .see {
+    flex: none;
+    min-height: 44px;
+  }
+  .round .arounds {
+    margin: 0;
+  }
+}
+/* the words keep a little of the page behind them, so they read over a dark truck */
+.round::before,
+body[data-view="home"] .ask::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.round::before {
+  inset: -4px calc(-1 * var(--edge)) -14px -70px;
+  mask-image: linear-gradient(to right, transparent, #000 64px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 64px);
+}
+body[data-view="home"] .ask::before {
+  inset: -14px calc(-1 * var(--edge)) -80px;
+  mask-image: linear-gradient(transparent, #000 34px);
+  -webkit-mask-image: linear-gradient(transparent, #000 34px);
+}
+.units button:not([aria-pressed="true"]) {
+  background: var(--paper);
+}
+@media (max-width: 760px) {
+  .round::before {
+    inset: -6px calc(-1 * var(--edge)) -2px;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+/* the example searches come up when you click the search box */
+body[data-view="home"] .ask:not(:focus-within) .try {
+  visibility: hidden;
 }

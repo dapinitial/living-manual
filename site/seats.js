@@ -2,6 +2,7 @@
 // Drawn from photos. The sizes are estimates.
 import { buildBeads } from './beads.js';
 import { skin } from './skin.js';
+import { DRAWER } from './stowage.js';
 
 export const AHEAD = 90; // about the middle of the seat's travel
 export const LEATHER = 0x1b1b1d; // black, as in the owner's truck
@@ -66,7 +67,21 @@ export function buildSeats(THREE, { part, add, extrude, round, mat, m, hang }, {
     ])
       add(front, extrude(round(w, 16, 7), 10, 2, 4).rotateY((s * PI) / 2), m.black, out + s * 5, 314, 250 + dz);
     // a carpeted skirt down to the rails
-    add(front, new THREE.BoxGeometry(430, 92, 450), dark, x, 196, 240);
+    if (s > 0) add(front, new THREE.BoxGeometry(430, 92, 450), dark, x, 196, 240);
+    else {
+      // on the passenger's side it is hollow, and a drawer slides out of it
+      const mid = DRAWER.x,
+        [a, b] = [x - 215, x + 215],
+        [c, d] = [mid - DRAWER.wide / 2, mid + DRAWER.wide / 2];
+      add(front, new THREE.BoxGeometry(430, 4, 450), dark, x, 240, 240);
+      for (const q of [a + 2, b - 2]) add(front, new THREE.BoxGeometry(4, 88, 450), dark, q, 194, 240);
+      add(front, new THREE.BoxGeometry(430, 88, 4), dark, x, 194, 17);
+      for (const [l, r] of [
+        [a, c],
+        [d, b],
+      ])
+        add(front, new THREE.BoxGeometry(r - l, 88, 6), dark, (l + r) / 2, 194, 462);
+    }
     for (const q of [-1, 1]) add(front, new THREE.BoxGeometry(34, 18, 520), m.steel, x + q * 190, 140, 200);
     add(front, new THREE.BoxGeometry(16, 90, 34), dark, x - s * 262, 385, 20).rotation.x = -0.2;
     add(front, new THREE.BoxGeometry(18, 20, 36), red, x - s * 262, 432, 11).rotation.x = -0.2;

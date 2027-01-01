@@ -56,10 +56,15 @@ export function openNow(id, hinges) {
 // the passenger's rear door, so that door stays on, and shut, behind them.
 const ON_BARS = ['roof-box', 'snowboards'];
 export const BOARDS_OUT = ['snow-strip', 'holder-arms', 'show-bataleon', 'show-orca'];
-// what has to shut or come off first
-export function clashes(ids, on) {
+// what has to shut or come off first; open is what is open now
+export function clashes(ids, on, open = []) {
   const has = (...names) => names.some((id) => ids.includes(id)),
     other = ON_BARS.filter((id) => !ids.includes(id));
+  // the cargo floor comes down before the liner goes back over it or the hatch shuts on it, and the liner goes back with it
+  if (!on && open.includes('cargo-floor') && !has('cargo-floor')) {
+    if (has('liftgate')) return ['cargo-floor', 'mats-cargo'];
+    if (has('mats-cargo')) return ['cargo-floor'];
+  }
   if (!on) return has('bar-front') ? [...other, ...BOARDS_OUT] : has('snowboards') ? BOARDS_OUT : [];
   if (has('heaters')) return ['beads']; // the wires would be under the beads
   if (has('beads')) return ['heaters'];
@@ -98,6 +103,9 @@ const BEHIND = {
   mats: [],
   panels: ['engine'],
   party: ['cabin'],
+  glove: ['cabin'],
+  tow: [],
+  washers: [],
   bar: [],
   roof: [],
   snowboards: [],

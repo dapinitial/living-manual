@@ -548,6 +548,30 @@
       "url": "https://www.evo.com/splitboard-bindings/spark-rd-surge-pro-pucks",
       "note": "How the pucks and the toe ramp work on one Spark model."
     },
+    "ssp301": {
+      "name": "VW Self-Study Program 301, Touareg heating and air conditioning",
+      "kind": "factory",
+      "url": "https://silo.tips/download/der-touareg-heizung-und-klimaanlage",
+      "note": "In German. Written by VW for its technicians when the Touareg came out. Read in a copy on a document-sharing site."
+    },
+    "arb-recovery": {
+      "name": "ARB, getting started with recovery techniques and equipment",
+      "kind": "maker",
+      "url": "https://www.arb.com.au/getting-started-recovery-techniques-equipment/",
+      "note": "The pull and speed with a snatch block, and the warning about flat straps, are from Factor 55."
+    },
+    "towguide": {
+      "name": "VWManual, towing a 2002 to 2006 Touareg",
+      "kind": "copy",
+      "url": "https://www.vwmanual.ru/en/touareg/1/main/maintenance/buksirovka-avtomobilya",
+      "note": "Not from VW. The sides come from the covers that VW Classic Parts and Wolf Auto Parts list."
+    },
+    "washerguide": {
+      "name": "Repair information for the 2009 Touareg, headlamp washer system",
+      "kind": "copy",
+      "url": "https://manuals.autorepairshq.com/Volkswagen/2009/Touareg%202%20%287L6%29%20V6-3.0L%20DSL%20Turbo%20%28CATA%29/Repair%20and%20Diagnosis/Wiper%20and%20Washer%20Systems/Description%20and%20Operation/Headlamp%20Washer%20System/General%20Information",
+      "note": "Seen only as a search result, because the page did not load. It is for a later year."
+    },
     "msrreactor": {
       "name": "Backcountry, MSR Reactor 1.7L stove system",
       "kind": "shop",
@@ -1405,6 +1429,30 @@
     }
   ],
   "facts": [
+    {
+      "id": "rest",
+      "name": "What the REST button does",
+      "value": "Keeps the heater running after you turn the engine off",
+      "also": "rest button residual heat heater engine off key out parked warm climatronic errands cold winter",
+      "source": "ssp301",
+      "note": "REST is short for residual heat. Turn the engine off, press the button, and an electric pump keeps sending hot coolant to the heater while the blower runs at reduced power to save the battery. VW says every version of the Touareg has it, and that it runs for a limited time. About 30 minutes is the figure for other Volkswagen Group cars, and it can stop sooner when the coolant cools or the battery gets low."
+    },
+    {
+      "id": "glove-box-cooling",
+      "name": "How the glove box stays cool",
+      "value": "Cold air from the front air conditioning, set by hand with a knob",
+      "also": "cooled glovebox wine cooler knob snowflake chilled evaporator",
+      "source": "ssp301",
+      "note": "The air comes out through the hole in the knob itself."
+    },
+    {
+      "id": "rear-air",
+      "name": "Where the rear air conditioning is",
+      "value": "Behind the trim on the left side of the cargo area",
+      "also": "rear a/c ac blower motor fan hatch four zone climatronic back evaporator heater second",
+      "source": "ssp301",
+      "note": "Only with the four-zone system. It has its own blower, evaporator and heater, and moves about two thirds as much air as the front one."
+    },
     {
       "id": "why",
       "name": "Why it fails",
@@ -4160,6 +4208,27 @@
       "zone": "back"
     },
     {
+      "id": "recovery-kit",
+      "name": "Recovery kit",
+      "about": "Wrap the wide tree strap low around a trunk and join its ends with a soft shackle: that is your anchor, and the trunk keeps its bark. Run the winch line out through the snatch block and back to the truck for up to twice the pull at half the speed. That can also put twice the winch's load on its mount. Lay the damper over the middle of the line, and stand clear. The flat tow strap is for a slow, steady pull. Never use that strap for a snatch or a running start, because it hardly stretches. Never pull on a tow ball: it can break off and fly.",
+      "source": "arb-recovery",
+      "also": "recovery gear snatch block pulley block and tackle tree strap trunk protector tow strap soft shackle winch line damper off road offroad stuck",
+      "view": "well",
+      "zone": "back",
+      "opens": ["liftgate", "mats-cargo", "cargo-floor"]
+    },
+    {
+      "id": "tow-eyes",
+      "name": "Tow eyes",
+      "about": "Take the eye from the tool tray, open the cover in the bumper, and screw the eye in counterclockwise until it stops. It has a left-hand thread. Then tighten it with the wheel wrench. Use it for towing, with a steady pull and no jerks. VW sells a cover for the front on the passenger's side, and for the back on both sides. Drawn on the passenger's side at both ends, but the exact places are estimates, so check your own bumper. No one has confirmed this on a truck yet.",
+      "source": "towguide",
+      "also": "tow point tow hook towing eye recovery point front rear pull screw in cover",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["tow-eyes"],
+      "close": [-0.42, 0.06, { "x": -0.25, "y": 0.15, "z": 2.2, "r": 4 }]
+    },
+    {
       "id": "spare-well",
       "name": "Spare tire well",
       "about": "Under the cargo floor. The spare tire lies in the middle, the rear air suspension tank on the driver's side, and the tools on the passenger's side. Drawn from photos and not measured.",
@@ -4456,6 +4525,17 @@
       "also": "headlamp bulb xenon front lamp projector turn signal",
       "view": "outside",
       "zone": "shell"
+    },
+    {
+      "id": "headlight-washers",
+      "name": "Headlight washers",
+      "about": "A nozzle under each headlight slides out from behind a small painted cover, sprays, and goes back in. On the 2009 Touareg, repair information says to pull the wiper lever toward you for at least half a second with the headlights on. The time on a 2006 V8 can be set with VW's diagnostic tool, so yours may differ. The nozzle and its timing are drawn by eye.",
+      "source": "washerguide",
+      "also": "headlamp washer jet nozzle sprayer spray cleaning xenon",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["washers"],
+      "close": [0.5, 0.1, { "x": 0.25, "y": 0.42, "z": 2.3, "r": 2.9 }]
     },
     {
       "id": "grille-emblem",
@@ -4895,11 +4975,53 @@
     {
       "id": "dashboard",
       "name": "Dashboard",
-      "about": "The vents and the front climate controls, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
+      "about": "The vents and the switches, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
       "source": "cabin-photos",
       "also": "dash vents walnut wood trim",
       "view": "cabin",
       "zone": "cabin"
+    },
+    {
+      "id": "climate-front",
+      "name": "Climate controls and REST button",
+      "about": "Under the radio, with a knob at each side for the temperature. Turn the engine off and press REST, and the heater keeps blowing warm air for a while, so the cabin is still warm when you come back. The layout, and where REST sits, are estimates.",
+      "source": "ssp301",
+      "also": "rest button residual heat climatronic heater air conditioning ac a/c temperature knob front hvac warm",
+      "view": "cabin",
+      "zone": "cabin",
+      "close": [2.95, 0.44, { "x": -0.02, "y": 0.62, "z": 0.88, "r": 1.25 }]
+    },
+    {
+      "id": "glove-box",
+      "name": "Glove box",
+      "about": "In front of the passenger. A light comes on when you open the door, and a knob inside lets in cold air from the air conditioning: turn it from 0 to the snowflake to keep a meal or a bottle cool. Drawn from photos of the knob and of an open glove box. The sizes, and where the knob sits, are estimates.",
+      "source": "ssp301",
+      "also": "glovebox light lamp cooled chilled cooler wine cooler refrigerated air conditioning knob snowflake cold air storage",
+      "view": "cabin",
+      "zone": "cabin",
+      "opens": ["glove-box"],
+      "close": [2.86, 0.3, { "x": -0.39, "y": 0.6, "z": 0.95, "r": 1.5 }]
+    },
+    {
+      "id": "wine-bottle",
+      "name": "Bottle of wine",
+      "about": "It lies in the cooled glove box. Drawn as an ordinary 750 ml bottle, by eye.",
+      "source": "owner",
+      "also": "wine cooler drink red white",
+      "view": "cabin",
+      "zone": "cabin",
+      "opens": ["glove-box"]
+    },
+    {
+      "id": "seat-drawer",
+      "name": "Drawer under the front passenger seat",
+      "about": "A plastic drawer in the carpeted box under the seat. Pull the square handle and it slides out toward the front of the truck. Drawn from photos, and the sizes are estimates.",
+      "source": "cabin-photos",
+      "also": "secret hidden compartment storage tray drawer under seat passenger",
+      "view": "cabin",
+      "zone": "cabin",
+      "opens": ["seat-drawer"],
+      "close": [-0.95, 0.62, { "x": -0.4, "y": 0.22, "z": 0.72, "r": 1.9 }]
     },
     {
       "id": "radio",
@@ -7287,6 +7409,9 @@
           "away": [0, 480, 560]
         },
         {
+          "part": "recovery-kit"
+        },
+        {
           "part": "spare-tire"
         },
         {
@@ -7434,6 +7559,13 @@
           "away": [0, 0, 600]
         },
         {
+          "part": "headlight-washers",
+          "away": [0, -60, 620]
+        },
+        {
+          "part": "tow-eyes"
+        },
+        {
           "part": "headlights",
           "away": [0, 40, 380]
         },
@@ -7527,6 +7659,22 @@
         },
         {
           "part": "gauge-cluster"
+        },
+        {
+          "part": "wine-bottle",
+          "away": [-200, 330, -420]
+        },
+        {
+          "part": "climate-front",
+          "away": [0, 200, -420]
+        },
+        {
+          "part": "glove-box",
+          "away": [-160, 120, -420]
+        },
+        {
+          "part": "seat-drawer",
+          "away": [-420, 0, 120]
         },
         {
           "part": "radio",

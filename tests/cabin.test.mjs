@@ -37,7 +37,7 @@ test('the dashboard has vents in the middle and at both ends', () => {
   const vents = pieces('dashboard', 'vent').map((b) => middle(b).x);
   assert.equal(vents.length, 4);
   assert.ok(Math.min(...vents) < -600 && Math.max(...vents) > 600);
-  assert.equal(pieces('dashboard', 'climate knob').length, 2);
+  assert.equal(pieces('climate-front', 'climate knob').length, 2);
   assert.ok(
     pieces('dashboard', 'wood').some((b) => b.max.x < -130),
     'wood in front of the passenger',

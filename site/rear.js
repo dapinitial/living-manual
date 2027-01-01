@@ -205,9 +205,10 @@ export function buildRear(THREE, k) {
     tankMat,
     [
       [-520, 200, -560],
-      [-640, 260, -640],
-      [-720, 420, -820],
-      [-760, 560, -940],
+      [-618, 300, -680],
+      [-650, 430, -800],
+      [-662, 545, -890],
+      [-760, 574, -940], // over the top of the wheel well liner, and out to the fuel door
     ],
     24,
   );
