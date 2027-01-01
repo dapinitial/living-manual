@@ -4175,7 +4175,7 @@
     {
       "id": "oil-filter",
       "name": "Oil filter housing",
-      "about": "On the passenger side, under the alternator, in the parts catalog drawing. It holds the filter and the oil cooler. The exact position is an estimate.",
+      "about": "On the passenger side, under the alternator, in the parts catalog drawing. It holds the filter and the oil cooler. The cap screws up into threads inside its rim, as a photo of a 2004 V8 shows. The sizes and exact position are estimates.",
       "source": "partscopy",
       "also": "oil change cooler",
       "view": "bay-low",

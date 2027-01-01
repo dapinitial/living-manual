@@ -569,7 +569,25 @@ export function buildEngine(THREE, k) {
   const FX = -176,
     FZ = 400;
   const filter = inLine('oil-filter', -200, -60, 140);
-  add(filter, rod(38, 48), alu, FX, -102, FZ);
+  // open at the bottom, with a seat for the filter in the middle and threads inside the rim
+  const shell = [
+    [0, 24],
+    [38, 24],
+    [38, -24],
+    [34.5, -24],
+    [34.5, 17],
+    [18, 17],
+    [18, 14],
+    [14, 14],
+    [14, 20],
+    [0, 20],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  add(filter, new THREE.LatheGeometry(shell.reverse(), 40), alu, FX, -102, FZ);
+  for (let i = 0; i < 4; i++) {
+    const thread = add(filter, new THREE.TorusGeometry(34.3, 0.9, 5, 40), alu, FX, -122 + i * 3, FZ);
+    thread.rotation.x = PI / 2;
+    thread.userData.piece = 'cap thread';
+  }
   add(filter, extrude(round(40, 30, 8), 30, 2), alu, FX + 16, -92, FZ - 30);
   add(filter, extrude(round(100, 70, 12), 5, 0).rotateY(PI / 2), alu, -160, -48, FZ - 62);
   for (const [y, z] of [

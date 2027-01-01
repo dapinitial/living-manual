@@ -42,3 +42,16 @@ test('nothing around it runs through it', () => {
       }
     });
 });
+
+test('the housing is open at the bottom, with threads inside its rim for the cap', () => {
+  const housing = parts.get('oil-filter');
+  const threads = [];
+  housing.traverse((o) => o.userData.piece === 'cap thread' && threads.push(o));
+  assert.ok(threads.length >= 3);
+  const c = new THREE.Box3().setFromObject(threads[0]).getCenter(new THREE.Vector3());
+  const depth = (out) => {
+    const from = new THREE.Vector3(c.x + out, c.y - 200, c.z);
+    return new THREE.Raycaster(from, new THREE.Vector3(0, 1, 0)).intersectObject(housing, true)[0].distance;
+  };
+  assert.ok(depth(0) - depth(36) > 30, 'the middle is deeper than the rim');
+});
