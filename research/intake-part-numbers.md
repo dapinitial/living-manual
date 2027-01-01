@@ -1,12 +1,40 @@
 # Part numbers for the 4.2 V8 intake
 
-Status: three numbers have two sources that agree, and the hose clamp is in question. The rest have one source. Each needs a second source, and a person approves it before it counts as confirmed.
+Status: the owner read the catalog pages for engine code AXQ on 2027-01-01 (see the next section), which settles most of this list. The rest have one source. Each needs a second source, and a person approves it before it counts as confirmed.
 
 Source: VW Parts Giant, 2006 Touareg, read on 2026-12-31. It labels these rows "4.2L" and never gives an engine code (AXQ or BHX).
 
 - [Intake manifold](https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/air-fuel-delivery/intake-manifold)
 - [Throttle body](https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/air-fuel-delivery/throttle-body)
 - [Air intake](https://www.vwpartsgiant.com/oem-2006-volkswagen-touareg-air_intake_hose)
+
+## Read from the AXQ pages on 2027-01-01
+
+The owner opened a [copy of the VW parts catalog](https://webautocats.com/etka/volkswagen/toua/478u) and sent the pages marked AXQ. The site refuses automated reads, so a person has to open it.
+
+| Part                          | Count | Number                           | Compared with the rest of this file                               |
+| ----------------------------- | ----- | -------------------------------- | ----------------------------------------------------------------- |
+| Intake manifold               | 1     | 077 133 185 BA, BK, BN, BQ or BR | VW Parts Giant gives BS. BR comes with the pods, hoses and valves |
+| Manifold gasket               | 2     | 077 129 717 Q                    | agrees                                                            |
+| Throttle body                 | 1     | 077 133 062 A                    | agrees                                                            |
+| Throttle body gasket          | 1     | 077 133 073 K                    | agrees                                                            |
+| Throttle body bolt, M6 x 50   | 4     | N 100 802 04 or 02               | new                                                               |
+| Manifold bolt, M6 x 35        | 14    | N 101 907 01                     | the thread and the order say N 106 953 01                         |
+| Vacuum pod repair kit         | 2     | 077 198 327 A                    | agrees                                                            |
+| Vacuum hose set, check valve  | 1     | 077 133 331 D or B               | new                                                               |
+| Solenoid valve                | 2     | 077 906 283                      | the order says 077 906 283 E                                      |
+| Solenoid valve, secondary air | 1     | 077 906 283 C                    | new                                                               |
+| Vacuum tank                   | 2     | 443 131 541                      | new                                                               |
+| Fuel injector, Bosch          | 8     | 077 133 551 M                    | Volkswagen Classic Parts agrees, for 2006 and 2007 AXQ            |
+| Injector O-ring, 7.52 x 3.53  | 16    | 035 906 149 A                    | the thread says WHT 005 422 B, 7.52 x 3.51                        |
+| Injector clip                 | 8     | 077 906 037 A                    | new                                                               |
+| Fuel rail bolt, M6 x 15       | 4     | N 100 515 07                     | new                                                               |
+
+The O-ring around each flap shaft flange is not on the page, which fits the flanges being sold only with the manifold. The hose clamp from the thread, N 104 180 01, is not on the page either. The clamps it lists are N 907 683 01 (two, 14 x 12) and N 102 582 01 (one, 12 to 22). OEMWolf says N 101 907 01 was superseded and does not say by what.
+
+[Volkswagen Classic Parts](https://www.volkswagen-classic-parts.com/catalog/en_de/part/077133551M) lists AXQ and BHX for the 2003 to 2005 Touareg V8, and only AXQ for 2006 and 2007. So this truck is most likely an AXQ. The sticker still decides.
+
+Another page of the same catalog shows a manifold with two electric motors in place of the vacuum pods. It came without its table, and it is most likely for the later engine, BAR. Do not use it for this truck.
 
 ## Manifold and throttle body
 
@@ -105,7 +133,7 @@ An AI search answer said 077 129 717 Q is a round seal at the throttle, 74 x 78 
 
 ## Still missing
 
-The size of the O-ring around each flange, the vacuum hose sizes, and whether the manifold bolts can be used again. The catalog's manifold drawing is for the 3.2 V6.
+The size of the O-ring around each flange, the vacuum hose sizes, which manifold bolt number is current, and whether the manifold bolts can be used again. The catalog's manifold drawing is for the 3.2 V6.
 
 [OEMWolf](https://oemwolf.com/volkswagen/usa/touareg/2006/engine/intake_system_and_fuel_rail.html) lists bolts, O-rings and a vacuum hose for the 2006 Touareg, but does not say which engine they fit.
 

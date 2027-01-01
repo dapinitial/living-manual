@@ -494,6 +494,12 @@
       "url": "https://www.tirerack.com/tires/vredestein-space-master",
       "note": "Seen in search results."
     },
+    "partscopy": {
+      "name": "Web Auto Cats, copy of the VW parts catalog, Touareg V8 (AXQ)",
+      "kind": "copy",
+      "url": "https://webautocats.com/etka/volkswagen/toua/478u",
+      "note": "The owner of this truck opened the pages marked AXQ and sent them. It gives part numbers, sizes and counts, and no torque values."
+    },
     "vpgrear": {
       "name": "VW Parts Giant, 2006 Touareg rear suspension drawing",
       "kind": "shop",
@@ -1778,10 +1784,42 @@
     },
     {
       "name": "Fuel injector O-rings",
-      "value": "16, two for each injector, 7.52 x 3.51 mm",
+      "value": "16, two for each injector, 7.52 x 3.53 mm, part number 035906149A",
       "also": "intake manifold rebuild oring",
-      "source": "clubintake",
-      "note": "Listed in the thread as WHT005422B."
+      "source": "partscopy",
+      "note": "The thread lists them as WHT005422B, 7.52 x 3.51 mm. Stores show the two numbers as the same O-ring."
+    },
+    {
+      "name": "Fuel injector part number, 4.2 V8 (AXQ)",
+      "value": "077133551M, made by Bosch, eight needed",
+      "also": "injection valve",
+      "source": "partscopy",
+      "note": "Volkswagen Classic Parts lists the same number for the 2006 and 2007 Touareg V8 with engine code AXQ."
+    },
+    {
+      "name": "Injector clips and fuel rail bolts, 4.2 V8 (AXQ)",
+      "value": "Eight clips, 077906037A, and four self-locking M6 x 15 bolts, N10051507",
+      "also": "injector securing clip retaining intake",
+      "source": "partscopy"
+    },
+    {
+      "name": "Intake vacuum hose set part number",
+      "value": "077133331D or 077133331B, with the check valve",
+      "also": "vacuum lines non return valve intake manifold rebuild",
+      "source": "partscopy",
+      "note": "OEMWolf lists 077133331D for the 2003 to 2007 Touareg. The catalog gives no hose sizes."
+    },
+    {
+      "name": "Throttle body bolts, 4.2 V8 (AXQ)",
+      "value": "Four, M6 x 50, part number N10080204 or N10080202",
+      "also": "throttle valve screws intake",
+      "source": "partscopy"
+    },
+    {
+      "name": "Vacuum tanks, 4.2 V8 (AXQ)",
+      "value": "Two, part number 443131541, on a bracket, 7L6131133A",
+      "also": "vacuum reservoir ball intake vacuum leak",
+      "source": "partscopy"
     },
     {
       "name": "EcoFlow charger fuse and cable",
@@ -3241,7 +3279,7 @@
     {
       "id": "manifold-bolts",
       "name": "Intake manifold bolts",
-      "about": "Fourteen bolts, M6 x 35. The thread gives part number N10695301, a standard VW bolt that FCP Euro lists for all VWs. Where each one sits is an estimate.",
+      "about": "Fourteen bolts, M6 x 35. The parts catalog for this engine gives N10190701. The thread and a store order give N10695301, a VW bolt of the same size. We do not know if one replaces the other. Where each one sits is an estimate.",
       "source": "clubintake",
       "also": "screw torx",
       "view": "bay-top",
@@ -3380,7 +3418,7 @@
     {
       "id": "vacuum-pods",
       "name": "Vacuum pods",
-      "about": "Two round vacuum units on the front of the manifold. Each one pulls a lever that turns a set of flaps. They come as part of the whole intake manifold. The thread also gives them their own part number, 077198327A, and says it is discontinued.",
+      "about": "Two round vacuum units on the front of the manifold. Each one pulls a lever that turns a set of flaps. They come as part of the whole intake manifold. The parts catalog also sells them as a repair kit, 077198327A, two needed. The thread says it is discontinued, but OEMWolf still shows shops that list it.",
       "source": "intakephotos",
       "also": "intake manifold actuator diaphragm unit",
       "view": "bay-front",
@@ -3437,7 +3475,7 @@
     {
       "id": "vacuum-solenoids",
       "name": "Intake solenoid valves",
-      "about": "Two electric valves, part number 077906283E. Each one sends vacuum to one vacuum pod.",
+      "about": "Two electric valves. The parts catalog for this engine gives 077906283, and the owner's order was for 077906283E. Each one sends vacuum to one vacuum pod.",
       "source": "clubintake",
       "also": "intake manifold changeover valve pierburg n156",
       "view": "bay-front",
@@ -7904,6 +7942,30 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2027-01-01",
+      "name": "Intake manifold bolt part number",
+      "hash": "find/Intake manifold bolts",
+      "was": "N10695301.",
+      "now": "N10190701 in the parts catalog, or N10695301 from the thread. Both are M6 x 35.",
+      "source": "partscopy"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "Intake solenoid valve part number",
+      "hash": "find/Intake solenoid valves",
+      "was": "077906283E.",
+      "now": "077906283 in the parts catalog, or 077906283E from the owner's order.",
+      "source": "partscopy"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "Fuel injector O-rings",
+      "hash": "find/Fuel injectors and rails",
+      "was": "7.52 x 3.51 mm.",
+      "now": "7.52 x 3.53 mm, part number 035906149A.",
+      "source": "partscopy"
+    },
     {
       "date": "2026-12-31",
       "name": "Intake solenoid valve part number",
