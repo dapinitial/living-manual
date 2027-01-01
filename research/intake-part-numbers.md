@@ -87,7 +87,7 @@ The owner sent this order for their 2006 V8. The page is from ECS Tuning.
 
 So the manifold bolt's number and count of 14 now have two sources. ECS says the manifold gasket it sells is made by Elring.
 
-One conflict to clear up: the FCP Euro fit list the owner pasted beside 077 129 717 Q names only the 2007 to 2009 Touareg with the BAR engine. That may be the list for a different gasket.
+The owner then sent a fit list for the Elring version, 530982, that names the 2004 to 2006 Touareg V8, along with the Phaeton and several Audi V8 models of those years. The store was not named. It gives these matching numbers: 077 129 717 T (VW), MS19567 (Fel-Pro) and 71-33215-00 (Victor Reinz). An earlier list, for the 2007 to 2009 Touareg with the BAR engine, is most likely for a different gasket.
 
 For later, from FCP Euro: exhaust manifold gasket 077 253 039 C, Elring 530930, left and right, marked as a fit for the 2006 4.2 V8 AXQ.
 

@@ -2840,7 +2840,7 @@
     {
       "id": "manifold-gaskets",
       "name": "Intake manifold gaskets",
-      "about": "One for each bank, between the manifold and the cylinder head. Part number 077129717Q. The shape is an estimate.",
+      "about": "One for each bank, between the manifold and the cylinder head. Part number 077129717Q. Elring makes them too, number 530.982. The shape is an estimate.",
       "source": "clubintake",
       "also": "seal vacuum leak",
       "view": "bay-top",
@@ -2873,7 +2873,7 @@
     {
       "id": "throttle-gasket",
       "name": "Throttle body gasket",
-      "about": "Seals the throttle body to the back of the manifold. Part number 077133073K. Elring makes one too, number 148170.",
+      "about": "Seals the throttle body to the back of the manifold. Part number 077133073K. Elring makes one too, number 148.170.",
       "source": "clubintake",
       "also": "seal",
       "view": "bay-top",
