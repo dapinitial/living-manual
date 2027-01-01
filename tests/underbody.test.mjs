@@ -22,7 +22,7 @@ const fromBelow = (x, z) =>
 test('the panels cover the engine and transmission from below', () => {
   assert.equal(fromBelow(0, 2300), 'under-front');
   assert.equal(fromBelow(10, 1700), 'under-center');
-  assert.equal(fromBelow(0, 1200), 'under-center');
+  assert.equal(fromBelow(0, 1320), 'under-center');
   const sides = box('under-sides');
   assert.ok(Math.abs(sides.max.z - sides.min.z - 1960) < 5, 'as long as the parts page says');
   assert.ok(box('under-center').min.y > -250, 'no lower than the control arms');
@@ -47,6 +47,17 @@ test('the front tray narrows to fit between the subframe rails and laps over the
   assert.notEqual(fromBelow(400, 2100), 'under-front', 'narrow between the rails');
   assert.equal(fromBelow(40, 1970), 'under-front', 'on the outside of the shield');
   assert.ok(box('under-front').min.z < box('under-center').max.z - 20);
+});
+
+test('the panels tuck up under the engine, and the shield is not the lowest thing under the truck', () => {
+  const low = (id) => box(id).min.y;
+  assert.ok(low('under-center') > -166 && low('under-front') > -170);
+  for (const id of ['transfer', 'lower-arms', 'catalysts']) assert.ok(low(id) < low('under-center'), id);
+  // and still clear of the oil pan and its drain plug
+  const up = (x, z) => new THREE.Raycaster(new THREE.Vector3(x, -147, z), new THREE.Vector3(0, 1, 0));
+  for (const id of ['oil-pan', 'oil-drain-plug', 'gearbox', 'front-diff'])
+    assert.ok(box(id).min.y > -147, `${id} is above the plastic`);
+  assert.ok(up(60, 1640).intersectObject(parts.get('oil-drain-plug'), true).length);
 });
 
 test('the center shield has square recesses on its ears and notches in its front edge, as in the photo', () => {
@@ -81,7 +92,6 @@ test('the brakes show through the wheels on the body views', () => {
   for (const view of ['outside', 'outside-back', 'outside-hatch'])
     for (const id of ['rotors', 'calipers', 'pads', 'pads-ebc'])
       assert.equal(hiddenCorner(by(id), view, []), false, id);
-  assert.equal(hiddenCorner(by('struts'), 'outside', []), true);
 });
 
 test('taken apart, the wheel and tire come well clear of the brakes, on the outside', () => {

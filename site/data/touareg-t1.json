@@ -553,6 +553,12 @@
       "kind": "photo",
       "url": "",
       "note": "Sent by the owner of the truck. Not included in this manual."
+    },
+    "underbody-photos": {
+      "name": "Photos of first-generation trucks on a lift, with and without their panels",
+      "kind": "photo",
+      "url": "",
+      "note": "Sent by the owner of the truck. One truck has air suspension. Not included in this manual."
     }
   },
   "torque": [
@@ -2350,8 +2356,8 @@
     {
       "id": "sway-bar",
       "name": "Front sway bar",
-      "about": "Ties the left and right sides together to reduce body roll.",
-      "source": "ewguide",
+      "about": "Ties the left and right sides together to reduce body roll. It crosses ahead of the subframe, and its arms reach back to the links.",
+      "source": "underbody-photos",
       "also": "anti-roll stabilizer suspension",
       "view": "front",
       "zone": "inside"
@@ -2377,9 +2383,27 @@
     {
       "id": "steering-rack",
       "name": "Steering rack",
-      "about": "Moves the tie rods. Its position is an estimate.",
-      "source": "automoli",
+      "about": "Moves the tie rods. It sits behind the axle, ahead of the deep part of the oil pan. Its exact position is an estimate.",
+      "source": "underbody-photos",
       "also": "power steering",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "subframe-front",
+      "name": "Front subframe",
+      "about": "Two rails and a crossbar that carry the lower control arms, the steering rack and the front differential. VW gives 1,068 mm from corner to corner. The shape follows photos, and the other sizes are estimates.",
+      "source": "underbody-photos",
+      "also": "cradle k-member engine cradle front axle",
+      "view": "front",
+      "zone": "inside"
+    },
+    {
+      "id": "gearbox-crossmember",
+      "name": "Transmission crossmember",
+      "about": "A bar across the truck under the back of the transmission. The shape follows photos, and the size and height are estimates.",
+      "source": "underbody-photos",
+      "also": "gearbox cross member support mount",
       "view": "front",
       "zone": "inside"
     },
@@ -6242,6 +6266,12 @@
         },
         {
           "part": "front-diff"
+        },
+        {
+          "part": "gearbox-crossmember"
+        },
+        {
+          "part": "subframe-front"
         }
       ],
       "bolts": "some"

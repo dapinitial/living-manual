@@ -1,40 +1,29 @@
 // The black plastic panels under the truck: a tray under the radiator, a shield under the engine and transmission, and a long
 // panel along each side. Their outlines follow photos. Only the length and width of the side panels come from a parts page.
 
-// the center shield as [x, z]: notched in front, narrow in the middle, two ears, then a tail that runs back to the transfer case
+// the center shield as [x, z]: notched in front, narrow in the middle, two ears, then a tail that ends at the crossmember
 const CENTER = [
-  [345, 1955],
-  [350, 1880],
-  [318, 1810],
-  [262, 1690],
-  [244, 1540],
-  [252, 1400],
-  [292, 1290],
-  [338, 1205],
-  [322, 1168],
-  [236, 1122],
-  [172, 1080],
-  [166, 900],
-  [150, 880],
-  [150, 700],
-  [118, 690],
-  [112, 636],
-  [-96, 636],
-  [-102, 690],
-  [-136, 700],
-  [-136, 1040],
-  [-172, 1080],
-  [-236, 1122],
-  [-322, 1168],
-  [-338, 1205],
-  [-292, 1290],
-  [-252, 1400],
-  [-244, 1540],
-  [-262, 1690],
-  [-318, 1810],
-  [-350, 1880],
-  [-345, 1955],
-  [-270, 1990],
+  [240, 1955],
+  [244, 1880],
+  [226, 1760],
+  [192, 1640],
+  [186, 1560],
+  [196, 1480],
+  [190, 1440],
+  [120, 1412],
+  [92, 1380],
+  [86, 1278],
+  [-86, 1278],
+  [-92, 1380],
+  [-120, 1412],
+  [-190, 1440],
+  [-196, 1480],
+  [-186, 1560],
+  [-192, 1640],
+  [-226, 1760],
+  [-244, 1880],
+  [-240, 1955],
+  [-212, 1990],
   [-150, 1990],
   [-150, 1942],
   [-78, 1942],
@@ -43,11 +32,11 @@ const CENTER = [
   [78, 1942],
   [150, 1942],
   [150, 1990],
-  [270, 1990],
+  [212, 1990],
 ];
 // how far the bumper curves back from its middle, at a distance x to the side
 const bumper = (x) => 62 * (Math.abs(x) / 560) ** 2.3;
-const DEEP = -224; // under the exhaust and the transfer case
+const DEEP = -148; // tucked up close under the oil pan
 
 export function buildUnderbody(THREE, k, hang) {
   const { part, add, extrude, poly, flat, pipe, mat, m } = k;
@@ -81,12 +70,12 @@ export function buildUnderbody(THREE, k, hang) {
   // between the two rails of the subframe, and its back edge laps over the center shield.
   const rows = [
     [2652, 12, 640, 1],
-    [2600, -22, 640, 1],
-    [2480, -72, 630, 0.7],
-    [2340, -122, 600, 0.2],
-    [2290, -138, 420, 0],
-    [2120, -192, 350, 0],
-    [1960, -230, 340, 0],
+    [2600, -16, 640, 1],
+    [2480, -58, 630, 0.7],
+    [2340, -96, 600, 0.2],
+    [2300, -106, 300, 0],
+    [2120, -136, 270, 0],
+    [1960, -158, 252, 0],
   ];
   sheet(
     front,
@@ -107,18 +96,18 @@ export function buildUnderbody(THREE, k, hang) {
       12,
     );
   // openings that let water out and air through
-  for (const x of [-128, 0, 128]) add(front, new THREE.BoxGeometry(70, 3, 16), dark, x, -112, 2374).rotation.x = -0.34;
+  for (const x of [-128, 0, 128]) add(front, new THREE.BoxGeometry(70, 3, 16), dark, x, -90, 2374).rotation.x = -0.27;
   for (const [x, y, z] of [
     // three along the bumper, one on each wing, and four where it laps over the shield
-    [-300, -38, 2548],
-    [0, -38, 2562],
-    [300, -38, 2548],
-    [-540, -116, 2340],
-    [540, -116, 2340],
-    [-280, -227, 1976],
-    [-114, -227, 1976],
-    [0, -227, 1976],
-    [200, -227, 1976],
+    [-300, -30, 2548],
+    [0, -30, 2562],
+    [300, -30, 2548],
+    [-540, -92, 2340],
+    [540, -92, 2340],
+    [-200, -156, 1976],
+    [-114, -156, 1976],
+    [0, -156, 1976],
+    [160, -156, 1976],
   ])
     screw(front, x, y, z);
 
@@ -127,11 +116,9 @@ export function buildUnderbody(THREE, k, hang) {
   const rim = CENTER.map(([x, z]) => [x, DEEP + 8, z]);
   for (let i = 0; i < rim.length; i++) pipe(center, plastic, [rim[i], rim[(i + 1) % rim.length]], 7, 1);
   for (const [x, from, to] of [
-    [-170, 1900, 1560],
-    [0, 1900, 1440],
-    [170, 1900, 1560],
-    [-50, 1060, 720],
-    [70, 1060, 720],
+    [-130, 1900, 1620],
+    [0, 1900, 1520],
+    [130, 1900, 1620],
   ])
     add(
       center,
@@ -143,12 +130,11 @@ export function buildUnderbody(THREE, k, hang) {
     );
   for (const s of [-1, 1]) {
     // a square recess on each ear
-    add(center, new THREE.BoxGeometry(70, 5, 70), plastic, s * 232, DEEP - 1, 1200).userData.recess = true;
-    add(center, new THREE.BoxGeometry(50, 3, 50), dark, s * 232, DEEP - 3, 1200);
+    add(center, new THREE.BoxGeometry(70, 5, 70), plastic, s * 130, DEEP - 1, 1474).userData.recess = true;
+    add(center, new THREE.BoxGeometry(50, 3, 50), dark, s * 130, DEEP - 3, 1474);
     for (const [x, z] of [
-      [222, 1560],
-      [300, 1235],
-      [85, 665],
+      [164, 1590],
+      [64, 1300],
     ])
       screw(center, s * x, DEEP - 2, z);
   }

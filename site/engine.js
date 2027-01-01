@@ -544,7 +544,7 @@ export function buildEngine(THREE, k) {
   for (let i = 0; i < 7; i++)
     for (const s of [-1, 1]) add(upper, extrude(hex(10), 7, 1).rotateX(PI / 2), m.zinc, s * 118, -140, 20 + i * 60);
   const pan = inLine('oil-pan', 0, -280, 0);
-  add(pan, extrude(round(200, 70, 22), 210, 10), m.black, 10, -170, 110);
+  add(pan, extrude(round(200, 70, 22), 96, 10), m.black, 10, -170, 58); // short, so the steering rack passes ahead of it
   const plug = inLine('oil-drain-plug', 0, -130, 0);
   add(plug, rod(12, 10), m.zinc, 60, -210, 60);
   add(plug, rod(16, 2), m.steel, 60, -205, 60); // the sealing washer

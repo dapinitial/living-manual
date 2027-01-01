@@ -8,8 +8,6 @@ import { caliperTools } from './calipers.js';
 import { allTerrain } from './tires.js';
 
 // Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
-// what you can see between the spokes
-const THROUGH = ['rotors', 'calipers', 'caliper-bolts', 'pads', 'pads-ebc', 'knuckles', 'rear-knuckles'];
 const SHOWN = {
   home: ['wheel', 'inside', 'engine', 'back', 'lock'],
   truck: ['wheel', 'inside', 'engine', 'back', 'lock'],
@@ -17,9 +15,9 @@ const SHOWN = {
   tank: ['back', 'lock'],
   well: ['back'],
   locker: ['lock'],
-  outside: ['wheel', 'back', 'shell', 'winch', 'panels', ...THROUGH],
-  'outside-back': ['wheel', 'back', 'shell', 'winch', 'panels', ...THROUGH],
-  'outside-hatch': ['wheel', 'back', 'shell', 'winch', 'panels', ...THROUGH],
+  outside: ['wheel', 'back', 'shell', 'winch', 'panels', 'inside', 'catalysts', 'gearbox'],
+  'outside-back': ['wheel', 'back', 'shell', 'winch', 'panels', 'inside', 'catalysts', 'gearbox'],
+  'outside-hatch': ['wheel', 'back', 'shell', 'winch', 'panels', 'inside', 'catalysts', 'gearbox'],
   winch: ['engine', 'winch'],
   manifold: [],
   cabin: ['cabin'],
@@ -546,9 +544,9 @@ export function buildCorners(THREE, k, letters) {
     limb(
       w,
       [
-        [762, -40, 40],
-        [742, -62, 100],
-        [728, -72, 142],
+        [762, -40, -40],
+        [742, -62, -100],
+        [728, -72, -142],
       ],
       17,
       m.cast,
@@ -1059,17 +1057,17 @@ export function buildCorners(THREE, k, letters) {
     limb(
       w,
       [
-        [345, -62, 150],
-        [540, -64, 147],
-        [722, -62, 142],
+        [345, -90, -140],
+        [540, -80, -141],
+        [722, -62, -142],
       ],
       10,
       m.steel,
     );
-    boot(w, 330, -62, 150, 1, 30, 15, 110);
-    joint(w, 728, -50, 142, 19, false);
+    boot(w, 322, -90, -140, 1, 26, 14, 110);
+    joint(w, 728, -50, -142, 19, false);
   });
-  corner('tie-rod-nuts', 110, front, (w) => nut(w, 728, -50, 142), -110);
+  corner('tie-rod-nuts', 110, front, (w) => nut(w, 728, -50, -142), -110);
   const shaft = (w, a) => {
     const end = face(a) - 128;
     add(w, rod(15, end - 170).rotateZ(PI / 2), m.steel, (end + 170) / 2);
@@ -1095,13 +1093,16 @@ export function buildCorners(THREE, k, letters) {
     bar,
     m.black,
     [
-      [-470, -118, F - 70],
-      [-452, -124, F - 200],
-      [-380, -128, F - 250],
-      [0, -128, F - 256],
-      [380, -128, F - 250],
-      [452, -124, F - 200],
-      [470, -118, F - 70],
+      [-470, -118, F + 70],
+      [-512, -112, F + 190],
+      [-516, -96, F + 330],
+      [-470, -86, F + 400],
+      [-300, -86, F + 402],
+      [300, -86, F + 402],
+      [470, -86, F + 400],
+      [516, -96, F + 330],
+      [512, -112, F + 190],
+      [470, -118, F + 70],
     ],
     15,
     120,
@@ -1110,9 +1111,9 @@ export function buildCorners(THREE, k, letters) {
     limb(
       w,
       [
-        [492, -118, -72],
-        [500, -20, -72],
-        [512, 72, -72],
+        [492, -118, 72],
+        [500, -20, 72],
+        [512, 72, 72],
       ],
       10,
       m.steel,
@@ -1136,7 +1137,7 @@ export function buildCorners(THREE, k, letters) {
         m.black,
         x,
         y,
-        -72,
+        72,
       );
     }
   });
@@ -1145,13 +1146,10 @@ export function buildCorners(THREE, k, letters) {
       [492, -118],
       [512, 72],
     ]) {
-      add(w, across(rod(6, 56).rotateX(PI / 2)), m.zinc, x, y, -72);
-      add(w, across(extrude(hex(18), 12, 1.5)), m.zinc, x + 20, y, -72);
+      add(w, across(rod(6, 56).rotateX(PI / 2)), m.zinc, x, y, 72);
+      add(w, across(extrude(hex(18), 12, 1.5)), m.zinc, x + 20, y, 72);
     }
   });
-  const rack = part('steering-rack', 0, -90, 120);
-  add(rack, rod(27, 640).rotateZ(PI / 2), m.cast, 0, -62, F + 150);
-  add(rack, rod(34, 90), m.cast, 150, -30, F + 150);
   // The transfer case sends power forward on the passenger side, so the differential sits on that side of the oil pan.
   // A tube carries the driver's side shaft past the engine.
   const fd = part('front-diff', 0, -60, 160),
