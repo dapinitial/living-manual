@@ -1,8 +1,9 @@
 // engine.js: the 4.2 V8, its gearbox and what sits around it. Millimeters, same axes as driveline.js.
 // Bore, stroke, the 90 degree V, five valves per cylinder and what the timing belt drives come from VW Self-Study Program 341.
-// Every other size and position is an estimate until one is measured or photographed. The manifold is in intake.js.
+// Every other size and position is an estimate until one is measured or photographed. The manifold is in intake.js and the timing belt in timing.js.
 import { buildCover } from './cover.js';
 import { buildIntake } from './intake.js';
+import { buildTiming } from './timing.js';
 
 const PI = Math.PI;
 
@@ -164,7 +165,9 @@ export function buildEngine(THREE, k) {
   });
   const EX = [36, 346],
     IN = [-36, 346];
-  banks('camshafts', 300, (b) => {
+  // a short chain joins each pair: at the back on the passenger side, at the front on the driver side
+  banks('camshafts', 300, (b, side) => {
+    const end = side < 0 ? 12 : 388;
     for (const [[x, y], lobes, first] of [
       [EX, 2, true],
       [IN, 3, false],
@@ -175,7 +178,7 @@ export function buildEngine(THREE, k) {
           const lobe = add(b, extrude(round(32, 46, 15), 11, 1, 5), m.steel, x, y, z + (j - (lobes - 1) / 2) * 24);
           lobe.rotation.z = i * 2.2 + (first ? 0.6 : 0);
         }
-      add(b, wheel(27, 12, 0), m.cast, x, y, 12);
+      add(b, wheel(27, 12, 0), m.cast, x, y, end);
     }
     const chain = ribbon(
       [
@@ -185,7 +188,7 @@ export function buildEngine(THREE, k) {
       6,
       9,
     );
-    add(b, chain, m.black, 0, 0, 12);
+    add(b, chain, m.black, 0, 0, end).userData.piece = 'camshaft chain';
   });
   banks('cam-covers', 210, (b) => {
     const s = profile([
@@ -409,74 +412,8 @@ export function buildEngine(THREE, k) {
   }
 
   // the front of the engine: the toothed belt turns both exhaust camshafts and the water pump
-  const turn = ([x, y]) => [(x + y) * Math.SQRT1_2, (y - x) * Math.SQRT1_2];
-  const [CX, CY] = turn(EX);
   const FACE = LONG + 14;
-  const cams = [
-    { x: 0, y: 0, r: 34, inside: true },
-    { x: 66, y: 74, r: 25, inside: false },
-    { x: CX, y: CY, r: 62, inside: true },
-    { x: 0, y: 150, r: 34, inside: false },
-    { x: -CX, y: CY, r: 62, inside: true },
-    { x: -66, y: 74, r: 25, inside: false },
-  ];
-  const tb = inLine('timing-belt', 0, 0, 260);
-  add(tb, ribbon(cams, 5, 28), belt, 0, 0, FACE);
-  const sprockets = inLine('timing-sprockets', 0, 0, 180);
-  for (const { x, y, r } of [cams[0], cams[2], cams[4]]) {
-    add(sprockets, wheel(r - 1, 32, 12), m.steel, x, y, FACE);
-    if (r > 50)
-      for (let i = 0; i < 5; i++) {
-        const a = (i * PI * 2) / 5;
-        add(sprockets, wheel(11, 34, 0, 10), m.black, x + Math.cos(a) * 36, y + Math.sin(a) * 36, FACE);
-      }
-  }
-  const tension = inLine('timing-tensioner', 0, 0, 220);
-  for (const { x, y, r } of [cams[1], cams[5]]) {
-    add(tension, wheel(r - 1, 30, 9, 28), m.zinc, x, y, FACE);
-    add(tension, extrude(hex(15), 12, 1), m.zinc, x, y, FACE + 20);
-  }
-  add(tension, rod(11, 74), m.steel, -112, 34, FACE).rotation.z = 0.25;
-  const pump = inLine('water-pump', 0, 0, 150);
-  add(pump, wheel(33, 30, 0), m.steel, 0, 150, FACE);
-  add(pump, wheel(52, 26), m.cast, 0, 150, FACE - 30);
-  add(pump, extrude(round(150, 34, 12), 16, 2), m.cast, 0, 142, FACE - 26);
-  const covers = inLine('timing-covers', 0, 0, 320);
-  for (const side of [-1, 1]) {
-    const s = profile(
-      [
-        [40, 118],
-        [84, 60],
-        [CX + 70, CY - 78],
-        [CX + 118, CY - 22],
-        [CX + 100, CY + 50],
-        [CX - 6, CY + 88],
-        [CX - 70, CY + 44],
-        [58, 176],
-      ].map(([x, y]) => [x * side, y]),
-    );
-    add(covers, extrude(s, 12, 3), cover, 0, 0, FACE + 30);
-  }
-  // and the middle one, between them and behind the crank pulley
-  add(
-    covers,
-    extrude(
-      profile([
-        [-90, 58],
-        [-62, 180],
-        [62, 180],
-        [90, 58],
-        [56, -52],
-        [-56, -52],
-      ]),
-      10,
-      3,
-    ),
-    cover,
-    0,
-    0,
-    FACE + 24,
-  );
+  buildTiming(THREE, k, { inLine, ribbon, rod, wheel, profile, FACE, belt, cover });
   const damper = inLine('crank-pulley', 0, 0, 380);
   add(damper, wheel(80, 30, 34), m.black, 0, 0, FACE + 52);
   for (let i = 0; i < 4; i++) add(damper, new THREE.TorusGeometry(80, 1.6, 5, 56), m.steel, 0, 0, FACE + 42 + i * 6);

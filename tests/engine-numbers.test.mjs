@@ -18,6 +18,26 @@ test('the engine numbers name the catalog they came from', () => {
     ['Secondary air pump, 4.2 V8 (AXQ)', '06A959253E'],
     ['Secondary air valves, 4.2 V8 (AXQ)', '078131101AC', '078131102L'],
     ['Fuel rail, 4.2 V8 (AXQ)', '077133681AB'],
+    ['Timing belt, 4.2 V8 (AXQ)', '078109119J'],
+    ['Timing belt rollers and tensioner, 4.2 V8 (AXQ)', '077109244C', '077109244E', '077109485F', '077109479D'],
+    [
+      'Timing belt covers, 4.2 V8 (AXQ)',
+      '077109194A',
+      '077109107E',
+      '077109108A',
+      '077109098B',
+      '077109118C',
+      'N10051507',
+    ],
+    ['Camshaft sprockets, 4.2 V8 (AXQ)', '078109111B', 'N90637102'],
+    ['Camshaft adjuster gaskets, 4.2 V8 (AXQ)', '077198217'],
+    ['Valve stem seals, 4.2 V8 (AXQ)', '40', '036109675A'],
+    ['Ribbed belt, 4.2 V8 (AXQ)', '077903137AB', '24.92 x 2365'],
+    ['Ribbed belt tensioner and idler, 4.2 V8 (AXQ)', '077903133F', '077903341G', 'N90315102'],
+    ['Alternator mounting bolts, 4.2 V8 (AXQ)', 'M8 x 95', 'M8 x 90', 'N90660202'],
+    ['Oil filter housing seals, 4.2 V8 (AXQ)', '077198405', '077198070A', '077115401AD'],
+    ['Oil filter cap plug, 4.2 V8 (AXQ)', 'WHT000897A', '021115434', 'N90405402'],
+    ['Oil dipstick, 4.2 V8 (AXQ)', '077115607K', '077115630P', '034115427B'],
     ['Crankcase breather valve (PCV), 4.2 V8 (AXQ)', '077103245B'],
     ['Crankcase breather hoses, 4.2 V8 (AXQ)', '077103221AP', '077103221N', '077103221P', '077103221S', 'N10418001'],
     ['Crankcase breather pipes, 4.2 V8 (AXQ)', '077103215', '077103215C', '077103215H', 'N90851401'],
@@ -45,4 +65,13 @@ test('no number from the 2011 and later engines got in', () => {
 
 test('a smog pump search finds the secondary air parts', () => {
   assert.match(JSON.stringify(find(m, 'secondary air pump')), /06A959253E/);
+});
+
+test('the oil filter is the one VW lists for AXQ, and the old number says it has no second source', () => {
+  const filter = fact('Oil filter part number, 4.2 V8 (AXQ)');
+  assert.match(filter.value, /077115562/);
+  assert.doesNotMatch(filter.value, /079|7005/);
+  assert.match(filter.note, /079115561/);
+  assert.equal(m.sources[filter.source].kind, 'maker');
+  assert.ok(m.corrections.some((c) => /079 115 561/.test(c.was)));
 });

@@ -50,5 +50,16 @@ Hose clamp N 104 180 01 (25.6 x 7 x 0.6) is on this page seven times, all on the
 
 From the catalog's own index for the 2006 to 2007 Touareg, engine group. Pages marked BAR are for the later V8.
 
-- **Read:** 103-010 block and oil pans, 103-080 breather, 129-040 air filters, 131-015 secondary air, 133-085 intake, 133-095 fuel rail, 145-040 power steering pump.
-- **Not read yet:** 103-050 and 103-075 cylinder heads and covers, 103-085 engine covers, 105-020 crank pulley, 109-015 camshafts and valves, 109-060 timing belt, 109-065 timing belt covers, 115-020 oil pump and filter, 199-050 mounts, 903-040 alternator mounting and ribbed belt, 905-050 coils and spark plugs, 906-000 knock and speed sensors, 919-065 switches and sensors, 971-008 engine wiring.
+- **Read:** 103-010 block and oil pans, 103-080 breather, 109-015 camshafts and valves, 109-060 timing belt, 109-065 timing belt covers, 115-020 oil pump and filter, 129-040 air filters, 131-015 secondary air, 133-085 intake, 133-095 fuel rail, 145-040 power steering pump, 903-001 alternator parts, 903-040 alternator mounting and ribbed belt.
+- **Not read yet:** 103-050 and 103-075 cylinder heads and covers, 103-085 engine covers, 105-020 crank pulley, 199-050 mounts, 903-000 alternator versions, 905-050 coils and spark plugs, 906-000 knock and speed sensors, 919-065 switches and sensors, 971-008 engine wiring. Page 121-043, the alternator's coolant pipes, is not in the engine group.
+
+## Notes from those pages
+
+- **Oil filter.** The catalog says 077 115 562, and [Volkswagen Classic Parts](https://www.volkswagen-classic-parts.com/catalog/en_de/part/077115562) lists it for AXQ. [AutohausAZ](https://www.autohausaz.com/pn/077115562) sells it as Hengst E356HD56. The oil change guide gave 079 115 561 or Mann HU 7005 X. No page we could read lists either for this engine.
+- **Oil filter housing.** The drawing shows it at the front on the passenger side, with a coolant pipe to the alternator. Our model has it on the driver side as an estimate. A photo from below has to settle it.
+- **Alternator bolts.** M8 x 95 in the catalog and M8 x 90 in VW's 2006 book, page 29.
+- **Alternators.** Page 903-001 covers every engine and never names AXQ. Its parts depend on an alternator number from 1 to 9 that page 903-000 should explain. Do not take a pulley or regulator number from it yet.
+- **Page 903-040** uses a drawing of a different, narrower engine. Use its table only.
+- **Page 109-065** draws the cover screws as item 13 and has no row for them.
+- **Camshaft adjusters** 077 109 088 E and 077 109 087 E: the page does not say which side takes which.
+- OEMWolf lists the timing belt, rollers, damper, sprocket, ribbed belt and its tensioner for a 2006 Touareg and never names the engine.

@@ -494,6 +494,12 @@
       "url": "https://www.tirerack.com/tires/vredestein-space-master",
       "note": "Seen in search results."
     },
+    "classicfilter": {
+      "name": "Volkswagen Classic Parts, 077 115 562",
+      "kind": "maker",
+      "url": "https://www.volkswagen-classic-parts.com/catalog/en_de/part/077115562",
+      "note": "Lists it for the 2003 to 2007 Touareg V8 with engine code AXQ, and gives its size as 110 x 85 x 85 mm."
+    },
     "partscopy": {
       "name": "Web Auto Cats, copy of the VW parts catalog, Touareg V8 (AXQ)",
       "kind": "copy",
@@ -1747,6 +1753,90 @@
       "note": "Six M6 x 30 bolts hold it. For a 2006 truck the number is N10117405. Another entry in this manual says 077103197C is discontinued."
     },
     {
+      "name": "Timing belt, 4.2 V8 (AXQ)",
+      "value": "078109119J",
+      "also": "toothed belt cam belt part number service",
+      "source": "partscopy",
+      "note": "The catalog gives no change interval."
+    },
+    {
+      "name": "Timing belt rollers and tensioner, 4.2 V8 (AXQ)",
+      "value": "Small roller 077109244C, flanged roller 077109244E, tensioner lever with its roller 077109485F, and damper 077109479D",
+      "also": "toothed belt idler pulley hydraulic tensioner kit bolts part number",
+      "source": "partscopy",
+      "note": "Bolts for a 2006 truck: small roller M8 x 52, N10706601 or N10135503; flanged roller M10 x 58, N10194702; damper three M6 x 32, N10205604."
+    },
+    {
+      "name": "Timing belt covers, 4.2 V8 (AXQ)",
+      "value": "Front covers 077109194A, 077109107E and 077109108A. Backing plates behind the camshaft sprockets 077109098B and 077109118C.",
+      "also": "toothed belt guard clips bolts part number",
+      "source": "partscopy",
+      "note": "Eight spring clips: seven 078109150A and one 077109150A. Six M6 x 15 bolts for a 2006 truck, N10051507, and two M6 locking nuts, N02300213."
+    },
+    {
+      "name": "Camshaft sprockets, 4.2 V8 (AXQ)",
+      "value": "Two, 078109111B",
+      "also": "timing belt cam gear toothed pulley bolt part number",
+      "source": "partscopy",
+      "note": "The bolt for a 2006 truck is N90637102, one for each sprocket."
+    },
+    {
+      "name": "Camshaft adjuster gaskets, 4.2 V8 (AXQ)",
+      "value": "077198217, one set for each side",
+      "also": "cam chain tensioner gasket oil leak half moon seal part number",
+      "source": "partscopy",
+      "note": "Each set has a gasket and a half-round seal, 049103491. The adjusters are 077109088E and 077109087E, and the catalog does not say which side takes which."
+    },
+    {
+      "name": "Valve stem seals, 4.2 V8 (AXQ)",
+      "value": "40, number 036109675A",
+      "also": "valve seal oil smoke burning part number",
+      "source": "partscopy",
+      "note": "One for each valve: 24 intake and 16 exhaust."
+    },
+    {
+      "name": "Ribbed belt, 4.2 V8 (AXQ)",
+      "value": "077903137AB, 24.92 x 2365 mm",
+      "also": "serpentine belt poly-v accessory drive belt length part number",
+      "source": "partscopy",
+      "note": "For the stock pulleys. If your alternator has a different pulley, compare the length with the belt on the truck."
+    },
+    {
+      "name": "Ribbed belt tensioner and idler, 4.2 V8 (AXQ)",
+      "value": "Tensioner 077903133F, idler pulley 077903341G",
+      "also": "serpentine belt accessory drive pulley part number",
+      "source": "partscopy",
+      "note": "One M10 x 80 bolt holds the tensioner, N90315102. The idler comes with its bolt."
+    },
+    {
+      "name": "Alternator mounting bolts, 4.2 V8 (AXQ)",
+      "value": "Two. M8 x 95 in the parts catalog, N90660202. M8 x 90 in VW's 2006 book.",
+      "also": "generator mount bolt length part number",
+      "source": "partscopy",
+      "note": "The two do not agree on the length, so measure yours before you order."
+    },
+    {
+      "name": "Oil filter housing seals, 4.2 V8 (AXQ)",
+      "value": "Housing gasket set 077198405, and oil cooler seal set 077198070A",
+      "also": "oil leak filter bracket cooler gasket part number",
+      "source": "partscopy",
+      "note": "The catalog counts two housing sets. The whole housing with its cooler is 077115401AD."
+    },
+    {
+      "name": "Oil filter cap plug, 4.2 V8 (AXQ)",
+      "value": "WHT000897A with its sealing ring, or 021115434",
+      "also": "oil change drain screw o-ring cap part number",
+      "source": "partscopy",
+      "note": "The O-ring alone is N90405402, 11 x 2.5 mm. The cap is 077115433A."
+    },
+    {
+      "name": "Oil dipstick, 4.2 V8 (AXQ)",
+      "value": "077115607K. The tube is 077115630P.",
+      "also": "oil level dip stick o-ring part number",
+      "source": "partscopy",
+      "note": "The tube's O-ring is 034115427B, 12 x 2 mm."
+    },
+    {
       "name": "Crankcase breather valve (PCV), 4.2 V8 (AXQ)",
       "value": "077103245B",
       "also": "pcv valve crankcase vent pressure control oil leak rough idle part number",
@@ -1803,9 +1893,10 @@
     },
     {
       "name": "Oil filter part number, 4.2 V8 (AXQ)",
-      "value": "079 115 561, or Mann HU 7005 X",
-      "also": "motor element",
-      "source": "ecar"
+      "value": "077115562, with its seal",
+      "also": "motor element mann hengst",
+      "source": "classicfilter",
+      "note": "The parts catalog gives the same number. AutohausAZ sells it as Hengst E356HD56. The oil change guide gives 079115561 or Mann HU 7005 X, and we found no other source that lists either one for this engine."
     },
     {
       "name": "What kind of parking brake it has",
@@ -3747,6 +3838,32 @@
       ]
     },
     {
+      "id": "timing-plates",
+      "name": "Timing belt backing plates",
+      "about": "One behind each camshaft sprocket, bolted to the cylinder head. They stay on when the covers come off. The shape is an estimate from the parts catalog drawing.",
+      "source": "partscopy",
+      "also": "rear timing cover guard shield",
+      "view": "bay-front",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover",
+        "timing-covers",
+        "drive-belt",
+        "crank-pulley",
+        "alternator",
+        "alternator-190",
+        "ac-compressor",
+        "throttle"
+      ]
+    },
+    {
       "id": "timing-sprockets",
       "name": "Timing belt sprockets",
       "about": "On the crankshaft and on each exhaust camshaft.",
@@ -3774,8 +3891,8 @@
     },
     {
       "id": "timing-tensioner",
-      "name": "Timing belt tensioner and roller",
-      "about": "A roller and a hydraulic damper keep the belt tight.",
+      "name": "Timing belt tensioner and rollers",
+      "about": "A roller on a lever, pushed by a hydraulic damper, keeps the belt tight. Two more rollers guide it: one with raised edges near the crankshaft, and a small one near the passenger side camshaft. Positions are estimates from the parts catalog drawings.",
       "source": "ssp341",
       "also": "idler hydraulic",
       "view": "bay-front",
@@ -3943,7 +4060,7 @@
     {
       "id": "alternator-bolts",
       "name": "Alternator mounting bolts",
-      "about": "Two long bolts that go through tight ears at the top and bottom. One guide says they take a 6 mm Allen bit. VW lists them as M8 x 90 socket head bolts.",
+      "about": "Two long bolts that go through tight ears at the top and bottom. One guide says they take a 6 mm Allen bit. VW's 2006 book lists them as M8 x 90 socket head bolts, and the parts catalog lists M8 x 95.",
       "source": "clubalt",
       "also": "6mm allen mount",
       "view": "bay-front",
@@ -7201,7 +7318,8 @@
         },
         {
           "part": "timing-sprockets"
-        }
+        },
+        { "part": "timing-plates" }
       ],
       "job": "alternator",
       "bolts": "some"
@@ -8059,6 +8177,22 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2027-01-01",
+      "name": "Oil filter part number",
+      "hash": "find/Oil filter",
+      "was": "079 115 561, or Mann HU 7005 X.",
+      "now": "077115562. Volkswagen Classic Parts lists it for engine AXQ, and the parts catalog agrees.",
+      "source": "classicfilter"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "Alternator mounting bolt length",
+      "hash": "find/Alternator mounting bolts",
+      "was": "M8 x 90.",
+      "now": "M8 x 90 in VW's 2006 book, and M8 x 95 in the parts catalog. Measure yours.",
+      "source": "partscopy"
+    },
     {
       "date": "2027-01-01",
       "name": "Intake manifold bolt part number",
