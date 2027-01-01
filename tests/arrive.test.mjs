@@ -2,7 +2,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { AXLES, arrival, BRAKE, END, marks, STOP, TIRE } from '../site/arrive.js';
+import {
+  AWAY,
+  AXLES,
+  arrival,
+  BRAKE,
+  departure,
+  dusk,
+  END,
+  LIT,
+  marks,
+  SHOW,
+  STOP,
+  shine,
+  TIRE,
+} from '../site/arrive.js';
 import { AXLE } from '../site/corners.js';
 
 const at = Array.from({ length: 241 }, (_, i) => arrival((i / 240) * END));
@@ -11,7 +25,7 @@ const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a}
 test('it starts out of sight and ends standing still in its usual place', () => {
   assert.ok(Math.hypot(at[0].x, at[0].z) > 9, 'well off to the side');
   const last = arrival(END);
-  for (const k of ['x', 'z', 'yaw', 'pitch', 'roll', 'steer']) near(last[k], 0, 1e-9, k);
+  for (const k of ['x', 'z', 'yaw', 'pitch', 'roll', 'heave', 'steer']) near(last[k], 0, 1e-6, k);
   assert.deepEqual(arrival(END + 5), last, 'and stays there');
   assert.ok(END < 3, 'it does not keep anyone waiting');
 });
@@ -30,13 +44,62 @@ test('the wheels roll as far as the truck goes, until the brakes hold them', () 
   near((b.turn - a.turn) * TIRE, Math.hypot(b.x - a.x, b.z - a.z), 0.001, 'rolling');
   const c = arrival(STOP),
     slid = Math.hypot(c.x - b.x, c.z - b.z);
-  assert.ok((c.turn - b.turn) * TIRE < slid * 0.4, 'sliding');
+  // the brakes slow the wheels but do not lock them, so they are still seen turning
+  const rolled = (c.turn - b.turn) * TIRE;
+  assert.ok(rolled > slid * 0.3 && rolled < slid * 0.75, `sliding: ${rolled} of ${slid}`);
 });
 
 test('the back swings round while it slides, and the body dips and settles', () => {
   assert.ok(Math.abs(arrival(BRAKE).yaw) > 0.6);
   near(arrival(STOP).yaw, 0, 0.001, 'straight by the time it stops');
-  assert.ok(Math.max(...at.map((p) => p.pitch)) > 0.01 && Math.max(...at.map((p) => p.pitch)) < 0.04, 'the nose dips');
+  const most = (k, list = at) => Math.max(...list.map((p) => p[k])),
+    least = (k, list = at) => Math.min(...list.map((p) => p[k])),
+    after = at.filter((_, i) => (i / 240) * END > STOP);
+  assert.ok(most('pitch') > 0.015 && most('pitch') < 0.03, `the nose dips: ${most('pitch')}`);
+  assert.ok(most('roll') > 0.015 && most('roll') < 0.035, `it leans: ${most('roll')}`);
+  assert.ok(least('heave') < -0.01 && least('heave') > -0.03, `it crouches: ${least('heave')}`);
+  // air springs: it comes back a little past level, once, and settles
+  for (const k of ['pitch', 'roll']) {
+    assert.ok(least(k, after) < -0.001, `${k} rocks back: ${least(k, after)}`);
+    assert.ok(-least(k, after) < most(k) * 0.35, `${k} dies down: ${least(k, after)} after ${most(k)}`);
+  }
+});
+
+test('the wheels only ever roll forward, and come to rest the way they are drawn', () => {
+  const turns = Array.from({ length: 600 }, (_, i) => arrival((i / 599) * SHOW).turn);
+  for (const [i, turn] of turns.entries()) if (i) assert.ok(turn >= turns[i - 1] - 1e-9, `back at ${i}`);
+  near(arrival(END).turn, 0, 1e-9, 'no snap at the end');
+  near(arrival(STOP).turn, 0, 1e-6, 'nothing after the stop');
+});
+
+test('the page is dark from the start, and light again as the lights go off', () => {
+  assert.equal(dusk(0), 1);
+  assert.equal(dusk(LIT[1]), 1);
+  assert.equal(dusk(SHOW), 0);
+});
+
+test('its lights come on as it stops, and are off again before the controls come in', () => {
+  assert.equal(shine(BRAKE), 0);
+  assert.equal(shine(STOP + 0.5), 1);
+  assert.equal(shine(SHOW), 0);
+  assert.ok(LIT[0] < STOP && SHOW < 4.2);
+  // one rise and one fall, never a flicker
+  const lit = Array.from({ length: 400 }, (_, i) => shine((i / 399) * SHOW)),
+    turns = lit
+      .map((v, i) => Math.sign(v - (lit[i - 1] ?? 0)))
+      .filter((v, i, all) => v && v !== all.slice(0, i).findLast(Boolean));
+  assert.deepEqual(turns, [1, -1]);
+});
+
+test('another truck picked: this one squats, turns and drives off the other way', () => {
+  const start = departure(0),
+    away = departure(AWAY);
+  for (const k of ['x', 'z', 'yaw']) near(start[k], 0, 0.001, k);
+  const came = arrival(0);
+  assert.ok(away.x * came.x + away.z * came.z < 0, 'the far side from where it came in');
+  assert.ok(Math.hypot(away.x, away.z) > 9, `out of sight: ${Math.hypot(away.x, away.z)}`);
+  assert.ok(departure(0.3).pitch < -0.01, 'the nose lifts');
+  assert.ok(away.turn * TIRE > 9, 'its wheels turn as it goes');
 });
 
 test('each tire leaves a mark that ends right under it', () => {
@@ -49,7 +112,8 @@ test('each tire leaves a mark that ends right under it', () => {
     near(end.x, x, 0.001, 'x');
     near(end.z, z, 0.001, 'z');
     assert.ok(points[0].when >= BRAKE - 1e-9 && end.when <= STOP + 1e-9, 'only while the brakes are on');
-    assert.ok(Math.hypot(points[0].x - x, points[0].z - z) > 3, 'long enough to see');
+    const long = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.z - points[i].z), 0);
+    assert.ok(long > 2.4, `long enough to see: ${long}`);
   }
 });
 

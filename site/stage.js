@@ -1,9 +1,10 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
-import { arrival, END } from './arrive.js';
+import { AWAY, arrival, departure, dusk, END, SHOW, shine } from './arrive.js';
 import { fits, swapsOf } from './builds.js';
 import { coversOf, hiddenCorner, liftOf, openNow, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
+import { buildDust } from './dust.js';
 import { frameOf } from './frame.js';
 import { buildGround, floorSeen } from './ground.js';
 import { buildLights, lampsOf } from './lights.js';
@@ -224,24 +225,22 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   // the truck's own lights: night is 0 by day and 1 with the lights on
   const lights = buildLights(THREE, lampsOf(THREE, parts, root)),
     day = lamps.map((l) => l.intensity),
-    night = { on: 0, to: 0 };
-  // rolling in: the time since it started, or null once the truck is standing in its place
-  let coming = null;
+    night = { on: 0, dark: 0, to: 0 }; // dark is how dark the page is, and on is how bright the truck's lights are
+  // A truck on the move, in or out: how long it has been moving, and what to do when it gets there. null when it stands still.
+  let trip = null;
   engine.rotation.order = 'YXZ';
   const turning = TURNING.flatMap((id) => parts.get(id).userData.wings.map((w) => w.g));
   for (const g of turning) g.rotation.order = 'YXZ';
-  const put = (time) => {
-    const at = arrival(time);
-    engine.position.set(at.x, 0, at.z);
+  const put = (at) => {
+    engine.position.set(at.x, at.heave, at.z);
     engine.rotation.set(at.pitch, at.yaw, at.roll);
     for (const g of turning) {
-      const front = g.position.z > 0;
-      g.rotation.set(at.turn, front ? at.steer : 0, 0);
-      // the body leans, and the wheels stay on the floor
-      g.userData.drop = g.position.z * Math.sin(at.pitch) - 820 * g.scale.x * Math.sin(at.roll);
+      g.rotation.set(at.turn, g.position.z > 0 ? at.steer : 0, 0);
+      // the body leans and crouches, and the wheels stay on the floor
+      g.userData.drop = g.position.z * Math.sin(at.pitch) - 820 * g.scale.x * Math.sin(at.roll) - at.heave * 1000;
     }
-    ground.at(at, time);
   };
+  const dust = buildDust(THREE);
   const ground = buildGround(THREE),
     solid = new THREE.MeshBasicMaterial({ colorWrite: false });
   const height = { higher: 0, to: 0, was: 0, tires: 0, tiresTo: 0 }, // tires is how much taller the tires are than stock
@@ -299,6 +298,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   }
   function draw(away) {
     drawTruck(away);
+    if (trip) {
+      renderer.autoClear = false;
+      renderer.render(dust.scene, camera);
+    }
     if (night.on < 0.01) return;
     renderer.autoClear = false;
     // the drawn looks leave no depth behind, so lay it down again to keep the light behind the truck behind it
@@ -359,11 +362,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       far = Math.max(far, Math.abs(v - o[k2]));
     };
     for (const k2 of Object.keys(now)) ease(now, k2, to[k2]);
-    if (coming !== null) {
-      coming += dt;
-      put(coming);
+    if (trip) {
       far = 1;
-      if (coming >= END) land();
+      trip.time += dt;
+      move();
     }
     const box = { open };
     ease(box, 'open', openTo);
@@ -385,10 +387,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ease(height, 'tires', height.tiresTo);
     root.position.y = (height.higher + height.tires) * 0.001;
     ease(night, 'on', night.to);
-    scene.environmentIntensity = 1 - 0.7 * night.on;
-    for (const [i, l] of lamps.entries()) l.intensity = day[i] * (1 - 0.8 * night.on);
-    lights.set(night.on, root.position.y);
-    ground.set(floorSeen({ mode, up: now.e, open }), night.on);
+    ease(night, 'dark', night.to);
+    scene.environmentIntensity = 1 - 0.7 * night.dark;
+    for (const [i, l] of lamps.entries()) l.intensity = day[i] * (1 - 0.8 * night.dark);
+    lights.set(night.on, root.position.y, engine);
+    ground.set(floorSeen({ mode, up: now.e, open }), night.dark);
     engine.visible = now.ghost > 0.02;
     // from above, this piece of floor would hide the work, and the whole truck has a floor of its own
     if (bare && !laid.length) {
@@ -474,21 +477,54 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (slow > 3) running = false;
     else requestAnimationFrame(frame);
   }
-  // the end of the roll in, or the moment someone wants to get on with it
-  const land = () => {
-    if (coming === null) return;
-    coming = null;
-    put(END);
-    for (const g of turning) {
-      g.rotation.set(0, 0, 0);
-      g.userData.drop = 0;
+  // one moment of a trip
+  const move = () => {
+    const { way, time, show, cue } = trip,
+      out = way === 'out',
+      at = out ? departure(time) : arrival(time);
+    put(at);
+    // driving off, the marks it left are still there, and fade
+    ground.at(at, out ? END : time, out ? Math.max(0, 1 - time / 0.9) : 1);
+    if (show) {
+      night.on = shine(time);
+      night.dark = dusk(time);
+      const lit = night.dark > 0.3;
+      if (lit !== trip.lit) cue(lit);
+      trip.lit = lit;
     }
+    dust.set(way, time, night.dark, renderer.domElement.height);
+    if (time >= trip.end) land(true);
+  };
+  // the end of a trip, or the moment someone wants to get on with it: the truck stands in its place
+  const land = (there = false) => {
+    if (!trip) return;
+    const { way, show, lit, cue, done } = trip;
+    trip = null;
+    dust.set('', 0, 0, 1);
+    const at = arrival(END);
+    put({ ...at, turn: 0 });
+    ground.at(at, END);
+    if (show) night.on = night.dark = 0;
+    if (lit) cue(false);
     wake();
+    done?.(there && way === 'out');
+  };
+  const go = (way, more) => {
+    trip = { way, time: 0, end: way === 'out' ? AWAY : more.show ? SHOW : END, lit: false, ...more };
+    move();
+    wake();
+  };
+  // the truck's own parts are on it before it moves, not fading in on the way
+  const assemble = () => {
+    for (const p of live.values()) Object.assign(p, p.to);
+    for (const s of swings.values()) s.open = s.to;
+    height.higher = height.to;
+    height.tires = height.tiresTo;
   };
   // full: the home page has no panel beside the 3D, so the truck sits in the middle
   const look = (v, full = v === 'home') => {
     if (mode === v && whole === full) return;
-    land();
+    if (mode !== v) land();
     mode = v;
     whole = full;
     closeUp = false;
@@ -597,24 +633,36 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   return {
     look,
     aim,
-    // Roll the truck in. It is drawn once where it will stop, so the graphics card has everything ready and no frame is late.
-    async arrive() {
-      if (calm || !mode.startsWith('outside')) return;
+    // Roll the truck in, with its lights. It is drawn once where it will stop, so the graphics card has everything ready and no
+    // frame is late. cue(true) is the moment the page goes dark for it, and done() is the end.
+    async arrive({ show, cue, done }) {
+      if (calm || !mode.startsWith('outside')) return done();
       Object.assign(now, to);
-      // this truck's own parts are on it before it moves, not fading in on the way
-      for (const p of live.values()) Object.assign(p, p.to);
-      for (const s of swings.values()) s.open = s.to;
-      height.higher = height.to;
-      height.tires = height.tiresTo;
+      assemble();
+      if (show) night.on = 0.02;
+      dust.set('in', 1, 0, renderer.domElement.height);
       wake();
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      coming = 0;
+      await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
       Object.assign(now, to, { e: to.e * 0.55, r: to.r * 0.94 }); // the camera starts low and rises as it stops
-      put(0);
-      wake();
+      go('in', { show, cue, done });
     },
-    land,
-    arriving: () => coming !== null,
+    // Another truck: this one drives off, dress() changes what is on it out of sight, and it rolls back in.
+    swap(dress) {
+      land();
+      const change = (away) => {
+        dress();
+        this.show();
+        if (!away) return;
+        assemble();
+        go('in', {});
+      };
+      if (calm || !mode.startsWith('outside') || openTo || [...swings.values()].some((x) => x.to && !x.comes))
+        return change(false);
+      go('out', { done: change });
+    },
+    land: () => land(),
+    view: () => mode,
+    arriving: () => !!trip,
     // face a side of the truck; near moves the camera in on one spot, and the next turn moves it back out
     turn(a, e, near = null) {
       if (near || closeUp) {

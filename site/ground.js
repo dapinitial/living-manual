@@ -11,6 +11,7 @@ export function buildGround(THREE) {
     night: { value: 0 },
     cell: { value: CELL },
     truck: { value: new THREE.Vector3() }, // where the truck stands: x, z and which way it faces
+    faint: { value: 1 }, // the marks fade as the truck drives off
     time: { value: 0 }, // since the truck began to roll in
   };
   const floor = new THREE.Mesh(
@@ -55,7 +56,8 @@ export function buildGround(THREE) {
   return {
     scene,
     // where the truck is, and how long ago it started to roll in. The marks are drawn up to that moment.
-    at({ x, z, yaw }, time) {
+    at({ x, z, yaw }, time, faint = 1) {
+      uniforms.faint.value = faint;
       uniforms.truck.value.set(x, z, yaw);
       uniforms.time.value = time;
     },
@@ -92,13 +94,13 @@ function skids(THREE, uniforms) {
       uniforms,
       vertexShader: `attribute vec3 mark; varying vec3 m; varying vec2 at;
         void main() { m = mark; at = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `varying vec3 m; varying vec2 at; uniform float seen; uniform float night; uniform float time;
+      fragmentShader: `varying vec3 m; varying vec2 at; uniform float seen; uniform float night; uniform float time; uniform float faint;
         float noise(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
         void main() {
           float edge = smoothstep(1.0, 0.72, abs(m.x)), start = smoothstep(0.0, 0.3, m.z);
           float tread = 0.72 + 0.28 * smoothstep(0.1, 0.5, abs(fract(m.x * 2.5) - 0.5) * 2.0);
           float worn = 0.82 + 0.18 * noise(vec2(m.x * 9.0, m.z * 60.0));
-          float alpha = edge * start * tread * worn * step(m.y, time) * mix(0.5, 0.75, night) * seen;
+          float alpha = edge * start * tread * worn * step(m.y, time) * mix(0.5, 0.75, night) * seen * faint;
           gl_FragColor = vec4(vec3(0.045), alpha);
         }`,
       transparent: true,

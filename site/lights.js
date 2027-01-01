@@ -128,8 +128,12 @@ export function buildLights(THREE, lamps) {
     scene,
     colorOf: (kind) => colors[kind].value,
     fogs: (css) => paint('fog', css || KINDS.fog.color),
-    // how bright, from 0 to 1, and how high the body stands in meters
-    set(bright, height) {
+    // how bright, from 0 to 1, how high the body stands in meters, and where the truck is if it is on the move
+    set(bright, height, truck) {
+      if (truck) {
+        scene.position.copy(truck.position);
+        scene.rotation.copy(truck.rotation);
+      }
       on.value = bright;
       body.position.y = height;
     },

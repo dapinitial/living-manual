@@ -615,14 +615,21 @@ function toStep() {
 const money = (n) => `$${n.toLocaleString('en-US')}`;
 const truckName = (id) => (id === 'stock' ? 'Stock' : id === 'mine' ? 'My build' : by(builds, id).name);
 function setTruck(id) {
+  choose(id);
+  dressTruck();
+}
+function choose(id) {
   truck = id;
   store.set(`manual-truck-${m.machine.id}`, id);
+}
+// put what the chosen truck has on the 3D
+function dressTruck() {
   const wearing = worn(changesOf(truck, builds, picked));
   world?.wear(wearing);
   if (!wearing.fitted.has('sun-shades')) world?.open(SUN_SHADES[1], false);
   if (!wearing.fitted.has('roof-box')) world?.open(by(m.parts, 'roof-box').opens, false); // the bars slide back together
   world?.stand(taller());
-  world?.paint(paintOf(id).color);
+  world?.paint(paintOf(truck).color);
   world?.fogs(wearing.fogs);
 }
 function pick(keys, on) {
@@ -745,7 +752,8 @@ function buildActions(changes) {
 function build(id) {
   body.dataset.view = 'build';
   input.value = '';
-  setTruck(id);
+  const was = truck;
+  choose(id);
   const changes = changesOf(truck, builds, picked);
   const systems = [...new Set(changes.map((x) => x.change.system))];
   const intro =
@@ -786,8 +794,12 @@ function build(id) {
     ...systems.flatMap((s) => [h('h2', {}, s), ...changes.filter((x) => x.change.system === s).map(changeRow)]),
     ...(rest.length ? [h('h2', {}, 'Add from other builds'), ...rest.map(changeRow)] : []),
   );
+  // another truck drives in when this one is in view
+  const swap = was !== id && world?.view().startsWith('outside');
+  if (!swap) dressTruck();
   world?.look('outside');
-  world?.show([]);
+  if (swap) world.swap(dressTruck);
+  else world?.show([]);
 }
 const tightness = (t) => {
   const said = numbers(t, unit, m.sources).map((nm) => both(nm)[unit]);
@@ -1361,14 +1373,27 @@ try {
       bottom: (phone ? words.top - 44 : innerHeight - 70) - 8,
     });
   });
-  route();
-  // on the home page the truck rolls in. Anyone who starts doing something else gets the truck in its place right away
-  if (body.dataset.view === 'home') await world.arrive();
+  // The truck rolls in first, whatever page this is. On the home page it shows its lights, and the controls come in after it. On
+  // any other page the words are there from the start, and the 3D turns to them once the truck has stopped. Anyone who starts
+  // doing something gets the truck in its place right away.
+  const home = body.dataset.view === 'home';
+  if (home) {
+    route();
+    body.dataset.arriving = '';
+  } else {
+    world.look('outside');
+    world.show([]);
+  }
+  await world.arrive({
+    show: home,
+    cue: (on) => body.classList.toggle('night', on),
+    done: () => (home ? delete body.dataset.arriving : route()),
+  });
   body.dataset.ready = '1';
-  for (const type of ['keydown', 'wheel', 'click', 'hashchange'])
-    addEventListener(type, () => world.land(), { once: true, capture: true });
+  for (const type of ['keydown', 'wheel', 'pointerdown']) addEventListener(type, () => world.land(), { capture: true });
 } catch (e) {
   console.warn('No 3D here:', e.message);
+  delete body.dataset.arriving;
   body.dataset.ready = 'flat';
 }
 window.__manual = { world: () => world };

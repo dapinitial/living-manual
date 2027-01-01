@@ -34,7 +34,20 @@ body.night {
   --line: #3a3f43;
   --hot: #ff8052;
   color-scheme: dark;
-  background: radial-gradient(90% 70% at 62% 46%, #1b2026, var(--paper) 62%, #07080a);
+}
+/* the dark fades in over the paper */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(90% 70% at 62% 46%, #1b2026, #0c0e11 62%, #07080a);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+body.night::before {
+  opacity: 1;
 }
 button,
 input {
@@ -117,6 +130,20 @@ body[data-ready] .loader {
   transition:
     opacity 0.2s,
     visibility 0s 0.2s;
+}
+/* the controls come in once the truck has stopped */
+.round,
+.units,
+.try,
+.which {
+  transition:
+    opacity 0.45s,
+    visibility 0s;
+}
+body[data-view="home"]:is([data-arriving], :not([data-ready])) :is(.round, .units, .try, .which) {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
 }
 body:not([data-ready]) .stage {
   opacity: 0;
