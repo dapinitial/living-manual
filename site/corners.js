@@ -14,6 +14,7 @@ const SHOWN = {
   locker: ['lock'],
   outside: ['wheel', 'back', 'shell', 'winch'],
   'outside-back': ['wheel', 'back', 'shell', 'winch'],
+  'outside-hatch': ['wheel', 'back', 'shell', 'winch'],
   winch: ['engine', 'winch'],
   manifold: [],
   cabin: ['cabin'],
@@ -30,10 +31,18 @@ const SHOWN = {
   under: ['engine'],
 };
 // a panel turns on its hinge, and the magnetic emblem slides off: 0 is shut, 1 is open. Gear that comes and goes is out of sight at 0
-export function swingTo(group, { axis, angle, slide, at, comes }, open) {
+export function swingTo(group, { axis, angle, slide, stretch, at, comes }, open) {
   if (comes) group.visible = open > 0.02;
-  if (slide) group.position.set(...at.map((v, i) => v + slide[i] * open));
+  if (stretch) group.scale.z = 1 + (stretch - 1) * open;
+  else if (slide) group.position.set(...at.map((v, i) => v + slide[i] * open));
   else group.rotation[axis] = angle * open;
+}
+// how far open a panel really is: one that rides on another stops at its limit, counting how far the other has turned
+export function openNow(id, hinges) {
+  const { open = 0, angle, on, limit } = hinges.get(id);
+  if (!on) return open;
+  const other = hinges.get(on);
+  return Math.min(open, (limit - other.angle * (other.open || 0)) / angle);
 }
 // what an open panel lets you see
 const BEHIND = {
@@ -42,7 +51,11 @@ const BEHIND = {
   glass: ['cabin'],
   door: ['cabin'],
   cargo: ['cabin'],
-  emblem: [],
+  emblem: ['winch', 'engine'],
+  seat: ['cabin'],
+  armrest: ['cabin'],
+  ski: ['cabin'],
+  shade: ['cabin'],
   bar: [],
   roof: [],
 };

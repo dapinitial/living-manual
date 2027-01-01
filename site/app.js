@@ -1026,9 +1026,18 @@ function wholeTruck() {
 }
 
 let around = 'outside'; // every truck opens with its body on
+let jobOpens = []; // panels this job holds open; they shut when you leave it
+function openFor(j) {
+  const next = j?.opens || [],
+    shut = jobOpens.filter((id) => !next.includes(id));
+  if (shut.length) world?.open(shut, false);
+  if (next.length) world?.open(next, true);
+  jobOpens = next;
+}
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   page = kind ? `${kind}/${a}` : 'home';
+  openFor(kind === 'job' && by(m.jobs, a));
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
   else if (kind === 'apart') assemblies();

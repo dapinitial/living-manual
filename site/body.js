@@ -2,7 +2,10 @@
 // VW publishes 4,754 x 1,928 x 1,726 mm and the wheelbase. Every curve between those points is drawn by eye from photos of
 // 2004 to 2006 trucks, and the main points are measured from one (see tests/body.test.mjs). The body is two skins: the lower one up to the belt line, and the cabin with its windows above it.
 // The hood, the doors and the liftgate are cut out of those skins, so each one opens and leaves a real hole.
+
+import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
+import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 
 const PI = Math.PI;
@@ -523,9 +526,11 @@ export function buildBody(THREE, k) {
     'door-front-right': { at: [-884, 0, 1290], axis: 'y', angle: 1.08 },
     'door-rear-left': { at: [892, 0, 196], axis: 'y', angle: -1.08 },
     'door-rear-right': { at: [-892, 0, 196], axis: 'y', angle: 1.08 },
-    liftgate: { at: [0, 1160, -1525], axis: 'x', angle: 1.32 },
-    glass: { at: [0, 1122, -1568], axis: 'x', angle: 0.95 },
+    liftgate: { at: [0, 1160, -1525], axis: 'x', angle: 1.56 },
+    // the glass turns on the same line as the hatch, and stops a little past it when the hatch is already open
+    glass: { at: [0, 1160, -1525], axis: 'x', angle: 1.2, on: 'liftgate', limit: 1.69 },
     'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
+    ...SEAT_HINGES,
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
@@ -695,6 +700,9 @@ export function buildBody(THREE, k) {
     (v) => v[1] - SILL - e,
   ];
   const under = (v) => clad(v[2]) - v[1];
+  // the round opening in the grille behind the emblem, wide enough for a hand. Its size is an estimate.
+  const HAND = { y: 498, r: 66, lean: nose(0, 498).n.z }; // the grille leans back, so the opening is round along its slope
+  const inHand = (v) => (v[2] > 2400 ? HAND.r - Math.hypot(v[0], (v[1] - HAND.y) / HAND.lean) : -1);
   const lowerRows = lap(half.map((st, i) => ({ st, mark: tailMark[i] })));
   const heights = (st) => {
     const low = bottom(st.z),
@@ -740,6 +748,7 @@ export function buildBody(THREE, k) {
         ],
       },
       { where: [(v) => inTail(v) + 0.008, (v) => v[1] - GATE_LOW + GAP] },
+      { where: [inHand] },
       { where: [under], to: [[shell, trim]] },
     ],
     [[shell, paint]],
@@ -937,10 +946,12 @@ export function buildBody(THREE, k) {
   for (const side of [1, -1]) slab(150, 8, 540, side * 635, 262, -1456);
   // the cargo floor: a stiff board with a handle at the back edge, over the spare tire well
   const board = hang(part('cargo-floor', 0, 560, 0), 'cargo-floor');
-  const rear = steps(556, -556, 24).map((x) => [x, -1968 + 76 * (Math.abs(x) / 556) ** 2.4]); // it follows the liftgate
-  add(board, flat(extrude(poly([[-556, -1190], [556, -1190], ...rear]), 9, 2)), trim, 0, 262, 0);
-  add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 268, -1938);
+  const rearEdge = (x) => -1862 + 62 * (Math.abs(x) / 556) ** 2.4; // it follows the liftgate
+  const rear = steps(425, -425, 20).map((x) => [x, rearEdge(x)]);
+  add(board, flat(extrude(poly([[-425, -1190], [425, -1190], ...rear]), 9, 2)), mat(0x45494c, 0, 0.97), 0, 262, 0);
+  add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 269, -1822);
   buildCargo(THREE, k, hang);
+  buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, backlight, cabin, rearEdge, paint });
   // a lip over the rear window
   line(
     gate,
@@ -1030,17 +1041,43 @@ export function buildBody(THREE, k) {
       r,
       out,
     );
-  panel(grille, nose, mouth, trim, 3);
+  const grid = steps(0, 1, 60).map((u) => steps(0, 1, 16).map((v) => nose(...spot(mouth, u, v), 3).p.toArray()));
+  carve(
+    grid,
+    grid.map((row) => row.map(() => [0, 0])),
+    [{ where: [inHand] }],
+    [[grille, trim]],
+  );
   frame(grille, nose, mouth, chrome, 8, 7);
-  for (const v of [0.26, 0.5, 0.74]) bar(grille, mouth, v, chrome, 5.5);
-  emblem(part('grille-emblem', 0, 0, 640), nose, 0, 498, 80);
-  // on a truck with the winch the emblem is a magnet over an opening; what shows inside is an estimate
+  // the bars stop at the opening
+  for (const v of [0.26, 0.5, 0.74]) {
+    const y = spot(mouth, 0.5, v)[1],
+      half = Math.sqrt((HAND.r + 7) ** 2 - ((y - HAND.y) / HAND.lean) ** 2);
+    const end = find((u) => -nose(...spot(mouth, u, v)).p.x, 0.5, 1, -half);
+    for (const way of [1, -1])
+      line(
+        grille,
+        nose,
+        steps(end, 0.98, 14).map((u) => spot(mouth, way > 0 ? u : 1 - u, v)),
+        chrome,
+        5.5,
+        8,
+      );
+  }
+  const stock = part('grille-emblem', 0, 0, 640);
+  emblem(stock, nose, 0, HAND.y, 80);
+  place(add(stock, new THREE.CylinderGeometry(78, 78, 6, 56).rotateX(PI / 2), trim), nose, 0, HAND.y, 5); // closes the opening
+  // on a truck with the winch the emblem is a magnet, and a hand reaches through the opening to work the winch
   const magnetic = part('emblem-magnetic', 0, 0, 640);
-  emblem(hang(magnetic, 'emblem'), nose, 0, 498, 80, 6);
-  place(add(magnetic, new THREE.CylinderGeometry(76, 76, 3, 56).rotateX(PI / 2), m.black), nose, 0, 498, 14);
-  place(add(magnetic, new THREE.TorusGeometry(76, 3.5, 10, 64), m.steel), nose, 0, 498, 15);
-  place(add(magnetic, new THREE.CylinderGeometry(24, 24, 5, 40).rotateX(PI / 2), m.steel), nose, 0, 498, 15);
-  place(add(magnetic, new THREE.CylinderGeometry(19, 19, 5, 40).rotateX(PI / 2), trim), nose, 0, 498, 16);
+  emblem(hang(magnetic, 'emblem'), nose, 0, HAND.y, 80, 6);
+  place(add(magnetic, new THREE.TorusGeometry(HAND.r + 4, 4, 10, 64), m.steel), nose, 0, HAND.y, 9); // the magnets hold on here
+  place(
+    add(magnetic, new THREE.CylinderGeometry(HAND.r + 2, HAND.r + 2, 10, 64, 1, true).rotateX(PI / 2), trim),
+    nose,
+    0,
+    HAND.y,
+    2,
+  );
   const intake = [
     [-1.16, 148],
     [1.16, 148],
@@ -1640,5 +1677,5 @@ export function buildBody(THREE, k) {
       for (const end of [1, -1])
         add(carried, new THREE.BoxGeometry(34, 46, 8), m.black, side * 267, REST_ON - 26, z + end * 52);
     }
-  return hinges;
+  return { hinges, lifts: buildLifts(THREE, k, hang, HINGE) };
 }

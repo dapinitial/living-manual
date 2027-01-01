@@ -1,6 +1,6 @@
 // power.js: the alternator charger in the cargo area and its cable to the battery. Millimeters, same axes as driveline.js.
 // The charger is drawn to the size in its manual: 242 x 194 x 35 mm. Where it sits and the path of the cable come from the owner's description.
-import { CARGO, wallAt } from './cabin.js';
+import { CARGO, wallAt } from './cargo.js';
 
 export function buildPower(THREE, k) {
   const { part, add, extrude, round, pipe, mat, m } = k;
@@ -25,7 +25,8 @@ export function buildPower(THREE, k) {
       [
         wallAt(380, -1330 + shift * 3, 20),
         wallAt(330, -1310 + shift * 2, 14),
-        [500 + shift, 290, -1250],
+        [546 + shift, 288, -1264],
+        [484 + shift, 279, -1190],
         [462 + shift, 276, -1140],
         [462 + shift, 276, -910],
         [600 + shift, 250, -720],

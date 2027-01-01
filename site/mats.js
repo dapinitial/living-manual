@@ -192,9 +192,9 @@ export function buildCargo(THREE, k, hang) {
     chrome = mat(0xd4d8da, 0.85, 0.18);
   const TOP = 268;
   // straight at the seats, curved along the back edge
-  const back = (x) => -1912 + 62 * (Math.abs(x) / 530) ** 2.4;
-  const across = Array.from({ length: 25 }, (_, i) => 530 - (i * 1060) / 24);
-  const outline = [[-530, -1214], [530, -1214], ...across.map((x) => [x, back(x)])];
+  const back = (x) => -1846 + 30 * (Math.abs(x) / 412) ** 2.4;
+  const across = Array.from({ length: 25 }, (_, i) => 412 - (i * 824) / 24);
+  const outline = [[-412, -1206], [412, -1206], ...across.map((x) => [x, back(x)])];
   const liner = hang(part('cargo-liner', 0, 760, 0), 'cargo-floor');
   add(liner, flat(extrude(poly(outline), 5, 1)), rubber, 0, TOP + 2, 0);
   const rim = [...outline, outline[0]];
@@ -214,25 +214,25 @@ export function buildCargo(THREE, k, hang) {
         1,
       );
   // low blocks in rows, each row moved over by half a block
-  const LONG = 62,
-    WIDE = 92;
+  const LONG = 54,
+    WIDE = 74;
   for (let row = 0; row < 11; row++)
     for (let i = -7; i <= 7; i++) {
       const z = -1262 - row * LONG,
         x = (i + (row % 2) / 2) * WIDE;
-      if (Math.abs(x) + WIDE / 2 > 512 || z - LONG / 2 < back(Math.abs(x) + WIDE / 2) + 14) continue;
+      if (Math.abs(x) + WIDE / 2 > 396 || z - LONG / 2 < back(Math.abs(x) + WIDE / 2) + 14) continue;
       add(liner, new THREE.BoxGeometry(WIDE - 7, 3, LONG - 7), tile, x, TOP + 6, z).userData.tile = true;
     }
 
   // a round key lock through the floor, behind the liner, with a tongue that turns under the edge of the well
   const lock = hang(part('floor-lock', 0, 860, 0), 'cargo-floor');
-  const [x, z] = [128, -1930];
+  const [x, z] = [128, -1826];
   const ring = new THREE.Shape();
   ring.absarc(0, 0, 19, 0, PI * 2);
   hole(ring, 0, 0, 13);
   add(lock, flat(extrude(ring, 5, 1)), chrome, x, TOP + 3, z);
   add(lock, new THREE.CylinderGeometry(13, 13, 44, 36), chrome, x, TOP - 19, z);
   add(lock, new THREE.BoxGeometry(3, 1.5, 13), m.black, x, TOP + 3.6, z);
-  const tongue = add(lock, new THREE.BoxGeometry(18, 4, 62), m.steel, x, TOP - 40, z + 20);
+  const tongue = add(lock, new THREE.BoxGeometry(18, 4, 62), m.steel, x, TOP - 40, z - 20);
   tongue.userData.tongue = true;
 }

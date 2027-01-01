@@ -499,6 +499,42 @@
       "kind": "maker",
       "url": "https://yakima.com/products/skybox-18-1",
       "note": "The distance between the bars is from a Yakima answer on etrailer.com."
+    },
+    "cargophotos": {
+      "name": "Photos of the cargo area on several T1 trucks",
+      "kind": "photo",
+      "url": "",
+      "note": "Taken with the hatch open. Not included in this manual."
+    },
+    "hatchvideo": {
+      "name": "HumbleMechanic, replacing the hatch struts on a 2006 Touareg",
+      "kind": "shop",
+      "url": "https://www.youtube.com/watch?v=dSheSmRgKgg",
+      "note": "A truck without a power hatch."
+    },
+    "hoodvideo": {
+      "name": "DP Concept, replacing the hood struts on a 2008 Touareg",
+      "kind": "shop",
+      "url": "https://www.youtube.com/watch?v=7J26CkE6Bqs",
+      "note": ""
+    },
+    "struts-rear": {
+      "name": "StrutsDepot, Touareg hatch struts",
+      "kind": "shop",
+      "url": "https://www.strutsdepot.com/product/613866-volkswagen-touareg-suv-tailgate-gas-struts/",
+      "note": "Lists the part numbers and the full length."
+    },
+    "struts-glass": {
+      "name": "StrutsDepot, Touareg hatch glass struts",
+      "kind": "shop",
+      "url": "https://www.strutsdepot.com/product/z001-vw-touareg-tailgate-struts/",
+      "note": "Lists the part number and the full length."
+    },
+    "struts-hood": {
+      "name": "StrutsDepot, Touareg hood struts",
+      "kind": "shop",
+      "url": "https://www.strutsdepot.com/product/612003-volkswagen-touareg-gas-struts/",
+      "note": "Lists the part numbers and the full length."
     }
   },
   "torque": [
@@ -1861,6 +1897,18 @@
       "pinch": "An Allen key with a short pipe over the end.",
       "never": "Never use a worn bit. A rounded head has to be drilled out.",
       "photo": "bits"
+    },
+    {
+      "id": "flat-driver",
+      "name": "Small flat screwdriver",
+      "also": "pick pry clip slotted",
+      "use": [
+        "Slide the tip under the metal clip and lift it just enough to free the ball.",
+        "Leave the clip on the socket, so you can use it again."
+      ],
+      "pinch": "A bent pick works too.",
+      "never": "Never pry the clip all the way off. It can fly away.",
+      "line": "Lifts the clips on the strut ends"
     }
   ],
   "parts": [
@@ -3587,7 +3635,7 @@
     {
       "id": "cargo-floor",
       "name": "Cargo floor",
-      "about": "A stiff board that lifts at the back edge. The spare tire, the tools and the rear air suspension tank are under it. Drawn from photos and not measured.",
+      "about": "The middle of the floor is a stiff lid that lifts at the back edge. The spare tire, the tools and the rear air suspension tank are under it. Drawn from photos and not measured.",
       "source": "sparephotos",
       "also": "trunk hatch load floor cover board",
       "view": "outside-back",
@@ -3597,7 +3645,7 @@
     {
       "id": "cargo-liner",
       "name": "Cargo liner",
-      "about": "A rubber liner with a raised edge, in the WeatherTech style. It lies on the cargo floor and lifts with it. The pattern follows a photo, and the size is an estimate.",
+      "about": "A rubber liner with a raised edge, in the WeatherTech style. It lies on the floor lid and lifts with it. The pattern follows a photo, and the size is an estimate.",
       "source": "practice",
       "also": "weathertech weather tech trunk hatch mat tray rubber",
       "view": "outside-back",
@@ -3748,9 +3796,9 @@
     {
       "id": "emblem-magnetic",
       "name": "Magnetic VW emblem",
-      "about": "Held on by magnets. Pull it off to reach the winch controls behind the grille. What you see in the opening is an estimate until we have a photo.",
+      "about": "Held on by magnets. Pull it off and there is an opening in the grille, wide enough to reach a hand through and work the winch by hand. The size of the opening is an estimate.",
       "source": "owner",
-      "also": "badge logo grille winch access apex 12000 remote",
+      "also": "badge logo grille winch access hole apex 12000 manual override clutch hand",
       "view": "outside",
       "zone": "shell",
       "opens": ["emblem"]
@@ -3843,20 +3891,134 @@
     {
       "id": "seats-rear",
       "name": "Rear seats",
-      "about": "The fuel pumps are below this area. The shape is an estimate.",
-      "source": "practice",
-      "also": "back bench",
+      "about": "Two sections that fold on their own. The wider one is on the passenger's side, with the middle place and the armrest. The layout comes from photos. How the cushions and backs move is an estimate until we have the owner's manual page.",
+      "source": "cargophotos",
+      "also": "back bench split folding headrests armrest",
       "view": "cabin",
-      "zone": "cabin"
+      "zone": "cabin",
+      "opens": ["seat-back-left", "seat-base-left", "seat-back-right", "seat-base-right"]
     },
     {
       "id": "cargo-sides",
       "name": "Cargo side panels",
-      "about": "The panels on each side of the cargo floor, with a tie-down ring near the back. The shape is drawn from photos and has not been measured.",
-      "source": "sparephotos",
-      "also": "trunk hatch interior trim side wall quarter",
-      "view": "cargo",
-      "zone": "cabin"
+      "about": "Carpeted walls from the seats to the hatch opening. The rear part of each wall is a door with a pull. The green cross on the door marks the first aid kit. The driver's side has a vent, and the passenger's side has two 12 volt sockets. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "trunk hatch interior trim side wall quarter panel first aid kit 12v socket vent",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "ski-door",
+      "name": "Ski door",
+      "about": "A door in the back seat for skis and other long things. Fold the armrest down and open the door from the cargo area. A factory option. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "ski pass through passthrough load through port snowboard hatch armrest",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate", "ski-door", "armrest"]
+    },
+    {
+      "id": "seat-panel",
+      "name": "Plain seat back panel",
+      "about": "What the back seat has where the ski door would be. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "rear seat no ski door",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "cargo-shade",
+      "name": "Cargo shade",
+      "about": "Pulls out from behind the back seat to cover what is in the cargo area, and rolls back in. The whole roller lifts out. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "cargo cover tonneau retractable blind luggage cover roller privacy",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate", "shade", "shade-cloth"]
+    },
+    {
+      "id": "cargo-strips",
+      "name": "Cargo floor edges and tie-down rings",
+      "about": "The fixed parts of the floor, beside the lid and along the seats, with two tie-down rings on each side. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "tie down rings lashing eyes cargo hooks strap anchor",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "cargo-sill",
+      "name": "Cargo sill",
+      "about": "The ribbed metal strip at the edge of the cargo floor, with the hatch latch in the middle. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "threshold loading edge scuff plate striker latch",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "cargo-trim",
+      "name": "Hatch opening trim and headliner",
+      "about": "The trim and the rubber seal around the opening, the pillar covers, the back of the headliner, and a lamp low on each side. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "d pillar cover weatherstrip seal cargo light headliner",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "hatch-trim",
+      "name": "Hatch lining",
+      "about": "The cover on the inside of the hatch, with the latch and a lamp in it. The hump in the middle is over the wiper motor. Drawn from photos and not measured.",
+      "source": "cargophotos",
+      "also": "liftgate tailgate inner panel latch lock wiper motor cover lamp",
+      "view": "outside-hatch",
+      "zone": "shell",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "outlet-115",
+      "name": "Household outlet, 115 volts",
+      "about": "Runs small household devices, up to 150 watts. It is at the top of the passenger's side wall, beside the two 12 volt sockets. A factory option. The rating is from the label on another truck, and the spot is from photos.",
+      "source": "cargophotos",
+      "also": "110 volt outlet 110v 115v 120v ac plug inverter power socket 150 watt",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "hood-struts",
+      "name": "Hood struts",
+      "about": "Two gas struts hold the hood open, one on each side. 540 mm long when open. VW part numbers 7L6823359A and 7L6823359B. Where they attach is drawn from a video of a 2008 truck.",
+      "source": "struts-hood",
+      "also": "gas shocks lift supports bonnet props springs",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["hood"]
+    },
+    {
+      "id": "hatch-struts",
+      "name": "Hatch struts",
+      "about": "Two gas struts hold the hatch up. They are hidden in the roof, and they are the outer one of the two on each side. 317 mm long when open. VW part numbers 7L6827550A, D, K and N, so check yours against the build date.",
+      "source": "struts-rear",
+      "also": "gas shocks lift supports liftgate tailgate wont stay up springs",
+      "view": "outside-hatch",
+      "zone": "shell",
+      "opens": ["liftgate"],
+      "behind": ["cargo-trim", "hatch-trim"]
+    },
+    {
+      "id": "glass-struts",
+      "name": "Hatch glass struts",
+      "about": "Two gas struts hold the hatch glass up. They are hidden in the roof, and they are the inner one of the two on each side. 315 mm long when open. VW part number 7L6845587A.",
+      "source": "struts-glass",
+      "also": "gas shocks lift supports rear window wont stay up springs",
+      "view": "outside-hatch",
+      "zone": "shell",
+      "opens": ["glass"],
+      "behind": ["cargo-trim", "hatch-trim"]
     },
     {
       "id": "floor-mats",
@@ -5128,6 +5290,163 @@
         }
       ],
       "keeps": ["manifold-lower"]
+    },
+    {
+      "id": "hatch-struts",
+      "name": "Hatch and hatch glass struts",
+      "view": "outside-hatch",
+      "also": "gas struts shocks lift supports liftgate tailgate falls wont stay up rear window glass",
+      "line": "Four struts hidden in the roof hold up the hatch and its glass",
+      "tools": ["torx", "flat-driver"],
+      "warn": "From a video of the job on a 2006 truck without a power hatch. If yours has a power hatch, these steps may not match. No owner has confirmed them in the manual yet. The clips and screws are not drawn, so the steps describe them in words.",
+      "ways": [
+        {
+          "name": "Replace all four",
+          "cost": "Price varies",
+          "text": "Both pairs are behind the same covers, so do the hatch and the glass at the same time.",
+          "source": "hatchvideo"
+        }
+      ],
+      "checks": [
+        {
+          "text": "The video uses 7L6827550N for the hatch and 7L6845587A for the glass. The seller lists the hatch strut with the endings A, D, K and N. Check yours against the build date before you order.",
+          "source": "struts-rear"
+        },
+        {
+          "text": "The cover plates are held by plastic T30 clips on some trucks and snap in on others. The change came around November 2006, but do not count on the date.",
+          "source": "hatchvideo"
+        },
+        {
+          "text": "The video gives two sizes, T20 and T25, for the screws in the grab handles. Try both before you turn one.",
+          "source": "hatchvideo"
+        }
+      ],
+      "videos": [
+        {
+          "id": "dSheSmRgKgg",
+          "title": "Replacing the hatch struts on a 2006 Touareg",
+          "by": "HumbleMechanic"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Hold the hatch up",
+          "text": "Open the hatch and prop it on the side you will work on, with a solid pole from the hatch to a tie-down ring. A worn strut can let the hatch fall, and nothing else holds it once a strut is off.",
+          "source": "hatchvideo",
+          "danger": true,
+          "shows": ["liftgate", "cargo-strips"]
+        },
+        {
+          "title": "Take off the trim at the back",
+          "text": "Pull down the trim across the top of the opening, then pull off the pillar covers on both sides. They are held by clips. Use the trim tool close to each clip.",
+          "source": "hatchvideo",
+          "shows": ["cargo-trim"],
+          "tools": ["torx"]
+        },
+        {
+          "title": "Lower the back of the headliner",
+          "text": "Take out the T30 screw inside the small hook on each side, the screws in the rear grab handles, and the two clips at the back edge. Raise the back seat headrests so the headliner can rest on them. Do not crease it.",
+          "source": "hatchvideo",
+          "tools": ["torx"],
+          "shows": ["cargo-trim"]
+        },
+        {
+          "title": "Take off the cover plate",
+          "text": "The struts sit side by side behind a plate in the roof. Take out its clips and peel back the foam seal. The sunroof drain runs close by, so take care not to puncture it.",
+          "source": "hatchvideo",
+          "shows": ["hatch-struts", "glass-struts"],
+          "tools": ["torx"]
+        },
+        {
+          "title": "Take out the old strut",
+          "text": "The outer strut is for the hatch, and the inner one is for the glass. Pry the metal clip on each socket up a little. Pop the front end off its ball, then the back end. Do one strut at a time.",
+          "source": "hatchvideo",
+          "danger": true,
+          "shows": ["hatch-struts", "glass-struts"],
+          "tools": ["flat-driver"]
+        },
+        {
+          "title": "Fit the new strut",
+          "text": "Snap the back end on first, then the front end. Move the hatch up or down a little until the ball lines up. Make sure both clips are seated.",
+          "source": "hatchvideo",
+          "shows": ["hatch-struts", "glass-struts"]
+        },
+        {
+          "title": "Do the other side, then test",
+          "text": "When all four are in, take the prop away while you hold the hatch. Open and close the hatch and the glass a few times before you put any trim back.",
+          "source": "hatchvideo",
+          "danger": true,
+          "shows": ["hatch-struts", "glass-struts", "liftgate"]
+        },
+        {
+          "title": "Put the trim back",
+          "text": "Check that the sunroof drains are still connected. Refit the cover plates, the headliner clips, the grab handles and the pillar covers.",
+          "source": "hatchvideo",
+          "shows": ["cargo-trim"],
+          "tools": ["torx"]
+        }
+      ],
+      "opens": ["liftgate", "glass"]
+    },
+    {
+      "id": "hood-struts",
+      "name": "Hood struts",
+      "view": "outside",
+      "also": "gas struts shocks lift supports bonnet falls wont stay up",
+      "line": "Two struts, one on each side, held by clips",
+      "tools": ["flat-driver"],
+      "warn": "From a video of the job on a 2008 truck. No owner has confirmed it on a 2006 in the manual yet.",
+      "ways": [
+        {
+          "name": "Replace both",
+          "cost": "Price varies",
+          "text": "They wear at the same rate, so replace them as a pair.",
+          "source": "practice"
+        }
+      ],
+      "checks": [
+        {
+          "text": "The seller lists 7L6823359A and 7L6823359B, 540 mm long when open.",
+          "source": "struts-hood"
+        }
+      ],
+      "videos": [
+        {
+          "id": "7J26CkE6Bqs",
+          "title": "How to change hood struts on a 2008 Touareg",
+          "by": "DP Concept"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Hold the hood up",
+          "text": "Open the hood and prop it with a solid piece of wood. Nothing else holds it once a strut is off.",
+          "source": "hoodvideo",
+          "danger": true,
+          "shows": ["hood"]
+        },
+        {
+          "title": "Take off one strut",
+          "text": "Lift the clip at each end with a small flat screwdriver and pull the socket off its ball. Note which end was at the bottom. In the video it is the thin rod.",
+          "source": "hoodvideo",
+          "shows": ["hood-struts"],
+          "tools": ["flat-driver"]
+        },
+        {
+          "title": "Fit the new one",
+          "text": "Push each socket onto its ball until it snaps. Then do the other side.",
+          "source": "hoodvideo",
+          "shows": ["hood-struts"]
+        },
+        {
+          "title": "Test it",
+          "text": "Hold the hood while you take the prop away. Open and close it a few times.",
+          "source": "practice",
+          "danger": true,
+          "shows": ["hood", "hood-struts"]
+        }
+      ],
+      "opens": ["hood"]
     }
   ],
   "generations": [
@@ -5988,8 +6307,24 @@
           "away": [0, 100, -650]
         },
         {
+          "part": "hatch-trim",
+          "away": [0, 420, -620]
+        },
+        {
+          "part": "hatch-struts",
+          "away": [0, 620, -420]
+        },
+        {
+          "part": "glass-struts",
+          "away": [0, 760, -420]
+        },
+        {
           "part": "hood",
           "away": [0, 650, 350]
+        },
+        {
+          "part": "hood-struts",
+          "away": [0, 520, 300]
         },
         {
           "part": "mirrors",
@@ -6078,22 +6413,61 @@
           "part": "seat-heaters"
         },
         {
-          "part": "cargo-sides"
-        },
-        {
           "part": "floor-mats"
-        },
-        {
-          "part": "seats-rear"
-        },
-        {
-          "part": "seat-heaters-rear"
         },
         {
           "part": "dashboard"
         }
       ],
       "bolts": "none"
+    },
+    {
+      "id": "cargo",
+      "name": "Cargo area",
+      "also": "trunk hatch boot luggage back seat shade floor ski door",
+      "about": "Everything behind the front seats, from the back seat to the hatch.",
+      "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
+      "aim": [2.75, 0.42],
+      "bolts": "none",
+      "items": [
+        {
+          "part": "cargo-sill",
+          "away": [0, 120, -620]
+        },
+        {
+          "part": "cargo-trim",
+          "away": [0, 60, -460]
+        },
+        {
+          "part": "cargo-shade",
+          "away": [0, 640, -60]
+        },
+        {
+          "part": "cargo-strips",
+          "away": [0, -260, 0]
+        },
+        {
+          "part": "cargo-sides",
+          "away": [0, -520, 0]
+        },
+        {
+          "part": "outlet-115",
+          "away": [-380, 120, 0]
+        },
+        {
+          "part": "seat-panel",
+          "or": "ski-door",
+          "away": [0, 260, -120]
+        },
+        {
+          "part": "seats-rear",
+          "away": [0, 0, 420]
+        },
+        {
+          "part": "seat-heaters-rear",
+          "away": [0, 380, 420]
+        }
+      ]
     },
     {
       "id": "winch",

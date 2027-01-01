@@ -1,7 +1,7 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
 import { fits, swapsOf } from './builds.js';
-import { coversOf, hiddenCorner, liftOf, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
+import { coversOf, hiddenCorner, liftOf, openNow, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { frameOf } from './frame.js';
 import { drawn } from './looks.js';
@@ -49,6 +49,7 @@ const SEEN = [
   'locker',
   'outside',
   'outside-back',
+  'outside-hatch',
   'cabin',
   'winch',
   'manifold',
@@ -107,7 +108,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   floor.visible = !bare;
   scene.add(floor);
 
-  const { root, parts, hinges } = buildDriveline(THREE),
+  const { root, parts, hinges, lifts } = buildDriveline(THREE),
     engine = new THREE.Group();
   engine.add(root);
   root.scale.setScalar(0.001);
@@ -153,6 +154,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   engine.updateMatrixWorld(true);
   const rest = new Map([...parts].map(([id, g]) => [id, new THREE.Box3().setFromObject(g)]));
   let wearing = { fitted: new Set(), replaced: new Set() }; // the build on screen; empty is stock
+  // what the open panels let you see
+  const zonesOpen = () => zonesBehind([...swings].filter(([, s]) => s.to).map(([id]) => id));
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
   const VIEWS = bare
     ? {
@@ -170,6 +173,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         tank: { at: [0, 0.12, -0.45], r: 2.9, a: 0.85, e: 0.32, ghost: 1 },
         outside: { at: [0, 0.3, 0.4], r: 10.2, a: 0.72, e: 0.2, ghost: 1 },
         'outside-back': { at: [0, 0.3, 0.4], r: 10.2, a: 2.6, e: 0.2, ghost: 1 },
+        'outside-hatch': { at: [0, 0.62, -1.3], r: 3.6, a: 3.02, e: 0.24, ghost: 1 }, // from behind, into the cargo area
         winch: { at: [0, 0.3, 2.55], r: 2.5, a: 0.5, e: 0.22, ghost: 1 },
         well: { at: [0, 0.12, -1.5], r: 3, a: 2.85, e: 0.75, ghost: 1 },
         apart: { at: [0, 0, 0], r: 4, a: 0.7, e: 0.25, ghost: 1 }, // a diagram moves the camera to fit its own parts
@@ -304,11 +308,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ghost.value = now.ghost;
     for (const s of skins) s.depthWrite = now.ghost < 0.02;
     floor.material.opacity = 1 - now.ghost * 0.8;
-    for (const s of swings.values()) {
-      ease(s, 'open', s.to);
-      // a parts diagram shows the gear too, whether or not it is on the truck
-      for (const g of s.groups) swingTo(g, s, s.comes && !mode.startsWith('outside') ? 1 : s.open);
-    }
+    for (const s of swings.values()) ease(s, 'open', s.to);
+    // a parts diagram shows the gear too, whether or not it is on the truck
+    for (const [id, s] of swings)
+      for (const g of s.groups) swingTo(g, s, s.comes && !mode.startsWith('outside') ? 1 : openNow(id, swings));
+    for (const lift of lifts) lift.follow();
     ease(height, 'higher', height.to);
     ease(height, 'tires', height.tiresTo);
     root.position.y = (height.higher + height.tires) * 0.001;
@@ -614,14 +618,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         each((id, p) => {
           if (!corners.has(id) && !p.hot) p.gone = 1;
         });
-      const seen = mode.startsWith('outside')
-        ? zonesBehind([...swings].filter(([, s]) => s.to).map(([id]) => id))
-        : new Set();
+      const seen = mode.startsWith('outside') ? zonesOpen() : new Set();
       for (const part of zoned)
         live.get(part.id).to.gone = +(
           !fits(part.id, ids, wearing, swaps) ||
           (part.buried && !indoors && !ids.includes(part.id)) ||
-          (hiddenCorner(part, mode, ids, covers) && !seen.has(part.zone))
+          (hiddenCorner(part, mode, ids, covers) && !(seen.has(part.zone) && !covers.has(part.id)))
         );
       if (isNew && ids.includes('hoses'))
         for (const [id, p] of live)
@@ -638,13 +640,18 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       // a corner part shows when the job handles it, or when the job's own view shows that corner
       const handled = [...new Set(steps.flatMap((x) => [...(x.takes || []), ...(x.shows || [])]))];
       const covers = coversOf(manual.parts, handled),
-        now = steps[i]?.shows || [];
+        now = steps[i]?.shows || [],
+        seen = mode.startsWith('outside') ? zonesOpen() : new Set();
       for (const part of zoned) {
         const p = live.get(part.id).to;
         if (at.has(part.id) || keeps.includes(part.id)) continue;
         // on a bench job, whatever has not come off yet is still there to see
         if (keeps.length && steps.some((x) => x.takes?.includes(part.id))) continue;
-        p.gone = +(!fits(part.id, handled, wearing, swaps) || hiddenCorner(part, mode, handled, covers, now));
+        p.gone = +(
+          !fits(part.id, handled, wearing, swaps) ||
+          (part.buried && !handled.includes(part.id)) ||
+          (hiddenCorner(part, mode, handled, covers, now) && !(seen.has(part.zone) && !covers.has(part.id)))
+        );
         if (!steps.some((x) => (x.takes || []).includes(part.id)) && !SEEN.includes(mode) && !p.hot) p.gone = 1;
       }
       if (mode === 'manifold') for (const [id, p] of live) if (!corners.has(id)) p.to.gone = 1; // the driveline is far from this job

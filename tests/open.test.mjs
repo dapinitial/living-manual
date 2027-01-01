@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { diagramParts, levelFacts, tireLift } from '../site/builds.js';
 import { place } from '../site/callouts.js';
-import { hiddenCorner, RIDE, rideRow, swingTo } from '../site/corners.js';
+import { hiddenCorner, openNow, RIDE, rideRow, swingTo, zonesBehind } from '../site/corners.js';
 import { find } from '../site/search.js';
 
 const read = (file) => JSON.parse(fs.readFileSync(new URL(`../site/data/${file}`, import.meta.url)));
@@ -12,20 +12,23 @@ const m = read('touareg-t1.json');
 const build = read('builds/dapinitial-2006-v8.json');
 const THREE = await import('../site/vendor/three/three.module.min.js');
 const { buildDriveline } = await import('../site/driveline.js');
-const { root, parts, hinges } = buildDriveline(THREE);
+const { root, parts, hinges, lifts } = buildDriveline(THREE);
 root.updateMatrixWorld(true);
 const box = (o) => new THREE.Box3().setFromObject(o);
 const middle = (id) => box(parts.get(id)).getCenter(new THREE.Vector3());
 const partOf = (id) => m.parts.find((p) => p.id === id);
 const swing = (name, amount) => {
   const h = hinges.get(name);
-  for (const g of h.groups) swingTo(g, h, amount);
+  h.open = amount;
+  for (const [id, x] of hinges) for (const g of x.groups) swingTo(g, x, openNow(id, hinges));
+  for (const lift of lifts) lift.follow();
   root.updateMatrixWorld(true);
 };
 const boxOf = (name) => hinges.get(name).groups.reduce((b, g) => b.union(box(g)), new THREE.Box3());
 
 test('the hood, four doors, the liftgate, its glass and the cargo floor each open on their own hinge, and close again', () => {
   const names = [
+    'armrest',
     'bar-front',
     'bar-rear',
     'cargo-floor',
@@ -38,7 +41,15 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'hood',
     'liftgate',
     'roof-box',
+    'seat-back-left',
+    'seat-back-right',
+    'seat-base-left',
+    'seat-base-right',
+    'shade',
+    'shade-cloth',
+    'ski-door',
   ];
+  const seats = ['armrest', 'seat-back-left', 'seat-back-right', 'ski-door'];
   assert.deepEqual([...hinges.keys()].sort(), names);
   for (const name of names) {
     const shut = boxOf(name);
@@ -49,6 +60,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
     else if (name.startsWith('bar')) assert.ok(open.min.z - shut.min.z > 300, `${name} slides forward`);
+    else if (seats.includes(name)) assert.ok(shut.max.y - open.max.y > 60, `${name} folds down`);
+    else if (name.startsWith('shade')) assert.ok(shut.min.z - open.min.z > 400, `${name} pulls back`);
     else if (name === 'roof-box') assert.ok(shut.min.y - open.min.y > 300, 'the box comes down onto the bars');
     else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);
     swing(name, 0);
@@ -62,6 +75,29 @@ test('the magnetic emblem is on the truck with the winch, and the stock emblem d
   assert.deepEqual(partOf('emblem-magnetic').opens, ['emblem']);
   assert.ok(!partOf('grille-emblem').opens);
   assert.ok(middle('grille-emblem').distanceTo(middle('emblem-magnetic')) < 30, 'both sit in the middle of the grille');
+});
+
+test('a hand fits through the grille behind the magnetic emblem, all the way to the winch', () => {
+  const ray = new THREE.Raycaster();
+  const inFront = (x, y) => {
+    ray.set(new THREE.Vector3(x, y, 2900), new THREE.Vector3(0, 0, -1));
+    return ray
+      .intersectObjects(
+        ['grille', 'body-shell', 'hood', 'emblem-magnetic'].map((id) => parts.get(id)),
+        true,
+      )
+      .filter((h) => h.point.z > 2300)
+      .map((h) => h.object.userData.part);
+  };
+  assert.ok(inFront(0, 498).includes('emblem-magnetic'), 'the emblem covers it');
+  swing('emblem', 1);
+  for (let a = 0; a < 2 * Math.PI; a += Math.PI / 12)
+    // the grille leans back there, so a round opening looks a little flatter from straight ahead
+    for (const r of [0, 30, 58])
+      assert.deepEqual(inFront(Math.cos(a) * r, 498 + Math.sin(a) * r * 0.8), [], `open at ${r} mm, ${a.toFixed(1)}`);
+  swing('emblem', 0);
+  assert.ok(inFront(110, 498).includes('grille'), 'the grille goes on around it');
+  assert.ok(zonesBehind(['emblem']).has('winch'), 'the winch shows through it');
 });
 
 test('the roof box goes on over bars that slide apart, and is out of sight until then', () => {
@@ -123,6 +159,63 @@ test('the hatch glass rides on the liftgate and also opens alone', () => {
   swing('glass', 1);
   assert.ok(box(parts.get('liftgate')).min.distanceTo(gate) < 0.01, 'the liftgate stays shut');
   swing('glass', 0);
+});
+
+test('two gas struts hold up the hood, the hatch and the hatch glass, and each pair grows to its full length', () => {
+  const pairs = (id) => lifts.filter((l) => l.id === id);
+  // the full lengths are a strut seller's: 540, 317 and 315 mm
+  for (const [id, panel, full] of [
+    ['hood-struts', 'hood', 540],
+    ['hatch-struts', 'liftgate', 317],
+    ['glass-struts', 'glass', 315],
+  ]) {
+    const two = pairs(id);
+    assert.equal(two.length, 2, id);
+    const shut = two.map((l) => l.length());
+    swing(panel, 1);
+    for (const [i, l] of two.entries()) {
+      assert.ok(Math.abs(l.length() - full) < 3, `${id} open: ${l.length().toFixed(0)} mm, not ${full}`);
+      assert.ok(shut[i] < full - 45, `${id} is shorter shut: ${shut[i].toFixed(0)} mm`);
+    }
+    const ends = box(parts.get(id));
+    assert.ok(ends.min.x < -300 && ends.max.x > 300, 'one on each side');
+    swing(panel, 0);
+  }
+});
+
+test('the rear struts lie in the roof, the hatch pair outside the glass pair', () => {
+  const [hatch, glass] = ['hatch-struts', 'glass-struts'].map((id) => box(parts.get(id)));
+  assert.ok(hatch.max.x > glass.max.x + 30);
+  const up = new THREE.Raycaster();
+  for (const b of [hatch, glass]) {
+    assert.ok(b.max.z - b.min.z > 3 * (b.max.y - b.min.y), 'they run front to back');
+    up.set(new THREE.Vector3(b.max.x - 15, b.max.y - 20, b.max.z - 40), new THREE.Vector3(0, 1, 0));
+    assert.ok(up.intersectObject(parts.get('body-shell'), true).length > 0, 'the roof is over them');
+  }
+});
+
+test('nothing on a rear strut reaches past its two ends', () => {
+  for (const amount of [0, 1]) {
+    swing('liftgate', amount);
+    for (const id of ['hatch-struts', 'glass-struts']) {
+      const b = box(parts.get(id)),
+        long = b.max.z - b.min.z;
+      assert.ok(long < 370, `${id} at ${amount}: ${long.toFixed(0)} mm from end to end`);
+    }
+  }
+  swing('liftgate', 0);
+});
+
+test('the glass never folds back past the open hatch', () => {
+  swing('liftgate', 1);
+  const alone = box(parts.get('liftgate-glass'));
+  swing('glass', 1);
+  const both = box(parts.get('liftgate-glass'));
+  assert.ok(both.max.y - alone.max.y < 130, `${(both.max.y - alone.max.y).toFixed(0)} mm higher`);
+  for (const l of lifts.filter((x) => x.id === 'glass-struts'))
+    assert.ok(l.length() < 325, 'the strut is not pulled apart');
+  swing('glass', 0);
+  swing('liftgate', 0);
 });
 
 test('the cargo floor covers the spare tire well, and lifts at the back to uncover it', () => {
@@ -255,6 +348,8 @@ test('people find these by the words they use', () => {
     ['hood', 'hood'],
     ['rear hatch', 'liftgate'],
     ['hatch glass', 'liftgate-glass'],
+    ['hatch struts', 'hatch-struts'],
+    ['hood struts', 'hood-struts'],
     ['doors', 'doors'],
     ['winch', 'winch'],
     ['vacuum pod', 'vacuum-pods'],

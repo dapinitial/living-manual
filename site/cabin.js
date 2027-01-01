@@ -2,15 +2,6 @@
 // The parking brake and the chassis switches come from VW Self-Study Program 302. Every size and position is an estimate.
 const PI = Math.PI;
 
-// The panels beside the cargo floor, from photos: they start at the floor's edge and lean out toward the windows. The sizes are estimates.
-export const CARGO = { foot: 566, floor: 266, long: 560, tall: 470, mid: -1480, lean: 0.27 };
-// a point on the driver's side panel at this height, moved off its surface into the cargo area
-export const wallAt = (y, z, off = 0) => [
-  CARGO.foot + (y - CARGO.floor) * Math.tan(CARGO.lean) - off * Math.cos(CARGO.lean),
-  y + off * Math.sin(CARGO.lean),
-  z,
-];
-
 export function buildCabin(THREE, k) {
   const { part, add, extrude, round, pipe, mat, m } = k;
   const leather = mat(0x3a3836, 0, 0.8),
@@ -51,7 +42,7 @@ export function buildCabin(THREE, k) {
         60 + i * 20,
       ]),
       3.5,
-      200,
+      100,
     );
     pipe(
       warm,
@@ -62,54 +53,22 @@ export function buildCabin(THREE, k) {
         58 - i * 5.8,
       ]),
       3.5,
-      200,
+      100,
     );
   }
-  const rear = part('seats-rear', 0, 420, -200);
-  for (const [x, w] of [
-    [-420, 440],
-    [0, 340],
-    [420, 440],
-  ]) {
-    pad(rear, w, 120, 450, x, 385, -560, -0.08);
-    pad(rear, w, 600, 110, x, 720, -850, -0.3);
-    pad(rear, 230, 130, 74, x, 1070, -962, -0.2);
-  }
-
-  const sides = part('cargo-sides', 0, 300, 0);
-  for (const s of [-1, 1]) {
-    const fix = (geo, material, x, y, z) => {
-      const o = add(sides, geo, material, s * (CARGO.foot + x), CARGO.floor + y, z);
-      o.rotation.z = -s * CARGO.lean;
-      return o;
-    };
-    const up = CARGO.tall / 2,
-      out = up * Math.sin(CARGO.lean) + 7 * Math.cos(CARGO.lean);
-    fix(
-      extrude(round(CARGO.long, CARGO.tall, 26), 14, 3).rotateY(PI / 2),
-      dark,
-      out,
-      up * Math.cos(CARGO.lean),
-      CARGO.mid,
-    );
-    // the tie-down ring near the back of each panel
-    const ring = new THREE.TorusGeometry(20, 4, 10, 32).rotateY(PI / 2);
-    fix(ring, m.steel, 70 * Math.sin(CARGO.lean) - 5, 70, -1730);
-  }
-
   // the outer two rear seats, wired like the front ones
   const warmRear = part('seat-heaters-rear', 0, 760, -140);
-  for (const x of [-420, 420]) {
+  for (const x of [-342, 345]) {
     const zigzag = (place) =>
       pipe(
         warmRear,
         heat,
         Array.from({ length: 17 }, (_, i) => place(x + (Math.floor((i + 1) / 2) % 2 ? 130 : -130), i)),
         3.5,
-        200,
+        100,
       );
-    zigzag((q, i) => [q, 430 + i * 1.6, -720 + i * 20]);
-    zigzag((q, i) => [q, 500 + i * 24, -732 - i * 7.4]);
+    zigzag((q, i) => [q, 425 + i * 0.9, -690 + i * 20]);
+    zigzag((q, i) => [q, 500 + i * 20, -838 - i * 6.2]);
   }
 
   const dash = part('dashboard', 0, 300, 420);
@@ -159,7 +118,7 @@ export function buildCabin(THREE, k) {
       return [Math.cos(t) * r, Math.sin(t) * r, 17 * Math.sin(t * turns)];
     }),
     1.8,
-    720,
+    480,
   );
 
   // the shifter, with the drive and chassis switches behind it

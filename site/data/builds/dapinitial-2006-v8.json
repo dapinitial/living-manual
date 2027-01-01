@@ -221,6 +221,14 @@
       "parts": ["roof-box"]
     },
     {
+      "id": "struts",
+      "kind": "look",
+      "system": "Body and interior",
+      "name": "New struts for the hood, the hatch and the hatch glass",
+      "note": "All three pairs were replaced. Struts wear out, so they are not counted as a change for now.",
+      "on": ["hood-struts", "hatch-struts", "glass-struts"]
+    },
+    {
       "id": "rear-seat-heat",
       "kind": "option",
       "system": "Body and interior",
@@ -235,6 +243,23 @@
       "name": "Heated steering wheel",
       "note": "Factory option.",
       "parts": ["steering-heater"]
+    },
+    {
+      "id": "ski-door",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Ski door in the back seat",
+      "note": "Factory option.",
+      "replaces": ["seat-panel"],
+      "parts": ["ski-door"]
+    },
+    {
+      "id": "outlet-115",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Household outlet in the cargo area",
+      "note": "Factory option. The owner confirmed the truck has the outlet. Where it sits is from photos of other trucks.",
+      "parts": ["outlet-115"]
     }
   ]
 }

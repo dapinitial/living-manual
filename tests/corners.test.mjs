@@ -29,6 +29,7 @@ const views = [
   'tank',
   'locker',
   'outside-back',
+  'outside-hatch',
   'winch',
   'well',
   'manifold',
