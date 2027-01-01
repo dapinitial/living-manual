@@ -3989,7 +3989,7 @@
     {
       "id": "seats-front",
       "name": "Front seats",
-      "about": "The battery is under the driver's seat and the air compressor is below the floor under the passenger's.",
+      "about": "The battery is under the driver's seat and the air compressor is below the floor under the passenger's. Drawn in black leather, like the owner's truck.",
       "source": "carwiki",
       "also": "heated seat driver passenger leather",
       "view": "cabin",
@@ -4168,9 +4168,9 @@
     {
       "id": "dashboard",
       "name": "Dashboard and gauges",
-      "about": "The gauges, the vents, the radio and the front climate controls, with wood and silver trim. Drawn from photos, and the sizes are estimates.",
+      "about": "The gauges, the vents, the radio and the front climate controls, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
       "source": "cabin-photos",
-      "also": "instrument cluster dash radio navigation vents",
+      "also": "instrument cluster dash radio navigation vents walnut wood trim",
       "view": "cabin",
       "zone": "cabin"
     },

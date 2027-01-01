@@ -10,6 +10,14 @@ export function skin(THREE, rows) {
     }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat(2), 3));
+  // where each point is from the front, in millimeters, for a material with a grain
+  geo.setAttribute(
+    'uv',
+    new THREE.Float32BufferAttribute(
+      rows.flat().flatMap((p) => p.slice(0, 2)),
+      2,
+    ),
+  );
   geo.setIndex(index);
   geo.computeVertexNormals();
   return geo;

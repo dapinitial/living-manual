@@ -75,3 +75,23 @@ test('the manual says the rear seat bottoms flip forward first', () => {
   assert.match(p.about, /bottoms? flips? forward/i);
   assert.doesNotMatch(p.about, /move is an estimate/);
 });
+
+test('the interior is black leather with dark walnut, and the roof bars are black, like the truck of the owner', () => {
+  const colors = (id, keep = () => true) => {
+    const found = [];
+    parts.get(id).traverse((o) => o.isMesh && keep(o) && found.push(o.material));
+    return found;
+  };
+  const light = (c) => Math.max(c.r, c.g, c.b);
+  const hide = colors('seats-front', (o) => o.userData.piece === 'headrest')[0];
+  assert.ok(light(hide.color) < 0.03, 'black');
+  const rear = colors('seats-rear').map((o) => o.color.getHex());
+  assert.ok(rear.includes(hide.color.getHex()), 'the back seat matches');
+  for (const id of ['dashboard', 'console']) {
+    const wood = colors(id, (o) => o.userData.piece === 'wood');
+    assert.ok(wood.length >= 2);
+    for (const w of wood) assert.ok(w.map, `${id} wood has a grain`);
+  }
+  for (const w of colors('cross-bars', (o) => o.userData.piece === 'bar'))
+    assert.ok(light(w.color) < 0.03, 'black bars');
+});

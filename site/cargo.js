@@ -1,6 +1,8 @@
 // cargo.js: the back seat and everything behind it: the side walls, the floor strips, the sill, the shade and the trim around
 // the opening. Millimeters, same axes as driveline.js. The layout follows photos of first-generation trucks. Nothing here has
 // been measured, and how the seat folds is an estimate.
+import { LEATHER } from './seats.js';
+
 const PI = Math.PI;
 
 // The side walls: they start at the edge of the floor and lean out a little on the way up to the ledge under the windows.
@@ -36,8 +38,8 @@ export const SEAT_HINGES = {
 // surfaces are the ones body.js cuts the panels from, so the trim meets the edge of the opening
 export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, backlight, cabin, rearEdge, paint }) {
   const { part, add, extrude, round, poly, flat, pipe, mat, m } = k;
-  const leather = mat(0x3a3836, 0, 0.8),
-    seam = mat(0x2a2827, 0, 0.9),
+  const leather = mat(LEATHER, 0, 0.66),
+    seam = mat(0x0b0b0c, 0, 0.9),
     carpet = mat(0x54585c, 0, 0.97),
     lid = mat(0x45494c, 0, 0.97),
     dark = mat(0x2c3033, 0, 0.78),

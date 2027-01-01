@@ -2,6 +2,8 @@
 // Drawn from photos. The sizes are estimates.
 import { skin } from './skin.js';
 
+export const LEATHER = 0x1b1b1d; // black, as in the owner's truck
+
 const PI = Math.PI;
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => {

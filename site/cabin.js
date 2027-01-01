@@ -2,14 +2,15 @@
 // The parking brake and the chassis switches come from VW Self-Study Program 302. Every size and position is an estimate.
 import { badge } from './corners.js';
 import { buildConsole, buildDash } from './dash.js';
-import { buildSeats } from './seats.js';
+import { buildSeats, LEATHER } from './seats.js';
+import { walnut } from './wood.js';
 
 const PI = Math.PI;
 
 export function buildCabin(THREE, k) {
   const { part, add, extrude, round, pipe, mat, m } = k;
-  // the color of this truck's leather is not known yet, so it is drawn dark
-  const leather = mat(0x3a3836, 0, 0.72),
+  // black leather and dark walnut, as in the owner's truck
+  const leather = mat(LEATHER, 0, 0.66),
     dark = mat(0x232527, 0, 0.85),
     heat = mat(0xb5533a, 0, 0.7),
     silver = mat(0xb9bcbd, 0.6, 0.35);
@@ -19,7 +20,8 @@ export function buildCabin(THREE, k) {
     silver,
     lower: mat(0x303234, 0, 0.85),
     deep: mat(0x101112, 0, 0.6),
-    wood: mat(0x7a4424, 0.05, 0.22),
+    wood: walnut(THREE, mat),
+    woodTurned: walnut(THREE, mat, true),
     dial: mat(0x17191b, 0, 0.5),
     screen: mat(0x1d2a33, 0.1, 0.15),
     mark: mat(0xe6e8e8, 0, 0.6),

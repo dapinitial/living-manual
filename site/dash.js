@@ -215,7 +215,7 @@ export function buildDash(THREE, k, looks) {
 
 export function buildConsole(THREE, k, looks) {
   const { part, add, m } = k,
-    { dark, lower, leather, wood, silver, deep, screen, mark } = looks,
+    { dark, lower, leather, wood, woodTurned, silver, deep, screen, mark } = looks,
     c = part('console', 0, 360, 0),
     { named, plate, knob, vent } = tools(THREE, k, looks);
   // the body, from the dash back to the rear seat: [z, half width, height]
@@ -253,7 +253,7 @@ export function buildConsole(THREE, k, looks) {
     add(c, k.flat(k.extrude(k.round(w, d, r), h, Math.min(2, h / 4), 4)), material, x, y, z);
   const turned = (r, h, material, x, y, z, seg = 36) =>
     add(c, new THREE.CylinderGeometry(r * 0.94, r, h, seg), material, x, y, z);
-  named(lie(226, 424, 8, wood, 0, 406, 524, 26), 'wood');
+  named(lie(226, 424, 8, woodTurned, 0, 406, 524, 26), 'wood');
   lie(150, 166, 8, silver, 0, 412, 640, 16);
   lie(104, 128, 6, deep, 0, 417, 640, 10);
   for (const z of steps(600, 680, 4)) add(c, new THREE.BoxGeometry(9, 2, 9), mark, 40, 421, z);

@@ -87,6 +87,40 @@ test('the cross bars meet in one fin: each foot is upright where they touch and 
   }
 });
 
+test('the cross bars sit flush: flat outside faces and a sharp, flat seam from one side to the other', () => {
+  for (const name of ['bar-front', 'bar-rear']) {
+    const found = {};
+    hinges.get(name).groups[0].traverse((o) => {
+      if (o.userData.piece) found[o.userData.piece] = o;
+    });
+    const spread = (o, axis) => {
+      const b = new THREE.Box3().setFromObject(o);
+      return b.max[axis] - b.min[axis];
+    };
+    assert.ok(spread(found.seam, 'z') < 0.5, 'the face where they meet is flat');
+    assert.ok(spread(found.seam, 'x') > 1100, 'all the way across');
+    // next to the seam the paint faces straight out, with no rounding into the gap
+    const { position, normal } = found.bar.geometry.attributes,
+      edge = new THREE.Box3().setFromObject(found.seam).min.z;
+    let n = 0;
+    for (let i = 0; i < position.count; i++)
+      if (Math.abs(position.getZ(i) - edge) < 0.6) {
+        n++;
+        assert.ok(Math.abs(normal.getZ(i)) < 0.12, `turns ${normal.getZ(i).toFixed(2)} into the gap`);
+      }
+    assert.ok(n > 40);
+  }
+  const at = (name) => {
+    const b = new THREE.Box3();
+    hinges.get(name).groups[0].traverse((o) => void (o.userData.piece === 'seam' && b.setFromObject(o)));
+    return b.min.z;
+  };
+  assert.ok(at('bar-front') - at('bar-rear') < 2.5, 'a hairline gap');
+  // the foot is as thick on the outside of its middle line as on the inside
+  const foot = new THREE.Box3().setFromObject(hinges.get('bar-front').groups[0]);
+  assert.ok(foot.max.x > 580 && foot.max.x < 595, `the outside face is at ${foot.max.x.toFixed()}`);
+});
+
 test('the headliner is under the roof, with an opening under the sunroof', () => {
   assert.equal(look(300.5, -500.5, false, ['headliner', 'body-shell']), 'headliner');
   assert.equal(look(0.5, 240.5, false, ['headliner', 'sunroof', 'body-shell']), 'sunroof');

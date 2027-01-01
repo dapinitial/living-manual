@@ -1656,7 +1656,7 @@ export function buildBody(THREE, k) {
     const y = roofAt(566, SEAM);
     HINGE[name] = { at: [0, 0, 0], slide: [0, roofAt(566, APART[name]) - y, APART[name] - SEAM] };
     const bar = hang(bars, name),
-      z = SEAM + way * 1.5;
+      z = SEAM + way * 0.4;
     crossBar(THREE, bar, way, {
       add,
       pipe,
