@@ -2861,7 +2861,7 @@
     {
       "id": "manifold-bolts",
       "name": "Intake manifold bolts",
-      "about": "Fourteen bolts, M6 x 35, part number N10695301. Where each one sits is an estimate.",
+      "about": "Fourteen bolts, M6 x 35. The thread gives part number N10695301, a standard VW bolt that FCP Euro lists for all VWs. Where each one sits is an estimate.",
       "source": "clubintake",
       "also": "screw torx",
       "view": "bay-top",

@@ -1,6 +1,6 @@
 # Part numbers for the 4.2 V8 intake
 
-Status: one number has two sources that agree. The rest have one. Each needs a second source, and a person approves it before it counts as confirmed.
+Status: three numbers have two sources that agree, and the hose clamp is in question. The rest have one source. Each needs a second source, and a person approves it before it counts as confirmed.
 
 Source: VW Parts Giant, 2006 Touareg, read on 2026-12-31. It labels these rows "4.2L" and never gives an engine code (AXQ or BHX).
 
@@ -42,15 +42,26 @@ Trucks without the cold climate package use other air cleaners and air pipes.
 
 ## Two sources agree
 
+The throttle body gasket, 077 133 073 K, one needed. The fuel injector O-ring, WHT 005 422 B, 7.52 x 3.51 mm, 16 needed. Both are in the owners' list in the thread, and FCP Euro says both fit (see below).
+
 The manifold gasket, 077 129 717 Q, two needed. The catalog above and the owners' parts list in the [ClubTouareg intake thread](https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/) give the same number. The thread pages were saved by the owner of this truck, who is in the thread.
+
+The owner looked up four numbers from the thread on FCP Euro by hand on 2026-12-31, for the 2006 Touareg V8:
+
+| Part                              | Number        | FCP Euro, as the owner reported it |
+| --------------------------------- | ------------- | ---------------------------------- |
+| Throttle body gasket              | 077 133 073 K | fits                               |
+| Fuel injector O-ring              | WHT 005 422 B | fits                               |
+| Manifold bolt                     | N 106 953 01  | listed for all VWs                 |
+| Hose clamp, evaporative emissions | N 104 180 01  | listed for the Audi S4 and RS4 4.2 |
+
+The bolt is a genuine VW hex bolt that FCP Euro lists for all VWs, so the number is real and is not tied to one model. Only the thread says it is the manifold bolt, and the count and the M6 x 35 size come from the thread too. The clamp is listed for the Audi 4.2 in the S4 and RS4. Nothing confirms it for the Touareg yet, so the clamp number is not in the manual.
 
 ## From the thread only
 
 | Part                              | Count | Number        | Size                                    |
 | --------------------------------- | ----- | ------------- | --------------------------------------- |
-| Throttle body gasket              | 1     | 077 133 073 K |                                         |
 | Manifold bolt                     | 14    | N 106 953 01  | M6 x 35                                 |
-| Fuel injector O-ring              | 16    | WHT 005 422 B | 7.52 x 3.51 mm                          |
 | Hose clamp, evaporative emissions | 5     | N 104 180 01  | 25.6 x 7 x 0.6                          |
 | Vacuum pod                        | 2     | 077 198 327 A | discontinued                            |
 | Solenoid valve                    | 2     | 077 906 283   | later ones may have a letter at the end |
