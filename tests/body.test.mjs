@@ -26,10 +26,13 @@ test('the body is as long, wide and tall as VW says', () => {
 test('the face is upright and the lamps wrap around the corners, as in the photos', () => {
   const lamps = box('headlights'),
     grille = box('grille');
-  assert.ok(hull.top(2640) > 600, 'the hood is still high right behind the grille');
-  assert.ok(grille.max.y > 590 && lamps.max.y > 600, 'the grille and lamps reach the edge of the hood');
+  near(hull.top(2594), 600, 15, 'the front edge of the hood');
+  near(grille.max.y, 588, 20, 'the top of the grille');
+  near(lamps.max.y, 594, 20, 'the top of the headlights');
   assert.ok(lamps.max.z - lamps.min.z > 200 && lamps.max.x > 880, 'the headlights wrap around the corner');
-  assert.ok(box('taillights').max.x > 850, 'so do the tail lights');
+  const rear = box('taillights');
+  assert.ok(rear.max.x > 830 && rear.max.z - rear.min.z > 200, 'so do the tail lights');
+  near(rear.max.y, 744, 20, 'the top of the tail lights');
   const bars = parts
     .get('cross-bars')
     .children.map((o) => new THREE.Box3().setFromObject(o))
@@ -38,6 +41,41 @@ test('the face is upright and the lamps wrap around the corners, as in the photo
   for (const b of bars) assert.ok(b.max.z < -700, 'the cross bars are slid to the back');
   const gap = Math.max(bars[0].min.z, bars[1].min.z) - Math.min(bars[0].max.z, bars[1].max.z);
   assert.ok(gap >= 0 && gap < 25, `the bars sit together, ${gap.toFixed(0)} mm apart`);
+});
+
+// Measured from a side photo of a 2004 to 2006 truck: the camera was worked out from its wheels, then each point was read in mm.
+test('the windshield, windows, mirrors, hood and wheel openings are where a photo of the truck shows them', () => {
+  near(hull.top(1367), 786, 30, 'the hood at the base of the windshield');
+  near(hull.top(-369), 1283, 25, 'the roof');
+  for (const [z, y] of [
+    [1289, 770],
+    [144, 800],
+    [-615, 822],
+    [-1182, 838],
+  ])
+    near(hull.belt(z), y, 20, `the bottom of the windows at ${z}`);
+  near(hull.bottom(AXLE.front), 534, 30, 'the top of the front wheel opening');
+  near(hull.bottom(AXLE.rear), 518, 30, 'the top of the rear wheel opening');
+  const mirrors = box('mirrors');
+  near(mirrors.max.y, 963, 20, 'the top of the mirrors');
+  near((mirrors.max.z + mirrors.min.z) / 2, 1100, 60, 'the mirrors, front to back');
+  near(box('glass').min.z, -1240, 60, 'the back of the rear side window, with a thick pillar behind it');
+  near(box('glass').max.z, 1367, 40, 'the base of the windshield');
+  near(box('doors').max.z, 1310, 25, 'the front edge of the front doors');
+});
+
+test('four long grooves run along the back of the roof, between the tracks for the cross bars', () => {
+  const grooves = [];
+  parts.get('body-shell').traverse((o) => {
+    if (o.userData.groove) grooves.push(new THREE.Box3().setFromObject(o));
+  });
+  assert.equal(grooves.length, 4);
+  for (const b of grooves) {
+    assert.ok(b.max.z - b.min.z > 900, 'long');
+    assert.ok(Math.max(b.max.x, -b.min.x) < 540, 'inside the tracks');
+    const z = (b.min.z + b.max.z) / 2;
+    assert.ok(b.max.y < hull.top(z) + 12 && b.max.y > hull.top(z) - 25, 'on the roof');
+  }
 });
 
 test('the wheels turn inside the arches and nothing pokes through the body', () => {

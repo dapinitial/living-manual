@@ -3,7 +3,7 @@
 const PI = Math.PI;
 
 // The panels beside the cargo floor, from photos: they start at the floor's edge and lean out toward the windows. The sizes are estimates.
-export const CARGO = { foot: 566, floor: 266, long: 740, tall: 470, mid: -1570, lean: 0.27 };
+export const CARGO = { foot: 566, floor: 266, long: 560, tall: 470, mid: -1480, lean: 0.27 };
 // a point on the driver's side panel at this height, moved off its surface into the cargo area
 export const wallAt = (y, z, off = 0) => [
   CARGO.foot + (y - CARGO.floor) * Math.tan(CARGO.lean) - off * Math.cos(CARGO.lean),
@@ -94,7 +94,7 @@ export function buildCabin(THREE, k) {
     );
     // the tie-down ring near the back of each panel
     const ring = new THREE.TorusGeometry(20, 4, 10, 32).rotateY(PI / 2);
-    fix(ring, m.steel, 70 * Math.sin(CARGO.lean) - 5, 70, -1840);
+    fix(ring, m.steel, 70 * Math.sin(CARGO.lean) - 5, 70, -1730);
   }
 
   // the outer two rear seats, wired like the front ones

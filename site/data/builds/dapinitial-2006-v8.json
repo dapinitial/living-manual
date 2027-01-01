@@ -197,6 +197,14 @@
       "parts": ["name-rageout"]
     },
     {
+      "id": "mats-and-lock",
+      "kind": "look",
+      "system": "Body and interior",
+      "name": "All-weather floor mats, cargo liner and a lock on the spare tire cover",
+      "note": "Grooved Touareg floor mats, a WeatherTech liner in the hatch, and a key lock on the cargo floor. This is only in the drawing for now.",
+      "parts": ["floor-mats", "cargo-liner", "floor-lock"]
+    },
+    {
       "id": "rear-seat-heat",
       "kind": "option",
       "system": "Body and interior",

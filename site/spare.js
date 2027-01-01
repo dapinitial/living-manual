@@ -3,7 +3,7 @@
 const PI = Math.PI;
 
 export function buildSpare(THREE, k) {
-  const { part, add, extrude, round, hole, flat, pipe, hex, mat, m } = k;
+  const { part, add, extrude, poly, hole, flat, pipe, hex, mat, m } = k;
   const TUB = { x: -20, z: -1540, r: 318 },
     RIM = 252,
     TRAYS = [
@@ -21,7 +21,11 @@ export function buildSpare(THREE, k) {
     );
 
   const well = part('spare-well', 0, -260, 0),
-    rim = round(1130, 806, 24, undefined, 0, -48);
+    back = Array.from({ length: 25 }, (_, i) => 565 - (i * 1130) / 24).map((x) => [
+      x,
+      -1966 - TUB.z + 78 * (Math.abs(x) / 565) ** 2.4, // it follows the liftgate
+    ]),
+    rim = poly([[-565, 355], [565, 355], ...back]);
   hole(rim, TUB.x, 0, TUB.r);
   for (const { x, w, long } of TRAYS) {
     const slot = new THREE.Path();

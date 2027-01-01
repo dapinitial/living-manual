@@ -1,13 +1,17 @@
 // body.js: the outside of the truck. Millimeters, same axes as driveline.js.
 // VW publishes 4,754 x 1,928 x 1,726 mm and the wheelbase. Every curve between those points is drawn by eye from photos of
-// 2004 to 2006 trucks. The body is two skins: the lower one up to the belt line, and the cabin with its windows above it.
+// 2004 to 2006 trucks, and the main points are measured from one (see tests/body.test.mjs). The body is two skins: the lower one up to the belt line, and the cabin with its windows above it.
 // The hood, the doors and the liftgate are cut out of those skins, so each one opens and leaves a real hole.
 import { badge } from './corners.js';
+import { buildCargo } from './mats.js';
 
 const PI = Math.PI;
 const FRONT = 1865,
   REAR = -990,
-  ARCH = 432,
+  ARCH = 462,
+  ARCH_Y = 45, // the wheel openings are centered a little above the wheels, and a little ahead of them
+  ARCH_F = FRONT + 30,
+  ARCH_R = REAR + 30,
   TAIL = -1992,
   NOSE = 2762;
 
@@ -66,94 +70,108 @@ const NOSE_PLAN = [
   [2, 560, 62],
   [3, 740, 142],
   [4, 850, 240],
-  [5, 913, 356],
-  [6, 943, 465],
+  [5, 913, 325],
+  [6, 943, 405],
 ];
 const TAIL_PLAN = [
   [0, 0, 0],
-  [1, 300, 10],
-  [2, 560, 36],
-  [3, 740, 84],
-  [4, 852, 158],
-  [5, 920, 290],
-  [6, 946, 570],
+  [1, 300, 14],
+  [2, 540, 55],
+  [3, 700, 155],
+  [4, 805, 290],
+  [5, 885, 430],
+  [6, 936, 570],
 ];
 const plan = (rows) => ({ x: column(rows, 1), back: column(rows, 2) });
 const nosePlan = plan(NOSE_PLAN),
   tailPlan = plan(TAIL_PLAN);
 const sideX = curve([
-  [-1422, 946],
-  [-600, 952],
+  [-1422, 936],
+  [-900, 950],
   [1400, 952],
-  [2297, 943],
+  [2357, 943],
 ]);
 // how far the face and the tail reach at each height
 const noseAt = curve([
-  [-130, 2560],
-  [-30, 2690],
-  [60, 2750],
+  [-20, 2640],
+  [60, 2735],
   [180, NOSE],
-  [330, 2752],
-  [450, 2730],
-  [560, 2702],
-  [640, 2676],
+  [300, 2752],
+  [404, 2722],
+  [498, 2682],
+  [588, 2608],
+  [640, 2570],
 ]);
 const tailAt = curve([
   [-130, -1890],
   [-60, -1950],
   [60, -1988],
   [160, TAIL],
-  [250, -1984],
-  [285, -1960],
-  [520, -1960],
-  [660, -1946],
-  [790, -1915],
+  [280, -1984],
+  [330, -1960],
+  [560, -1960],
+  [700, -1944],
+  [840, -1905],
 ]);
 const swell = curve([
   [-130, 0.955],
   [0, 0.98],
   [200, 0.998],
-  [430, 1],
-  [600, 0.982],
-  [800, 0.94],
+  [460, 1],
+  [640, 0.985],
+  [840, 0.94],
 ]);
 const belt = curve([
-  [TAIL, 752],
-  [-1890, 788],
-  [-1700, 792],
-  [-1000, 772],
-  [0, 752],
-  [1250, 748],
-  [1900, 726],
-  [2300, 692],
-  [2557, 654],
-  [2700, 632],
-  [NOSE, 622],
+  [TAIL, 770],
+  [-1890, 812],
+  [-1700, 826],
+  [-1200, 830],
+  [-615, 815],
+  [144, 793],
+  [1289, 762],
+  [1473, 732],
+  [1783, 688],
+  [2148, 626],
+  [2340, 598],
+  [2510, 590],
+  [2600, 584],
+  [NOSE, 576],
 ]);
 const sill = curve([
-  [TAIL, -60],
-  [-1850, -95],
-  [-1422, -110],
-  [-560, -128],
-  [1420, -128],
-  [2297, -84],
-  [2600, -52],
-  [NOSE, -28],
+  [TAIL, -30],
+  [-1452, -35],
+  [1420, -35],
+  [2327, -12],
+  [NOSE, 0],
+]);
+// the lower edge of the paint: everything below it is black plastic
+const clad = curve([
+  [TAIL, 240],
+  [-1452, 240],
+  [-1440, 128],
+  [2320, 128],
+  [2400, 160],
+  [2600, 150],
+  [NOSE, 94],
 ]);
 const bottom = (z) => {
-  const d = Math.min(Math.abs(z - FRONT), Math.abs(z - REAR));
-  return Math.max(sill(z), d < ARCH ? Math.sqrt(ARCH * ARCH - d * d) : -1e9);
+  const d = Math.min(Math.abs(z - ARCH_F), Math.abs(z - ARCH_R));
+  return Math.max(sill(z), d < ARCH ? ARCH_Y + Math.sqrt(ARCH * ARCH - d * d) : -1e9);
 };
 
 // a station is one upright line on the lower shell; ease says how much it follows the lean of the face or the tail
 const ease = (s) => (s <= 3.5 ? 1 : (1 + Math.cos((PI * (s - 3.5)) / 2.5)) / 2);
-const atNose = (s) => ({ x: nosePlan.x(Math.abs(s)), z: NOSE - nosePlan.back(Math.abs(s)), nose: ease(Math.abs(s)) });
+// the lean of the face fades toward the wheel, slowly enough that the corner never folds back over itself
+const atNose = (s) => {
+  const back = nosePlan.back(Math.abs(s));
+  return { x: nosePlan.x(Math.abs(s)), z: NOSE - back, nose: Math.min(1, (nosePlan.back(6) - back) / 300) };
+};
 const atTail = (s) => ({ x: tailPlan.x(Math.abs(s)), z: TAIL + tailPlan.back(Math.abs(s)), tail: ease(Math.abs(s)) });
 const atSide = (z) => ({ x: sideX(z), z });
 function lower({ x, z, nose = 0, tail = 0 }, y) {
   // the sheet metal flares out around each wheel
-  const d = Math.min(Math.hypot(z - FRONT, y), Math.hypot(z - REAR, y)),
-    flare = 13 * (1 - nose) * (1 - tail) * Math.max(0, 1 - Math.abs(d - 446) / 90) ** 0.7;
+  const d = Math.min(Math.hypot(z - ARCH_F, y - ARCH_Y), Math.hypot(z - ARCH_R, y - ARCH_Y)),
+    flare = 13 * (1 - nose) * (1 - tail) * Math.max(0, 1 - Math.abs(d - ARCH - 14) / 90) ** 0.7;
   // the shoulder rolls over into the hood and the windows
   const c = Math.min(1, Math.max(0, (y - belt(z) + 95) / 95)),
     roll = 1 - Math.sqrt(1 - c * c * 0.96);
@@ -167,10 +185,13 @@ const crown = curve([
   [TAIL, 0],
   [-1700, 8],
   [900, 20],
-  [1250, 74],
-  [2000, 62],
-  [2500, 34],
-  [NOSE, 10],
+  [1370, 34],
+  [1700, 68],
+  [2123, 84],
+  [2400, 62],
+  [2520, 36],
+  [2600, 16],
+  [NOSE, 6],
 ]);
 // the hood, and the ledge the cabin stands on. q runs from the middle (0) to the edge (1); the hood is raised between two creases
 function deck(station, q) {
@@ -178,42 +199,44 @@ function deck(station, q) {
     edgeY = belt(z),
     [x, , at] = lower(station, edgeY),
     crease = mix(720, 390, Math.min(1, Math.max(0, (z - 1250) / 1430))),
-    raised = z > 1000 ? 12 / (1 + Math.exp((x * q - crease) / 34)) : 0;
+    raised = z > 1000 ? (12 * (1 - q ** 8)) / (1 + Math.exp((x * q - crease) / 34)) : 0;
   return [x * q, edgeY + (crown(z) + raised) * (1 - q ** 2.6), at];
 }
 
 // The cabin: s, then half width and z at the belt line, then the same at the edge of the roof. s = 0 is the middle of the
 // windshield, 2.5 the front pillar, 4 and 5 the door pillars, 6.6 the last pillar and 9 the middle of the rear window.
 const CABIN = [
-  [0, 0, 1290, 0, 520],
-  [1, 400, 1262, 330, 508],
-  [2, 716, 1172, 556, 462],
-  [2.5, 812, 1080, 612, 392],
-  [3, 856, 800, 634, 262],
-  [4, 872, 200, 652, 130],
-  [5, 871, -690, 650, -600],
-  [6, 858, -1330, 632, -1130],
-  [6.6, 828, -1640, 606, -1390],
-  [7.2, 752, -1822, 556, -1512],
-  [8, 460, -1892, 350, -1562],
-  [9, 0, -1908, 0, -1574],
+  [0, 0, 1368, 0, 640],
+  [1, 400, 1358, 330, 634],
+  [2, 700, 1340, 556, 610],
+  [2.5, 840, 1305, 620, 590],
+  [3, 872, 1120, 642, 440],
+  [4, 880, 200, 655, 130],
+  [5, 878, -690, 652, -705],
+  [6, 852, -1290, 630, -1040],
+  [6.6, 798, -1560, 598, -1290],
+  [7.2, 712, -1690, 532, -1400],
+  [8, 450, -1850, 350, -1510],
+  [9, 0, -1890, 0, -1540],
 ];
 const [baseX, baseZ, roofX, roofZ] = [1, 2, 3, 4].map((i) => column(CABIN, i));
 const roofEdge = curve([
-  [-1580, 1190],
-  [-1200, 1236],
-  [-600, 1264],
-  [0, 1264],
-  [300, 1238],
-  [520, 1200],
+  [-1540, 1150],
+  [-1260, 1205],
+  [-700, 1243],
+  [-330, 1252],
+  [130, 1248],
+  [440, 1220],
+  [600, 1193],
+  [640, 1187],
 ]);
 const roofCrown = curve([
-  [-1580, 0],
-  [-1450, 26],
-  [-600, 56],
-  [0, 56],
-  [350, 32],
-  [520, 0],
+  [-1540, 0],
+  [-1400, 22],
+  [-700, 34],
+  [0, 34],
+  [400, 26],
+  [640, 0],
 ]);
 function cabin(s, t) {
   const low = belt(baseZ(s)) - 25,
@@ -256,8 +279,8 @@ export const hull = {
   },
   side(z, y) {
     if (y <= belt(z)) {
-      if (z > 2297) return lower(atNose(find((s) => -lower(atNose(s), y)[2], 6, 0, -z)), y)[0];
-      if (z < -1422) return lower(atTail(find((s) => lower(atTail(s), y)[2], 6, 0, z)), y)[0];
+      if (z > ARCH_F + ARCH) return lower(atNose(find((s) => -lower(atNose(s), y)[2], 6, 0, -z)), y)[0];
+      if (z < ARCH_R - ARCH) return lower(atTail(find((s) => lower(atTail(s), y)[2], 6, 0, z)), y)[0];
       return lower(atSide(z), y)[0];
     }
     const t = (s) => Math.min(1, Math.max(0, (y - belt(baseZ(s)) + 25) / (roofEdge(roofZ(s)) - belt(baseZ(s)) + 25)));
@@ -267,7 +290,7 @@ export const hull = {
 };
 
 // the letters on the liftgate, as strokes in a box 1 wide and 1 high
-const LETTERS = {
+export const LETTERS = {
   T: [
     [
       [0, 1],
@@ -377,7 +400,7 @@ const LETTERS = {
 };
 
 export function buildBody(THREE, k) {
-  const { flat, part, add, extrude, round, pipe, mat, m } = k;
+  const { flat, part, add, extrude, round, pipe, poly, mat, m } = k;
   const paint = new THREE.MeshPhysicalMaterial({
       color: 0x9aa1a5,
       metalness: 0.5,
@@ -483,15 +506,15 @@ export function buildBody(THREE, k) {
   // A panel that swings: everything put in the group turns around the hinge. Pieces from several parts can share one hinge.
   const hinges = new Map();
   const HINGE = {
-    hood: { at: [0, 790, 1300], axis: 'x', angle: -0.95 },
-    'door-front-left': { at: [884, 0, 1212], axis: 'y', angle: -1.08 },
-    'door-front-right': { at: [-884, 0, 1212], axis: 'y', angle: 1.08 },
+    hood: { at: [0, 790, 1380], axis: 'x', angle: -0.95 },
+    'door-front-left': { at: [884, 0, 1290], axis: 'y', angle: -1.08 },
+    'door-front-right': { at: [-884, 0, 1290], axis: 'y', angle: 1.08 },
     'door-rear-left': { at: [892, 0, 196], axis: 'y', angle: -1.08 },
     'door-rear-right': { at: [-892, 0, 196], axis: 'y', angle: 1.08 },
-    liftgate: { at: [0, 1188, -1560], axis: 'x', angle: 1.32 },
-    glass: { at: [0, 1150, -1604], axis: 'x', angle: 0.95 },
+    liftgate: { at: [0, 1160, -1525], axis: 'x', angle: 1.32 },
+    glass: { at: [0, 1122, -1568], axis: 'x', angle: 0.95 },
     'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
-    emblem: { at: [0, 529, 2700], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
+    emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
     const { at } = HINGE[name],
@@ -549,7 +572,7 @@ export function buildBody(THREE, k) {
       ),
     hood = (side) =>
       surface(
-        (z, q) => flip(deck(z > 2297 ? atNose(find((s) => -atNose(s).z, 6, 0, -z)) : atSide(z), q), side),
+        (z, q) => flip(deck(z > ARCH_F + ARCH ? atNose(find((s) => -atNose(s).z, 6, 0, -z)) : atSide(z), q), side),
         () => new THREE.Vector3(0, 1, 0),
       );
 
@@ -613,19 +636,20 @@ export function buildBody(THREE, k) {
     hatch = hang(hang(hatchGlass, 'liftgate'), 'glass');
   const GAP = 2.5; // half of the gap around each panel
   // the doors: where the front and back edges run, in z at each height on the lower skin and in s on the cabin
-  const frontEdge = (y) => 1235 - Math.max(0, y - 560) * 0.16;
+  const frontEdge = (y) => 1314 - Math.max(0, y - 600) * 0.12;
   const backEdge = curve([
-    [-64, -530],
-    [0, -524],
-    [100, -541],
-    [200, -573],
-    [270, -608],
-    [380, -662],
-    [500, -700],
-    [640, -712],
-    [764, -716],
+    [-64, -487],
+    [45, -476],
+    [130, -483],
+    [200, -502],
+    [270, -534],
+    [350, -584],
+    [420, -646],
+    [520, -700],
+    [660, -712],
+    [800, -716],
   ]);
-  const SILL = -64,
+  const SILL = -8,
     PILLAR = 205;
   const DOORS = [1, -1].flatMap((side) => {
     const word = side > 0 ? 'left' : 'right';
@@ -635,17 +659,17 @@ export function buildBody(THREE, k) {
     ].map((d) => ({ ...d, g: hang(sideOf(doorSides, side), d.name), window: hang(sideOf(glassSides, side), d.name) }));
   });
   // the liftgate: straight up between the tail lamps, then out to the corners of the rear window
-  const gateEdge = (y) => 2.6 + Math.max(0, y - 668) * 0.0095;
-  const GATE_LOW = 272,
+  const gateEdge = (y) => 2.6 + Math.max(0, y - 752) * 0.0166;
+  const GATE_LOW = 300,
     GATE_TOP = 6.95;
   const inTail = (v) => (v[U] === 99 ? -1 : gateEdge(v[1]) - Math.abs(v[U]));
 
   // the lower skin, closer together where it curves the most
   const half = [
     ...steps(0, 5.9, 34).map(atNose),
-    ...steps(0, PI, 36).map((a) => atSide(FRONT + Math.cos(a) * ARCH)),
-    ...steps(FRONT - ARCH - 1, REAR + ARCH + 1, 36).map(atSide),
-    ...steps(0, PI, 36).map((a) => atSide(REAR + Math.cos(a) * ARCH)),
+    ...steps(0, PI, 36).map((a) => atSide(ARCH_F + Math.cos(a) * ARCH)),
+    ...steps(ARCH_F - ARCH - 1, ARCH_R + ARCH + 1, 36).map(atSide),
+    ...steps(0, PI, 36).map((a) => atSide(ARCH_R + Math.cos(a) * ARCH)),
     ...steps(5.9, 0, 34).map(atTail),
   ];
   const tailMark = half.map((st, i) => (st.tail ? steps(5.9, 0, 34)[i - (half.length - 35)] : 99));
@@ -658,6 +682,7 @@ export function buildBody(THREE, k) {
     (v) => v[2] - back(v[1]) - e,
     (v) => v[1] - SILL - e,
   ];
+  const under = (v) => clad(v[2]) - v[1];
   const lowerRows = lap(half.map((st, i) => ({ st, mark: tailMark[i] })));
   carve(
     lowerRows.map(([{ st }, side]) => {
@@ -668,6 +693,10 @@ export function buildBody(THREE, k) {
     lowerRows.map(([{ mark }, side]) => levels.map((v) => [mark === 99 ? 99 : mark * side, v])),
     [
       ...DOORS.flatMap((d) => [
+        {
+          where: [...doorCut(d, GAP), under],
+          to: [[d.g, trim]],
+        },
         {
           where: doorCut(d, GAP),
           to: [
@@ -685,17 +714,14 @@ export function buildBody(THREE, k) {
         ],
       },
       { where: [(v) => inTail(v) + 0.008, (v) => v[1] - GATE_LOW + GAP] },
+      { where: [under], to: [[shell, trim]] },
     ],
     [[shell, paint]],
   );
   // the liner over each wheel reaches the sheet metal, is open at the bottom and has a wall behind the tire
   for (const side of [1, -1])
-    for (const z0 of [FRONT, REAR]) {
-      const arch = [
-        [ARCH, -84],
-        ...steps(0, PI, 40).map((a) => [Math.cos(a) * ARCH, Math.sin(a) * ARCH]),
-        [-ARCH, -84],
-      ];
+    for (const z0 of [ARCH_F, ARCH_R]) {
+      const arch = [...steps(-0.16, PI + 0.16, 46).map((a) => [Math.cos(a) * ARCH, ARCH_Y + Math.sin(a) * ARCH])];
       const liner = mesh(
         shell,
         arch.map(([z, y]) => {
@@ -705,7 +731,7 @@ export function buildBody(THREE, k) {
         trim,
       );
       liner.userData.liner = true;
-      add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * 636, 0, z0);
+      add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * 636, ARCH_Y, z0);
     }
   const acrossTruck = steps(-1, 1, 28);
   // the top of the lower skin: the hood in front, a ledge around the cabin, and nothing where the cabin stands
@@ -716,7 +742,7 @@ export function buildBody(THREE, k) {
       .map(([x, , z]) => [x, z]),
   );
   const HOOD = 0.92,
-    COWL = 1302;
+    COWL = 1382;
   const inHood = (e) => [
     (v) => v[2] - COWL - e,
     (v) => HOOD - Math.abs(v[U]) - e / 850,
@@ -734,9 +760,11 @@ export function buildBody(THREE, k) {
         ],
       },
       { where: inHood(-GAP) },
-      { where: [(v) => v[2] + 1900, (v) => 1284 - v[2], (v) => cabinSide(v[2]) - 8 - Math.abs(v[0])] },
+      // the black panel under the wipers, up against the windshield
+      { where: [(v) => COWL - GAP - 6 - v[2], (v) => v[2] - 1296, (v) => 694 - Math.abs(v[0])], to: [[shell, trim]] },
+      { where: [(v) => v[2] + 1900, (v) => 1362 - v[2], (v) => cabinSide(v[2]) - 8 - Math.abs(v[0])] },
       {
-        where: [(v) => 782 - Math.abs(v[0]), (v) => -1690 - v[2]],
+        where: [(v) => 782 - Math.abs(v[0]), (v) => -1640 - v[2]],
         to: [[gate, paint]],
       },
     ],
@@ -749,13 +777,13 @@ export function buildBody(THREE, k) {
   const upright = (a, b) => [(v) => v[V] - a, (v) => b - v[V]];
   const onSide = (side) => (v) => v[U] * side;
   // the black around the side windows narrows toward the back
-  const quarter = (v) => 6.42 - (v[V] - 0.1) * 0.44 - S(v);
+  const quarter = (v) => 5.88 + (v[V] - 0.1) * 0.2 - S(v);
   const cabinRows = lap(around);
   carve(
     cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => flip(cabin(s, t), side))),
     cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => [s * side, t])),
     [
-      { where: [(v) => 2.17 - S(v), ...upright(0.04, 0.94)] },
+      { where: [(v) => 1.97 + v[V] * 0.2 - S(v), ...upright(0.04, 0.94)] },
       { where: [(v) => S(v) - 7.08, ...upright(0.11, 0.89)] },
       { where: [...between(5.12, 6.3), ...upright(0.13, 0.89), (v) => quarter(v) - 0.09] },
       ...DOORS.flatMap((d) => {
@@ -811,11 +839,11 @@ export function buildBody(THREE, k) {
     const on = flank(d.side),
       up = windows(d.side),
       loop = (e, w) => [
-        ...steps(SILL + e, 748, 18).map((y) => on(d.front(y) - e, y)),
+        ...steps(SILL + e, 768, 18).map((y) => on(d.front(y) - e, y)),
         ...steps(0, 0.97 - w, 10).map((t) => up(d.s[0] + w, t)),
         ...steps(d.s[0] + w, d.s[1] - w, 10).map((s) => up(s, 0.97 - w)),
         ...steps(0.97 - w, 0, 10).map((t) => up(d.s[1] - w, t)),
-        ...steps(748, SILL + e, 18).map((y) => on(d.back(y) + e, y)),
+        ...steps(786, SILL + e, 18).map((y) => on(d.back(y) + e, y)),
         ...steps(d.back(SILL) + e, d.front(SILL) - e, 14).map((z) => on(z, SILL + e)),
       ];
     edge(d.g, loop(GAP, 0.01), 46);
@@ -828,9 +856,9 @@ export function buildBody(THREE, k) {
     edge(
       g,
       [
-        ...steps(752, GATE_LOW + e, 16).map((y) => tail(-gateEdge(y) + e / 400, y)),
+        ...steps(812, GATE_LOW + e, 16).map((y) => tail(-gateEdge(y) + e / 400, y)),
         ...steps(-2.6 + e / 400, 2.6 - e / 400, 20).map((s) => tail(s, GATE_LOW + e)),
-        ...steps(GATE_LOW + e, 752, 16).map((y) => tail(gateEdge(y) - e / 400, y)),
+        ...steps(GATE_LOW + e, 812, 16).map((y) => tail(gateEdge(y) - e / 400, y)),
       ],
       deep,
     );
@@ -851,16 +879,24 @@ export function buildBody(THREE, k) {
     steps(-HOOD, HOOD, 24).map((q) => hood(Math.sign(q) || 1)(COWL + GAP, Math.abs(q))),
     20,
   );
+  // a gutter under the back edge of the hood, so the gap is dark
+  mesh(
+    shell,
+    steps(-HOOD, HOOD, 24).map((q) =>
+      [COWL - 30, COWL + 30].map((z) => hood(Math.sign(q) || 1)(z, Math.abs(q), -24).p.toArray()),
+    ),
+    trim,
+  );
   // the inner fenders, from the edge of the hood opening down past the wheel
   for (const side of [1, -1])
     mesh(
       shell,
-      steps(1256, 2330, 12).map((z) => {
+      steps(1336, 2330, 12).map((z) => {
         const [x, y] = hood(side)(z, HOOD + 0.01).p.toArray();
         return [
           [x, y - 40, z],
-          [side * 640, 452, z],
-          [side * 604, 400, z],
+          [side * 640, 530, z],
+          [side * 604, 500, z],
           [side * 590, 60, z],
         ];
       }),
@@ -868,14 +904,16 @@ export function buildBody(THREE, k) {
     );
   // plain floors and a wall behind the engine, so an open panel never shows the ground through the truck
   const slab = (w, tall, deep, x, y, z) => add(shell, new THREE.BoxGeometry(w, tall, deep), trim, x, y, z);
-  slab(1520, 560, 8, 0, 440, 1252);
+  slab(1520, 560, 8, 0, 440, 1332);
   slab(1500, 8, 2150, 0, 178, 180);
   slab(1270, 8, 246, 0, 262, -1063);
-  for (const side of [1, -1]) slab(150, 8, 730, side * 635, 262, -1551);
+  for (const side of [1, -1]) slab(150, 8, 540, side * 635, 262, -1456);
   // the cargo floor: a stiff board with a handle at the back edge, over the spare tire well
   const board = hang(part('cargo-floor', 0, 560, 0), 'cargo-floor');
-  add(board, flat(extrude(round(1112, 790, 24), 9, 2)), trim, 0, 262, -1585);
-  add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 268, -1946);
+  const rear = steps(556, -556, 24).map((x) => [x, -1968 + 76 * (Math.abs(x) / 556) ** 2.4]); // it follows the liftgate
+  add(board, flat(extrude(poly([[-556, -1190], [556, -1190], ...rear]), 9, 2)), trim, 0, 262, 0);
+  add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 268, -1938);
+  buildCargo(THREE, k, hang);
   // a lip over the rear window
   line(
     gate,
@@ -888,34 +926,20 @@ export function buildBody(THREE, k) {
 
   for (const side of [1, -1]) {
     const on = flank(side);
-    panel(
-      shell,
-      on,
-      [
-        [1415, -124],
-        [-545, -124],
-        [-545, -68],
-        [1415, -68],
-      ],
-      trim,
-      2,
-      30,
-      2,
-    );
     // the chrome strip is in three pieces, so two of them go with the doors
     for (const [g, a, b] of [
-      [shell, 1395, 1240],
-      [DOORS.find((d) => d.side === side).g, 1230, 210],
-      [DOORS.findLast((d) => d.side === side).g, 200, -520],
+      [shell, 1392, 1320],
+      [DOORS.find((d) => d.side === side).g, 1309, 210],
+      [DOORS.findLast((d) => d.side === side).g, 200, -473],
     ]) {
       const strip = [
-        [a, -34],
-        [b, -34],
-        [b, 4],
-        [a, 4],
+        [a, 128],
+        [b, 128],
+        [b, 162],
+        [a, 162],
       ];
       panel(g, on, strip, chrome, 9, 14, 3);
-      for (const y of [-34, 4])
+      for (const y of [128, 162])
         line(
           g,
           on,
@@ -927,11 +951,11 @@ export function buildBody(THREE, k) {
         );
     }
     // the lip around each wheel
-    for (const z0 of [FRONT, REAR])
+    for (const z0 of [ARCH_F, ARCH_R])
       line(
         shell,
         on,
-        steps(0.03, PI - 0.03, 24).map((a) => [z0 + Math.cos(a) * (ARCH + 3), Math.sin(a) * (ARCH + 3)]),
+        steps(0.03, PI - 0.03, 24).map((a) => [z0 + Math.cos(a) * (ARCH + 3), ARCH_Y + Math.sin(a) * (ARCH + 3)]),
         paint,
         7,
         0,
@@ -939,8 +963,8 @@ export function buildBody(THREE, k) {
       );
     for (const [i, z] of [330, -590].entries()) {
       const { g } = DOORS.filter((d) => d.side === side)[i];
-      place(add(g, extrude(round(150, 58, 28), 4, 1), trim), on, z, 628, 1);
-      place(add(g, extrude(round(196, 26, 12), 20, 7), paint), on, z, 636, 24);
+      place(add(g, extrude(round(150, 58, 28), 4, 1), trim), on, z, 644, 1);
+      place(add(g, extrude(round(196, 26, 12), 20, 7), paint), on, z, 652, 24);
     }
   }
   frame(
@@ -960,10 +984,10 @@ export function buildBody(THREE, k) {
   // the front: grille, lower openings, fog lights and side markers
   const grille = part('grille', 0, 0, 520);
   const mouth = [
-    [-1.2, 458],
-    [1.2, 458],
-    [1.44, 600],
-    [-1.44, 600],
+    [-1.2, 410],
+    [1.2, 410],
+    [1.46, 572],
+    [-1.46, 572],
   ];
   const bar = (g, corners, v, material, r, out = 8) =>
     line(
@@ -977,31 +1001,31 @@ export function buildBody(THREE, k) {
   panel(grille, nose, mouth, trim, 3);
   frame(grille, nose, mouth, chrome, 8, 7);
   for (const v of [0.26, 0.5, 0.74]) bar(grille, mouth, v, chrome, 5.5);
-  emblem(part('grille-emblem', 0, 0, 640), nose, 0, 529, 80);
+  emblem(part('grille-emblem', 0, 0, 640), nose, 0, 498, 80);
   // on a truck with the winch the emblem is a magnet over an opening; what shows inside is an estimate
   const magnetic = part('emblem-magnetic', 0, 0, 640);
-  emblem(hang(magnetic, 'emblem'), nose, 0, 529, 80, 6);
-  place(add(magnetic, new THREE.CylinderGeometry(76, 76, 3, 56).rotateX(PI / 2), m.black), nose, 0, 529, 14);
-  place(add(magnetic, new THREE.TorusGeometry(76, 3.5, 10, 64), m.steel), nose, 0, 529, 15);
-  place(add(magnetic, new THREE.CylinderGeometry(24, 24, 5, 40).rotateX(PI / 2), m.steel), nose, 0, 529, 15);
-  place(add(magnetic, new THREE.CylinderGeometry(19, 19, 5, 40).rotateX(PI / 2), trim), nose, 0, 529, 16);
+  emblem(hang(magnetic, 'emblem'), nose, 0, 498, 80, 6);
+  place(add(magnetic, new THREE.CylinderGeometry(76, 76, 3, 56).rotateX(PI / 2), m.black), nose, 0, 498, 14);
+  place(add(magnetic, new THREE.TorusGeometry(76, 3.5, 10, 64), m.steel), nose, 0, 498, 15);
+  place(add(magnetic, new THREE.CylinderGeometry(24, 24, 5, 40).rotateX(PI / 2), m.steel), nose, 0, 498, 15);
+  place(add(magnetic, new THREE.CylinderGeometry(19, 19, 5, 40).rotateX(PI / 2), trim), nose, 0, 498, 16);
   const intake = [
-    [-1.3, 236],
-    [1.3, 236],
-    [1.46, 356],
-    [-1.46, 356],
+    [-1.16, 148],
+    [1.16, 148],
+    [1.3, 268],
+    [-1.3, 268],
   ];
   panel(grille, nose, intake, trim, 3);
-  frame(grille, nose, intake, chrome, 5, 5);
-  for (const v of [0.25, 0.5, 0.75]) bar(grille, intake, v, m.black, 4, 4);
+  frame(grille, nose, intake, paint, 9, 4);
+  bar(grille, intake, 0.56, paint, 10, 6);
   panel(
     grille,
     nose,
     [
-      [-1.9, 40],
-      [1.9, 40],
-      [2.0, 104],
-      [-2.0, 104],
+      [-1.5, 24],
+      [1.5, 24],
+      [1.6, 70],
+      [-1.6, 70],
     ],
     trim,
     3,
@@ -1011,24 +1035,24 @@ export function buildBody(THREE, k) {
   for (const side of [1, -1]) {
     const mirror = (corners) => corners.map(([s, y]) => [s * side, y]);
     const vent = mirror([
-      [1.95, 236],
-      [3.95, 244],
-      [4.05, 372],
-      [1.85, 362],
+      [1.62, 184],
+      [3.9, 190],
+      [4.0, 308],
+      [1.62, 308],
     ]);
     panel(grille, nose, vent, trim, 3);
-    bar(grille, vent, 0.55, chrome, 5, 5);
-    bar(grille, vent, 0.02, chrome, 4, 4);
-    place(add(grille, new THREE.TorusGeometry(40, 5, 12, 40), trim), nose, 2.5 * side, 138, 4);
-    place(add(grille, new THREE.CylinderGeometry(38, 38, 8, 40).rotateX(PI / 2), lens), nose, 2.5 * side, 138, 3);
+    frame(grille, nose, vent, paint, 9, 4);
+    bar(grille, vent, 0.5, paint, 10, 6);
+    place(add(grille, new THREE.TorusGeometry(40, 5, 12, 40), trim), nose, 2.55 * side, 84, 4);
+    place(add(grille, new THREE.CylinderGeometry(38, 38, 8, 40).rotateX(PI / 2), lens), nose, 2.55 * side, 84, 3);
     panel(
       grille,
       nose,
       mirror([
-        [4.5, 270],
-        [5.35, 274],
-        [5.35, 306],
-        [4.5, 304],
+        [4.45, 182],
+        [5.2, 184],
+        [5.2, 218],
+        [4.45, 216],
       ]),
       amber,
       5,
@@ -1038,16 +1062,16 @@ export function buildBody(THREE, k) {
 
     // one clear lens around the corner, with two round lamps behind it
     const lamp = mirror([
-      [1.4, 474],
-      [4.45, 492],
-      [4.95, 630],
-      [1.66, 602],
+      [1.6, 450],
+      [4.6, 464],
+      [5.1, 586],
+      [1.94, 574],
     ]);
     panel(heads, nose, lamp, lens, 4, 36, 8);
     frame(heads, nose, lamp, trim, 4, 3);
     for (const [s, y, r] of [
-      [2.12, 541, 53],
-      [3.02, 550, 53],
+      [2.5, 523, 50],
+      [3.5, 530, 50],
     ]) {
       place(add(heads, new THREE.CylinderGeometry(r, r, 6, 48).rotateX(PI / 2), trim), nose, s * side, y, 5);
       place(add(heads, new THREE.TorusGeometry(r, 5, 12, 48), chrome), nose, s * side, y, 9);
@@ -1059,19 +1083,19 @@ export function buildBody(THREE, k) {
       [
         onGate,
         [
-          [1.32, 506],
-          [2.56, 509],
-          [2.56, 659],
-          [1.46, 656],
+          [1.5, 586],
+          [2.56, 589],
+          [2.56, 741],
+          [1.62, 738],
         ],
       ],
       [
         tails,
         [
-          [2.64, 509],
-          [4.72, 516],
-          [4.62, 664],
-          [2.64, 659],
+          [2.64, 589],
+          [4.5, 596],
+          [4.4, 748],
+          [2.64, 741],
         ],
       ],
     ]) {
@@ -1082,10 +1106,10 @@ export function buildBody(THREE, k) {
       onGate,
       tail,
       mirror([
-        [1.62, 522],
-        [2.42, 524],
-        [2.42, 566],
-        [1.62, 566],
+        [1.74, 604],
+        [2.44, 606],
+        [2.44, 648],
+        [1.74, 648],
       ]),
       pale,
       8,
@@ -1110,28 +1134,14 @@ export function buildBody(THREE, k) {
 
   // the back: liftgate, plate, badges and the dark lower bumper
   const recess = [
-    [-0.8, 322],
-    [0.8, 322],
-    [0.8, 448],
-    [-0.8, 448],
+    [-0.8, 366],
+    [0.8, 366],
+    [0.8, 492],
+    [-0.8, 492],
   ];
   panel(gate, tail, recess, trim, 2);
-  place(add(gate, extrude(round(305, 110, 8), 4, 1), plate), tail, 0, 384, 6);
-  panel(
-    shell,
-    tail,
-    [
-      [-5.6, -84],
-      [5.6, -84],
-      [5.6, 26],
-      [-5.6, 26],
-    ],
-    trim,
-    3,
-    50,
-    4,
-  );
-  emblem(gate, tail, 0, 588, 60);
+  place(add(gate, extrude(round(305, 110, 8), 4, 1), plate), tail, 0, 429, 6);
+  emblem(gate, tail, 0, 650, 60);
   const word = (on, text, x0, y0, size) => {
     [...text].forEach((c, i) => {
       for (const stroke of LETTERS[c]) {
@@ -1148,25 +1158,25 @@ export function buildBody(THREE, k) {
     ['name-touareg', 'TOUAREG'],
     ['name-rageout', 'RAGEOUT'],
   ])
-    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 640, 446, 30);
-  word(gate, 'V8', -470, 446, 30);
+    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 640, 510, 30);
+  word(gate, 'V8', -470, 510, 30);
 
   // 2,230 mm across both mirrors
   const mirrors = part('mirrors', 0, 700, 0);
   const mirrorSides = halves(mirrors);
   for (const s of [-1, 1]) {
     const arm = hang(sideOf(mirrorSides, s), s > 0 ? 'door-front-left' : 'door-front-right');
-    const cup = add(arm, extrude(round(212, 158, 52), 92, 34), paint, s * 1007, 850, 950);
+    const cup = add(arm, extrude(round(212, 158, 58), 104, 38), paint, s * 1007, 878, 1080);
     cup.rotation.y = s * 0.1;
-    add(arm, extrude(round(178, 124, 40), 6, 2), glassMat, s * 1004, 850, 902).rotation.y = s * 0.1;
-    add(arm, extrude(round(190, 22, 10), 84, 8), trim, s * 1006, 774, 950).rotation.y = s * 0.1;
+    add(arm, extrude(round(178, 124, 40), 6, 2), glassMat, s * 1004, 878, 1025).rotation.y = s * 0.1;
+    add(arm, extrude(round(190, 22, 10), 84, 8), trim, s * 1006, 802, 1080).rotation.y = s * 0.1;
     pipe(
       arm,
       trim,
       [
-        [s * 850, 768, 985],
-        [s * 925, 780, 970],
-        [s * 990, 800, 955],
+        [s * 858, 792, 1180],
+        [s * 925, 800, 1150],
+        [s * 990, 820, 1115],
       ],
       20,
       20,
@@ -1177,8 +1187,8 @@ export function buildBody(THREE, k) {
     glass,
     windshield,
     [
-      [-2.2, 0.03],
-      [2.2, 0.03],
+      [-2, 0.03],
+      [2, 0.03],
       [2.2, 0.95],
       [-2.2, 0.95],
     ],
@@ -1218,7 +1228,7 @@ export function buildBody(THREE, k) {
         24,
         10,
       );
-    pane(glass, 5.1, 6.36, 0.12, 5.1, 6.02);
+    pane(glass, 5.1, 5.82, 0.1, 5.1, 5.98);
     const mine = DOORS.filter((d) => d.side === side);
     for (const d of mine) pane(d.window, ...d.glass, 0.09);
     // the chrome around the windows, in one piece per door
@@ -1249,9 +1259,9 @@ export function buildBody(THREE, k) {
       glass,
       on,
       [
-        ...steps(5.055, 6.36, 8).map((s) => [s, 0.07 + (s - 2.72) * 0.008]),
-        ...steps(0.14, 0.88, 8).map((t) => [6.42 - (t - 0.1) * 0.44, t]),
-        ...steps(6.0, 5.055, 6).map((s) => [s, 0.92]),
+        ...steps(5.055, 5.82, 8).map((s) => [s, 0.07 + (s - 2.72) * 0.008]),
+        ...steps(0.14, 0.88, 8).map((t) => [5.88 + (t - 0.1) * 0.2, t]),
+        ...steps(5.98, 5.055, 6).map((s) => [s, 0.92]),
       ],
       chrome,
       5,
@@ -1287,21 +1297,94 @@ export function buildBody(THREE, k) {
     const s = find((q) => roofZ(q), 0, 9, z);
     return roofEdge(z) + roofCrown(z) * (1 - (x / roofX(s)) ** 2);
   };
+  // four grooves with round ends run along the back of the roof, each with a raised strip in the middle
+  for (const x of [-345, -115, 115, 345]) {
+    const along = (half, up) => {
+      const [a, b] = [90 - half, -1180 + half],
+        rows = steps(b, a, 30),
+        oval = [
+          ...steps(0, PI, 14).map((t) => [x + half * Math.cos(t), a + half * Math.sin(t)]),
+          ...rows.toReversed().map((z) => [x - half, z]),
+          ...steps(PI, 2 * PI, 14).map((t) => [x + half * Math.cos(t), b + half * Math.sin(t)]),
+          ...rows.map((z) => [x + half, z]),
+        ];
+      // rows from the front end to the back end, each running from one edge of the oval to the other
+      return steps(-1, 1, 60).map((v) => {
+        const z = mix(b - half, a + half, (v + 1) / 2),
+          past = Math.max(0, z - a, b - z),
+          w = Math.sqrt(Math.max(0, half * half - past * past));
+        return { row: [1, 0.6, -0.6, -1].map((q) => [x + w * q, roofAt(x + w * q, z) + up, z]), oval };
+      });
+    };
+    const strip = mesh(
+      shell,
+      along(36, 5).map(({ row }) => row),
+      paint,
+    );
+    strip.userData.groove = true;
+    const { oval } = along(44, 0)[0];
+    pipe(
+      shell,
+      trim,
+      [...oval, oval[0]].map(([u, z]) => [u, roofAt(u, z) - 1, z]),
+      4,
+      160,
+    );
+  }
   for (const side of [1, -1])
     pipe(
       bars,
       trim,
-      steps(260, -1400, 20).map((z) => [side * 566, roofAt(566, z) + 3, z]),
+      steps(430, -1300, 20).map((z) => [side * 566, roofAt(566, z) + 3, z]),
       9,
       60,
     );
-  for (const z of [-1196, -1292]) {
+  // the small notches where a bar can lock
+  for (const side of [1, -1])
+    for (const [z, long] of [
+      [330, 34],
+      [60, 34],
+      [-190, 190], // the wide slot where a bar goes in and comes out
+      [-400, 34],
+      [-720, 34],
+    ])
+      add(
+        bars,
+        new THREE.BoxGeometry(long > 100 ? 17 : 22, 5, long),
+        long > 100 ? m.black : m.steel,
+        side * 566,
+        roofAt(566, z) + 11,
+        z,
+      );
+  for (const z of [-1096, -1192]) {
     const y = roofAt(566, z);
     for (const side of [1, -1]) {
-      const foot = add(bars, extrude(round(94, 62, 24), 44, 12), trim, side * 566, y + 36, z);
+      // a foot with sloped ends, and a small cover over its lock on the outside
+      const foot = add(
+        bars,
+        extrude(
+          poly([
+            [-47, -40],
+            [47, -40],
+            [30, 30],
+            [18, 40],
+            [-18, 40],
+            [-30, 30],
+          ]),
+          44,
+          10,
+        ),
+        trim,
+        side * 566,
+        y + 44,
+        z,
+      );
       foot.rotation.y = PI / 2;
+      // the cover folds down to reach the lever that locks the bar into a notch
+      add(bars, extrude(round(52, 50, 8), 5, 1.5), m.black, side * 589, y + 42, z).rotation.y = PI / 2;
+      add(bars, new THREE.BoxGeometry(3, 4, 30), m.steel, side * 592, y + 58, z);
     }
-    const top = steps(-566, 566, 20).map((x) => [x, 62 + 22 * (1 - (x / 566) ** 2), 0]);
+    const top = steps(-566, 566, 20).map((x) => [x, 78 + 22 * (1 - (x / 566) ** 2), 0]);
     // flat and wide, like a wing
     const wing = pipe(bars, trim, top, 17, 40);
     wing.position.set(0, y, z);

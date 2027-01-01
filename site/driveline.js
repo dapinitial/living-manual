@@ -1,10 +1,11 @@
 // driveline.js: the Touareg's driveshaft, its center bearing and what holds it. Millimetres; +z is the front, -x is the truck's right, y is up.
 // The shaft's centre line is y = 0 and the bearing sits at z = 0. Drawn from the carrier maker's pictures and video.
 // Nothing here has been measured on a truck: every size is an estimate until one is.
-import { buildBody } from './body.js';
+import { buildBody, LETTERS } from './body.js';
 import { buildCabin } from './cabin.js';
 import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
+import { buildMats } from './mats.js';
 import { buildPower } from './power.js';
 import { buildRear } from './rear.js';
 import { buildShifter } from './shifter.js';
@@ -95,6 +96,12 @@ export function buildDriveline(THREE) {
       ),
       m,
     );
+  const poly = (points) => {
+    const s = S();
+    points.forEach(([x, y], i) => void s[i ? 'lineTo' : 'moveTo'](x, y));
+    s.closePath();
+    return s;
+  };
   const hex = (af) => {
     const s = S();
     for (let i = 0; i < 6; i++) {
@@ -686,6 +693,7 @@ export function buildDriveline(THREE) {
   add(tank, extrude(round(190, 150, 40), 560, 26), plastic, 262, -98, -430);
   add(tank, extrude(round(120, 90, 30), 420, 20), plastic, 240, -92, 420);
   const kit = {
+    poly,
     ...{ part, add, S, extrude, round, hole, flat, spin, pipe, hex, disc, mat },
     m: { paint, black, bush, rubber, zinc, cast, steel, hot, plastic, hose },
   };
@@ -697,5 +705,6 @@ export function buildDriveline(THREE) {
   buildPower(THREE, kit);
   buildSpare(THREE, kit);
   buildCabin(THREE, kit);
+  buildMats(THREE, kit, LETTERS);
   return { root, parts, hinges };
 }

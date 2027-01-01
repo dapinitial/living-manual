@@ -3583,6 +3583,26 @@
       "opens": ["liftgate", "cargo-floor"]
     },
     {
+      "id": "cargo-liner",
+      "name": "Cargo liner",
+      "about": "A rubber liner with a raised edge, in the WeatherTech style. It lies on the cargo floor and lifts with it. The pattern follows a photo, and the size is an estimate.",
+      "source": "practice",
+      "also": "weathertech weather tech trunk hatch mat tray rubber",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "floor-lock",
+      "name": "Lock for the spare tire cover",
+      "about": "A key lock through the cargo floor, so nobody can lift it to reach what is underneath. Custom, not from VW. The type of lock and where it goes are estimates.",
+      "source": "practice",
+      "also": "spare tire lock key security cargo floor secure",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["liftgate"]
+    },
+    {
       "id": "winch",
       "name": "Badland Apex winch",
       "about": "Rated for 12,000 lb. Drawn to the sizes in its manual: 590 x 169.5 x 253 mm. It carries 80 ft of 3/8 in synthetic rope. Where it sits behind the bumper is an estimate.",
@@ -3753,7 +3773,7 @@
     {
       "id": "cross-bars",
       "name": "Sliding roof cross bars",
-      "about": "Two bars that slide along low tracks on the roof. Drawn slid together at the back. Some trucks have long side rails instead.",
+      "about": "Two bars that slide along low tracks on the roof. Drawn slid together at the back. Some trucks have long side rails instead. The cover on each foot folds down to reach the lever that locks the bar into a notch in the track.",
       "source": "owner",
       "also": "rack rails roof rack cargo box crossbars",
       "view": "outside",
@@ -3804,6 +3824,15 @@
       "source": "sparephotos",
       "also": "trunk hatch interior trim side wall quarter",
       "view": "cargo",
+      "zone": "cabin"
+    },
+    {
+      "id": "floor-mats",
+      "name": "All-weather floor mats",
+      "about": "Grooved rubber mats with a raised edge and the Touareg name on the front pair. The pattern follows photos, and the sizes are estimates.",
+      "source": "practice",
+      "also": "weather rubber monster mats carpet floormats",
+      "view": "cabin",
       "zone": "cabin"
     },
     {
@@ -5875,6 +5904,14 @@
       "aim": [2.85, 0.62],
       "items": [
         {
+          "part": "cargo-liner",
+          "away": [0, 700, 620]
+        },
+        {
+          "part": "floor-lock",
+          "away": [0, 620, 590]
+        },
+        {
           "part": "cargo-floor",
           "away": [0, 480, 560]
         },
@@ -6003,6 +6040,9 @@
         },
         {
           "part": "cargo-sides"
+        },
+        {
+          "part": "floor-mats"
         },
         {
           "part": "seats-rear"
