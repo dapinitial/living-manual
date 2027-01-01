@@ -42,7 +42,7 @@ Trucks without the cold climate package use other air cleaners and air pipes.
 
 ## Two sources agree
 
-The throttle body gasket, 077 133 073 K, one needed. The fuel injector O-ring, WHT 005 422 B, 7.52 x 3.51 mm, 16 needed. Both are in the owners' list in the thread, and FCP Euro says both fit (see below).
+The throttle body gasket, 077 133 073 K, one needed. The owner also sent FCP Euro's page for the Elring version, 148170, which gives 077133073K and 077133073H as the VW numbers, and lists it for the 2004, 2005 and 2006 Touareg 4.2 V8, engine code AXQ. FCP Euro shows only AXQ for these years. VW's 2006 book also lists BHX, so the code on this truck still has to be read from its sticker. The thread gives the same Elring number. The fuel injector O-ring, WHT 005 422 B, 7.52 x 3.51 mm, 16 needed. Both are in the owners' list in the thread, and FCP Euro says both fit (see below).
 
 The manifold gasket, 077 129 717 Q, two needed. The catalog above and the owners' parts list in the [ClubTouareg intake thread](https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/) give the same number. The thread pages were saved by the owner of this truck, who is in the thread.
 
