@@ -2134,6 +2134,7 @@
       "id": "tires-at",
       "name": "Pirelli Scorpion All Terrain Plus, 265/65R18",
       "about": "About 802 mm tall, which is 64 mm taller than a 255/55R18. That raises the truck about 32 mm.",
+      "raises": 32,
       "source": "owner",
       "also": "tires tyres a/t offroad",
       "view": "wheel",
@@ -2973,7 +2974,7 @@
     {
       "id": "vacuum-solenoids",
       "name": "Intake solenoid valves",
-      "about": "Two electric valves, part number 077906283. Each one sends vacuum to one vacuum pod.",
+      "about": "Two electric valves, part number 077906283E. Each one sends vacuum to one vacuum pod.",
       "source": "clubintake",
       "also": "intake manifold changeover valve pierburg n156",
       "view": "bay-front",
@@ -5978,6 +5979,14 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2026-12-31",
+      "name": "Intake solenoid valve part number",
+      "hash": "find/Intake solenoid valves",
+      "was": "077906283",
+      "now": "077906283E",
+      "source": "owner"
+    },
     {
       "date": "2026-12-31",
       "name": "Front air strut to lower control arm",

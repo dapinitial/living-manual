@@ -14,6 +14,7 @@ import {
   modified,
   paintFacts,
   pieceAt,
+  tireLift,
   vehicleName,
   worn,
 } from './builds.js';
@@ -194,6 +195,7 @@ const diagramRow = (d) =>
     h('b', {}, d.name),
     h('p', {}, `${d.items.length} pieces, all at once or one at a time.`),
   );
+const taller = () => tireLift(m.parts, worn(changesOf(truck, builds, picked)).fitted);
 function setLevel(id) {
   level = id;
   world?.raise(by(m.levels, id).mm - usual.mm);
@@ -611,6 +613,7 @@ function setTruck(id) {
   truck = id;
   store.set(`manual-truck-${m.machine.id}`, id);
   world?.wear(worn(changesOf(truck, builds, picked)));
+  world?.stand(taller());
   world?.paint(paintOf(id).color);
 }
 function pick(keys, on) {
@@ -968,7 +971,7 @@ function levelPicker() {
   const select = h(
     'select',
     { onchange: (e) => setLevel(e.target.value) },
-    m.levels.map((l) => h('option', { value: l.id, selected: l.id === level }, `${l.name}, ${l.mm} mm`)),
+    m.levels.map((l) => h('option', { value: l.id, selected: l.id === level }, `${l.name}, ${l.mm + taller()} mm`)),
   );
   return h('label', { class: 'truck' }, 'Ride height', select);
 }

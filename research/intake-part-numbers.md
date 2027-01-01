@@ -59,18 +59,37 @@ The bolt is a genuine VW hex bolt that FCP Euro lists for all VWs, so the number
 
 ## From the thread only
 
-| Part                              | Count | Number        | Size                                    |
-| --------------------------------- | ----- | ------------- | --------------------------------------- |
-| Manifold bolt                     | 14    | N 106 953 01  | M6 x 35                                 |
-| Hose clamp, evaporative emissions | 5     | N 104 180 01  | 25.6 x 7 x 0.6                          |
-| Vacuum pod                        | 2     | 077 198 327 A | discontinued                            |
-| Solenoid valve                    | 2     | 077 906 283   | later ones may have a letter at the end |
-| Flap shaft seal                   | 2     | no VW number  | 15 x 21 x 5 mm, FKM                     |
-| O-ring around each flange         | 2     | not known     | not confirmed                           |
+| Part                              | Count | Number        | Size                                 |
+| --------------------------------- | ----- | ------------- | ------------------------------------ |
+| Manifold bolt                     | 14    | N 106 953 01  | M6 x 35                              |
+| Hose clamp, evaporative emissions | 5     | N 104 180 01  | 25.6 x 7 x 0.6                       |
+| Vacuum pod                        | 2     | 077 198 327 A | discontinued                         |
+| Solenoid valve                    | 2     | 077 906 283   | the owner's order says 077 906 283 E |
+| Flap shaft seal                   | 2     | no VW number  | 15 x 21 x 5 mm, FKM                  |
+| O-ring around each flange         | 2     | not known     | not confirmed                        |
 
 The "rubber insert spacers" in the thread are the 15 x 21 x 5 mm flap shaft seals, as the owner of this truck confirms. They are not a separate part.
 
 Parts under the manifold, from the same thread: valley pan gasket 077 103 197 D, two oil check valves 059 103 175 F, six M6 x 30 cover bolts N 101 174 05, one O-ring N 908 514 01 (14 x 1.78 mm), one clamp N 102 019 01.
+
+## What the owner ordered
+
+The owner sent this order for their 2006 V8. The page is from ECS Tuning.
+
+| Part                      | Count | Number         |
+| ------------------------- | ----- | -------------- |
+| Intake manifold gasket    | 2     | 077 129 717 Q  |
+| Throttle body gasket      | 1     | 077 133 073 K  |
+| Manifold bolt             | 14    | N 106 953 01   |
+| Solenoid valve            | 2     | 077 906 283 E  |
+| Pressure control valve    | 1     | 077 103 245 B  |
+| Brake booster vacuum hose | 1     | 7L6 611 931 AH |
+
+So the manifold bolt's number and count of 14 now have two sources. ECS says the manifold gasket it sells is made by Elring.
+
+One conflict to clear up: the FCP Euro fit list the owner pasted beside 077 129 717 Q names only the 2007 to 2009 Touareg with the BAR engine. That may be the list for a different gasket.
+
+For later, from FCP Euro: exhaust manifold gasket 077 253 039 C, Elring 530930, left and right, marked as a fit for the 2006 4.2 V8 AXQ.
 
 ## Parts that come with the manifold
 

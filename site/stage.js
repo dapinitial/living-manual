@@ -200,7 +200,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     FAR = bare ? 13 : 12;
   // the hood, doors and liftgate: 0 is shut, 1 is open. higher is how far the body is above its usual height, in millimeters
   const swings = new Map([...hinges].map(([id, h]) => [id, { ...h, open: 0, to: 0 }]));
-  const height = { higher: 0, to: 0, was: 0 },
+  const height = { higher: 0, to: 0, was: 0, tires: 0, tiresTo: 0 }, // tires is how much taller the tires are than stock
     row = new THREE.Matrix4();
   // a parts diagram moves each piece to its own place, and tells follow() where to put the numbers
   let laid = [],
@@ -309,7 +309,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       for (const g of s.groups) g.rotation[s.axis] = s.angle * s.open;
     }
     ease(height, 'higher', height.to);
-    root.position.y = height.higher * 0.001;
+    ease(height, 'tires', height.tiresTo);
+    root.position.y = (height.higher + height.tires) * 0.001;
     engine.visible = now.ghost > 0.02;
     if (bare && !laid.length) live.get('body').to.gone = +(to.e > 0.08); // from above, the floor would hide the work
     for (const p of live.values()) {
@@ -539,6 +540,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     // how much higher the body stands than usual, in millimeters
     raise(mm) {
       height.to = mm;
+      wake();
+    },
+    stand(mm) {
+      height.tiresTo = mm;
       wake();
     },
     // Lay out the parts of a diagram. at says where each one is: on, out, or gone. camera is set when it should move: aim is the side to look from, and close is a spot to look at instead of the whole assembly.

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { diagramParts, levelFacts } from '../site/builds.js';
+import { diagramParts, levelFacts, tireLift } from '../site/builds.js';
 import { place } from '../site/callouts.js';
 import { hiddenCorner, RIDE, rideRow } from '../site/corners.js';
 import { find } from '../site/search.js';
@@ -105,6 +105,16 @@ test('five ride heights, as VW prints them', () => {
   const all = { ...m, facts: [...m.facts, ...levelFacts(m.levels)] };
   assert.equal(find(all, 'off-road level').facts[0].value, '240 mm (9.4 in)');
   assert.ok(find(all, 'ride height').facts.length >= 5);
+});
+
+test('taller tires raise the whole truck by the extra radius', () => {
+  const radius = (id) => {
+    const b = box(parts.get(id));
+    return (b.max.y - b.min.y) / 2;
+  };
+  const extra = radius('tires-at') - radius('tires');
+  assert.ok(Math.abs(tireLift(m.parts, new Set(['tires-at'])) - extra) < 1.5, `${extra} mm in the drawing`);
+  assert.equal(tireLift(m.parts, new Set()), 0);
 });
 
 test('when the truck rises, the wheels stay down and each arm still meets both of its ends', () => {

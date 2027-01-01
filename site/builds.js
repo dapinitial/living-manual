@@ -108,6 +108,9 @@ export const paintFacts = (paints) =>
   }));
 
 // the five heights of the air suspension, so the search box finds them
+// taller tires raise the whole truck by the extra radius, in millimeters
+export const tireLift = (parts, fitted) => parts.reduce((sum, p) => sum + (fitted.has(p.id) ? p.raises || 0 : 0), 0);
+
 export const levelFacts = (levels) =>
   levels.map(({ id, name, mm, speed, source, page }) => ({
     name: `${name}, ground clearance`,
