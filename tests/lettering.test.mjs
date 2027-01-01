@@ -32,7 +32,25 @@ test('the fuel door is on the passenger side between the back door and the tail 
   const b = new THREE.Box3().setFromObject(parts.get('fuel-door')),
     { z, y } = b.getSize(new THREE.Vector3());
   assert.ok(b.max.x < -800, 'passenger side');
-  assert.ok(z > 170 && z < 210 && y > 100 && y < 125, `${z.toFixed(0)} x ${y.toFixed(0)} mm`);
-  const doorEdge = -716;
-  assert.ok(b.max.z < doorEdge - 20 && b.max.z > doorEdge - 80, 'close behind the back door');
+  // measured against the handle, the chrome and the wheel opening in three photos of 2004 to 2006 trucks
+  assert.ok(z > 230 && z < 265 && y > 115 && y < 140, `${z.toFixed(0)} x ${y.toFixed(0)} mm`);
+  const doorEdge = -825,
+    handle = new THREE.Box3().setFromObject(parts.get('door-handles')).getCenter(new THREE.Vector3()).y,
+    middle = b.getCenter(new THREE.Vector3()).y;
+  assert.ok(b.max.z < doorEdge - 80 && b.max.z > doorEdge - 140, 'close behind the back door');
+  assert.ok(middle > handle + 30 && middle < handle + 90, 'its middle is a little above the door handle');
+});
+
+test('the back door ends above the rear wheel, close to the top of the wheel opening, with its handle just ahead', () => {
+  // from two square side photos, by the distance between the wheels: 100 to 160 mm ahead of the rear axle at the paint above
+  // the opening, and about 200 mm ahead at the chrome
+  const edge = (y) => {
+    const ray = new THREE.Raycaster();
+    for (let z = -600; z > -990; z -= 2) {
+      ray.set(new THREE.Vector3(-1500, y, z), new THREE.Vector3(1, 0, 0));
+      if (ray.intersectObjects([...parts.values()], true)[0]?.object.userData.part !== 'doors') return z;
+    }
+  };
+  assert.ok(Math.abs(edge(540) + 865) < 25, `low: ${edge(540)}`);
+  assert.ok(Math.abs(edge(780) + 808) < 25, `high: ${edge(780)}`);
 });

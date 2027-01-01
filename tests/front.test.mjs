@@ -142,3 +142,35 @@ test('the manual describes the front the way it is drawn', () => {
   assert.match(about('grille'), /two chrome bars/i);
   assert.match(about('headlights'), /turn signal/i);
 });
+
+test('the black mesh ends under the edge of each opening, and nothing black shows outside it', () => {
+  const grille = parts.get('grille'),
+    shell = parts.get('body-shell'),
+    bands = [];
+  grille.traverse((o) => ['edge', 'chrome surround'].includes(o.userData.piece) && bands.push(o));
+  assert.equal(bands.length, 7);
+  const ray = new THREE.Raycaster();
+  let over = 0,
+    outside = 0;
+  for (const o of bands) {
+    const at = o.geometry.attributes.position,
+      v = (i) => new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld),
+      center = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()),
+      rows = at.count / 4;
+    // each row across the edge: outer foot, two corners of the flat top, inner foot
+    for (let i = 0; i < rows - 1; i++) {
+      const [a, b, c, d] = [0, 1, 2, 3].map((k) => v(i * 4 + k)),
+        top = b.clone().add(c).multiplyScalar(0.5),
+        foot = a.distanceTo(center) > d.distanceTo(center) ? a : d,
+        out = top.clone().sub(a.clone().add(d).multiplyScalar(0.5)).normalize();
+      const first = (p) => {
+        ray.set(p.clone().addScaledVector(out, 60), out.clone().negate());
+        return ray.intersectObjects([grille, shell], true)[0]?.object.userData.piece;
+      };
+      if (first(top) === 'mesh') over++;
+      const beyond = foot.clone().add(foot.clone().sub(top).setLength(4));
+      if (['mesh', 'mesh backing'].includes(first(beyond))) outside++;
+    }
+  }
+  assert.deepEqual([over, outside], [0, 0]);
+});

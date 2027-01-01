@@ -37,7 +37,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
 
 // nose turns a place into a point and the way it faces; the other tools come from the body
-export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, find }, looks, { HAND, inHand }) {
+export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find }, looks, { HAND, inHand }) {
   const { paint, trim, chrome, lens, bulb, amber } = looks;
   const name = (o, piece) => {
     o.userData.piece = piece;
@@ -91,9 +91,38 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
     });
     return [...out, out[0]];
   };
-  // black mesh: two sets of thin slanted strips over a dark backing
-  const grid = (g, corners, pitch, across = 24) => {
-    panel(g, nose, corners, trim, 1, across, 2);
+  // whether a point is inside a closed line
+  const inside = (loop, [s, y]) => {
+    let odd = false;
+    for (let i = 1; i < loop.length; i++) {
+      const [[a, b], [c, d]] = [loop[i - 1], loop[i]];
+      if (b > y !== d > y && s < a + ((y - b) / (d - b)) * (c - a)) odd = !odd;
+    }
+    return odd;
+  };
+  // the part of a line from lo to hi that is inside the loop, or nothing
+  const within = (loop, at, lo, hi) => {
+    const hits = steps(lo, hi, 40).filter((t) => inside(loop, at(t)));
+    if (!hits.length) return null;
+    const edge = (good, bad) => {
+      for (let i = 0; i < 12; i++) {
+        const t = (good + bad) / 2;
+        if (inside(loop, at(t))) good = t;
+        else bad = t;
+      }
+      return good;
+    };
+    const step = (hi - lo) / 40;
+    return [edge(hits[0], Math.max(lo, hits[0] - step)), edge(hits.at(-1), Math.min(hi, hits.at(-1) + step))];
+  };
+  // Black mesh: two sets of thin slanted strips over a dark backing. Both stop at the middle of the edge around the opening,
+  // and the strips are lower than that edge, so it covers their ends.
+  const grid = (g, corners, loop, pitch, across = 24) => {
+    const backing = [0.001, 0.004, 0.01, 0.02, 0.035, ...steps(0.05, 0.95, across), 0.965, 0.98, 0.99, 0.996, 0.999]
+      .map((u) => [u, within(loop, (v) => spot(corners, u, v), 0, 1)])
+      .filter(([, part]) => part)
+      .map(([u, part]) => steps(...part, 2).map((v) => nose(...spot(corners, u, v), 1).p.toArray()));
+    name(mesh(g, backing, trim), 'mesh backing');
     const wide = long(spot(corners, 0, 0.5), spot(corners, 1, 0.5)),
       high = long(spot(corners, 0.5, 0), spot(corners, 0.5, 1)),
       lean = (high * 1.7) / wide,
@@ -106,9 +135,11 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
         const at = [0, 1].map((edge) =>
             way > 0 ? (edge - (i * pitch) / wide) / lean : 1 - (edge - (i * pitch) / wide) / lean,
           ),
-          [lo, hi] = [Math.max(0, Math.min(...at)), Math.min(1, Math.max(...at))];
-        if (hi - lo < 0.02) continue;
-        const cuts = steps(lo, hi, 2).map((v) => nose(...spot(corners, u(v), v), way > 0 ? 7 : 5));
+          [from, to] = [Math.max(0, Math.min(...at)), Math.min(1, Math.max(...at))];
+        if (to - from < 0.02) continue;
+        const part = within(loop, (v) => spot(corners, u(v), v), from, to);
+        if (!part || part[1] - part[0] < 0.02) continue;
+        const cuts = steps(...part, 2).map((v) => nose(...spot(corners, u(v), v), way > 0 ? 4 : 3));
         for (let j = 0; j < 2; j++) {
           const [a, b] = [cuts[j], cuts[j + 1]],
             side = b.p.clone().sub(a.p).cross(a.n).normalize().multiplyScalar(1.5);
@@ -177,7 +208,7 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
         [1.28, 258],
         [-1.28, 258],
       ];
-      grid(g, middle, 30, 30);
+      grid(g, middle, loopOf(middle, 34, 9), 30, 30);
       // thick along the bottom and thin along the top
       band(
         g,
@@ -204,7 +235,7 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
             [1.72, 226],
           ]);
         for (const opening of [upper, low]) {
-          grid(g, opening, 28, 20);
+          grid(g, opening, loopOf(opening, 16, 6), 28, 20);
           band(g, loopOf(opening, 16, 6), 9, 6, paint, 'edge', true);
         }
         band(
@@ -236,7 +267,7 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
           [3, 92],
           [1.45, 78],
         ]);
-        grid(g, pocket, 24, 14);
+        grid(g, pocket, loopOf(pocket, 22, 5), 24, 14);
         band(g, loopOf(pocket, 22, 5), 8, 8, trim, 'edge', true);
         disc(g, [2.52 * side, 64], 37, 12, 8, lens, 'fog light', 0.66);
         ring(g, [2.52 * side, 64], 38, 3, 13, chrome, 0.66);

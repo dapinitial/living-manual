@@ -242,7 +242,7 @@ const CABIN = [
   [2.5, 840, 1335, 620, 645],
   [3, 872, 1120, 642, 470],
   [4, 880, 200, 655, 130],
-  [5, 878, -690, 652, -705],
+  [5, 874, -778, 650, -722],
   [6, 852, -1290, 630, -1040],
   [6.6, 798, -1560, 598, -1290],
   [7.2, 712, -1690, 532, -1400],
@@ -797,17 +797,21 @@ export function buildBody(THREE, k) {
   const GAP = 2.5; // half of the gap around each panel
   // the doors: where the front and back edges run, in z at each height on the lower skin and in s on the cabin
   const frontEdge = (y) => 1314 - Math.max(0, y - 600) * 0.12;
+  // the back edge of the back door follows the wheel opening up to its top, then leans forward to the chrome
   const backEdge = curve([
     [-64, -487],
     [45, -476],
     [130, -483],
     [200, -502],
     [270, -534],
-    [350, -584],
-    [420, -646],
-    [520, -700],
-    [660, -712],
-    [800, -716],
+    [350, -616],
+    [420, -706],
+    [455, -780],
+    [478, -852],
+    [500, -869],
+    [560, -862],
+    [660, -838],
+    [800, -806],
   ]);
   const SILL = -8,
     PILLAR = 205;
@@ -1235,14 +1239,14 @@ export function buildBody(THREE, k) {
     { paint, trim, chrome },
   );
   // the fuel door on the passenger side, just behind the back door: wider at the top front and the bottom back, with big
-  // round corners. The shape is from the owner's photo, and its size and place are estimates.
+  // round corners. The shape is from the owner's photo. The size and place are estimates from photos of three other trucks.
   const fuelDoor = part('fuel-door', -260, 200, -100),
-    FUEL = { z: -842, y: 626, r: 36 },
+    FUEL = { z: -1076, y: 662, r: 42 },
     fuelCorners = [
-      [-73, 55],
-      [104, 52],
-      [72, -50],
-      [-101, -56],
+      [-95, 64],
+      [136, 60],
+      [94, -59],
+      [-132, -66],
     ],
     fuelEdge = fuelCorners.flatMap((c, i) => {
       const toward = (q) => {
