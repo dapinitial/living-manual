@@ -76,11 +76,11 @@ export function buildEngine(THREE, k) {
     MID = 200;
   const rod = (r, len) => new THREE.CylinderGeometry(r, r, len, 24);
   const along = (r, len) => rod(r, len).rotateX(PI / 2);
-  const wheel = (r, w, bore = 0) => {
+  const wheel = (r, w, bore = 0, round = 56) => {
     const s = S();
     s.absarc(0, 0, r, 0, PI * 2);
     if (bore) hole(s, 0, 0, bore);
-    return extrude(s, w, 1.5, 56);
+    return extrude(s, w, 1.5, round);
   };
   const profile = (pts) => {
     const s = S();
@@ -142,7 +142,7 @@ export function buildEngine(THREE, k) {
       for (const dy of [8, 14, 20])
         add(b, new THREE.TorusGeometry(42.3, 1.1, 4, 36).rotateX(PI / 2), m.steel, 0, y + dy, z);
       add(b, extrude(round(26, 116, 10), 18, 3, 8), m.steel, 0, y - 78, z);
-      add(b, wheel(38, 20, 26), m.steel, 0, y - 142, z);
+      add(b, wheel(38, 20, 26, 16), m.steel, 0, y - 142, z); // inside the block, so it needs few sides
     }
   });
 

@@ -512,6 +512,42 @@
       "url": "",
       "note": "Printed by Volkswagen of America for its technicians. Cited by page, not copied."
     },
+    "vwholder": {
+      "name": "Volkswagen Accessories, fitting instructions for the ski and snowboard holder 000 071 129 M and N, 2017",
+      "kind": "factory",
+      "url": "https://shop.rosier.de/media/01/9d/d6/1734946942/EW_EBA_000071129N_170307.pdf",
+      "note": "The sheet for the current holder. The 30.75 inch length is from a picture of a listing for this truck that the owner sent."
+    },
+    "bataleon153": {
+      "name": "evo, Bataleon snowboard size chart, 2022",
+      "kind": "shop",
+      "url": "https://www.evo.com/pages/bataleon-snowboard-size-chart-2022",
+      "note": "It lists the Beyond Medals 153 with a 249 mm waist. The outline is measured from a picture of the board."
+    },
+    "orcasplit": {
+      "name": "Blister, 2022-2023 Lib Tech Orca Split",
+      "kind": "reference",
+      "url": "https://blisterreview.com/gear-reviews/snowboard-reviews/2022-2023-lib-tech-orca-split",
+      "note": "Sizes and widths. The outline is measured from a picture of the board."
+    },
+    "flownx2": {
+      "name": "evo, Flow NX2 bindings, 2024",
+      "kind": "shop",
+      "url": "https://www.evo.com/products/237468-flow-nx2-snowboard-bindings-2024",
+      "note": "How the binding works. The colors are from the owner."
+    },
+    "sparkbindings": {
+      "name": "evo, Spark R&D Surge Pro bindings and pucks",
+      "kind": "shop",
+      "url": "https://www.evo.com/splitboard-bindings/spark-rd-surge-pro-pucks",
+      "note": "How the pucks and the toe ramp work on one Spark model."
+    },
+    "snostrip": {
+      "name": "Covercraft, RigStrips Magnetic SnoStrip",
+      "kind": "shop",
+      "url": "https://www.covercraft.com/product/rigstrips-magnetic-snostrip/RGS-SNO",
+      "note": "Size, and what it holds. Shops disagree on how thick it is: 0.8 or 1.5 inches."
+    },
     "skybox": {
       "name": "Yakima, SkyBox 18 product page",
       "kind": "maker",
@@ -4496,6 +4532,72 @@
       "zone": "shell"
     },
     {
+      "id": "board-carriers",
+      "name": "Volkswagen ski and snowboard holders",
+      "about": "Two locking holders that fix to the cross bars, one on each. A pair carries six pairs of skis or four snowboards. Each is 30.75 inches long in the listing for this truck. For its current holder, 000 071 129 N, Volkswagen gives 36 kg as the most it can carry, 5 Nm for the clamp bolts, and a top speed of 130 km/h (81 mph). The owner's silver holders are an older version, so check the sheet that came with them. Drawn from photos.",
+      "source": "vwholder",
+      "also": "ski rack snowboard rack carrier attachment roof rack gear",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["snowboards", "bar-front", "bar-rear"],
+      "puts": true
+    },
+    {
+      "id": "board-bataleon",
+      "name": "Bataleon Beyond Medals 153",
+      "about": "The owner's snowboard, 153 cm long and 249 mm wide at the waist. The width is from a 2022 size chart, and the year of this board is not confirmed. The picture on it is our own simple drawing, and the line figure over the sky is left out.",
+      "source": "bataleon153",
+      "also": "snowboard deck gear winter",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["snowboards", "bar-front", "bar-rear"],
+      "puts": true
+    },
+    {
+      "id": "board-orca",
+      "name": "Lib Tech Orca Split splitboard",
+      "about": "The owner's splitboard, which comes apart into two skis for the climb. Drawn as the 156, which is 265 mm wide at the waist, because the owner's size is not confirmed. The picture on it is our own simple drawing.",
+      "source": "orcasplit",
+      "also": "snowboard split board touring backcountry gear winter",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["snowboards", "bar-front", "bar-rear"],
+      "puts": true
+    },
+    {
+      "id": "bindings-flow",
+      "name": "Flow NX2 bindings, one white and one black",
+      "about": "The bindings on the Bataleon. The highback reclines so the boot slides in from behind, under one wide strap. Which color goes in front, the angles and the shapes are estimates.",
+      "source": "flownx2",
+      "also": "snowboard binding rear entry gear winter",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["snowboards", "bar-front", "bar-rear"],
+      "puts": true
+    },
+    {
+      "id": "bindings-spark",
+      "name": "Spark R&D splitboard bindings",
+      "about": "The bindings on the Orca Split. They slide onto pucks on the board, and a ramp at the toes snaps down to lock them. The owner calls them the SD Pro, a name we could not find in Spark's lists, so the model is not confirmed and the shapes are estimates.",
+      "source": "sparkbindings",
+      "also": "snowboard split board binding puck touring gear winter",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["snowboards", "bar-front", "bar-rear"],
+      "puts": true
+    },
+    {
+      "id": "sno-strip",
+      "name": "SnoStrip",
+      "about": "A rubber strip with magnets inside, 16 inches long and 1.5 inches wide. It holds skis or two snowboards upright against the side of a parked truck. It sticks only to steel, so try it with a kitchen magnet first. Here it is on the driver's front door, with both boards leaning on it. Drawn from a photo.",
+      "source": "snostrip",
+      "also": "magnetic ski snowboard rack rigstrips tailgate gear winter",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["snow-strip", "holder-arms", "show-bataleon", "show-orca"],
+      "puts": true
+    },
+    {
       "id": "roof-box",
       "name": "Yakima SkyBox 18 roof box",
       "about": "A cargo box that clamps to the cross bars. It is 92 x 36 x 16 inches, holds 18 cubic feet and weighs 52 pounds. The bars have to be 24 to 42 inches apart. The size comes from Yakima, and the shape is drawn by eye.",
@@ -7093,6 +7195,30 @@
       "aim": [0.72, 0.25],
       "job": "hitch",
       "items": [
+        {
+          "part": "sno-strip",
+          "away": [500, 0, 0]
+        },
+        {
+          "part": "bindings-flow",
+          "away": [260, 1650, 0]
+        },
+        {
+          "part": "bindings-spark",
+          "away": [-260, 1650, 0]
+        },
+        {
+          "part": "board-bataleon",
+          "away": [260, 1300, 0]
+        },
+        {
+          "part": "board-orca",
+          "away": [-260, 1300, 0]
+        },
+        {
+          "part": "board-carriers",
+          "away": [0, 920, 0]
+        },
         {
           "part": "roof-box",
           "away": [0, 1050, 0]

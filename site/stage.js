@@ -2,7 +2,18 @@
 
 import { AWAY, arrival, departure, END, flare, SHOW, shine, wink } from './arrive.js';
 import { fits, swapsOf } from './builds.js';
-import { coversOf, hiddenCorner, liftOf, openNow, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
+import {
+  clashes,
+  coversOf,
+  hiddenCorner,
+  liftOf,
+  needs,
+  openNow,
+  RIDE,
+  rideRow,
+  swingTo,
+  zonesBehind,
+} from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { buildDust } from './dust.js';
 import { frameOf } from './frame.js';
@@ -399,6 +410,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
           g,
           s,
           s.comes && shownAnyway(s, g.userData.id) ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
+          height.higher + height.tires,
         );
     for (const lift of lifts) lift.follow();
     ease(height, 'higher', height.to);
@@ -713,6 +725,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     },
     // open or shut any of the hinges; the 3D then shows what is behind them
     open(ids, on) {
+      for (const id of clashes(ids, on)) swings.get(id).to = 0;
+      for (const id of needs(ids, on)) swings.get(id).to = 1;
       for (const id of ids) swings.get(id).to = +on;
       if (mode.startsWith('outside')) this.show();
       wake();

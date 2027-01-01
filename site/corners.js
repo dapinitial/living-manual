@@ -34,7 +34,9 @@ const SHOWN = {
   under: ['engine'],
 };
 // a panel turns on its hinge, and the magnetic emblem slides off: 0 is shut, 1 is open. Gear that comes and goes is out of sight at 0
-export function swingTo(group, { axis, angle, slide, stretch, rolls, at, comes, goes }, open) {
+// Something that moves along a path of its own has moves, and sink is how much higher than stock the truck stands over the ground.
+export function swingTo(group, { axis, angle, slide, stretch, rolls, at, comes, goes, moves }, open, sink = 0) {
+  if (moves) return moves(group, open, sink);
   if (goes) group.visible = open < 0.98;
   if (comes) group.visible = open > 0.02;
   // a shade rolls up along the line it is pulled out of
@@ -50,6 +52,23 @@ export function openNow(id, hinges) {
   const other = hinges.get(on);
   return Math.min(open, (limit - other.angle * (other.open || 0)) / angle);
 }
+// The cross bars hold one thing at a time, and nothing once they slide back together. The boards come down off the roof to lean on
+// the driver's door, so that door stays shut behind them.
+const ON_BARS = ['roof-box', 'snowboards'];
+export const BOARDS_OUT = ['snow-strip', 'holder-arms', 'show-bataleon', 'show-orca'];
+// what has to shut or come off first
+export function clashes(ids, on) {
+  const has = (...names) => names.some((id) => ids.includes(id)),
+    other = ON_BARS.filter((id) => !ids.includes(id));
+  if (!on) return has('bar-front') ? [...other, ...BOARDS_OUT] : has('snowboards') ? BOARDS_OUT : [];
+  if (has(...BOARDS_OUT)) return ['roof-box', 'door-front-left'];
+  if (has('roof-box')) return [...other, ...BOARDS_OUT];
+  if (has('snowboards')) return other;
+  return has('door-front-left') ? BOARDS_OUT : [];
+}
+// what has to be on first
+export const needs = (ids, on) =>
+  on && ids.some((id) => BOARDS_OUT.includes(id)) ? ['snowboards', 'bar-front', 'bar-rear'] : [];
 // what an open panel lets you see
 const BEHIND = {
   hood: ['engine'],
@@ -69,6 +88,10 @@ const BEHIND = {
   panels: ['engine'],
   bar: [],
   roof: [],
+  snowboards: [],
+  snow: [],
+  holder: [],
+  show: [],
 };
 export const zonesBehind = (open) => new Set(open.flatMap((name) => BEHIND[name.split('-')[0]]));
 

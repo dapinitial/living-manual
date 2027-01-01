@@ -40,6 +40,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'emblem',
     'glass',
     'heaters',
+    'holder-arms',
     'hood',
     'liftgate',
     'mats',
@@ -52,7 +53,11 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'seat-base-right',
     'shade',
     'shade-cloth',
+    'show-bataleon',
+    'show-orca',
     'ski-door',
+    'snow-strip',
+    'snowboards',
     'sunroof',
     'sunshade-left',
     'sunshade-right',
@@ -76,6 +81,9 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     else if (seats.includes(name)) assert.ok(shut.max.y - open.max.y > 60, `${name} folds down`);
     else if (name.startsWith('shade')) assert.ok(shut.min.z - open.min.z > 400, `${name} pulls back`);
     else if (name === 'sunroof') assert.ok(open.max.y - shut.max.y > 25, 'the back of the sunroof tilts up');
+    else if (name.startsWith('show')) assert.ok(open.max.x > 1100, 'the board stands beside the truck');
+    else if (name === 'snow-strip') assert.ok(shut.min.x - open.min.x > 200, 'the strip goes onto the door');
+    else if (name === 'snowboards') assert.ok(shut.min.y - open.min.y > 300, 'the boards come down onto the bars');
     else if (name === 'roof-box') assert.ok(shut.min.y - open.min.y > 300, 'the box comes down onto the bars');
     else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);
     swing(name, 0);

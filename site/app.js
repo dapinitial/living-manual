@@ -19,6 +19,7 @@ import {
   worn,
 } from './builds.js';
 import { callouts } from './callouts.js';
+import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
 import { both, find, kept, leading, numbers, pull, standing } from './search.js';
@@ -622,12 +623,23 @@ function choose(id) {
   truck = id;
   store.set(`manual-truck-${m.machine.id}`, id);
 }
+// gear that is on the truck when it arrives
+let carrying = [];
+const putOn = (ids) => {
+  for (const id of ids) world?.open(by(m.parts, id).opens, true);
+};
 // put what the chosen truck has on the 3D
 function dressTruck() {
   const wearing = worn(changesOf(truck, builds, picked));
   world?.wear(wearing);
   if (!wearing.fitted.has('sun-shades')) world?.open(SUN_SHADES[1], false);
-  if (!wearing.fitted.has('roof-box')) world?.open(by(m.parts, 'roof-box').opens, false); // the bars slide back together
+  for (const id of ['roof-box', 'board-carriers']) {
+    const { opens } = by(m.parts, id);
+    if (!wearing.fitted.has(id) && world?.isOpen(opens)) world.open(opens, false); // the bars slide back together
+  }
+  const fresh = wearing.carried.filter((id) => !carrying.includes(id));
+  carrying = wearing.carried;
+  putOn(fresh);
   world?.stand(taller());
   world?.paint(paintOf(truck).color);
   world?.fogs(wearing.fogs);
@@ -798,8 +810,10 @@ function build(id) {
   const swap = was !== id && world?.view().startsWith('outside');
   if (!swap) dressTruck();
   world?.look('outside');
-  if (swap) world.swap(dressTruck);
-  else world?.show([]);
+  if (swap) {
+    if (world.isOpen(BOARDS_OUT)) world.open(BOARDS_OUT, false); // the boards go back up before it drives off
+    world.swap(dressTruck);
+  } else world?.show([]);
 }
 const tightness = (t) => {
   const said = numbers(t, unit, m.sources).map((nm) => both(nm)[unit]);
@@ -1032,7 +1046,13 @@ function lightsButton() {
 }
 const showOpeners = () =>
   openers.replaceChildren(
-    ...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)),
+    ...openersFor().flatMap((opener) => {
+      const [name, ids, turn] = opener,
+        button = swing(ids, name, name, turn);
+      return opener === SNOWBOARDS
+        ? [button, swing(BOARDS_OUT, 'Check them out', 'Put them back on the roof', CHECK_OUT)]
+        : [button];
+    }),
     lightsButton(),
     swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
     swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
@@ -1063,12 +1083,14 @@ function wholeTruck() {
           ...OPENERS,
           EMBLEM,
           ROOF_BOX,
+          SNOWBOARDS,
           SUN_SHADES,
           ['', MATS],
           ['', ['heaters']],
           ['', ['panels']],
         ])
           world?.open(ids, false);
+        putOn(carrying);
         showOpeners();
       }
       move(+range.value);
@@ -1079,8 +1101,10 @@ function wholeTruck() {
   };
   const move = (v) => {
     spreadTo(v);
-    if (v > 0 && world?.isLit()) {
+    const out = world?.isOpen(BOARDS_OUT);
+    if (v > 0 && (world?.isLit() || out)) {
       setLights(false);
+      if (out) world.open(BOARDS_OUT, false);
       showOpeners();
     }
     say();
@@ -1107,6 +1131,7 @@ function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   page = kind ? `${kind}/${a}` : 'home';
   if (page !== 'home') setLights(false);
+  if (!['home', 'find'].includes(kind || 'home') && world?.isOpen(BOARDS_OUT)) world.open(BOARDS_OUT, false);
   openFor(kind === 'job' && by(m.jobs, a));
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
@@ -1259,6 +1284,8 @@ const OPENERS = [
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
 const MATS = ['mats', 'mats-cargo'];
 const SUN_SHADES = ['Sun shades', by(m.parts, 'sun-shades').opens, [1.15, 0.16]];
+const CHECK_OUT = [1.22, 0.12, { x: 0.3, y: 0.2, z: 0.3, r: 8.6 }]; // the boards leaning on the driver's door
+const SNOWBOARDS = ['Snowboards', by(m.parts, 'board-carriers').opens, [0.95, 0.62]];
 const ROOF_BOX = ['Roof box', by(m.parts, 'roof-box').opens, [0.75, 0.24]];
 // only what this truck has: the emblem comes off on a truck with the winch, and the box goes on a truck that has one
 const openersFor = () => {
@@ -1267,6 +1294,7 @@ const openersFor = () => {
     ...OPENERS,
     ...[
       ['emblem-magnetic', EMBLEM],
+      ['board-carriers', SNOWBOARDS],
       ['roof-box', ROOF_BOX],
       ['sun-shades', SUN_SHADES],
     ].flatMap(([id, opener]) => (fitted.has(id) ? [opener] : [])),

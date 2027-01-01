@@ -25,6 +25,7 @@ export function worn(changes) {
     finish: Object.assign({}, ...changes.map((x) => x.change.finish)), // stock parts the owner painted
     fogs: changes.find((x) => x.change.fogs)?.change.fogs, // the color of the owner's fog lights
     tag: changes.find((x) => x.change.tag)?.change.tag, // what the license plate says
+    carried: changes.flatMap((x) => x.change.carried || []), // gear that is on when the truck arrives
   };
 }
 

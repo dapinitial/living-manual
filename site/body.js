@@ -5,6 +5,7 @@
 
 import { crossBar } from './bars.js';
 import { buildBay } from './bay.js';
+import { buildBoards } from './boards.js';
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
 import { buildFront, lampDepth } from './front.js';
@@ -1839,5 +1840,18 @@ export function buildBody(THREE, k) {
       for (const end of [1, -1])
         add(carried, new THREE.BoxGeometry(34, 46, 8), m.black, side * 267, REST_ON - 26, z + end * 52);
     }
+  // a bar is 66 mm wide, and its flat top is 115 mm over the track
+  const resting = (name, way) => ({ z: APART[name] + way * 33, y: roofAt(566, APART[name]) + 115 });
+  buildBoards(THREE, k, {
+    hang,
+    skin,
+    HINGE,
+    at: {
+      front: resting('bar-front', 1),
+      rear: resting('bar-rear', -1),
+      door: { x: flank(1)(590, 698).p.x, y: 698, z: 590 },
+    },
+  });
+  for (const h of hinges.values()) for (const g of h.groups) h.moves?.(g, 0);
   return { hang, hinges, lifts: buildLifts(THREE, k, hang, HINGE) };
 }

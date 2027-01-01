@@ -221,6 +221,15 @@
       "on": ["wipers"]
     },
     {
+      "id": "snowboards",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Two snowboards on the Volkswagen holders",
+      "note": "A Bataleon Beyond Medals 153 with Flow NX2 bindings, one white and one black, and a Lib Tech Orca Split with Spark R&D bindings. They ride base up, out of the wind, and lean on a magnetic SnoStrip when they come down. They come off after the trip, so they are not counted as a change.",
+      "carried": ["board-carriers"],
+      "parts": ["board-carriers", "board-bataleon", "board-orca", "bindings-flow", "bindings-spark", "sno-strip"]
+    },
+    {
       "id": "roof-box",
       "kind": "gear",
       "system": "Body and interior",
