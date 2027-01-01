@@ -69,6 +69,12 @@ export function clashes(ids, on) {
   return has('door-rear-right', 'doors-off') ? BOARDS_OUT : [];
 }
 // what has to be on first
+// What has to shut before the truck drives off: whatever someone opened. The gear it travels with stays on, and so do the bars
+// under it; what is off the truck or comes and goes (the boards, the roof box) does not stop it either.
+export const toShut = (swings, gear) =>
+  [...swings]
+    .filter(([id, s]) => s.to && !s.comes && !s.goes && !gear.includes(id) && !id.startsWith('bar-'))
+    .map(([id]) => id);
 export const needs = (ids, on) =>
   on && ids.some((id) => BOARDS_OUT.includes(id)) ? ['snowboards', 'bar-front', 'bar-rear'] : [];
 // what an open panel lets you see

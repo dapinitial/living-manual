@@ -14,6 +14,7 @@ import {
   rideRow,
   stance,
   swingTo,
+  toShut,
   zonesBehind,
 } from './corners.js';
 import { buildDriveline } from './driveline.js';
@@ -246,7 +247,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     // dark is how dark the page is, on is how bright the truck's lights are, and flare is how strong they flare in the lens
     night = { on: 0, dark: 0, flare: 0, to: 0 };
   // A truck on the move, in or out: how long it has been moving, and what to do when it gets there. null when it stands still.
-  let trip = null;
+  let trip = null,
+    leaving = null; // what to do once everything that was open has shut
   engine.rotation.order = 'YXZ';
   const turning = TURNING.flatMap((id) => parts.get(id).userData.wings.map((w) => w.g));
   for (const g of turning) g.rotation.order = 'YXZ';
@@ -411,6 +413,14 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     for (const s of skins) s.depthWrite = now.ghost < 0.02;
     floor.material.opacity = 1 - now.ghost * 0.8;
     for (const s of swings.values()) ease(s, 'open', s.to);
+    if (leaving) {
+      far = 1;
+      if (open < 0.02 && [...swings.values()].every((x) => Math.abs(x.open - x.to) < 0.02)) {
+        const leave = leaving;
+        leaving = null;
+        leave(true);
+      }
+    }
     // a parts diagram shows the gear too, whether or not it is on the truck
     for (const [id, s] of swings)
       for (const g of s.groups)
@@ -547,6 +557,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   };
   // the end of a trip, or the moment someone wants to get on with it: the truck stands in its place
   const land = (there = false) => {
+    if (leaving) {
+      const leave = leaving;
+      leaving = null;
+      leave(false);
+    }
     if (!trip) return;
     const { way, show, done } = trip;
     trip = null;
@@ -696,6 +711,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
       Object.assign(now, to, { e: to.e * 0.55, r: to.r * 0.94 }); // the camera starts low and rises as it stops
       go('in', { show, done });
+      // the page shows the 3D when this is over, so wait until the picture of the parked truck has been drawn over
+      await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
     },
     // Another truck: this one drives off, dress() changes what is on it out of sight, and it rolls back in.
     swap(dress) {
@@ -703,17 +720,24 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       const change = (away) => {
         dress();
         this.show();
-        if (!away) return;
-        assemble();
-        go('in', {});
+        assemble(); // the new parts are on it at once: a wheel must never be seen flying to its place
+        if (away) go('in', {});
+        else wake();
       };
-      if (calm || !mode.startsWith('outside') || openTo || [...swings.values()].some((x) => x.to && !x.comes))
-        return change(false);
-      go('out', { done: change });
+      if (calm || !mode.startsWith('outside')) return change(false);
+      const gear = manual.parts.filter((p) => wearing.carried?.includes(p.id)).flatMap((p) => p.opens || []);
+      for (const id of toShut(swings, gear)) swings.get(id).to = 0;
+      openTo = 0;
+      leaving = (ready) => (ready ? go('out', { done: change }) : change(false));
+      wake();
     },
     land: () => land(),
+    settle() {
+      assemble();
+      wake();
+    },
     view: () => mode,
-    arriving: () => !!trip,
+    arriving: () => !!(trip || leaving),
     // face a side of the truck; near moves the camera in on one spot, and the next turn moves it back out
     turn(a, e, near = null) {
       if (near || closeUp) {

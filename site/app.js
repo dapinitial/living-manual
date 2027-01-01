@@ -816,7 +816,10 @@ function build(id) {
   if (swap) {
     if (world.isOpen(BOARDS_OUT)) world.open(BOARDS_OUT, false); // the boards go back up before it drives off
     world.swap(dressTruck);
-  } else world?.show([]);
+  } else {
+    world?.show([]);
+    if (was !== id) world?.settle(); // the new parts are on it at once
+  }
 }
 const tightness = (t) => {
   const said = numbers(t, unit, m.sources).map((nm) => both(nm)[unit]);

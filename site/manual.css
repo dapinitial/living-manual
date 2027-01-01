@@ -97,31 +97,265 @@ a {
   transform: translate(-50%, -50%);
   transition: opacity 0.2s;
 }
-/* a wheel. It turns by transform alone, which keeps moving while the page is busy building the truck */
-.loader span {
-  width: 64px;
-  height: 64px;
-  border: 9px solid var(--ink);
+/* The front two cylinders of a V8: 90 degrees apart, with both rods on one crank pin. Everything moves by transform alone, which
+   keeps going while the page is busy building the truck. The stroke and rod steps are worked out from a 13px crank throw and a
+   42px rod, and a test checks them. Each bank runs an eighth of a turn from straight up. */
+.v8 {
+  --turn: 1.1s;
+  position: relative;
+  width: 140px;
+  height: 116px;
+}
+.v8 * {
+  position: absolute;
+}
+.v8 .bank {
+  left: 70px;
+  top: 90px;
+  transform: rotate(-45deg);
+}
+.v8 .bank + .bank {
+  transform: rotate(45deg);
+}
+.v8 .bore {
+  left: -17px;
+  top: -82px;
+  width: 34px;
+  height: 52px;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+.v8 .spark {
+  left: -11px;
+  top: -76px;
+  width: 22px;
+  height: 7px;
+  border-radius: 0 0 11px 11px;
+  background: var(--hot);
+  transform-origin: 50% 0;
+  animation: spark calc(var(--turn) * 2) linear infinite;
+}
+.v8 .piston {
+  left: -12px;
+  top: -9px;
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+  background: linear-gradient(var(--ink) 0 3px, var(--paper) 0 4px, var(--ink) 0 6px, var(--paper) 0 7px, var(--ink) 0);
+  animation: stroke var(--turn) linear infinite;
+}
+.v8 .rod {
+  left: 9px;
+  top: 9px;
+  width: 6px;
+  height: 42px;
+  background: var(--soft);
+  transform-origin: 50% 0;
+  animation: rod var(--turn) linear infinite;
+}
+.v8 .rod::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.v8 .bank .piston,
+.v8 .bank .rod {
+  animation-delay: calc(var(--turn) / -8);
+}
+.v8 .bank + .bank .piston,
+.v8 .bank + .bank .rod {
+  animation-delay: calc(var(--turn) * -7 / 8);
+}
+.v8 .bank .spark {
+  animation-delay: calc(var(--turn) / -8);
+}
+.v8 .bank + .bank .spark {
+  animation-delay: calc(var(--turn) * -15 / 8 + var(--turn));
+}
+.v8 .crank {
+  left: 48px;
+  top: 68px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--ink) 0 4px, transparent 5px),
-    conic-gradient(
-      var(--soft) 0 24deg,
-      transparent 0 72deg,
-      var(--soft) 0 96deg,
-      transparent 0 144deg,
-      var(--soft) 0 168deg,
-      transparent 0 216deg,
-      var(--soft) 0 240deg,
-      transparent 0 288deg,
-      var(--soft) 0 312deg,
-      transparent 0
-    );
-  animation: wheel 0.9s linear infinite;
+    radial-gradient(circle at 50% 9px, var(--ink) 0 4px, transparent 5px),
+    radial-gradient(circle, var(--ink) 0 7px, transparent 8px), linear-gradient(transparent 50%, var(--ink) 0);
+  animation: wheel var(--turn) linear infinite;
 }
 @keyframes wheel {
   to {
     transform: rotate(1turn);
+  }
+}
+@keyframes spark {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  14%,
+  94% {
+    transform: scaleY(0);
+  }
+}
+@keyframes stroke {
+  0% {
+    transform: translateY(-55px);
+  }
+  4.17% {
+    transform: translateY(-54.4px);
+  }
+  8.33% {
+    transform: translateY(-52.8px);
+  }
+  12.5% {
+    transform: translateY(-50.2px);
+  }
+  16.67% {
+    transform: translateY(-47px);
+  }
+  20.83% {
+    transform: translateY(-43.4px);
+  }
+  25% {
+    transform: translateY(-39.9px);
+  }
+  29.17% {
+    transform: translateY(-36.7px);
+  }
+  33.33% {
+    transform: translateY(-34px);
+  }
+  37.5% {
+    transform: translateY(-31.8px);
+  }
+  41.67% {
+    transform: translateY(-30.2px);
+  }
+  45.83% {
+    transform: translateY(-29.3px);
+  }
+  50% {
+    transform: translateY(-29px);
+  }
+  54.17% {
+    transform: translateY(-29.3px);
+  }
+  58.33% {
+    transform: translateY(-30.2px);
+  }
+  62.5% {
+    transform: translateY(-31.8px);
+  }
+  66.67% {
+    transform: translateY(-34px);
+  }
+  70.83% {
+    transform: translateY(-36.7px);
+  }
+  75% {
+    transform: translateY(-39.9px);
+  }
+  79.17% {
+    transform: translateY(-43.4px);
+  }
+  83.33% {
+    transform: translateY(-47px);
+  }
+  87.5% {
+    transform: translateY(-50.2px);
+  }
+  91.67% {
+    transform: translateY(-52.8px);
+  }
+  95.83% {
+    transform: translateY(-54.4px);
+  }
+  100% {
+    transform: translateY(-55px);
+  }
+}
+@keyframes rod {
+  0% {
+    transform: rotate(0deg);
+  }
+  4.17% {
+    transform: rotate(-4.6deg);
+  }
+  8.33% {
+    transform: rotate(-8.9deg);
+  }
+  12.5% {
+    transform: rotate(-12.6deg);
+  }
+  16.67% {
+    transform: rotate(-15.5deg);
+  }
+  20.83% {
+    transform: rotate(-17.4deg);
+  }
+  25% {
+    transform: rotate(-18deg);
+  }
+  29.17% {
+    transform: rotate(-17.4deg);
+  }
+  33.33% {
+    transform: rotate(-15.5deg);
+  }
+  37.5% {
+    transform: rotate(-12.6deg);
+  }
+  41.67% {
+    transform: rotate(-8.9deg);
+  }
+  45.83% {
+    transform: rotate(-4.6deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  54.17% {
+    transform: rotate(4.6deg);
+  }
+  58.33% {
+    transform: rotate(8.9deg);
+  }
+  62.5% {
+    transform: rotate(12.6deg);
+  }
+  66.67% {
+    transform: rotate(15.5deg);
+  }
+  70.83% {
+    transform: rotate(17.4deg);
+  }
+  75% {
+    transform: rotate(18deg);
+  }
+  79.17% {
+    transform: rotate(17.4deg);
+  }
+  83.33% {
+    transform: rotate(15.5deg);
+  }
+  87.5% {
+    transform: rotate(12.6deg);
+  }
+  91.67% {
+    transform: rotate(8.9deg);
+  }
+  95.83% {
+    transform: rotate(4.6deg);
+  }
+  100% {
+    transform: rotate(0deg);
   }
 }
 body[data-ready] .loader {
@@ -151,12 +385,19 @@ body[data-view="home"]:is([data-arriving], :not([data-ready])) :is(.round, .unit
     left: 73%;
   }
 }
+/* the floor fades in under the loader, and then the truck rolls onto it */
+.stage {
+  transition: opacity 0.35s;
+}
 body:not([data-ready]) .stage {
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .loader span {
-    animation: none;
+  .loader * {
+    animation-play-state: paused;
+  }
+  .stage {
+    transition: none;
   }
 }
 .stage:active {

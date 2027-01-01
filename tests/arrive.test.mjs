@@ -145,3 +145,58 @@ test('a loader is in the page itself, so it shows before any script has run', ()
     'and holds still for people who ask for less motion',
   );
 });
+
+const { toShut } = await import('../site/corners.js');
+test('a truck with its usual gear on is ready to drive off, and an open hood or door shuts first', () => {
+  const swings = new Map(
+    Object.entries({
+      hood: { to: 0 },
+      'door-front-left': { to: 0 },
+      'bar-front': { to: 1 },
+      'bar-rear': { to: 1 },
+      snowboards: { to: 1, comes: true },
+      beads: { to: 1 },
+      covers: { to: 1, goes: true },
+    }),
+  );
+  const gear = ['snowboards', 'bar-front', 'bar-rear', 'beads'];
+  assert.deepEqual(toShut(swings, gear), []);
+  swings.get('hood').to = 1;
+  swings.get('door-front-left').to = 1;
+  assert.deepEqual(toShut(swings, gear), ['hood', 'door-front-left']);
+  // the box needs the bars under it, on a truck that did not come with them
+  assert.deepEqual(
+    toShut(
+      new Map([
+        ['roof-box', { to: 1, comes: true }],
+        ['bar-front', { to: 1 }],
+      ]),
+      [],
+    ),
+    [],
+  );
+});
+
+test('the loader is a V8 from the front: the pistons and rods move the way the crank pushes them', () => {
+  const css = fs.readFileSync(new URL('../site/manual.css', import.meta.url), 'utf8'),
+    steps = (name, what) => {
+      const body = css.slice(css.indexOf(`@keyframes ${name} {`)).split('\n}')[0];
+      return [...body.matchAll(new RegExp(`([\\d.]+)% \\{\\s*transform: ${what}\\((-?[\\d.]+)`, 'g'))].map((x) => [
+        +x[1],
+        +x[2],
+      ]);
+    };
+  const THROW = 13,
+    ROD = 42,
+    stroke = steps('stroke', 'translateY'),
+    swing = steps('rod', 'rotate');
+  assert.ok(stroke.length > 16 && swing.length === stroke.length);
+  for (const [i, [at, y]] of stroke.entries()) {
+    const turn = (at / 100) * 2 * Math.PI,
+      side = THROW * Math.sin(turn);
+    near(-y, THROW * Math.cos(turn) + Math.sqrt(ROD ** 2 - side ** 2), 0.06, `the piston at ${at}%`);
+    near(swing[i][1], (-Math.asin(side / ROD) * 180) / Math.PI, 0.06, `the rod at ${at}%`);
+  }
+  const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  assert.equal(html.match(/class="piston"/g).length, 2);
+});
