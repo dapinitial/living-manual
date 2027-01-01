@@ -355,7 +355,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       home = whole || mode === 'inside';
     const box2 = { side, drop };
     ease(box2, 'side', home || phone ? 0 : 0.2);
-    ease(box2, 'drop', home ? (phone ? 0.02 : 0.1) : phone ? 0.25 : 0);
+    ease(box2, 'drop', home ? (!phone ? 0.1 : hgt > 700 ? 0.05 : -0.01) : phone ? 0.25 : 0);
     side = box2.side;
     drop = box2.drop;
     camera.setViewOffset(w, hgt, -w * side, hgt * drop, w, hgt);
@@ -365,8 +365,14 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
       close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
-      r = now.r * wide * close * (1 + open * 0.55),
+      r = now.r * wide * close * (1 + open * (phone && home ? 0.5 : home ? 0.7 : 0.55)),
       lift = open * 0.14;
+    // a narrow screen stands the camera a long way off, and nothing past its range is drawn
+    const reach = Math.max(60, r + 20);
+    if (camera.far !== reach) {
+      camera.far = reach;
+      camera.updateProjectionMatrix();
+    }
     camera.position.set(
       now.x + Math.sin(now.a) * Math.cos(now.e) * r,
       now.y + Math.sin(now.e) * r,
@@ -646,6 +652,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       });
     },
     still: () => !running,
-    info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, car: length }),
+    info: () => ({
+      open,
+      camera: camera.position.distanceTo(anchor.set(now.x, now.y, now.z)),
+      calls: renderer.info.render.calls,
+      tris: renderer.info.render.triangles,
+      car: length,
+    }),
   };
 }

@@ -650,7 +650,11 @@ body:not([data-view="home"]) .round {
     right: auto;
     left: var(--edge);
     flex-direction: row;
-    gap: 15px;
+    gap: 0 15px;
+  }
+  .round button,
+  .openers .see {
+    min-height: 44px;
   }
   .round .in {
     margin: 0;
@@ -802,6 +806,38 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
 .job > .truck {
   margin-bottom: 12px;
 }
+.more {
+  display: flex;
+  gap: 8px 18px;
+}
+/* take the whole truck apart, and put it back together */
+.whole {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.whole button {
+  min-height: 44px;
+  min-width: 9.6em;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 20px / 1 var(--cond);
+  text-decoration: none;
+}
+.ask .whole input {
+  width: 180px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  appearance: auto;
+  accent-color: var(--ink);
+}
+.ask .whole input:focus-visible {
+  outline: 2px solid var(--hot);
+}
 body:not([data-view="home"]) .which {
   display: none;
 }
@@ -926,9 +962,30 @@ a.row:hover b {
   .which {
     gap: 8px 12px;
   }
+  .which > :is(.whole, .more) {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .more {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .more a {
+    flex: none;
+  }
+  .whole button {
+    min-width: 8.2em;
+  }
+  .ask .whole input {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+  }
   .which .truck {
     font-size: 16px;
     gap: 6px;
+    white-space: nowrap;
   }
   .which .truck select {
     max-width: 150px;
@@ -936,7 +993,7 @@ a.row:hover b {
     text-overflow: ellipsis;
   }
   .which .truck:last-of-type select {
-    max-width: 230px;
+    max-width: min(230px, 56vw);
   }
 }
 /* a fact that is a sentence, not a number */
@@ -979,4 +1036,29 @@ a.row:hover b {
 .row b a {
   color: inherit;
   text-underline-offset: 3px;
+}
+/* the smallest phones: the five angles still fit on one line */
+@media (max-width: 360px) {
+  .round {
+    font-size: 18px;
+    gap: 0 11px;
+  }
+}
+/* short phones: the two pickers share a line and the example searches step aside, so the truck has room */
+@media (max-width: 760px) and (max-height: 700px) {
+  body[data-view="home"] .try {
+    display: none;
+  }
+  .which .truck {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .which .truck select,
+  .which .truck:last-of-type select {
+    width: 100%;
+    max-width: none;
+    font-size: 16px;
+  }
 }

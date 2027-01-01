@@ -973,9 +973,52 @@ function levelPicker() {
   return h('label', { class: 'truck' }, 'Ride height', select);
 }
 
+// How far apart the truck is, from 0 to 100. Each page keeps its own, so a repair never leaves the home page in pieces.
+const spreads = new Map();
+let page = 'home';
+function spreadTo(v) {
+  spreads.set(page, v);
+  world?.apart(v / 100);
+}
+const showOpeners = () => openers.replaceChildren(...OPENERS.map(([name, ids, turn]) => swing(ids, name, name, turn)));
+// the whole truck, taken apart and put back together on the home page
+function wholeTruck() {
+  const range = h('input', {
+    type: 'range',
+    min: 0,
+    max: 100,
+    value: spreads.get('home') || 0,
+    'aria-label': 'How far apart the truck is',
+    oninput: () => move(+range.value),
+  });
+  const button = h('button', {
+    type: 'button',
+    class: 'see',
+    onclick: () => {
+      const together = +range.value > 0;
+      range.value = together ? 0 : 100;
+      if (together) {
+        for (const [, ids] of OPENERS) world?.open(ids, false);
+        showOpeners();
+      }
+      move(+range.value);
+    },
+  });
+  const say = () => {
+    button.textContent = +range.value > 0 ? 'Put it back together' : 'Take it apart';
+  };
+  const move = (v) => {
+    spreadTo(v);
+    say();
+  };
+  say();
+  return h('div', { class: 'whole' }, button, range);
+}
+
 let around = 'outside'; // every truck opens with its body on
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  page = kind ? `${kind}/${a}` : 'home';
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
   else if (kind === 'apart') assemblies();
@@ -989,12 +1032,17 @@ function route() {
     body.dataset.view = 'home';
     panel.replaceChildren();
     homeTruck.replaceChildren(
+      wholeTruck(),
       truckPicker(),
       ...(by(builds, truck) ? [] : [paintPicker()]),
       levelPicker(),
-      h('a', { href: `#build/${truck}` }, 'See what is on it'),
-      h('a', { href: '#apart' }, 'Take it apart'),
-      h('a', { href: '#needed' }, 'What we still need'),
+      h(
+        'div',
+        { class: 'more' },
+        h('a', { href: `#build/${truck}` }, 'See what is on it'),
+        h('a', { href: '#apart' }, 'One assembly at a time'),
+        h('a', { href: '#needed' }, 'What we still need'),
+      ),
     );
     if (document.activeElement !== input) input.value = '';
     world?.look($('.round .in')?.getAttribute('aria-pressed') === 'true' ? 'inside' : around, true);
@@ -1007,7 +1055,9 @@ function route() {
   }
   $('.apart')?.toggleAttribute('hidden', onDiagram ? !!b : body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
   openers.hidden = around !== 'outside';
-  openers.replaceChildren(...OPENERS.map(([name, ids, turn]) => swing(ids, name, name, turn)));
+  showOpeners();
+  if (!onDiagram) slide.value = spreads.get(page) || 0;
+  world?.apart((spreads.get(page) || 0) / 100);
 }
 const ask = (q) => {
   const t = q.trim().replaceAll('/', ' ');
@@ -1157,7 +1207,7 @@ const slide = h('input', {
   value: 0,
   'aria-label': 'Take it apart',
   oninput: (e) =>
-    body.dataset.view === 'diagram' ? world?.spreadOut(e.target.value / 100) : world?.apart(e.target.value / 100),
+    body.dataset.view === 'diagram' ? world?.spreadOut(e.target.value / 100) : spreadTo(+e.target.value),
 });
 body.append(layer.svg);
 body.append(
