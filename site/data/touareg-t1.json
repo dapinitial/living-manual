@@ -3854,6 +3854,48 @@
       "torque": "winch-feet"
     },
     {
+      "id": "winch-fairlead",
+      "name": "Fairlead for the winch",
+      "about": "The silver plate the winch rope runs through. On the owner's truck it is on the outside of the bumper, mounted onto the lower grille. How high it sits in the opening is an estimate.",
+      "source": "owner",
+      "also": "hawse badland apex rope guide silver plate roller",
+      "view": "winch",
+      "zone": "winch",
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille-emblem",
+        "emblem-magnetic",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors",
+        "grille"
+      ]
+    },
+    {
+      "id": "winch-hook",
+      "name": "Hook for the winch",
+      "about": "The black hook on the end of the winch rope. A pin through its fork holds the eye of the rope, and a spring latch closes the mouth. The red strap is there to hold, so your fingers stay away from the fairlead while the rope winds in. Drawn from photos the owner sent, so its size is an estimate.",
+      "source": "owner",
+      "also": "badland apex clevis hook latch rope end red strap ribbon pull tag",
+      "view": "winch",
+      "zone": "winch",
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille-emblem",
+        "emblem-magnetic",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors",
+        "grille"
+      ]
+    },
+    {
       "view": "winch",
       "zone": "winch",
       "behind": [
@@ -6758,9 +6800,17 @@
       "aim": [0.5, 0.25],
       "items": [
         {
+          "part": "winch-hook",
+          "away": [0, 120, 620]
+        },
+        {
           "part": "winch-fairlead-bolts",
           "count": 2,
-          "away": [0, 260, 330]
+          "away": [0, 120, 420]
+        },
+        {
+          "part": "winch-fairlead",
+          "away": [0, 120, 300]
         },
         {
           "part": "winch-bolts",

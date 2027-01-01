@@ -42,9 +42,18 @@ test('the front tray starts at the bumper, with no gap to see through', () => {
   }
 });
 
-test('the front tray narrows to fit between the subframe rails and laps over the shield', () => {
+// the owner says the front ends of the rails are tucked up behind the plastic, so the tray covers them and narrows after that
+test('the front tray covers the front ends of the subframe rails, then narrows and laps over the shield', () => {
   assert.equal(fromBelow(560, 2400), 'under-front', 'wide behind the bumper');
-  assert.notEqual(fromBelow(400, 2100), 'under-front', 'narrow between the rails');
+  const first = (x, z) =>
+    new THREE.Raycaster(new THREE.Vector3(x, -900, z), new THREE.Vector3(0, 1, 0)).intersectObjects(
+      ['under-front', 'subframe-front'].map((id) => parts.get(id)),
+      true,
+    )[0]?.object.userData.part;
+  for (const s of [1, -1])
+    for (const x of [350, 385, 425, 465])
+      for (const z of [2150, 2190, 2230, 2270, 2310]) assert.equal(first(s * x, z), 'under-front', `${s * x}, ${z}`);
+  assert.notEqual(fromBelow(400, 1990), 'under-front', 'narrow between the rails');
   assert.equal(fromBelow(40, 1970), 'under-front', 'on the outside of the shield');
   assert.ok(box('under-front').min.z < box('under-center').max.z - 20);
 });

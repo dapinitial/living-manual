@@ -306,11 +306,74 @@ test('the winch is the size its maker prints, and sits between the bumper and th
     'winch',
     'winch-mount',
     'winch-bolts',
+    'winch-fairlead',
+    'winch-hook',
     'winch-fairlead-bolts',
     'emblem-magnetic',
   ]);
   assert.equal(hiddenCorner(partOf('winch'), 'bay', []), true);
   assert.equal(hiddenCorner(partOf('winch'), 'outside', []), false);
+});
+
+// the owner says it is on the outside of the bumper, mounted onto the lower grille
+test('the silver fairlead is on the outside of the lower grille, and the rope runs through it', () => {
+  const lead = box(parts.get('winch-fairlead')),
+    { x, y } = lead.getCenter(new THREE.Vector3());
+  assert.ok(Math.abs(x) < 1 && lead.min.y > 165 && lead.max.y < 262, `in the opening: ${lead.min.y} to ${lead.max.y}`);
+  const first = (at) =>
+    new THREE.Raycaster(new THREE.Vector3(at, y, 3400), new THREE.Vector3(0, 0, -1)).intersectObjects(
+      ['winch-fairlead', 'grille', 'body-shell'].map((id) => parts.get(id)),
+      true,
+    )[0].object.userData.part;
+  for (const at of [-145, -100, 100, 145]) assert.equal(first(at), 'winch-fairlead', `at ${at}`);
+  const hook = box(parts.get('winch-hook'));
+  assert.ok(hook.min.z > lead.max.z && hook.min.z < lead.max.z + 30, 'the hook hangs just in front of it');
+  assert.equal(hiddenCorner(partOf('winch-fairlead'), 'outside', []), false);
+  for (const q of ['fairlead', 'hawse']) assert.equal(find(m, q).parts[0].id, 'winch-fairlead', q);
+});
+
+// from three photos the owner sent of the same winch and hook
+test('the winch hook has a fork and pin for the rope, a latch that closes its mouth, and a red pull strap', () => {
+  const at = {};
+  parts.get('winch-hook').traverse((o) => {
+    if (o.userData.piece) at[o.userData.piece] = box(o);
+  });
+  const { body, pin, latch, strap } = at;
+  assert.ok(pin.max.y - pin.min.y > 80, 'the pin goes across the fork');
+  assert.ok(body.max.x - body.min.x > 1.4 * (body.max.y - body.min.y), 'it lies across the fairlead');
+  assert.ok(latch.min.x > body.min.x + 30 && latch.max.x < body.max.x - 40, 'from the neck to the tip');
+  assert.ok(strap.min.y < body.min.y - 120, 'the strap hangs below it');
+  assert.ok(strap.max.y > body.min.y + 15 && strap.max.z > body.max.z && strap.min.z < body.min.z, 'wrapped around it');
+  assert.equal(hiddenCorner(partOf('winch-hook'), 'outside', []), false);
+  for (const q of ['winch hook', 'red strap']) assert.equal(find(m, q).parts[0].id, 'winch-hook', q);
+});
+
+test('from the front, the body of the winch stays behind the bumper and the grille', () => {
+  const body = parts.get('winch').userData.body,
+    skin = ['body-shell', 'grille', 'winch-fairlead', 'winch-hook', 'grille-emblem'].map((id) => parts.get(id));
+  for (let x = -300; x <= 300; x += 25)
+    for (let y = 200; y <= 470; y += 15) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(x, y, 3400), new THREE.Vector3(0, 0, -1));
+      const winch = ray.intersectObject(body, true)[0],
+        front = ray.intersectObjects(skin, true)[0];
+      if (winch && front) assert.ok(winch.point.z < front.point.z, `${x}, ${y}`);
+    }
+});
+
+test('the fairlead is taller in the middle than at its ends', () => {
+  const tall = (x) => {
+    const hits = [];
+    for (let y = 150; y < 280; y += 2)
+      if (
+        new THREE.Raycaster(new THREE.Vector3(x, y, 3400), new THREE.Vector3(0, 0, -1)).intersectObject(
+          parts.get('winch-fairlead'),
+          true,
+        ).length
+      )
+        hits.push(y);
+    return hits.at(-1) - hits[0];
+  };
+  for (const s of [1, -1]) assert.ok(tall(s * 60) > tall(s * 146) + 20);
 });
 
 test('the throttle is at the back of the manifold, and the vacuum units are at the front', () => {

@@ -66,15 +66,17 @@ export function buildUnderbody(THREE, k, hang) {
   };
 
   const front = panel('under-front', -420);
-  // z, height, half width and how much of the bumper's curve it follows. It is wide behind the bumper, then narrows to pass
-  // between the two rails of the subframe, and its back edge laps over the center shield.
+  // z, height, half width and how much of the bumper's curve it follows. It is wide behind the bumper and covers the
+  // front ends of the subframe's rails, then narrows to pass between them, and its back edge laps over the center shield.
   const rows = [
     [2652, 12, 640, 1],
     [2600, -16, 640, 1],
     [2480, -58, 630, 0.7],
     [2340, -96, 600, 0.2],
-    [2300, -106, 300, 0],
-    [2120, -136, 270, 0],
+    [2300, -106, 560, 0],
+    [2130, -134, 500, 0],
+    [2080, -142, 330, 0],
+    [2010, -151, 266, 0],
     [1960, -158, 252, 0],
   ];
   sheet(
@@ -82,7 +84,7 @@ export function buildUnderbody(THREE, k, hang) {
     rows.map(([z, y, x, curve], i) =>
       [-1, -0.93, -0.7, -0.4, 0, 0.4, 0.7, 0.93, 1].map((s) => [
         s * x,
-        y + (Math.abs(s) === 1 && i ? 22 : 0),
+        y + (Math.abs(s) === 1 && i && (z > 2100 || z < 2000) ? 22 : 0),
         z - curve * bumper(s * x),
       ]),
     ),

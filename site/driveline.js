@@ -698,7 +698,7 @@ export function buildDriveline(THREE) {
   buildEngine(THREE, kit);
   buildRear(THREE, kit);
   const { hang, hinges, lifts } = buildBody(THREE, kit);
-  buildWinch(THREE, kit);
+  buildWinch(THREE, kit, LETTERS);
   buildPower(THREE, kit);
   buildSpare(THREE, kit);
   buildCabin(THREE, { ...kit, hang });

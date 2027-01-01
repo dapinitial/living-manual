@@ -3,12 +3,14 @@
 import { AXLE } from './corners.js';
 
 const F = AXLE.front;
-const MOUNT = { front: [425, -108, 2190], back: [340, -128, 1445] };
+const MOUNT = { front: [425, -56, 2190], back: [340, -128, 1445] };
+// ahead of the axle the rails rise, so their front ends are tucked above the plastic tray
+const rise = (z) => Math.max(0, z - 1960) * 0.25;
 // one rail seen from above as [x, z]: wide where the front crossbar joins, bent in behind the axle, then out to its rear mount
 const RAIL = [
-  [345, 2320],
-  [412, 2320],
-  [420, 2240],
+  [345, 2236],
+  [412, 2236],
+  [420, 2212],
   [392, 2120],
   [378, 1960],
   [374, 1800],
@@ -24,8 +26,15 @@ const RAIL = [
   [284, 1810],
   [292, 1960],
   [300, 2090],
-  [330, 2230],
+  [330, 2205],
 ];
+
+// with a point at least every 40 mm, so the rise bends only the part ahead of the axle
+const outline = RAIL.flatMap(([x, z], i) => {
+  const [nx, nz] = RAIL[(i + 1) % RAIL.length],
+    n = Math.ceil(Math.hypot(nx - x, nz - z) / 40);
+  return Array.from({ length: n }, (_, k) => [x + ((nx - x) * k) / n, z + ((nz - z) * k) / n]);
+});
 
 export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat, m }) {
   const rod = (r, len, seg = 24) => new THREE.CylinderGeometry(r, r, len, seg);
@@ -36,18 +45,21 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
 
   const frame = part('subframe-front', 0, -200, 0);
   for (const s of [1, -1]) {
-    plate(
+    const rail = plate(
       frame,
-      RAIL.map(([x, z]) => [s * x, z]),
+      outline.map(([x, z]) => [s * x, z]),
       -135,
       44,
-    );
+    ).geometry;
+    const at = rail.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + rise(at.getZ(i)));
+    rail.computeVertexNormals();
     for (const [x, z] of [
       [352, 2130],
       [330, 1880],
       [256, 1560],
     ])
-      add(frame, rod(13, 2, 20), dark, s * x, -158, z);
+      add(frame, rod(13, 2, 20), dark, s * x, -158 + rise(z), z);
     for (const [x, y, z] of Object.values(MOUNT)) {
       const mount = add(frame, rod(50, 62, 36), steel, s * x, y, z);
       mount.userData.piece = 'mount';
@@ -120,6 +132,6 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
 
   // the rack sits behind the axle, in front of the deep part of the oil pan
   const rack = part('steering-rack', 0, -90, -120);
-  add(rack, rod(22, 640).rotateZ(Math.PI / 2), m.cast, 0, -90, F - 140);
-  add(rack, rod(28, 74), m.cast, 176, -72, F - 140);
+  add(rack, rod(22, 640).rotateZ(Math.PI / 2), m.cast, 0, -87, F - 140);
+  add(rack, rod(28, 74), m.cast, 176, -69, F - 140);
 }

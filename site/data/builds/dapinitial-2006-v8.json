@@ -171,7 +171,15 @@
       "name": "12K Apex winch on a Eurowise mount, behind the bumper",
       "note": "Synthetic line through the lower grille. A magnetic VW emblem lifts off to reach the winch controls.",
       "replaces": ["grille-emblem"],
-      "parts": ["winch", "winch-mount", "winch-bolts", "winch-fairlead-bolts", "emblem-magnetic"]
+      "parts": [
+        "winch",
+        "winch-mount",
+        "winch-bolts",
+        "winch-fairlead",
+        "winch-hook",
+        "winch-fairlead-bolts",
+        "emblem-magnetic"
+      ]
     },
     {
       "id": "towing",

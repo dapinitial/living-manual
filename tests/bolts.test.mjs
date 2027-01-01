@@ -81,7 +81,7 @@ test('the oil change, hitch and winch bolts are parts, with their counts and tor
     'oil-filter-plug': ['engine-bottom', 'oil-cap-drain', 'oil-filter-cap', undefined],
     'hitch-bolts': ['body', 'hitch-m12', 'hitch', 8],
     'winch-bolts': ['winch', 'winch-feet', 'winch', 4],
-    'winch-fairlead-bolts': ['winch', 'winch-fairlead', 'winch', 2],
+    'winch-fairlead-bolts': ['winch', 'winch-fairlead', 'winch-fairlead', 2],
   };
   const whole = (id) => new THREE.Box3().setFromObject(parts.get(id));
   for (const [id, [diagram, torque, holds, count]] of Object.entries(sets)) {
