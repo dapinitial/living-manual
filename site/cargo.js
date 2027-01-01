@@ -295,7 +295,9 @@ export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, 
   for (const s of [1, -1])
     mesh(
       lining,
-      steps(0.08, 0.95, 10).map((t) => steps(1.74, 1.93, 3).map((q) => backlight(s * q, t, -34).p.toArray())),
+      steps(0.08, 0.95, 10).map((t) =>
+        steps(1.26 + 0.42 * t, 1.45 + 0.42 * t, 3).map((q) => backlight(s * q, t, -34).p.toArray()),
+      ),
       light,
     );
   mesh(

@@ -11,6 +11,7 @@ import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
+import { buildTail } from './tail.js';
 import { frontWindow } from './windows.js';
 
 const PI = Math.PI;
@@ -156,8 +157,9 @@ const belt = curve([
   [NOSE, 590],
 ]);
 const sill = curve([
-  [TAIL, -30],
-  [-1452, -35],
+  [TAIL, 72], // the back bumper ends above the metal skid panel
+  [-1720, 50],
+  [-1452, -20],
   [1420, -35],
   [2327, -12],
   [NOSE, 0],
@@ -555,7 +557,6 @@ export function buildBody(THREE, k) {
     clear = mat(0xe2e6e7, 0.25, 0.12),
     bulb = mat(0x4d5a63, 0.5, 0.08),
     red = mat(0xa01217, 0.1, 0.2),
-    pale = mat(0xd9a3a0, 0.1, 0.2),
     amber = mat(0xe8780c, 0, 0.35),
     plate = mat(0xd8dad8, 0, 0.6),
     chrome = mat(0xd4d8da, 0.85, 0.18),
@@ -1021,7 +1022,7 @@ export function buildBody(THREE, k) {
     cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => [s * side, t])),
     [
       { where: [(v) => 1.97 + v[V] * 0.2 - S(v), ...upright(0.04, 0.94)] },
-      { where: [(v) => S(v) - 7.08, ...upright(0.11, 0.89)] },
+      { where: [(v) => S(v) - (7.53 - 0.45 * v[V]), ...upright(0.03, 0.89)] }, // the rear window
       { where: [...between(5.12, 6.3), ...upright(0.13, 0.89), (v) => quarter(v) - 0.09] },
       ...DOORS.flatMap((d) => {
         const mine = onSide(d.side),
@@ -1281,73 +1282,26 @@ export function buildBody(THREE, k) {
   const heads = part('headlights', 0, 200, 420);
   const tails = part('taillights', 0, 200, -420);
   for (const side of [1, -1]) {
-    const mirror = (corners) => corners.map(([s, y]) => [s * side, y]);
     front.headlight(heads, side);
-    // the lamp is in two pieces: the inner one is on the liftgate
-    const onGate = hang(tails, 'liftgate');
-    for (const [g, cluster] of [
-      [
-        onGate,
-        [
-          [1.5, 586],
-          [2.56, 589],
-          [2.56, 741],
-          [1.62, 738],
-        ],
-      ],
-      [
-        tails,
-        [
-          [2.64, 589],
-          [4.5, 596],
-          [4.4, 748],
-          [2.64, 741],
-        ],
-      ],
-    ]) {
-      panel(g, tail, mirror(cluster), red, 6, 22, 8);
-      frame(g, tail, mirror(cluster), red, 6, 1);
-    }
-    panel(
-      onGate,
-      tail,
-      mirror([
-        [1.74, 604],
-        [2.44, 606],
-        [2.44, 648],
-        [1.74, 648],
-      ]),
-      pale,
-      8,
-      10,
-      2,
-    );
-    panel(
-      tails,
-      tail,
-      mirror([
-        [2.9, 170],
-        [4.3, 172],
-        [4.3, 196],
-        [2.9, 194],
-      ]),
-      red,
-      5,
-      14,
-      2,
-    );
   }
 
   // the back: liftgate, plate, badges and the dark lower bumper
-  const recess = [
-    [-0.8, 366],
-    [0.8, 366],
-    [0.8, 492],
-    [-0.8, 492],
-  ];
-  panel(gate, tail, recess, trim, 2);
-  place(add(gate, extrude(round(305, 110, 8), 4, 1), plate), tail, 0, 429, 6);
-  emblem(gate, tail, 0, 650, 60);
+  buildTail(
+    { tail, backlight, mesh, panel, frame, line, place, add, hang, extrude, round },
+    {
+      paint,
+      trim,
+      red,
+      plate,
+      dark: mat(0x4a070b, 0.1, 0.3),
+      bright: mat(0xc4161d, 0.15, 0.14),
+      clear: mat(0xd6d3d3, 0.25, 0.16),
+      metal: mat(0xb4b8ba, 0.6, 0.42),
+      shade: paint,
+    },
+    { tails, gate, shell },
+  );
+  emblem(gate, tail, 0, 650, 72);
   const word = (on, text, x0, y0, size) => {
     [...text].forEach((c, i) => {
       for (const stroke of LETTERS[c]) {
@@ -1364,8 +1318,8 @@ export function buildBody(THREE, k) {
     ['name-touareg', 'TOUAREG'],
     ['name-rageout', 'RAGEOUT'],
   ])
-    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 640, 510, 30);
-  word(gate, 'V8', -470, 510, 30);
+    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 640, 474, 30);
+  word(gate, 'V8', -470, 474, 30);
 
   // 2,230 mm across both mirrors
   const mirrors = part('mirrors', 0, 700, 0);
@@ -1494,10 +1448,10 @@ export function buildBody(THREE, k) {
     hatch,
     backlight,
     [
-      [-1.95, 0.1],
-      [1.95, 0.1],
-      [1.95, 0.9],
-      [-1.95, 0.9],
+      [-1.5, 0.02],
+      [1.5, 0.02],
+      [1.92, 0.9],
+      [-1.92, 0.9],
     ],
     darkGlass,
     3,
@@ -1635,7 +1589,7 @@ export function buildBody(THREE, k) {
   line(
     hatch,
     backlight,
-    steps(0, bladeEnd(backlight, 0, [0.16, 0.16], 330), 8).map((s) => [s, 0.16]), // 13 inches
+    steps(0.1, bladeEnd(backlight, 0.1, [0.1, 0.1], 330), 8).map((s) => [s, 0.1]), // 13 inches
     trim,
     7,
     14,

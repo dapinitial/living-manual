@@ -238,30 +238,17 @@ export function buildRear(THREE, k) {
       muffler,
       m.hot,
       [
-        [s * 350, -40, -1590],
-        [s * 420, -52, -1680],
-        [s * 455, -58, -1780],
-        [s * 455, -58, -1900],
+        [s * 400, -48, -1590],
+        [s * 570, -40, -1660],
+        [s * 638, 8, -1770],
+        [s * 645, 36, -1850],
       ],
       27,
     );
-    add(
-      muffler,
-      spin(
-        [
-          [36, -1985],
-          [41, -1985],
-          [41, -1860],
-          [36, -1860],
-          [36, -1985],
-        ],
-        48,
-      ),
-      m.steel,
-      s * 455,
-      -58,
-      0,
-    );
+    // a polished oval tip under each corner of the bumper
+    const tip = round(122, 62, 30);
+    tip.holes.push(round(108, 48, 23, new THREE.Path()));
+    add(muffler, extrude(tip, 130, 2), m.steel, s * 645, 38, -1872).userData.piece = 'exhaust tip';
   }
 
   // the hitch takes the place of the bumper beam and uses its eight bolts

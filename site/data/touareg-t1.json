@@ -596,6 +596,12 @@
       "url": "",
       "note": "First-generation trucks with the driver's seat tipped back, sent by the owner. Not included in this manual."
     },
+    "rear-photos": {
+      "name": "Photos of the back of first-generation trucks",
+      "kind": "photo",
+      "url": "",
+      "note": "A straight rear view of a 2006 V8 and a few from the corner, sent by the owner. Not included in this manual."
+    },
     "roof-photos": {
       "name": "Photos of first-generation roofs",
       "kind": "photo",
@@ -3598,7 +3604,7 @@
     {
       "id": "muffler",
       "name": "Rear muffler and tailpipes",
-      "about": "One wide muffler ahead of the rear bumper. The shape is based on photos in hitch instructions.",
+      "about": "One wide muffler ahead of the rear bumper, with an oval tip under each corner. The shape is based on photos in hitch instructions and of the back of a 2006 V8.",
       "source": "cequent",
       "also": "silencer exhaust tip back box",
       "view": "back",
@@ -3736,8 +3742,8 @@
     {
       "id": "liftgate",
       "name": "Rear hatch",
-      "about": "Opens up from the roof, with the glass in it. The angle is an estimate.",
-      "source": "practice",
+      "about": "Opens up from the roof, with the glass in it. The plate, the badges and the lamps are placed from a straight rear photo. The angle it opens to is an estimate.",
+      "source": "rear-photos",
       "also": "liftgate tailgate trunk boot",
       "view": "outside-back",
       "zone": "shell",
@@ -3947,7 +3953,7 @@
       "name": "Tail lights",
       "about": "To take one out, open the small cover inside the trunk and loosen the plastic nut behind it.",
       "source": "cequent",
-      "also": "rear lamp brake light bulb",
+      "also": "rear lamp brake light bulb third brake light reflector",
       "view": "outside",
       "zone": "shell"
     },

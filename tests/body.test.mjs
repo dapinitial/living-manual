@@ -40,7 +40,11 @@ test('the face is upright and the lamps wrap around the corners, as in the photo
   assert.ok(lamps.max.z - lamps.min.z > 200 && lamps.max.x > 835, 'the headlights wrap around the corner');
   const rear = box('taillights');
   assert.ok(rear.max.x > 830 && rear.max.z - rear.min.z > 200, 'so do the tail lights');
-  near(rear.max.y, 744, 20, 'the top of the tail lights');
+  // the third brake light is in the same part, up over the glass
+  const rearLamps = [];
+  parts.get('taillights').traverse((o) => o.isMesh && o.userData.piece !== 'third brake light' && rearLamps.push(o));
+  const top = Math.max(...rearLamps.map((o) => new THREE.Box3().setFromObject(o).max.y));
+  near(top, 744, 20, 'the top of the tail lights');
   const bars = parts
     .get('cross-bars')
     .children.map((o) => new THREE.Box3().setFromObject(o))
