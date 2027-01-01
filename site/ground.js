@@ -1,5 +1,5 @@
 // The shop floor under the truck: a grid with lines every half meter, and a soft shadow where the truck stands.
-import { END, marks } from './arrive.js';
+import { marks } from './arrive.js';
 
 export const CELL = 0.5; // meters
 export const GROUND = -0.369; // the bottom of the tires, in meters
@@ -11,7 +11,7 @@ export function buildGround(THREE) {
     night: { value: 0 },
     cell: { value: CELL },
     truck: { value: new THREE.Vector3() }, // where the truck stands: x, z and which way it faces
-    time: { value: END }, // since the truck began to roll in
+    time: { value: 0 }, // since the truck began to roll in
   };
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2),

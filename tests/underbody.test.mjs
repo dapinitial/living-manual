@@ -130,7 +130,8 @@ test('everything under the cabin is tucked up, and the crossmember is bolted to 
   for (const z of [-200, 300, 700, 1100])
     for (const x of [-600, -350, 350, 600]) {
       const up = new THREE.Raycaster(new THREE.Vector3(x, 40, z), new THREE.Vector3(0, 1, 0));
-      if (x === 350 && z === 300) continue; // the battery well
+      // the battery well reaches lower than the rest
+      if (x === 350 && z === 300) up.ray.origin.y = -60;
       assert.ok(up.intersectObject(parts.get('floor-pan'), true).length, `floor over ${x}, ${z}`);
     }
 });

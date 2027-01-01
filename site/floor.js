@@ -98,6 +98,7 @@ export function buildFloor(THREE, { part, add, mat }) {
     [x1 - x0, (x0 + x1) / 2, z1],
   ])
     add(floor, new THREE.BoxGeometry(w, deep, 3), metal, x, FLOOR - deep / 2, z);
+  add(pan, new THREE.BoxGeometry(x1 - x0, 3, z1 - z0), steel, (x0 + x1) / 2, FLOOR - deep, (z0 + z1) / 2);
   for (const x of [x0, x1])
     add(floor, new THREE.BoxGeometry(3, deep, z1 - z0), metal, x, FLOOR - deep / 2, (z0 + z1) / 2);
 }

@@ -390,7 +390,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     lights.set(night.on, root.position.y);
     ground.set(floorSeen({ mode, up: now.e, open }), night.on);
     engine.visible = now.ghost > 0.02;
-    if (bare && !laid.length) live.get('body').to.gone = +(to.e > 0.08); // from above, the floor would hide the work
+    // from above, this piece of floor would hide the work, and the whole truck has a floor of its own
+    if (bare && !laid.length) {
+      const piece = live.get('body').to;
+      piece.gone = +(to.e > 0.08 || (mode.startsWith('outside') && !piece.hot));
+    }
     for (const p of live.values()) {
       for (const k2 of ['out', 'gone', 'hot', 'away']) ease(p, k2, p.to[k2]);
       const o = p.g.userData.off,
