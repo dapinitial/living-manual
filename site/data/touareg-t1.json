@@ -559,6 +559,24 @@
       "kind": "photo",
       "url": "",
       "note": "Sent by the owner of the truck. One truck has air suspension. Not included in this manual."
+    },
+    "handle-photos": {
+      "name": "Photos of first-generation door handles with Keyless Access",
+      "kind": "photo",
+      "url": "",
+      "note": "Sent by the owner of the truck. Not included in this manual."
+    },
+    "keyless-page": {
+      "name": "vwmanual.ru, remote control of locks",
+      "kind": "reference",
+      "url": "https://vwmanual.ru/en/touareg/1/main/device/distancionnoe-upravlenie-zamkami",
+      "note": "A page about the 2002 to 2006 Touareg. It is not from VW."
+    },
+    "lock-bulletin": {
+      "name": "VW service bulletin TT 57-12-02, summary on CarComplaints",
+      "kind": "copy",
+      "url": "https://carcomplaints.com/Volkswagen/Touareg/2006/tsbs/tsb-tt571202.shtml",
+      "note": "Listed for the 2006 Touareg."
     }
   },
   "torque": [
@@ -3664,6 +3682,33 @@
       "opens": ["door-front-left", "door-front-right", "door-rear-left", "door-rear-right"]
     },
     {
+      "id": "door-handles",
+      "name": "Door handles",
+      "about": "The outside handles. Each one is a bowed bar over a scooped recess, with a separate cap at the back end. The shape follows photos, and the sizes are estimates.",
+      "source": "handle-photos",
+      "also": "outside exterior door handle grab pull",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "keyless-buttons",
+      "name": "Keyless Access buttons",
+      "about": "The round black button near the back of each handle. With the key on you, one press locks the truck. To unlock, take hold of the handle.",
+      "source": "keyless-page",
+      "also": "keyless entry kessy door handle button sensor lock unlock",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "door-lock",
+      "name": "Door key cylinder",
+      "about": "The keyhole in the cap of the driver's door handle, for when the remote does not work. Opening the door with the key may set off the alarm. Put the key in the ignition within 15 seconds to stop it. Some trucks allow up to 30.",
+      "source": "lock-bulletin",
+      "also": "keyhole lock cylinder key hole driver door emergency",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
       "id": "liftgate",
       "name": "Rear hatch",
       "about": "Opens up from the roof, with the glass in it. The angle is an estimate.",
@@ -6452,6 +6497,21 @@
           "part": "glass",
           "away": [0, 260, 0],
           "spread": 0.75
+        },
+        {
+          "part": "keyless-buttons",
+          "away": [0, 0, 0],
+          "spread": 1.25
+        },
+        {
+          "part": "door-lock",
+          "away": [0, 0, 0],
+          "spread": 1.25
+        },
+        {
+          "part": "door-handles",
+          "away": [0, 0, 0],
+          "spread": 1.02
         },
         {
           "part": "doors",

@@ -260,6 +260,14 @@
       "name": "Household outlet in the cargo area",
       "note": "Factory option. The owner confirmed the truck has the outlet. Where it sits is from photos of other trucks.",
       "parts": ["outlet-115"]
+    },
+    {
+      "id": "keyless",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Keyless Access",
+      "note": "Factory option. The owner confirmed the button on the door handles.",
+      "parts": ["keyless-buttons"]
     }
   ]
 }

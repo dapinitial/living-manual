@@ -6,6 +6,7 @@
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
 import { buildFront } from './front.js';
+import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 
@@ -617,12 +618,15 @@ export function buildBody(THREE, k) {
       const next = [];
       for (const piece of left) {
         let inside = piece;
+        const outside = [];
         for (const f of where) {
           const [yes, no] = split(inside, f);
-          if (no) next.push(no);
+          if (no) outside.push(no);
           inside = yes;
           if (!inside) break;
         }
+        // a piece the cut misses stays whole, which saves thousands of slivers
+        next.push(...(inside ? outside : [piece]));
         if (inside) taken.push(inside);
       }
       left = next;
@@ -787,8 +791,24 @@ export function buildBody(THREE, k) {
   const DOORS = [1, -1].flatMap((side) => {
     const word = side > 0 ? 'left' : 'right';
     return [
-      { name: `door-front-${word}`, side, front: frontEdge, back: () => PILLAR, s: [2.62, 4], glass: [2.76, 3.93] },
-      { name: `door-rear-${word}`, side, front: () => PILLAR, back: backEdge, s: [4, 5.04], glass: [4.07, 4.97] },
+      {
+        name: `door-front-${word}`,
+        side,
+        front: frontEdge,
+        back: () => PILLAR,
+        s: [2.62, 4],
+        glass: [2.76, 3.93],
+        handle: PILLAR + 145,
+      },
+      {
+        name: `door-rear-${word}`,
+        side,
+        front: () => PILLAR,
+        back: backEdge,
+        s: [4, 5.04],
+        glass: [4.07, 4.97],
+        handle: backEdge(HANDLE_Y) + 155,
+      },
     ].map((d) => ({ ...d, g: hang(sideOf(doorSides, side), d.name), window: hang(sideOf(glassSides, side), d.name) }));
   });
   // the liftgate: straight up between the tail lamps, then out to the corners of the rear window
@@ -843,6 +863,10 @@ export function buildBody(THREE, k) {
     lowerRows.map(([{ mark }, side]) => levels.map((v) => [mark === 99 ? 99 : mark * side, v])),
     [
       ...DOORS.flatMap((d) => [
+        {
+          where: [...doorCut(d, GAP), ...handleHole(d.handle)],
+          to: [[d.g, trim, 46]],
+        },
         {
           where: [...doorCut(d, GAP), under],
           to: [[d.g, trim]],
@@ -1122,12 +1146,12 @@ export function buildBody(THREE, k) {
           material === paint ? 80 : 12,
         );
     }
-    for (const [i, z] of [330, -590].entries()) {
-      const { g } = DOORS.filter((d) => d.side === side)[i];
-      place(add(g, extrude(round(150, 58, 28), 4, 1), trim), on, z, 644, 1);
-      place(add(g, extrude(round(196, 26, 12), 20, 7), paint), on, z, 652, 24);
-    }
   }
+  buildHandles(
+    THREE,
+    { doors: DOORS, flank, place, mesh, add, hang, sides: (id) => halves(part(id, 0, 0, 0)) },
+    { paint, trim, chrome },
+  );
   frame(
     shell,
     flank(-1),
