@@ -320,7 +320,8 @@ export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, 
 
   // ---- the side walls ----
   const sides = part('cargo-sides', 0, 300, 0),
-    outlet = part('outlet-115', 0, 300, 140);
+    outlet = part('outlet-115', 0, 300, 140),
+    flashlight = part('socket-flashlight', -220, 300, 140);
   // where the walls meet the seat back, at this height
   const front = (y) => SEAT.z - (y - SEAT.y) * Math.tan(SEAT.lean) + 30;
   for (const s of [1, -1]) {
@@ -371,27 +372,36 @@ export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, 
       shape.closePath();
       onWall(sides, extrude(shape, 6, 2, 8), carpet, z0, 0, 2);
     };
-    carpeted(front(700) - 14, -1296, 462, 446, 3);
-    carpeted(-1302, -1712, 446, 420, 86);
-    // the pull in the access door: a pocket in the carpet with a lip over it. The sticker below marks the first aid kit.
-    onWall(sides, extrude(round(84, 44, 10), 4, 1, 4), black, -1560, 296, 4);
-    onWall(sides, extrude(round(92, 26, 6), 12, 3, 4), dark, -1560, 324, 8);
-    onWall(sides, new THREE.CylinderGeometry(11, 11, 1.6, 28).rotateX(PI / 2), white, -1566, 236, 6);
-    for (const [w, h] of [
-      [14, 4.4],
-      [4.4, 14],
-    ])
-      onWall(sides, new THREE.BoxGeometry(w, h, 1.4), green, -1566, 236, 7);
     if (s > 0) {
+      carpeted(front(700) - 14, -1712, 462, 420, 86);
       // the vent at the top of the driver's side wall
       onWall(sides, extrude(round(138, 50, 6), 6, 1, 4), dark, -1140, 424, 5);
       for (const z of [-48, -16, 16, 48]) onWall(sides, new THREE.BoxGeometry(24, 36, 3), black, -1140 + z, 424, 8);
     } else {
+      // this side has the access door, behind a seam in the carpet
+      carpeted(front(700) - 14, -1296, 462, 446, 3);
+      carpeted(-1302, -1712, 446, 420, 86);
+      // the pull in the access door: a pocket in the carpet with a lip over it. The sticker below marks the first aid kit.
+      onWall(sides, extrude(round(84, 44, 10), 4, 1, 4), black, -1560, 296, 4);
+      onWall(sides, extrude(round(92, 26, 6), 12, 3, 4), dark, -1560, 324, 8);
+      onWall(sides, new THREE.CylinderGeometry(11, 11, 1.6, 28).rotateX(PI / 2), white, -1566, 236, 6);
+      for (const [w, h] of [
+        [14, 4.4],
+        [4.4, 14],
+      ])
+        onWall(sides, new THREE.BoxGeometry(w, h, 1.4), green, -1566, 236, 7);
       // two round 12 volt sockets at the top of the passenger's side wall, one open and one with its cap on
       onWall(sides, new THREE.CylinderGeometry(20, 20, 8, 32).rotateX(PI / 2), black, -1200, 408, 6);
       onWall(sides, new THREE.TorusGeometry(15, 2.6, 8, 28), chrome, -1200, 408, 10);
       onWall(sides, new THREE.CylinderGeometry(21, 21, 13, 32).rotateX(PI / 2), dark, -1254, 408, 9);
       onWall(sides, extrude(round(16, 18, 5), 12, 2, 4), dark, -1232, 408, 9);
+      // the owner's flashlight, which charges in the open socket: a chrome body and a black head with the lens facing out
+      for (const [r, long, off, material] of [
+        [10.5, 16, 16, chrome],
+        [11.8, 20, 33, black],
+        [9, 1, 43.4, white],
+      ])
+        onWall(flashlight, new THREE.CylinderGeometry(r, r, long, 20).rotateX(PI / 2), material, -1200, 408, off);
       // the household outlet beside them: a square frame with a cover that flips up
       onWall(outlet, extrude(round(78, 78, 5), 6, 1.5, 4), dark, -1128, 410, 6);
       onWall(outlet, extrude(round(52, 50, 5), 9, 2, 4), black, -1128, 408, 10);

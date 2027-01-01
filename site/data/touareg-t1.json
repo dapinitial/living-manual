@@ -548,6 +548,12 @@
       "url": "https://www.evo.com/splitboard-bindings/spark-rd-surge-pro-pucks",
       "note": "How the pucks and the toe ramp work on one Spark model."
     },
+    "vwflashlight": {
+      "name": "Carter Volkswagen parts, mini 12 volt LED flashlight",
+      "kind": "shop",
+      "url": "https://parts.cartervw.com/p/Volkswagen_2006_Touareg-32L-V6-AT/Mini-12-Volt-LED-Flashlight---Black/54265647/7L6947175A01C.html",
+      "note": "Lists the flashlight as fitting a 2006 Touareg."
+    },
     "snostrip": {
       "name": "Covercraft, RigStrips Magnetic SnoStrip",
       "kind": "shop",
@@ -2332,10 +2338,10 @@
     {
       "id": "tires-at",
       "name": "Pirelli Scorpion All Terrain Plus, 265/65R18",
-      "about": "About 802 mm tall, which is 64 mm taller than a 255/55R18. That raises the truck about 32 mm. The tread and the words on the side follow a photo of the same tire in 275/65R18. Block sizes and the number of blocks are estimates.",
+      "about": "About 802 mm tall, which is 64 mm taller than a 255/55R18. That raises the truck about 32 mm. The owner's are light truck tires, load range E. The shops we checked list this exact size only as a standard load tire, so read the size and the load range on the sidewall before you buy a match. The tread and the words on the side follow a photo of the same tire in 275/65R18. Block sizes and the number of blocks are estimates.",
       "raises": 32,
       "source": "owner",
-      "also": "tires tyres a/t offroad",
+      "also": "tires tyres a/t offroad lt light truck load range e 10 ply",
       "view": "wheel",
       "zone": "wheel"
     },
@@ -4676,7 +4682,7 @@
     {
       "id": "cargo-sides",
       "name": "Cargo side panels",
-      "about": "Carpeted walls from the seats to the hatch opening. The rear part of each wall is a door with a pull. The green cross on the door marks the first aid kit. The driver's side has a vent, and the passenger's side has two 12 volt sockets. Drawn from photos and not measured.",
+      "about": "Carpeted walls from the seats to the hatch opening. The passenger's side has two 12 volt sockets and an access door with a pull, and the green cross on that door marks the first aid kit. The driver's side is plain, with a vent at the top. Drawn from photos and not measured.",
       "source": "cargophotos",
       "also": "trunk hatch interior trim side wall quarter panel first aid kit 12v socket vent",
       "view": "outside-hatch",
@@ -4751,6 +4757,16 @@
       "also": "liftgate tailgate inner panel latch lock wiper motor cover lamp",
       "view": "outside-hatch",
       "zone": "shell",
+      "opens": ["liftgate"]
+    },
+    {
+      "id": "socket-flashlight",
+      "name": "Rechargeable 12 volt flashlight",
+      "about": "A small Volkswagen LED flashlight that charges in a 12 volt socket. The owner keeps it in the open socket in the cargo area. Dealers list it for the 2006 Touareg as part 7L6947175A 01C. Drawn from photos, and the size is an estimate.",
+      "source": "vwflashlight",
+      "also": "torch flash light led lamp cigarette lighter 12v socket 7L6947175A01C",
+      "view": "outside-hatch",
+      "zone": "cabin",
       "opens": ["liftgate"]
     },
     {
@@ -7517,6 +7533,10 @@
         {
           "part": "cargo-sides",
           "away": [0, -520, 0]
+        },
+        {
+          "part": "socket-flashlight",
+          "away": [-520, 120, 0]
         },
         {
           "part": "outlet-115",

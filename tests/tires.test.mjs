@@ -1,5 +1,6 @@
 // The all terrain tires: the tread pattern and the words on the side. Drawn from a photo, so these tests hold the layout, not sizes.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { MARKS, PITCHES, TREAD } from '../site/tires.js';
 
@@ -95,4 +96,12 @@ test('the wheels have five wide spokes with rounded openings, and a bolt in line
     top = Array.from({ length: p.count }, (_, i) => [p.getY(i), p.getZ(i)]).filter(([y]) => y > 50);
   const mid = top.reduce((n, [, z]) => n + z, 0) / top.length;
   assert.ok(top.length && Math.abs(mid) < 3, 'a bolt in line with the top spoke');
+});
+
+test('the manual says the tires are light truck tires, load range E, and that the exact size needs the sidewall', () => {
+  const m = JSON.parse(readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url), 'utf8'));
+  const p = m.parts.find((x) => x.id === 'tires-at');
+  assert.match(p.about, /load range E/);
+  assert.match(p.about, /sidewall/);
+  assert.match(p.also, /light truck/);
 });

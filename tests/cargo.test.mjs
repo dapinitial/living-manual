@@ -153,3 +153,36 @@ test('a job or a part only opens panels that exist, and a job on the struts star
   assert.deepEqual(opens('hatch-struts'), ['liftgate', 'glass']);
   assert.deepEqual(opens('hood-struts'), ['hood']);
 });
+
+test('the access door, its pull and the green cross are only on the passenger side wall, with the sockets and the outlet', () => {
+  const walls = [];
+  parts.get('cargo-sides').traverse((o) => o.isMesh && walls.push(o));
+  const spots = { 1: [], [-1]: [] };
+  for (const o of walls) {
+    const c = box(o).getCenter(new THREE.Vector3());
+    if (o.material.color.g > o.material.color.r * 1.5 && o.material.color.g > o.material.color.b * 1.2)
+      spots[Math.sign(c.x)].push(c);
+  }
+  assert.ok(spots[-1].length > 0, 'the cross is on the passenger side');
+  assert.equal(spots[1].length, 0, 'and not on the driver side');
+  // nothing stands on the back of the driver's wall, where the pull is on the other side
+  const onBack = (s) =>
+    walls.filter((o) => {
+      const b = box(o);
+      return Math.sign(b.min.x + b.max.x) === s && b.min.z > -1620 && b.max.z < -1480;
+    }).length;
+  assert.ok(onBack(-1) > 0);
+  assert.equal(onBack(1), 0);
+});
+
+test('the owner keeps a rechargeable flashlight in the open 12 volt socket', () => {
+  const light = box(parts.get('socket-flashlight')),
+    at = light.getCenter(new THREE.Vector3());
+  assert.ok(at.x < -400, 'on the passenger side');
+  assert.ok(Math.abs(at.z + 1200) < 12, 'in the open socket');
+  const long = light.getSize(new THREE.Vector3());
+  assert.ok(Math.max(long.x, long.y, long.z) < 70, 'a small one');
+  const change = build.changes.find((c) => c.id === 'socket-flashlight');
+  assert.deepEqual([change.kind, change.parts], ['gear', ['socket-flashlight']]);
+  assert.ok(find(m, 'torch').parts.some((p) => p.id === 'socket-flashlight'));
+});
