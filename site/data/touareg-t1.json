@@ -4938,6 +4938,16 @@
       "opens": ["liftgate", "party"]
     },
     {
+      "id": "blanket",
+      "name": "Wool blanket",
+      "about": "Spread out in the back for the evening with the wine. Just for fun: the plaid and the size are ours and not from a photo.",
+      "source": "owner",
+      "also": "plaid throw picnic camping bed cozy romantic",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate", "blanket"]
+    },
+    {
       "id": "party-lights",
       "name": "Mirror ball and solar string lights",
       "about": "For when you get to camp. The ball hangs from the back of the roof, and the lights charge from a small solar panel. Just for fun: where they hang is our idea and not from a photo.",
@@ -5077,7 +5087,7 @@
     {
       "id": "wine-bottle",
       "name": "Bottle of wine",
-      "about": "It lies in the cooled glove box. Open it at camp and the evening moves to the back: low light, a slow tune and a pour into the mug. For when the truck is parked for the night. Drawn as an ordinary 750 ml bottle, by eye.",
+      "about": "It lies in the cooled glove box. Open it at camp and the evening moves to the back: low light, a blanket, a slow tune and a pour into the mug. For when the truck is parked for the night. Drawn as an ordinary 750 ml bottle, by eye.",
       "source": "owner",
       "also": "wine cooler drink red white open the wine pour romantic evening music date night",
       "view": "cabin",
@@ -7812,6 +7822,7 @@
           "part": "party-lights",
           "away": [0, 620, 0]
         },
+        { "part": "blanket", "away": [0, 30, -900] },
         {
           "part": "outlet-115",
           "away": [-380, 120, 0]

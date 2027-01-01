@@ -37,7 +37,7 @@ export function buildCamp(THREE, k, hang) {
   // ---- the stove: a fuel can, the burner and its ring of holes, and the pot that locks onto it ----
   const stove = hang(part('camp-stove', -520, 260, -500), 'party'),
     at = new THREE.Group();
-  at.userData = { id: 'camp-stove' };
+  at.userData = { id: 'camp-stove', piece: 'put away' };
   at.position.set(-235, 294, -1655);
   at.rotation.y = PI - 0.35; // the name faces someone standing behind the truck
   stove.add(at);
@@ -298,7 +298,7 @@ export function buildCamp(THREE, k, hang) {
     ],
   ])
     named(add(glass, shape, material, ...to), name).visible = false;
-  const kanteen = stand(45, -1610, 0),
+  const kanteen = named(stand(45, -1610, 0), 'put away'),
     steelBottle = [
       [0, 1],
       [33, 0],
@@ -327,7 +327,7 @@ export function buildCamp(THREE, k, hang) {
     'klean kanteen',
   );
   named(add(kanteen, new THREE.TorusGeometry(15, 4, 5, 12, PI), dark, 0, 258, 0), 'klean kanteen');
-  const nalgene = stand(160, -1700, 0.5),
+  const nalgene = named(stand(160, -1700, 0.5), 'put away'),
     clear = mat(0x7cc4e8, 0, 0.12),
     water = mat(0x9fd8f2, 0, 0.1);
   for (const [o, opacity] of [
@@ -337,6 +337,49 @@ export function buildCamp(THREE, k, hang) {
     Object.assign(o, { transparent: true, opacity, depthWrite: false });
   buildNalgene(THREE, k, nalgene, { mouth: 'wide', name: 'nalgene', body: clear, cap: blue, mark: dark });
   add(nalgene, new THREE.CylinderGeometry(42, 42, 96, 24), water, 0, 54, 0);
+
+  // ---- the blanket for the evening with the wine: a wool plaid, flat where things stand on it and rumpled everywhere else ----
+  const plaid = drawing(512, 512, 0xffffff, (c) => {
+    c.fillStyle = '#7a2226';
+    c.fillRect(0, 0, 512, 512);
+    const bands = [
+      [0, 44, 'rgba(24, 16, 20, 0.55)'],
+      [60, 8, 'rgba(236, 214, 178, 0.75)'],
+      [84, 26, 'rgba(24, 16, 20, 0.35)'],
+    ];
+    for (let i = 0; i < 512; i += 128)
+      for (const [at2, wide, color] of bands) {
+        c.fillStyle = color;
+        c.fillRect(i + at2, 0, wide, 512);
+        c.fillRect(0, i + at2, 512, wide);
+      }
+    // the weave
+    c.fillStyle = 'rgba(255, 240, 220, 0.07)';
+    for (let i = 0; i < 512; i += 4) c.fillRect(0, i, 512, 2);
+  });
+  Object.assign(plaid, { roughness: 1, metalness: 0, side: THREE.DoubleSide });
+  const wool = new THREE.PlaneGeometry(780, 560, 42, 30).rotateX(-PI / 2),
+    spot = wool.attributes.position;
+  const smooth = (v) => Math.min(1, Math.max(0, v)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, v)));
+  for (let i = 0; i < spot.count; i++) {
+    const x = spot.getX(i),
+      z = spot.getZ(i),
+      hem = smooth(Math.min(390 - Math.abs(x), 280 - Math.abs(z)) / 60), // the edge lies down
+      calm = smooth((Math.hypot(x - 70, (z + 262) * 0.9) - 130) / 170), // flat under the mug and the bottle
+      folds =
+        11 * (1 + Math.sin(x * 0.021 + z * 0.013 + 1.4 * Math.sin(z * 0.011))) +
+        7 * (1 + Math.sin(z * 0.034 - x * 0.012)),
+      heap = 34 * smooth(1 - Math.hypot(x + 250, z - 150) / 170); // pushed up in one corner
+    spot.setXYZ(
+      i,
+      x + 9 * Math.sin(z * 0.016) * (1 - hem * 0.4),
+      3 + (folds + heap) * calm * (0.25 + 0.75 * hem),
+      z + 8 * Math.sin(x * 0.013 + 1),
+    );
+  }
+  wool.computeVertexNormals();
+  const spread = hang(part('blanket', 0, 160, -540), 'blanket');
+  add(spread, wool, plaid, -110, 294, -1530).rotation.y = 0.05;
 
   // ---- the mirror ball: small flat mirrors, each a little brighter or darker than the next ----
   const lights = hang(part('party-lights', 0, 420, -520), 'party');

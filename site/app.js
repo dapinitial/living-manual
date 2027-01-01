@@ -1067,6 +1067,7 @@ const PARTY = ['party', 'liftgate'],
 function setParty(on, wine = false) {
   if (!wine) music.stop();
   world?.open(PARTY, on);
+  world?.open(['blanket'], on && wine);
   world?.party(on, wine);
   night();
 }
@@ -1075,7 +1076,7 @@ function setParty(on, wine = false) {
 const wineTurn = () =>
   innerWidth <= 760
     ? [2.93, 0.24, { x: -0.05, y: 0.45, z: -1.6, r: 3 }]
-    : [2.93, 0.2, { x: -0.05, y: 0.6, z: -1.6, r: 3 }];
+    : [2.95, 0.34, { x: -0.05, y: 0.62, z: -1.6, r: 2.9 }];
 const music = buildMusic();
 const offerWine = () => ['wine-bottle', 'camp-drinks', 'party-lights'].every(has);
 function openWine() {

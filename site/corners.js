@@ -115,6 +115,7 @@ const BEHIND = {
   mats: [],
   panels: ['engine'],
   party: ['cabin'],
+  blanket: ['cabin'],
   glove: ['cabin'],
   tow: [],
   washers: [],

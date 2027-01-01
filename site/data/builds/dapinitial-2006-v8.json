@@ -324,9 +324,9 @@
       "id": "wine-bottle",
       "kind": "gear",
       "system": "Body and interior",
-      "name": "Bottle of wine in the cooled glove box",
+      "name": "Bottle of wine in the cooled glove box, and a blanket",
       "note": "For when you get to camp. Not counted as a change.",
-      "parts": ["wine-bottle"]
+      "parts": ["wine-bottle", "blanket"]
     },
     {
       "id": "outlet-115",

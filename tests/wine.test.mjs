@@ -13,7 +13,7 @@ const { buildDriveline } = await import('../site/driveline.js');
 const { root, parts, hinges } = buildDriveline(THREE);
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}`, import.meta.url), 'utf8'));
 const m = read('touareg-t1.json');
-for (const id of ['liftgate', 'party']) {
+for (const id of ['liftgate', 'party', 'blanket']) {
   const { groups, ...h } = hinges.get(id);
   for (const g of groups) swingTo(g, h, 1);
 }
@@ -86,6 +86,54 @@ test('the wine lands inside the mug, which fills and never runs over', () => {
   assert.ok(Math.abs(bottle().min.y - 294) < 3, 'and the bottle stands on the floor again');
   at(null);
   assert.ok(pieces('camp-drinks', 'coffee')[0].visible && !pieces('camp-drinks', 'wine')[0].visible);
+});
+
+test('it is only the mug, the wine and a blanket: the stove and the water bottles are put away', () => {
+  const shown = (o) => {
+    for (let x = o; x; x = x.parent) if (!x.visible) return false;
+    return true;
+  };
+  const away = [
+    pieces('camp-stove', 'pot')[0],
+    pieces('camp-drinks', 'klean kanteen')[0],
+    pieces('camp-drinks', 'nalgene')[0],
+  ];
+  at(0);
+  for (const o of away) assert.equal(shown(o), false, o.userData.piece);
+  assert.ok(shown(pieces('camp-drinks', 'mug')[0]));
+  at(null);
+  for (const o of away) assert.equal(shown(o), true, o.userData.piece);
+});
+
+test('the blanket lies over the cargo floor, under the mug and the bottle, and the floor never pokes through', () => {
+  const blanket = parts.get('blanket'),
+    b = boxOf(blanket),
+    ray = new THREE.Raycaster();
+  at(DONE);
+  assert.ok(b.max.x - b.min.x > 650 && b.max.z - b.min.z > 450, 'big enough to sit on');
+  assert.ok(b.min.y > 290 && b.max.y < 380);
+  for (const o of [pieces('camp-drinks', 'mug')[0], pieces('wine-bottle', 'bottle of wine')[0]]) {
+    const c = boxOf(o).getCenter(new THREE.Vector3());
+    ray.set(new THREE.Vector3(c.x, 800, c.z), new THREE.Vector3(0, -1, 0));
+    const y = ray.intersectObject(blanket, true)[0].point.y;
+    assert.ok(Math.abs(y - boxOf(o).min.y) < 7, `${o.userData.piece} stands on it: ${y}`);
+  }
+  let hits = 0;
+  for (let x = -540; x <= 400; x += 23)
+    for (let z = -1870; z <= -1200; z += 23) {
+      ray.set(new THREE.Vector3(x, 500, z), new THREE.Vector3(0, -1, 0));
+      if (!ray.intersectObject(blanket, true).length) continue;
+      hits++;
+      const top = ray.intersectObjects(
+        ['blanket', 'cargo-liner', 'cargo-floor', 'cargo-sides', 'cargo-trim', 'party-lights'].map((id) =>
+          parts.get(id),
+        ),
+        true,
+      )[0];
+      assert.equal(top.object.userData.part, 'blanket', `${x}, ${z}: ${top.object.userData.part}`);
+    }
+  assert.ok(hits > 500);
+  assert.ok(find(m, 'blanket').parts.some((p) => p.id === 'blanket'));
 });
 
 test('there is no mirror ball, and the string lights are all one warm color', () => {

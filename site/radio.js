@@ -79,8 +79,8 @@ function arrow(c, x, y) {
 
 function playing(c, w, h) {
   const ground = c.createLinearGradient(0, 0, w, h);
-  ground.addColorStop(0, '#3a1420');
-  ground.addColorStop(1, '#0d1020');
+  ground.addColorStop(0, '#3d2a10');
+  ground.addColorStop(1, '#0c1a1c');
   c.fillStyle = ground;
   c.fillRect(0, 0, w, h);
   // the bar down the side: the time, the wireless link and three apps
@@ -100,14 +100,14 @@ function playing(c, w, h) {
   write(c, 'Now Playing', 196, 66, 34, 'rgba(255, 255, 255, 0.75)');
   write(c, 'Wireless CarPlay', w - 40, 66, 34, 'rgba(255, 255, 255, 0.95)', 600, 'right');
   // a plain cover with sound waves on it
-  rounded(c, 196, 118, 290, 290, 18, '#d8502f');
-  c.fillStyle = '#ffe2c4';
+  rounded(c, 196, 118, 290, 290, 18, '#c98a1f');
+  c.fillStyle = '#123034';
   for (let i = 0; i < 11; i++) {
     const tall = 50 + 170 * Math.abs(Math.sin(i * 1.9 + 0.6));
     c.fillRect(226 + i * 21.5, 263 - tall / 2, 12, tall);
   }
-  write(c, 'Adrenaline Rush', 530, 226, 74, '#fff', 700);
-  write(c, 'Twista', 530, 304, 56, 'rgba(255, 255, 255, 0.8)');
+  write(c, 'Lebanese Blonde', 530, 226, 74, '#fff', 700);
+  write(c, 'Thievery Corporation', 530, 304, 56, 'rgba(255, 255, 255, 0.8)');
   rounded(c, 196, 458, w - 240, 10, 5, 'rgba(255, 255, 255, 0.3)');
   rounded(c, 196, 458, (w - 240) * 0.38, 10, 5, '#fff');
   const mid = 196 + (w - 240) / 2;

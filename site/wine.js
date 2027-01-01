@@ -40,11 +40,15 @@ export function buildWine(THREE, parts) {
     mouth = new THREE.Vector2(),
     steps = stream.geometry.parameters.tubularSegments,
     each = stream.geometry.parameters.radialSegments * 6;
+  const away = [];
+  for (const id of ['camp-stove', 'camp-drinks'])
+    parts.get(id).traverse((o) => o.userData.piece === 'put away' && away.push(o));
   // t is how long ago the evening began, and null puts everything back
   return {
     set(t) {
       const on = t !== null;
       inside.visible = coffee.visible = !on;
+      for (const o of away) o.visible = !on;
       standing.visible = on;
       wine.visible = stream.visible = false;
       if (!on) {
