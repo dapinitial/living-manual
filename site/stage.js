@@ -1,5 +1,6 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
+import { arrival, END } from './arrive.js';
 import { fits, swapsOf } from './builds.js';
 import { coversOf, hiddenCorner, liftOf, openNow, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
@@ -59,6 +60,7 @@ const SEEN = [
   'well',
   'cargo',
 ]; // views that look at the corners or the engine
+const TURNING = ['tires', 'tires-at', 'wheels', 'center-caps', 'valve-stems', 'valve-caps', 'wheel-bolts', 'rotors'];
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -223,6 +225,23 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const lights = buildLights(THREE, lampsOf(THREE, parts, root)),
     day = lamps.map((l) => l.intensity),
     night = { on: 0, to: 0 };
+  // rolling in: the time since it started, or null once the truck is standing in its place
+  let coming = null;
+  engine.rotation.order = 'YXZ';
+  const turning = TURNING.flatMap((id) => parts.get(id).userData.wings.map((w) => w.g));
+  for (const g of turning) g.rotation.order = 'YXZ';
+  const put = (time) => {
+    const at = arrival(time);
+    engine.position.set(at.x, 0, at.z);
+    engine.rotation.set(at.pitch, at.yaw, at.roll);
+    for (const g of turning) {
+      const front = g.position.z > 0;
+      g.rotation.set(at.turn, front ? at.steer : 0, 0);
+      // the body leans, and the wheels stay on the floor
+      g.userData.drop = g.position.z * Math.sin(at.pitch) - 820 * g.scale.x * Math.sin(at.roll);
+    }
+    ground.at(at, time);
+  };
   const ground = buildGround(THREE),
     solid = new THREE.MeshBasicMaterial({ colorWrite: false });
   const height = { higher: 0, to: 0, was: 0, tires: 0, tiresTo: 0 }, // tires is how much taller the tires are than stock
@@ -257,8 +276,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     slow = 0,
     w = 0,
     hgt = 0,
-    side = 0,
-    drop = 0;
+    side = Number.NaN,
+    drop = Number.NaN;
   const wake = () => {
     slow = 0;
     if (!running) {
@@ -329,16 +348,23 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       });
   }
   function frame(t) {
-    const dt = Math.min(0.05, (t - last) / 1000);
+    // the browser can stamp a frame earlier than the moment it was asked for, and time must not run backward
+    const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
     last = t;
     const e1 = calm ? 1 : 1 - Math.exp(-dt * 4.2);
     let far = 0;
     const ease = (o, k2, v) => {
       const g = v - o[k2];
-      o[k2] = Math.abs(g) < 1e-4 ? v : o[k2] + g * e1;
+      o[k2] = Math.abs(g) >= 1e-4 ? o[k2] + g * e1 : v; // what has no value yet starts where it should be
       far = Math.max(far, Math.abs(v - o[k2]));
     };
     for (const k2 of Object.keys(now)) ease(now, k2, to[k2]);
+    if (coming !== null) {
+      coming += dt;
+      put(coming);
+      far = 1;
+      if (coming >= END) land();
+    }
     const box = { open };
     ease(box, 'open', openTo);
     open = box.open;
@@ -374,7 +400,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       const wide = far2 + p.away * (p.spread || 0);
       for (const wing of p.g.userData.wings || []) {
         wing.g.position.x = wing.x * wide;
-        wing.g.position.y = (wing.y || 0) * wide;
+        wing.g.position.y = (wing.y || 0) * wide + (wing.g.userData.drop || 0);
         if (!p.ride || (!height.higher && !height.was)) continue;
         const [kx, ky, c] = rideRow(p.ride, height.higher);
         wing.g.matrixAutoUpdate = false;
@@ -444,9 +470,21 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (slow > 3) running = false;
     else requestAnimationFrame(frame);
   }
+  // the end of the roll in, or the moment someone wants to get on with it
+  const land = () => {
+    if (coming === null) return;
+    coming = null;
+    put(END);
+    for (const g of turning) {
+      g.rotation.set(0, 0, 0);
+      g.userData.drop = 0;
+    }
+    wake();
+  };
   // full: the home page has no panel beside the 3D, so the truck sits in the middle
   const look = (v, full = v === 'home') => {
     if (mode === v && whole === full) return;
+    land();
     mode = v;
     whole = full;
     closeUp = false;
@@ -497,6 +535,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     })?.object.userData.part;
   };
   canvas.addEventListener('pointerdown', (e) => {
+    land();
     fingers.set(e.pointerId, e);
     moved = 0;
     canvas.setPointerCapture(e.pointerId);
@@ -554,6 +593,24 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   return {
     look,
     aim,
+    // Roll the truck in. It is drawn once where it will stop, so the graphics card has everything ready and no frame is late.
+    async arrive() {
+      if (calm || !mode.startsWith('outside')) return;
+      Object.assign(now, to);
+      // this truck's own parts are on it before it moves, not fading in on the way
+      for (const p of live.values()) Object.assign(p, p.to);
+      for (const s of swings.values()) s.open = s.to;
+      height.higher = height.to;
+      height.tires = height.tiresTo;
+      wake();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      coming = 0;
+      Object.assign(now, to, { e: to.e * 0.55, r: to.r * 0.94 }); // the camera starts low and rises as it stops
+      put(0);
+      wake();
+    },
+    land,
+    arriving: () => coming !== null,
     // face a side of the truck; near moves the camera in on one spot, and the next turn moves it back out
     turn(a, e, near = null) {
       if (near || closeUp) {

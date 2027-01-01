@@ -40,12 +40,15 @@ function curve(points) {
   return (v) => {
     if (v <= x[0]) return y[0];
     if (v >= x.at(-1)) return y.at(-1);
-    const i = x.findIndex((q) => q > v) - 1,
-      h = x[i + 1] - x[i],
-      s = (v - x[i]) / h;
+    // this runs millions of times while the truck is built, so it is a plain loop
+    let i = 0;
+    while (x[i + 1] <= v) i++;
+    const h = x[i + 1] - x[i],
+      s = (v - x[i]) / h,
+      r = 1 - s;
     return (
-      y[i] * (1 + 2 * s) * (1 - s) ** 2 +
-      t[i] * h * s * (1 - s) ** 2 +
+      y[i] * (1 + 2 * s) * r * r +
+      t[i] * h * s * r * r +
       y[i + 1] * s * s * (3 - 2 * s) +
       t[i + 1] * h * s * s * (s - 1)
     );
@@ -60,6 +63,9 @@ export function split(piece, f) {
   const inside = [],
     outside = [],
     at = piece.map(f);
+  // most cuts miss most pieces, and then there is nothing to work out
+  if (at.every((v) => v >= 0)) return [piece, null];
+  if (at.every((v) => v < 0)) return [null, piece];
   for (let i = 0; i < piece.length; i++) {
     const j = (i + 1) % piece.length,
       [a, b] = [at[i], at[j]];
@@ -286,7 +292,7 @@ function cabin(s, t) {
 // what the rest of the truck has to fit inside
 const find = (f, a, b, goal) => {
   // f falls from a to b
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 28; i++) {
     const c = (a + b) / 2;
     if (f(c) > goal) a = c;
     else b = c;

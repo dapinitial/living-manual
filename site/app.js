@@ -1361,8 +1361,12 @@ try {
       bottom: (phone ? words.top - 44 : innerHeight - 70) - 8,
     });
   });
-  body.dataset.ready = '1';
   route();
+  // on the home page the truck rolls in. Anyone who starts doing something else gets the truck in its place right away
+  if (body.dataset.view === 'home') await world.arrive();
+  body.dataset.ready = '1';
+  for (const type of ['keydown', 'wheel', 'click', 'hashchange'])
+    addEventListener(type, () => world.land(), { once: true, capture: true });
 } catch (e) {
   console.warn('No 3D here:', e.message);
   body.dataset.ready = 'flat';

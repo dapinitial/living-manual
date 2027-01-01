@@ -70,6 +70,62 @@ a {
   touch-action: none;
   cursor: grab;
 }
+.loader {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--soft);
+  font: 500 16px / 1 var(--cond);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s;
+}
+/* a wheel. It turns by transform alone, which keeps moving while the page is busy building the truck */
+.loader span {
+  width: 64px;
+  height: 64px;
+  border: 9px solid var(--ink);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--ink) 0 4px, transparent 5px),
+    conic-gradient(
+      var(--soft) 0 24deg,
+      transparent 0 72deg,
+      var(--soft) 0 96deg,
+      transparent 0 144deg,
+      var(--soft) 0 168deg,
+      transparent 0 216deg,
+      var(--soft) 0 240deg,
+      transparent 0 288deg,
+      var(--soft) 0 312deg,
+      transparent 0
+    );
+  animation: wheel 0.9s linear infinite;
+}
+@keyframes wheel {
+  to {
+    transform: rotate(1turn);
+  }
+}
+body[data-ready] .loader {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+body:not([data-ready]) .stage {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader span {
+    animation: none;
+  }
+}
 .stage:active {
   cursor: grabbing;
 }
