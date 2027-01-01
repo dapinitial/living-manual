@@ -140,7 +140,7 @@ export function buildEngine(THREE, k) {
       const crown = add(b, new THREE.CylinderGeometry(42.25, 42.25, 48, 48), alu, 0, y, z);
       crown.userData.crown = true;
       for (const dy of [8, 14, 20])
-        add(b, new THREE.TorusGeometry(42.3, 1.1, 4, 36).rotateX(PI / 2), m.steel, 0, y + dy, z);
+        add(b, new THREE.TorusGeometry(42.3, 1.1, 4, 28).rotateX(PI / 2), m.steel, 0, y + dy, z);
       add(b, extrude(round(26, 116, 10), 18, 3, 8), m.steel, 0, y - 78, z);
       add(b, wheel(38, 20, 26, 16), m.steel, 0, y - 142, z); // inside the block, so it needs few sides
     }
@@ -154,6 +154,7 @@ export function buildEngine(THREE, k) {
   });
   banks('heads', 130, (b) => {
     add(b, extrude(round(132, 92, 8), 392, 4), alu, 0, 281, MID);
+    add(b, new THREE.BoxGeometry(10, 90, 366), alu, -69.5, 292, MID); // the flat face the intake manifold bolts to
     for (const z of CYL) {
       add(b, rod(21, 14).rotateZ(PI / 2), m.cast, 68, 268, z);
       add(b, rod(23, 14).rotateZ(PI / 2), m.cast, -68, 292, z);
@@ -219,7 +220,8 @@ export function buildEngine(THREE, k) {
   });
 
   // fuel, air and exhaust. The rail is one steel loop: along both banks, and across the front above the vacuum units
-  banks('injectors', 200, (b) => {
+  banks('injectors', 200, (b, side) => {
+    const even = side < 0 ? -18 : 0; // the two banks are 18 mm apart, and the lines that cross have to meet
     pipe(
       b,
       m.steel,
@@ -227,17 +229,63 @@ export function buildEngine(THREE, k) {
         [-88, 356, 20],
         [-88, 356, 200],
         [-88, 356, 376],
-        [-104, 354, 404],
-        [-150, 336, 412],
-        [-274, 274, 412],
+        [-104, 354, 404 + even / 2],
+        [-150, 336, 412 + even],
+        [-274, 274, 412 + even],
       ],
       7,
       70,
     );
     for (const z of CYL) {
-      const i = add(b, rod(7, 52), red, -84, 326, z);
+      const i = new THREE.Group();
+      i.userData = { ...b.userData };
+      i.position.set(-84, 326, z);
       i.rotation.z = 0.12;
+      b.add(i);
+      const slim = (r, long) => new THREE.CylinderGeometry(r, r, long, 14);
+      add(i, slim(7.4, 30), red).userData.piece = 'injector';
+      add(i, slim(5, 56), m.steel);
+      add(i, extrude(round(16, 12, 2), 12, 0.6, 3), red, -13, 6, 0);
+      add(i, new THREE.BoxGeometry(17, 5, 15), m.zinc, 0, 18, 0).userData.piece = 'injector clip';
+      for (const y of [23, -21])
+        add(i, new THREE.TorusGeometry(5.5, 1.77, 6, 14).rotateX(PI / 2), m.rubber, 0, y, 0).userData.piece =
+          'injector O-ring';
     }
+    for (const z of [110, 290]) {
+      add(b, new THREE.BoxGeometry(22, 2.5, 14), m.steel, -102, 350, z);
+      add(b, extrude(hex(10), 5, 0.4, 2).rotateX(PI / 2), m.zinc, -107, 354, z).userData.piece = 'rail bolt';
+    }
+    // a thinner line leaves each rail halfway along, runs back beside it and crosses behind the manifold
+    pipe(
+      b,
+      m.steel,
+      [
+        [-88, 356, 214],
+        [-96, 369, 196],
+        [-98, 371, 150],
+        [-98, 371, 24],
+        [-112, 367, -4 + even / 2],
+        [-146, 352, -14 + even],
+        [-249, 249, -14 + even],
+      ],
+      4.5,
+      44,
+      8,
+    ).userData.piece = 'return line';
+    // the fuel hose from the truck pushes on here
+    if (side > 0)
+      pipe(
+        b,
+        m.steel,
+        [
+          [-160, 338, -14],
+          [-160, 340, -30],
+          [-156, 346, -52],
+        ],
+        5.5,
+        8,
+        8,
+      );
     for (const z of [44, 356]) add(b, new THREE.SphereGeometry(8, 18, 12), m.black, -100, 366, z); // the covers snap on here
   });
   buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, MID });
@@ -312,7 +360,7 @@ export function buildEngine(THREE, k) {
     return side;
   });
   const cats = part('catalysts', 0, -170, 0);
-  const run = (pts) => pipe(cats, m.hot, pts, 27, 90);
+  const run = (pts) => pipe(cats, m.hot, pts, 27, 56);
   run([
     [-222, 165, 1494],
     [-250, 70, 1420],
@@ -431,7 +479,7 @@ export function buildEngine(THREE, k) {
   );
   const damper = inLine('crank-pulley', 0, 0, 380);
   add(damper, wheel(80, 30, 34), m.black, 0, 0, FACE + 52);
-  for (let i = 0; i < 4; i++) add(damper, new THREE.TorusGeometry(80, 1.6, 8, 72), m.steel, 0, 0, FACE + 42 + i * 6);
+  for (let i = 0; i < 4; i++) add(damper, new THREE.TorusGeometry(80, 1.6, 5, 56), m.steel, 0, 0, FACE + 42 + i * 6);
   add(damper, wheel(36, 20), m.steel, 0, 0, FACE + 46);
   add(damper, extrude(hex(24), 16, 1.5), m.zinc, 0, 0, FACE + 66);
   const drive = [
@@ -676,7 +724,7 @@ export function buildEngine(THREE, k) {
   );
   const fans = part('fans', 0, 0, 130);
   for (const s of [-1, 1]) {
-    add(fans, new THREE.TorusGeometry(166, 9, 12, 72), m.plastic, s * 176, 150, 2282);
+    add(fans, new THREE.TorusGeometry(166, 9, 8, 56), m.plastic, s * 176, 150, 2282);
     add(fans, along(42, 40), m.plastic, s * 176, 150, 2278);
     for (let i = 0; i < 7; i++) {
       const a = (i * PI * 2) / 7;

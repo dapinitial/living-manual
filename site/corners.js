@@ -1086,7 +1086,7 @@ export function buildCorners(THREE, k, letters) {
     [400, 96, REAR - 250],
     [300, 95, REAR - 252],
   ];
-  pipe(rearBar, m.black, [...half.map(([x, y, z]) => [-x, y, z]), ...half.reverse()], 13, 140);
+  pipe(rearBar, m.black, [...half.map(([x, y, z]) => [-x, y, z]), ...half.reverse()], 13, 84);
   for (const s of [-1, 1]) {
     add(rearBar, rod(22, 44).rotateZ(PI / 2), m.rubber, s * 300, 95, REAR - 252);
     add(rearBar, arc(22, 27, 0, PI * 2, 30), m.zinc, s * 300, 95, REAR - 252);
@@ -1190,7 +1190,7 @@ export function buildCorners(THREE, k, letters) {
       [470, -118, F + 70],
     ],
     15,
-    120,
+    76,
   );
   corner('sway-links', 70, front, (w) => {
     limb(

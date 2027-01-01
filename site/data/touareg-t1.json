@@ -3233,6 +3233,25 @@
       ]
     },
     {
+      "id": "purge-valve",
+      "name": "Fuel vapor purge valve",
+      "about": "Lets fuel vapor from the charcoal canister into the manifold. Part number 1C0906517A, on a bracket, 7L6133519. It is drawn from the parts catalog. Where it sits is an estimate.",
+      "source": "partscopy",
+      "also": "evap n80 canister emissions solenoid check engine",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
+    },
+    {
       "id": "throttle",
       "name": "Throttle body",
       "about": "Meters the air going into the manifold. It bolts to the back of the manifold, and the two intake tubes join just before it.",
@@ -6372,7 +6391,7 @@
           "title": "Take off the vacuum lines and valves",
           "text": "Photograph every line first. The old rubber and plastic is brittle, and some of these lines are no longer sold. Unplug the solenoids and lift them off.",
           "source": "clubintake",
-          "takes": ["vacuum-lines", "vacuum-elbows", "check-valve", "vacuum-solenoids"]
+          "takes": ["vacuum-lines", "vacuum-elbows", "check-valve", "vacuum-solenoids", "purge-valve"]
         },
         {
           "title": "Lift the fuel rail",
@@ -6491,7 +6510,7 @@
           "title": "Fit the valves and new vacuum lines",
           "text": "Measure the solenoids before you fit them. Posts disagree about the right number, and a failed one measured 304 ohms. Follow your photos for the lines.",
           "source": "clubintake",
-          "fits": ["vacuum-solenoids", "check-valve", "vacuum-lines", "vacuum-elbows"]
+          "fits": ["purge-valve", "vacuum-solenoids", "check-valve", "vacuum-lines", "vacuum-elbows"]
         },
         {
           "title": "Put the covers and air boxes back",
@@ -6805,10 +6824,11 @@
       "id": "intake-manifold",
       "name": "Intake manifold",
       "also": "intake manifold vacuum",
-      "about": "Every piece of the manifold and its vacuum system. Drawn for this manual from the owner's photos and two parts drawings.",
-      "missing": "Not drawn yet: the purge valve, the secondary air valves and the vacuum tanks.",
+      "about": "Every piece of the manifold and its vacuum system. Drawn for this manual from the owner's photos and the parts catalog drawings for this engine.",
+      "missing": "Not drawn yet: the secondary air valves and the vacuum tanks, because we do not know where they sit on the truck.",
       "source": "intakephotos",
       "items": [
+        { "part": "purge-valve", "count": 1, "away": [0, 330, -120], "spread": 0 },
         {
           "part": "vacuum-lines",
           "count": 1,

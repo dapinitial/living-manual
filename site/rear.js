@@ -168,7 +168,7 @@ export function buildRear(THREE, k) {
   plate(66, 82, m.steel);
   for (let i = 0; i < 6; i++) {
     const a = (i * PI) / 3 + 0.3;
-    add(ramp, new THREE.SphereGeometry(8, 24, 16), m.zinc, 60, Math.cos(a) * 58, -990 + Math.sin(a) * 58);
+    add(ramp, new THREE.SphereGeometry(8, 16, 10), m.zinc, 60, Math.cos(a) * 58, -990 + Math.sin(a) * 58);
   }
   const teeth = 72;
   const gear = S();

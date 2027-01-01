@@ -125,7 +125,7 @@ export function buildCabin(THREE, k) {
       return [Math.cos(t) * r, Math.sin(t) * r, 17 * Math.sin(t * turns)];
     }),
     1.8,
-    480,
+    360,
     5,
   );
 

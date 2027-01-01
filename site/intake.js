@@ -148,8 +148,10 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
     add(body, along(r, 18), casting, x, y, FACE + 9);
   add(body, along(5, 34), metal, 2, 372, FACE + 14);
   // where the throttle bolts on, and the vacuum fittings above it
-  const ears = [-0.35, 0.95, 2.3, 3.5, 4.75].map((a) => [Math.cos(a) * 62, DRUM.y + Math.sin(a) * 62, 9]);
-  const ring = band([[0, DRUM.y, 58], ...ears]);
+  // four bolts, and a small air passage in a lobe at the bottom, as the parts catalog draws them
+  const ears = [0.25, 0.75, 1.25, 1.75].map((a) => [Math.cos(a * PI) * 64, DRUM.y + Math.sin(a * PI) * 64, 9]),
+    lobe = [18, DRUM.y - 70, 13];
+  const ring = band([[0, DRUM.y, 58], ...ears, lobe]);
   hole(ring, 0, DRUM.y, 45);
   for (const [x, y] of ears) hole(ring, x, y, 3.6);
   add(body, extrude(ring, 14, 1), machined, 0, 0, 3);
@@ -179,34 +181,51 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
       port.absellipse(0, MID - z, 15, 25, 0, PI * 2, true);
       s.holes.push(port);
     }
+    for (const [z, y] of BOLTS) hole(s, y - 292, MID - z, 3.6);
     return extrude(s, thick, bevel, 10)
       .rotateX(PI / 2)
       .rotateZ(PI / 2);
   };
   // seven on each side: four along the bottom edge and three along the top
+  const SEAT = -99; // where the bolt heads sit
   const BOLTS = [22, 110, 290, 378].map((z) => [z, 256]).concat([110, 200, 290].map((z) => [z, 330]));
   sides(body, (b) => {
     add(b, flange(94, 11, 1.5), casting, -83, 292, MID);
-    for (const [z, y] of BOLTS) add(b, rod(9, 30).rotateZ(PI / 2), casting, -98, y, z);
+    // each bolt sits down inside a hollow post, and the two at the ends sit on low ones
+    for (const [z, y] of BOLTS) {
+      const top = z < 50 || z > 350 ? 16 : 32;
+      const post = new THREE.LatheGeometry(
+        [
+          [3.5, 16],
+          [8, 16],
+          [8, top + 0.1],
+          [11, top],
+          [11, 0],
+        ].map(([r, h]) => new THREE.Vector2(r, h)),
+        14,
+      );
+      add(b, post.rotateZ(PI / 2), casting, SEAT + 16, y, z);
+    }
   });
 
   banks('manifold-gaskets', 150, (b) => add(b, flange(90, 1.8, 0.3), gasket, -76.4, 292, MID));
   banks('manifold-bolts', 170, (b) => {
     b.parent.parent.parent.userData.pieces = BOLTS.length * 2;
     for (const [z, y] of BOLTS) {
-      add(b, rod(3.5, 62).rotateZ(PI / 2), m.zinc, -90, y, z);
-      add(b, rod(7, 9).rotateZ(PI / 2), m.zinc, -118, y, z);
-      add(b, rod(3, 10).rotateZ(PI / 2), m.black, -118.5, y, z);
+      add(b, rod(3, 35).rotateZ(PI / 2), m.zinc, SEAT + 17.5, y, z).userData.piece = 'manifold bolt';
+      add(b, rod(6, 6).rotateZ(PI / 2), m.zinc, SEAT - 3, y, z);
+      add(b, rod(2.5, 6.6).rotateZ(PI / 2), m.black, SEAT - 3, y, z);
     }
   });
 
   // the throttle, behind the manifold
-  const paper = band([[0, DRUM.y, 58], ...ears]);
+  const paper = band([[0, DRUM.y, 58], ...ears, lobe]);
   hole(paper, 0, DRUM.y, 46);
   for (const [x, y] of ears) hole(paper, x, y, 4);
+  hole(paper, lobe[0], lobe[1], 7);
   add(inLine('throttle-gasket', 0, 200, -120), extrude(paper, 1.6, 0.3), gasket, 0, 0, -5);
   const throttle = inLine('throttle', 0, 220, -240);
-  const mouth = band([[0, DRUM.y, 54], ...ears]);
+  const mouth = band([[0, DRUM.y, 54], ...ears, lobe]);
   hole(mouth, 0, DRUM.y, 44);
   add(throttle, extrude(mouth, 10, 1.5), machined, 0, 0, -12);
   add(
@@ -231,7 +250,55 @@ export function buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, M
   add(throttle, extrude(round(26, 30, 6), 30, 3), black, 84, DRUM.y - 30, -72);
   add(throttle, wheel(43, 2.5), tan, 0, DRUM.y, -40).rotation.x = 0.35;
   add(throttle, rod(4, 96).rotateZ(PI / 2), m.steel, 0, DRUM.y, -40);
-  for (const [x, y] of ears) add(throttle, along(6.5, 9), m.zinc, x, y, -21);
+  for (const [x, y] of ears) {
+    add(throttle, along(3, 50), m.zinc, x, y, -13).userData.piece = 'throttle bolt';
+    add(throttle, along(6.5, 21), machined, x, y, -27);
+    add(throttle, along(5, 6), m.zinc, x, y, -41);
+    add(throttle, along(2.5, 6.6), m.black, x, y, -41);
+  }
+
+  // The purge valve sends fuel vapor into the manifold. The catalog shows its bracket and hoses; where it sits is an estimate.
+  const purge = inLine('purge-valve', 0, 260, -200),
+    PV = [78, 396, -26];
+  add(purge, rod(15, 44).rotateZ(PI / 2), black, ...PV).userData.piece = 'purge valve';
+  add(purge, rod(18, 14).rotateZ(PI / 2), m.rubber, PV[0] + 4, PV[1], PV[2]);
+  add(purge, extrude(round(20, 16, 3), 20, 2), black, PV[0] - 6, PV[1] + 20, PV[2]);
+  for (const s of [1, -1]) {
+    add(purge, rod(5, 16).rotateZ(PI / 2), black, PV[0] + s * 29, PV[1], PV[2]);
+    add(purge, rod(8.6, 7).rotateZ(PI / 2), m.zinc, PV[0] + s * 34, PV[1], PV[2]);
+  }
+  add(purge, new THREE.BoxGeometry(44, 30, 2.5), m.zinc, PV[0] + 4, PV[1] + 8, PV[2] + 20);
+  add(purge, new THREE.BoxGeometry(18, 2.5, 20), m.zinc, PV[0] + 4, PV[1] - 8, PV[2] + 12);
+  add(purge, along(5, 7), m.zinc, PV[0] + 18, PV[1] + 14, PV[2] + 16);
+  pipe(
+    purge,
+    m.hose,
+    [
+      [16, 424, 34],
+      [16, 440, 26],
+      [17, 436, -2],
+      [22, 406, -24],
+      [PV[0] - 30, PV[1], PV[2]],
+    ],
+    7.5,
+    22,
+    9,
+  );
+  pipe(
+    purge,
+    m.hose,
+    [
+      [PV[0] + 30, PV[1], PV[2]],
+      [150, 394, -32],
+      [186, 372, -48],
+      [204, 336, -58],
+    ],
+    7.5,
+    18,
+    9,
+  );
+  add(purge, rod(10, 26), black, 205, 324, -60);
+  add(purge, rod(8.5, 16), m.rubber, -16, 436, 34); // a cap over the fitting that is not used
 
   // two shafts, with a flap for each of the eight runners
   const shafts = inLine('flap-shafts', 0, 160, 0);
