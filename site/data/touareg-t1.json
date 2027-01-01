@@ -3790,9 +3790,9 @@
     {
       "id": "headlights",
       "name": "Headlights",
-      "about": "Two round lamps behind one clear lens that wraps around the corner. Drawn by eye from photos.",
+      "about": "Behind one clear lens: two projectors with chrome rings, two small lamps beside them, and the turn signal at the outer end. Drawn by eye from photos.",
       "source": "practice",
-      "also": "headlamp bulb xenon front lamp",
+      "also": "headlamp bulb xenon front lamp projector turn signal",
       "view": "outside",
       "zone": "shell"
     },
@@ -3845,9 +3845,9 @@
     {
       "id": "grille",
       "name": "Grille and lower air openings",
-      "about": "Three chrome bars and the VW badge, with the lower air openings and fog lights. Drawn by eye from photos.",
+      "about": "Two chrome bars in a chrome frame, with a collar around the VW badge. Below are the mesh air openings, and in the black trim are the fog lights, side markers and parking sensors. Drawn by eye from photos.",
       "source": "practice",
-      "also": "front bumper vent emblem logo fog light chrome",
+      "also": "front bumper vent emblem logo fog light chrome mesh parking sensor side marker turn signal headlight washer license",
       "view": "outside",
       "zone": "shell"
     },

@@ -29,6 +29,39 @@ test('the panels cover the engine and transmission from below', () => {
   assert.ok(box('under-center').max.x < 372, 'between the control arms');
 });
 
+test('the front tray starts at the bumper, with no gap to see through', () => {
+  for (const x of [0, 250, 500]) {
+    const hit = (id, y) =>
+      new THREE.Raycaster(new THREE.Vector3(x, y, 3000), new THREE.Vector3(0, 0, -1)).intersectObject(
+        parts.get(id),
+        true,
+      )[0];
+    // look straight back at every height from the bumper down to the tray
+    for (let y = 30; y > -60; y -= 6)
+      assert.ok(hit('body-shell', y)?.point.z > 2300 || hit('under-front', y), `${x}, ${y}`);
+  }
+});
+
+test('the front tray narrows to fit between the subframe rails and laps over the shield', () => {
+  assert.equal(fromBelow(560, 2400), 'under-front', 'wide behind the bumper');
+  assert.notEqual(fromBelow(400, 2100), 'under-front', 'narrow between the rails');
+  assert.equal(fromBelow(40, 1970), 'under-front', 'on the outside of the shield');
+  assert.ok(box('under-front').min.z < box('under-center').max.z - 20);
+});
+
+test('the center shield has square recesses on its ears and notches in its front edge, as in the photo', () => {
+  const found = [];
+  parts.get('under-center').traverse((o) => o.userData.recess && found.push(o));
+  assert.equal(found.length, 2);
+  const shield = (x, z) =>
+    new THREE.Raycaster(new THREE.Vector3(x, -900, z), new THREE.Vector3(0, 1, 0)).intersectObject(
+      parts.get('under-center'),
+      true,
+    ).length > 0;
+  assert.ok(shield(0, 1978), 'the tab in the middle');
+  assert.ok(!shield(-112, 1978), 'the notch beside it');
+});
+
 test('the panels show on the body views, and come off in one go', () => {
   for (const id of PANELS) {
     assert.equal(hiddenCorner(by(id), 'outside', []), false, id);

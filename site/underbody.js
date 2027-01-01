@@ -1,19 +1,52 @@
 // The black plastic panels under the truck: a tray under the radiator, a shield under the engine and transmission, and a long
 // panel along each side. Their outlines follow photos. Only the length and width of the side panels come from a parts page.
 
-// halves of an outline as [z, x], from front to back
+// the center shield as [x, z]: notched in front, narrow in the middle, two ears, then a tail that runs back to the transfer case
 const CENTER = [
-  [1985, 345],
-  [1880, 325],
-  [1700, 262],
-  [1480, 246],
-  [1290, 292],
-  [1215, 322],
-  [1130, 318],
-  [1085, 168],
-  [1040, 138],
-  [640, 128],
+  [345, 1955],
+  [350, 1880],
+  [318, 1810],
+  [262, 1690],
+  [244, 1540],
+  [252, 1400],
+  [292, 1290],
+  [338, 1205],
+  [322, 1168],
+  [236, 1122],
+  [172, 1080],
+  [166, 900],
+  [150, 880],
+  [150, 700],
+  [118, 690],
+  [112, 636],
+  [-96, 636],
+  [-102, 690],
+  [-136, 700],
+  [-136, 1040],
+  [-172, 1080],
+  [-236, 1122],
+  [-322, 1168],
+  [-338, 1205],
+  [-292, 1290],
+  [-252, 1400],
+  [-244, 1540],
+  [-262, 1690],
+  [-318, 1810],
+  [-350, 1880],
+  [-345, 1955],
+  [-270, 1990],
+  [-150, 1990],
+  [-150, 1942],
+  [-78, 1942],
+  [-78, 1990],
+  [78, 1990],
+  [78, 1942],
+  [150, 1942],
+  [150, 1990],
+  [270, 1990],
 ];
+// how far the bumper curves back from its middle, at a distance x to the side
+const bumper = (x) => 62 * (Math.abs(x) / 560) ** 2.3;
 const DEEP = -224; // under the exhaust and the transfer case
 
 export function buildUnderbody(THREE, k, hang) {
@@ -44,52 +77,61 @@ export function buildUnderbody(THREE, k, hang) {
   };
 
   const front = panel('under-front', -420);
-  // z, height and half width, from the bumper back to the center shield; the edges turn up
+  // z, height, half width and how much of the bumper's curve it follows. It is wide behind the bumper, then narrows to pass
+  // between the two rails of the subframe, and its back edge laps over the center shield.
   const rows = [
-    [2640, -38, 330],
-    [2560, -62, 430],
-    [2440, -104, 560],
-    [2330, -138, 610],
-    [2290, -150, 420],
-    [2120, -196, 372],
-    [1975, -218, 352],
+    [2652, 12, 640, 1],
+    [2600, -22, 640, 1],
+    [2480, -72, 630, 0.7],
+    [2340, -122, 600, 0.2],
+    [2290, -138, 420, 0],
+    [2120, -192, 350, 0],
+    [1960, -230, 340, 0],
   ];
   sheet(
     front,
-    rows.map(([z, y, x]) =>
-      [-1, -0.93, -0.5, 0, 0.5, 0.93, 1].map((s) => [s * x, y + (Math.abs(s) === 1 ? 26 : 0), z]),
+    rows.map(([z, y, x, curve], i) =>
+      [-1, -0.93, -0.7, -0.4, 0, 0.4, 0.7, 0.93, 1].map((s) => [
+        s * x,
+        y + (Math.abs(s) === 1 && i ? 22 : 0),
+        z - curve * bumper(s * x),
+      ]),
     ),
   );
   for (const x of [-190, -65, 65, 190])
     pipe(
       front,
       plastic,
-      rows.slice(1).map(([z, y]) => [x, y - 3, z]),
+      rows.slice(1).map(([z, y, , curve]) => [x, y - 3, z - curve * bumper(x)]),
       7,
       12,
     );
   // openings that let water out and air through
-  for (const x of [-128, 0, 128]) add(front, new THREE.BoxGeometry(70, 3, 16), dark, x, -131, 2352).rotation.x = -0.3;
+  for (const x of [-128, 0, 128]) add(front, new THREE.BoxGeometry(70, 3, 16), dark, x, -112, 2374).rotation.x = -0.34;
   for (const [x, y, z] of [
-    [-300, -62, 2560],
-    [0, -62, 2560],
-    [300, -62, 2560],
-    [-540, -138, 2340],
-    [540, -138, 2340],
+    // three along the bumper, one on each wing, and four where it laps over the shield
+    [-300, -38, 2548],
+    [0, -38, 2562],
+    [300, -38, 2548],
+    [-540, -116, 2340],
+    [540, -116, 2340],
+    [-280, -227, 1976],
+    [-114, -227, 1976],
+    [0, -227, 1976],
+    [200, -227, 1976],
   ])
     screw(front, x, y, z);
 
   const center = panel('under-center', -420);
-  const shape = (half) => [...half.map(([z, x]) => [x, z]), ...half.toReversed().map(([z, x]) => [-x, z])];
-  add(center, flat(extrude(poly(shape(CENTER)), 4, 1)), plastic, 0, DEEP, 0);
-  const rim = shape(CENTER).map(([x, z]) => [x, DEEP + 10, z]);
-  for (let i = 0; i < rim.length; i++) pipe(center, plastic, [rim[i], rim[(i + 1) % rim.length]], 9, 1);
+  add(center, flat(extrude(poly(CENTER), 4, 1)), plastic, 0, DEEP, 0);
+  const rim = CENTER.map(([x, z]) => [x, DEEP + 8, z]);
+  for (let i = 0; i < rim.length; i++) pipe(center, plastic, [rim[i], rim[(i + 1) % rim.length]], 7, 1);
   for (const [x, from, to] of [
-    [-150, 1930, 1500],
-    [0, 1930, 1330],
-    [150, 1930, 1500],
-    [-60, 1060, 680],
-    [60, 1060, 680],
+    [-170, 1900, 1560],
+    [0, 1900, 1440],
+    [170, 1900, 1560],
+    [-50, 1060, 720],
+    [70, 1060, 720],
   ])
     add(
       center,
@@ -100,12 +142,13 @@ export function buildUnderbody(THREE, k, hang) {
       (from + to) / 2,
     );
   for (const s of [-1, 1]) {
-    add(center, new THREE.BoxGeometry(64, 8, 64), dark, s * 225, DEEP - 1, 1190);
+    // a square recess on each ear
+    add(center, new THREE.BoxGeometry(70, 5, 70), plastic, s * 232, DEEP - 1, 1200).userData.recess = true;
+    add(center, new THREE.BoxGeometry(50, 3, 50), dark, s * 232, DEEP - 3, 1200);
     for (const [x, z] of [
-      [315, 1945],
-      [235, 1600],
-      [285, 1265],
-      [95, 670],
+      [222, 1560],
+      [300, 1235],
+      [85, 665],
     ])
       screw(center, s * x, DEEP - 2, z);
   }
