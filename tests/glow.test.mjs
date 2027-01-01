@@ -1,0 +1,80 @@
+// What gives off light keeps it: the glove box lamp, the radio's screen, and a glow-in-the-dark bottle in the cup holder.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { emits, shineOf } from '../site/glow.js';
+import { find } from '../site/search.js';
+
+const THREE = await import('../site/vendor/three/three.module.min.js');
+const { buildDriveline } = await import('../site/driveline.js');
+const { root, parts } = buildDriveline(THREE);
+root.updateMatrixWorld(true);
+const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}`, import.meta.url), 'utf8'));
+const m = read('touareg-t1.json'),
+  build = read('builds/dapinitial-2006-v8.json');
+const pieces = (id, name) => {
+  const found = [];
+  parts.get(id).traverse((o) => o.userData.piece === name && found.push(o));
+  return found;
+};
+const boxOf = (o) => new THREE.Box3().setFromObject(o, true);
+
+test('a lamp keeps its own light, a picked part turns orange, and a plain part gives off none', () => {
+  const lamp = pieces('glove-box', 'light')[0].material,
+    own = shineOf(lamp);
+  assert.ok(own, 'the lamp gives off light');
+  const lit = emits(own, 0, 0);
+  assert.ok(lit.mix === 0 && lit.strength === own.strength);
+  assert.deepEqual(emits(own, 1, 0), { mix: 1, strength: 0.1 });
+  assert.equal(shineOf(new THREE.MeshStandardMaterial()), null);
+  assert.deepEqual(emits(null, 0.5, 1), { mix: 1, strength: 0.05 });
+});
+
+test('the bottle glows only once the room is dark', () => {
+  const own = shineOf(pieces('cup-bottle', 'bottle')[0].material);
+  assert.equal(own.dark, true);
+  assert.equal(emits(own, 0, 0).strength, 0);
+  assert.ok(emits(own, 0, 0.8).strength > 0.4);
+});
+
+test('each cup holder takes a 3.5 inch bottle, which the owner does with a 48 ounce Nalgene', () => {
+  const cups = pieces('console', 'cup holder').map(boxOf),
+    rim = 5;
+  assert.equal(cups.length, 2);
+  for (const b of cups) assert.ok(b.max.x - b.min.x - 2 * rim > 89, `${(b.max.x - b.min.x).toFixed()} mm across`);
+  const [a, b] = cups.sort((p, q) => p.min.x - q.min.x);
+  assert.ok(a.max.x <= b.min.x + 0.5, 'side by side');
+});
+
+test('a 32 ounce narrow mouth Nalgene stands in the cup holder on the right', () => {
+  const b = new THREE.Box3();
+  parts.get('cup-bottle').traverse((o) => o.isMesh && o.userData.piece !== 'bottle strap' && b.union(boxOf(o)));
+  const size = b.getSize(new THREE.Vector3()),
+    at = b.getCenter(new THREE.Vector3());
+  assert.ok(Math.abs(size.x - 89) < 2 && Math.abs(size.y - 235) < 3, size.toArray().join());
+  const cup = boxOf(pieces('console', 'cup holder').find((o) => boxOf(o).max.x < 1));
+  assert.ok(at.x < 0, 'the passenger’s side');
+  assert.ok(Math.abs(at.x - (cup.min.x + cup.max.x) / 2) < 1 && Math.abs(at.z - (cup.min.z + cup.max.z) / 2) < 1);
+  assert.ok(b.min.y < cup.min.y - 40, 'it sits down into the cup');
+  const gear = build.changes.find((c) => c.parts?.includes('cup-bottle'));
+  assert.equal(gear.kind, 'gear');
+  assert.ok(find(m, 'glow in the dark nalgene').parts.some((p) => p.id === 'cup-bottle'));
+  assert.ok(find(m, 'cup holder').parts.some((p) => p.id === 'console'));
+});
+
+// proportions from two pictures the owner sent: a narrow mouth bottle and a wide mouth one
+test('both Nalgenes have a cap of the right width, and a strap that loops out past the side of the bottle', () => {
+  for (const [part, name, across] of [
+    ['cup-bottle', 'bottle', 40],
+    ['camp-drinks', 'nalgene', 67],
+  ]) {
+    const [cap] = pieces(part, `${name} cap`).map(boxOf),
+      [body] = pieces(part, name).map(boxOf),
+      [strap] = pieces(part, `${name} strap`).map(boxOf),
+      at = body.getCenter(new THREE.Vector3());
+    assert.ok(Math.abs(cap.max.x - cap.min.x - across) < 3, `${part} cap ${cap.max.x - cap.min.x}`);
+    assert.ok(cap.max.y > body.max.y, 'the cap is on top');
+    const reach = Math.max(...[strap.min, strap.max].flatMap((v) => [Math.abs(v.x - at.x), Math.abs(v.z - at.z)]));
+    assert.ok(reach > 50 && reach < 70, `${part} strap reaches ${reach}`);
+  }
+});

@@ -1124,6 +1124,28 @@ const cameraButtons = () => [
     { x: 1.33, y: -0.16, z: 2.25, r: 2.1 },
   ]),
 ];
+// turn the lights down to see the bottle glow
+function glowButton() {
+  let on = false;
+  const lit = () => on && !!world?.isDim(),
+    button = h('button', {
+      type: 'button',
+      class: 'see',
+      onclick: () => {
+        on = !lit();
+        world?.dim(on);
+        if (on) world?.turn(...by(m.parts, 'cup-bottle').close);
+        night();
+        sayAll(button);
+      },
+    });
+  button.say = () => {
+    button.textContent = 'Nalgene in the dark';
+    button.setAttribute('aria-pressed', String(lit()));
+  };
+  button.say();
+  return Object.assign(button, { on: lit });
+}
 // the room goes dark enough to see the light in it
 function gloveBox() {
   const turn = by(m.parts, 'glove-box').close,
@@ -1162,7 +1184,11 @@ const cabinOpeners = () => ({
         ]
       : []),
   ],
-  'Try it': [swing(['heaters'], 'Show heating wires', 'Hide heating wires'), restButton()],
+  'Try it': [
+    ...(has('cup-bottle') ? [glowButton()] : []),
+    swing(['heaters'], 'Show heating wires', 'Hide heating wires'),
+    restButton(),
+  ],
 });
 function outsideOpeners() {
   const gear = [ROOF_BARS, SNOWBOARDS, ROOF_BOX].map((o) => o[0]),

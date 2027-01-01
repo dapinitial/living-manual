@@ -2,7 +2,7 @@
 import { buildCluster } from './cluster.js';
 import { buildRadio } from './radio.js';
 import { skin } from './skin.js';
-import { buildGloveBox, DOOR, faceAt } from './stowage.js';
+import { buildCupBottle, buildGloveBox, DOOR, faceAt } from './stowage.js';
 
 const PI = Math.PI;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -303,10 +303,11 @@ export function buildConsole(THREE, k, looks) {
   }
   for (const z of [476, 500, 524]) lie(28, 17, 6, deep, 0, 418, z, 4);
   // the cup holders
-  lie(198, 104, 8, silver, 0, 411, 384, 20);
-  lie(184, 90, 4, deep, 0, 416, 384, 16);
+  lie(214, 114, 8, silver, 0, 411, 384, 20);
+  lie(208, 106, 4, deep, 0, 416, 384, 18);
   for (const s of [-1, 1])
-    named(add(c, new THREE.TorusGeometry(37, 3, 8, 36).rotateX(PI / 2), dark, s * 43, 419, 384), 'cup holder');
+    named(add(c, new THREE.TorusGeometry(48, 2.5, 8, 36).rotateX(PI / 2), dark, s * 51, 419, 384), 'cup holder');
+  buildCupBottle(THREE, k, [-51, 419 + UP, 384]);
   // the armrest, a padded lid with a rounded front
   named(add(c, k.extrude(k.round(232, 92, 26), 372, 20, 6), leather, 0, 462, 126), 'armrest');
 

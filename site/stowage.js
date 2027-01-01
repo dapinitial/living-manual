@@ -1,5 +1,7 @@
 // stowage.js: the glove box with its light and its cold air, the owner's wine in it, and the drawer under the front passenger seat.
 // Millimeters, same axes as driveline.js. Drawn from photos. The sizes, and where the knob is, are estimates.
+
+import { buildNalgene } from './nalgene.js';
 import { skin } from './skin.js';
 
 const PI = Math.PI;
@@ -45,6 +47,7 @@ export function buildGloveBox(THREE, { part, add, mat, m, hang }, { lower, dark,
     // the lamp warms the inside of the box
     lit = mat(0x4a4038, 0, 0.9);
   lit.emissive?.set(0x6b4218);
+  lit.emissiveIntensity = 0.4;
   const wall = (w, h, d, x, y, z) => add(g, new THREE.BoxGeometry(w, h, d), lit, x, y, z);
   const deepness = BACK - 890,
     z = (BACK + 890) / 2;
@@ -201,4 +204,21 @@ export function buildDrawer(THREE, { part, add, mat, extrude, round, hang }, { d
   named(add(g, extrude(panel, 10, 2, 5), grey, x, (low + high) / 2, front + 2), 'front');
   box(66, 42, 3, black, x + (a + b) / 2, (low + high) / 2 - 1, front - 6);
   box(66, 8, 9, grey, x + (a + b) / 2, (low + high) / 2 + 15, front);
+}
+
+// A 32 ounce narrow mouth Nalgene in the passenger's cup holder; [x, y, z] is the middle of the cup's rim. It glows in the dark.
+export function buildCupBottle(THREE, k, [x, y, z]) {
+  const milky = k.mat(0xdfe8cf, 0, 0.4);
+  milky.emissive.set(0x59ff6a);
+  milky.emissiveIntensity = 0.75;
+  milky.userData.glow = true;
+  buildNalgene(THREE, k, k.part('cup-bottle', 0, 300, 0), {
+    mouth: 'narrow',
+    name: 'bottle',
+    body: milky,
+    cap: k.mat(0x2f86d6, 0, 0.45),
+    mark: k.mat(0x5c8f66, 0, 0.6),
+    at: [x, y - 62, z], // it sits down into the cup
+    spin: Math.PI, // the strap is on the passenger's side, and the lines face the back seat
+  });
 }

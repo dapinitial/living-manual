@@ -1,6 +1,8 @@
 // camp.js: what comes out when the truck stops for the night: the owner's stove, a mirror ball and solar string lights.
 // Millimeters, same axes as driveline.js. The stove follows photos and the maker's size for the 1.7 liter pot. Where it all goes is
 // up to us, and not from a photo.
+import { buildNalgene } from './nalgene.js';
+
 const PI = Math.PI;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 export const BALL = [0, 935, -1440];
@@ -314,58 +316,8 @@ export function buildCamp(THREE, k, hang) {
     [water, 0.4],
   ])
     Object.assign(o, { transparent: true, opacity, depthWrite: false });
-  named(
-    add(
-      nalgene,
-      turned(
-        [
-          [0, 2],
-          [40, 0],
-          [44.5, 5],
-          [44.5, 142],
-          [41, 160],
-          [32, 172],
-          [32, 184],
-        ],
-        32,
-      ),
-      clear,
-    ),
-    'nalgene',
-  );
-  add(nalgene, new THREE.CylinderGeometry(42, 42, 96, 24), water, 0, 52, 0);
-  named(
-    add(
-      nalgene,
-      turned(
-        [
-          [34, 178],
-          [35, 180],
-          [35, 207],
-          [32, 210],
-          [0, 210],
-        ],
-        28,
-      ),
-      blue,
-    ),
-    'nalgene',
-  );
-  // the loop that keeps the lid on
-  add(nalgene, new THREE.TorusGeometry(34, 2.4, 4, 24).rotateX(PI / 2), blue, 0, 174, 0);
-  pipe(
-    nalgene,
-    blue,
-    [
-      [34, 174, 0],
-      [48, 186, 0],
-      [48, 202, 0],
-      [33, 206, 0],
-    ],
-    3,
-    10,
-    4,
-  );
+  buildNalgene(THREE, k, nalgene, { mouth: 'wide', name: 'nalgene', body: clear, cap: blue, mark: dark });
+  add(nalgene, new THREE.CylinderGeometry(42, 42, 96, 24), water, 0, 54, 0);
 
   // ---- the mirror ball: small flat mirrors, each a little brighter or darker than the next ----
   const lights = hang(part('party-lights', 0, 420, -520), 'party');

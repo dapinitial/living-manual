@@ -572,6 +572,12 @@
       "url": "https://henrys.com/gopro-hero13-black/5637619329.p",
       "note": "Size: 71.8 x 50.8 x 33.6 mm."
     },
+    "nalgene32": {
+      "name": "L.L.Bean, Nalgene Sustain narrow mouth 32 oz",
+      "kind": "shop",
+      "url": "https://global.llbean.com/shop/Nalgene-Sustain-Narrow-Mouth-Water-Bottle-with-L.L.Bean-Logo-32-oz./125733.html",
+      "note": "Size: 9.25 inches high and 3.5 inches across. That the bottle glows and where it rides come from the owner."
+    },
     "towguide": {
       "name": "VWManual, towing a 2002 to 2006 Touareg",
       "kind": "copy",
@@ -4271,7 +4277,7 @@
       "view": "cabin",
       "zone": "cabin",
       "opens": ["cameras"],
-      "close": [2.75, 0.3, { "x": -0.2, "y": 0.9, "z": 1, "r": 1.35 }]
+      "close": [3.35, 0.3, { "x": -0.2, "y": 0.9, "z": 1, "r": 1.35 }]
     },
     {
       "id": "tow-eyes",
@@ -5059,6 +5065,16 @@
       "close": [2.86, 0.3, { "x": -0.39, "y": 0.6, "z": 0.95, "r": 1.5 }]
     },
     {
+      "id": "cup-bottle",
+      "name": "Glow-in-the-dark Nalgene",
+      "about": "A 32 ounce narrow mouth bottle in the passenger's cup holder. Light charges it, and it glows after dark, so you can find it in the tent. Drawn 9.25 x 3.5 inches. The blue cap is from a picture the owner sent of the same bottle in green. A 48 ounce Nalgene fits here too: the owner carries both sizes in this truck, and both are 3.5 inches across.",
+      "source": "nalgene32",
+      "also": "glow in the dark nalgene 32 oz 32oz 48 oz 48oz narrow mouth water bottle cup holder cupholder drink",
+      "view": "cabin",
+      "zone": "cabin",
+      "close": [3.02, 0.62, { "x": -0.05, "y": 0.56, "z": 0.4, "r": 1.3 }]
+    },
+    {
       "id": "wine-bottle",
       "name": "Bottle of wine",
       "about": "It lies in the cooled glove box. Drawn as an ordinary 750 ml bottle, by eye.",
@@ -5128,9 +5144,9 @@
     {
       "id": "console",
       "name": "Shifter, range selector and suspension switches",
-      "about": "The height knob, the damper switch and the lock button for jack mode are behind the shifter.",
+      "about": "The height knob, the damper switch and the lock button for jack mode are behind the shifter. The two cup holders behind them each take a 3.5 inch bottle: the owner carries a 48 ounce Nalgene in one. Their exact size is an estimate from that.",
       "source": "ssp302",
-      "also": "center console 4xmotion low high gear lever jack mode air suspension knob",
+      "also": "cup holder cupholder drink center console 4xmotion low high gear lever jack mode air suspension knob",
       "view": "cabin",
       "zone": "cabin"
     },
@@ -7724,6 +7740,7 @@
           "away": [-200, 330, -420]
         },
         { "part": "camera-dash", "away": [0, 360, -420] },
+        { "part": "cup-bottle", "away": [-60, 420, 0] },
         {
           "part": "climate-front",
           "away": [0, 200, -420]

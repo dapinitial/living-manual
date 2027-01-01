@@ -305,6 +305,14 @@
       "parts": ["camera-mast", "camera-360", "camera-wheel", "camera-dash"]
     },
     {
+      "id": "cup-bottle",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Glow-in-the-dark Nalgene in the cup holder",
+      "note": "A 32 ounce narrow mouth bottle on the passenger's side. A 48 ounce one fits too. Not counted as a change.",
+      "parts": ["cup-bottle"]
+    },
+    {
       "id": "recovery-kit",
       "kind": "gear",
       "system": "Body and interior",

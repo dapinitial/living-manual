@@ -1559,3 +1559,14 @@ body[data-view="home"] .ask::before {
 body[data-view="home"] .ask:not(:focus-within) .try {
   visibility: hidden;
 }
+/* in a shorter window the rows sit closer, so the menu ends above the line under the search box */
+@media (min-width: 761px) and (max-height: 860px) {
+  .openers .see {
+    min-height: 24px;
+    padding-block: 0;
+  }
+  .openers .head {
+    min-height: 28px;
+    padding: 2px 0;
+  }
+}

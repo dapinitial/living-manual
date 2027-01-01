@@ -57,15 +57,18 @@ test('the stove is the size of the real one and stands on the cargo floor, insid
 // sizes from the makers and shops: the Nalgene is 8.25 x 3.5 inches, the Klean Kanteen 10.9 x 2.9 with its cap
 test('a mug, a Klean Kanteen and a Nalgene stand beside the stove, each on the floor and clear of the others', () => {
   const boxes = ['mug', 'klean kanteen', 'nalgene'].map((id) => {
-    const list = pieces('camp-drinks', id);
+    const list = [...pieces('camp-drinks', id), ...pieces('camp-drinks', `${id} cap`)];
     assert.ok(list.length, id);
     return list.reduce((b, o) => b.union(boxOf(o)), new THREE.Box3());
   });
-  const [, kanteen, nalgene] = boxes.map((b) => b.getSize(new THREE.Vector3()));
+  const nalgeneBox = boxes[2],
+    [, kanteen, nalgene] = boxes.map((b) => b.getSize(new THREE.Vector3()));
   assert.ok(Math.abs(kanteen.y - 277) < 6 && Math.abs(kanteen.x - 74) < 4, kanteen.toArray().join());
   assert.ok(Math.abs(nalgene.y - 210) < 6 && Math.abs(nalgene.x - 89) < 6, nalgene.toArray().join());
   const stove = boxOf(pieces('camp-stove', 'pot')[0]),
-    all = [...boxes, stove];
+    // the strap sticks out past the bottle, so it has to clear its neighbors too
+    strap = boxOf(pieces('camp-drinks', 'nalgene strap')[0]),
+    all = [boxes[0], boxes[1], nalgeneBox.clone().union(strap), stove];
   for (const b of boxes) assert.ok(Math.abs(b.min.y - 294) < 8, `${b.min.y}`);
   all.forEach((a, i) => {
     for (const b of all.slice(i + 1)) assert.ok(!a.intersectsBox(b));

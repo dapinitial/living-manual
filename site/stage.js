@@ -20,6 +20,7 @@ import {
 import { buildDriveline } from './driveline.js';
 import { buildDust } from './dust.js';
 import { frameOf } from './frame.js';
+import { emits, shineOf } from './glow.js';
 import { buildGround, floorSeen } from './ground.js';
 import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
@@ -151,6 +152,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     });
     for (const material of own.values()) {
       material.userData.own = material.color.clone();
+      material.userData.shine = shineOf(material);
       material.userData.solid = material.opacity; // less than 1 for glass
     }
     // which axle each side of a suspension part belongs to
@@ -211,7 +213,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         under: { at: [0, 0, 1.3], r: 2.9, a: 0.9, e: -0.42, ghost: 1 },
         back: { at: [0, 0.06, -1.3], r: 4, a: 3.75, e: -0.2, ghost: 1 },
         tank: { at: [0, 0.12, -0.45], r: 2.9, a: 0.85, e: 0.32, ghost: 1 },
-        outside: { at: [0, 0.3, 0.4], r: 10.2, a: 0.72, e: 0.2, ghost: 1 },
+        // rest is where the home page stands once the truck has stopped: closer and lower, from a picture the owner sent
+        outside: { at: [0, 0.3, 0.4], r: 10.2, a: 0.72, e: 0.2, ghost: 1, rest: { r: 7.8, a: 0.83, e: 0.145 } },
         'outside-back': { at: [0, 0.3, 0.4], r: 10.2, a: 2.6, e: 0.2, ghost: 1 },
         'outside-hatch': { at: [0, 0.62, -1.3], r: 3.6, a: 3.02, e: 0.24, ghost: 1 }, // from behind, into the cargo area
         winch: { at: [0, 0.3, 2.55], r: 2.5, a: 0.5, e: 0.22, ghost: 1 },
@@ -527,8 +530,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       for (const s of p.mats) {
         s.userData.hot = p.hot;
         s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82);
-        s.emissive.copy(HOT);
-        s.emissiveIntensity = p.hot * 0.1;
+        const own = s.userData.shine,
+          { mix, strength } = emits(own, p.hot, night.dark);
+        s.emissive.copy(own?.color ?? HOT).lerp(HOT, mix);
+        s.emissiveIntensity = strength;
         const clear = p.gone > 0.01 || s.userData.solid < 1;
         if (s.transparent !== clear) {
           s.transparent = clear;
@@ -604,7 +609,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       leave(false);
     }
     if (!trip) return;
-    const { way, show, done } = trip;
+    const { way, show, done, settle } = trip;
     trip = null;
     dust.set('', 0, 0, 1);
     const at = arrival(END);
@@ -612,6 +617,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ground.at(at, END);
     if (show) night.on = night.flare = 0;
     lights.wink(1, 1);
+    if (settle) {
+      const { r, a, e } = seat();
+      Object.assign(to, { r, a, e });
+    }
     wake();
     done?.(there && way === 'out');
   };
@@ -629,6 +638,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     height.kneel = height.kneelTo;
   };
   // full: the home page has no panel beside the 3D, so the truck sits in the middle
+  // a phone is too narrow to come closer
+  const seat = () => ({ ...VIEWS[mode], ...(whole && innerWidth > 760 && VIEWS[mode].rest) });
   const look = (v, full = v === 'home') => {
     if (mode === v && whole === full) return;
     if (mode !== v) land();
@@ -637,7 +648,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     closeUp = false;
     lens.to = FOV;
     scene.environmentRotation.x = v.startsWith('outside') ? 0 : Math.PI; // the lamps hang overhead for the body, and lie on the floor for the work below
-    const s = VIEWS[v];
+    const s = seat();
     [to.x, to.y, to.z] = s.at;
     Object.assign(to, { r: s.r, e: s.e, ghost: s.ghost });
     to.a = s.a + Math.round((now.a - s.a) / (Math.PI * 2)) * Math.PI * 2;
@@ -745,6 +756,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     // frame is late. done() is the end.
     async arrive({ show, done }) {
       if (calm || !mode.startsWith('outside')) return done();
+      const { r, a, e } = VIEWS[mode]; // it drives into a wide view, and the camera comes closer once it stops
+      Object.assign(to, { r, a, e });
       Object.assign(now, to);
       assemble();
       if (show) night.on = night.flare = 0.02;
@@ -752,7 +765,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       wake();
       await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
       Object.assign(now, to, { e: to.e * 0.55, r: to.r * 0.94 }); // the camera starts low and rises as it stops
-      go('in', { show, done });
+      go('in', { show, done, settle: true });
       // the page shows the 3D when this is over, so wait until the picture of the parked truck has been drawn over
       await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
     },
@@ -785,7 +798,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       lens.to = fov;
       if (near || closeUp) {
         const [x, y, z] = VIEWS[mode].at;
-        Object.assign(to, near || { x, y, z, r: VIEWS[mode].r });
+        Object.assign(to, near || { x, y, z, r: seat().r });
       }
       closeUp = !!near;
       to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2;
