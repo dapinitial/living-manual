@@ -29,6 +29,7 @@ import { KAF, kafAt } from './stickers.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { buildSpray, LASTS as WASHED, washing } from './washers.js';
 
+const FOV = 26; // the usual lens
 // a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
 function studio() {
   const s = new THREE.Scene(),
@@ -86,7 +87,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   renderer.toneMappingExposure = 1.05;
   const bare = true,
     scene = new THREE.Scene(),
-    camera = new THREE.PerspectiveCamera(26, 1, 0.05, 60);
+    camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio(), 0.02).texture;
   scene.environmentIntensity = 1;
   const key = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -239,6 +240,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       ? { x: 0, y: 0, z: 0, r: 4, a: 0.6, e: -0.4, ghost: 1 }
       : { x: 0, y: 0.62, z: 0, r: 9.4, a: 0.3, e: 0.13, ghost: 0 },
     to = { ...now, r: 8.4, a: 0.72 },
+    lens = { fov: FOV, to: FOV, in: 0 }, // the chase camera's view is far wider than the usual one
     NEAR = bare ? 0.4 : 1.3,
     FAR = bare ? 13 : 12;
   // the hood, doors and liftgate: 0 is shut, 1 is open. higher is how far the body is above its usual height, in millimeters
@@ -417,6 +419,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       far = Math.max(far, Math.abs(v - o[k2]));
     };
     for (const k2 of Object.keys(now)) ease(now, k2, to[k2]);
+    ease(lens, 'fov', lens.to);
+    ease(lens, 'in', +(lens.to !== FOV));
     far = Math.max(far, playKaf(t));
     if (trip) {
       far = 1;
@@ -548,12 +552,14 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
           (camera.aspect * (home || phone ? 1 : 0.62)),
       ),
       close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
-      r = now.r * wide * close * (1 + open * (phone && home ? 0.5 : home ? 0.7 : 0.55)),
+      fitted = now.r * wide * close * (1 + open * (phone && home ? 0.5 : home ? 0.7 : 0.55)),
+      r = fitted + (now.r - fitted) * lens.in, // through the chase camera you stand where it is, whatever the screen
       lift = open * 0.14;
     // a narrow screen stands the camera a long way off, and nothing past its range is drawn
     const reach = Math.max(60, r + 20);
-    if (camera.far !== reach) {
+    if (camera.far !== reach || camera.fov !== lens.fov) {
       camera.far = reach;
+      camera.fov = lens.fov;
       camera.updateProjectionMatrix();
     }
     camera.position.set(
@@ -629,6 +635,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     mode = v;
     whole = full;
     closeUp = false;
+    lens.to = FOV;
     scene.environmentRotation.x = v.startsWith('outside') ? 0 : Math.PI; // the lamps hang overhead for the body, and lie on the floor for the work below
     const s = VIEWS[v];
     [to.x, to.y, to.z] = s.at;
@@ -774,7 +781,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     view: () => mode,
     arriving: () => !!(trip || leaving),
     // face a side of the truck; near moves the camera in on one spot, and the next turn moves it back out
-    turn(a, e, near = null) {
+    turn(a, e, near = null, fov = FOV) {
+      lens.to = fov;
       if (near || closeUp) {
         const [x, y, z] = VIEWS[mode].at;
         Object.assign(to, near || { x, y, z, r: VIEWS[mode].r });

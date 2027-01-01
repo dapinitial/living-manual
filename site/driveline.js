@@ -3,6 +3,7 @@
 // Nothing here has been measured on a truck: every size is an estimate until one is.
 import { buildBody, LETTERS } from './body.js';
 import { buildCabin } from './cabin.js';
+import { buildCameras } from './cameras.js';
 import { buildCamp } from './camp.js';
 import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
@@ -719,6 +720,7 @@ export function buildDriveline(THREE) {
   buildCabin(THREE, { ...kit, hang });
   buildMats(THREE, kit, LETTERS, hang);
   buildCamp(THREE, kit, hang);
+  buildCameras(THREE, kit, hang);
   buildSubframe(THREE, kit);
   buildUnderbody(THREE, kit, hang);
   return { root, parts, hinges, lifts };

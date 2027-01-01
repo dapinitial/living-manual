@@ -560,6 +560,18 @@
       "url": "https://www.arb.com.au/getting-started-recovery-techniques-equipment/",
       "note": "The pull and speed with a snatch block, and the warning about flat straps, are from Factor 55."
     },
+    "cam360": {
+      "name": "Insta360 X5 specifications",
+      "kind": "maker",
+      "url": "https://www.insta360.com/specs/x5",
+      "note": "Size and weight: 46 x 124.5 x 38.2 mm and 200 g."
+    },
+    "camaction": {
+      "name": "Henry's, GoPro HERO13 Black",
+      "kind": "shop",
+      "url": "https://henrys.com/gopro-hero13-black/5637619329.p",
+      "note": "Size: 71.8 x 50.8 x 33.6 mm."
+    },
     "towguide": {
       "name": "VWManual, towing a 2002 to 2006 Touareg",
       "kind": "copy",
@@ -4218,6 +4230,50 @@
       "opens": ["liftgate", "mats-cargo", "cargo-floor"]
     },
     {
+      "id": "camera-mast",
+      "name": "Camera mast",
+      "about": "Slides into the tow receiver and holds the 360 camera over the truck. It is set to the driver's side so the license plate and the tail lights still show. Measure from the ground to the top of the camera and keep that number where you drive: drawn here, it is about 8 feet. Take it down for highways, trees, garages and ferries. Tether the camera to the mast, and check the pin and the clamp at every stop. The hatch and its glass cannot open while the mast is up. This is our own design for a suggested rig, not a product you can buy, and no one has tested it on a road.",
+      "source": "cam360",
+      "also": "camera mast pole hitch mount tow receiver chase camera third person road trip film video rig tripod",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["cameras"],
+      "close": [2.5, 0.14, { "x": 0.1, "y": 0.72, "z": -0.5, "r": 10.5 }]
+    },
+    {
+      "id": "camera-360",
+      "name": "360 camera",
+      "about": "Sees in every direction at once, so you choose the angle later. Up on the mast it looks like a car is following the truck, because the software hides the pole that holds it. Off the mast it goes with you on a grip. Drawn at the size of an Insta360 X5.",
+      "source": "cam360",
+      "also": "insta360 x5 360 degree camera chase third person video film road trip",
+      "view": "outside-back",
+      "zone": "shell",
+      "opens": ["cameras"],
+      "close": [2.75, 0.1, { "x": 0.32, "y": 2.05, "z": -2.19, "r": 1.4 }]
+    },
+    {
+      "id": "camera-wheel",
+      "name": "Action camera by the front wheel",
+      "about": "A suction cup holds it on the fender behind the driver's front wheel, where it sees the tire, the dust and the suspension at work. Clean the paint first, press the cup down hard, and tether it. Take it off before deep water or brush. Drawn at the size of a GoPro HERO13 Black.",
+      "source": "camaction",
+      "also": "gopro hero13 action cam camera low wheel fender suction cup video film road trip",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["cameras"],
+      "close": [0.95, 0.12, { "x": 1, "y": 0.2, "z": 1.45, "r": 1.7 }]
+    },
+    {
+      "id": "camera-dash",
+      "name": "Dash camera facing the seats",
+      "about": "A second action camera on the dashboard, turned around to film the people in the truck. Keep it low, out of the driver's view, and near the middle: the passenger's airbag comes out of the dashboard, so nothing should sit over it. Check the rules where you drive: some states limit what can sit on a dashboard or a windshield.",
+      "source": "camaction",
+      "also": "gopro hero13 action cam dashboard camera dash cam inside cabin video film road trip",
+      "view": "cabin",
+      "zone": "cabin",
+      "opens": ["cameras"],
+      "close": [2.75, 0.3, { "x": -0.2, "y": 0.9, "z": 1, "r": 1.35 }]
+    },
+    {
       "id": "tow-eyes",
       "name": "Tow eyes",
       "about": "Take the eye from the tool tray, open the cover in the bumper, and screw the eye in counterclockwise until it stops. It has a left-hand thread. Then tighten it with the wheel wrench. Use it for towing, with a steady pull and no jerks. VW sells a cover for the front on the passenger's side, and for the back on both sides. Drawn on the passenger's side at both ends, but the exact places are estimates, so check your own bumper. No one has confirmed this on a truck yet.",
@@ -7562,6 +7618,9 @@
           "part": "headlight-washers",
           "away": [0, -60, 620]
         },
+        { "part": "camera-mast", "away": [0, 0, -420] },
+        { "part": "camera-360", "away": [0, 260, -420] },
+        { "part": "camera-wheel", "away": [420, 0, 0] },
         {
           "part": "tow-eyes"
         },
@@ -7664,6 +7723,7 @@
           "part": "wine-bottle",
           "away": [-200, 330, -420]
         },
+        { "part": "camera-dash", "away": [0, 360, -420] },
         {
           "part": "climate-front",
           "away": [0, 200, -420]

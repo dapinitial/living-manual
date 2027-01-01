@@ -297,6 +297,14 @@
       "parts": ["camp-stove", "camp-drinks", "party-lights"]
     },
     {
+      "id": "camera-rig",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Road trip camera rig",
+      "note": "A 360 camera on a mast in the tow receiver, an action camera by the front wheel and one on the dashboard. All three come off and go with you. This is a suggested rig: the owner has not bought it yet. Not counted as a change.",
+      "parts": ["camera-mast", "camera-360", "camera-wheel", "camera-dash"]
+    },
+    {
       "id": "recovery-kit",
       "kind": "gear",
       "system": "Body and interior",

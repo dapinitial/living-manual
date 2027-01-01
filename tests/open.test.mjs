@@ -32,6 +32,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'bar-front',
     'bar-rear',
     'beads',
+    'cameras',
+    'cameras-off',
     'cargo-floor',
     'covers',
     'covers-timing',
@@ -88,6 +90,9 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     else if (name === 'glove-box') assert.ok(shut.max.y - open.max.y > 20, 'the door tips down');
     else if (name === 'seat-drawer') assert.ok(open.max.z - shut.max.z > 250, 'the drawer slides out');
     else if (name === 'party') assert.ok(hinges.get(name).groups[0].visible, 'the stove and the lights show');
+    else if (name === 'cameras') assert.ok(hinges.get(name).groups[0].visible, 'the mast shows');
+    else if (name === 'cameras-off')
+      continue; // tests/cameras.test.mjs takes them off
     else if (name === 'tow-eyes') assert.ok(hinges.get(name).groups[0].visible, 'the eyes show');
     else if (name === 'washers') assert.ok(open.max.z - shut.max.z > 60, 'the nozzles slide out');
     else if (name === 'beads') assert.ok(hinges.get(name).groups[0].visible, 'the beads show');

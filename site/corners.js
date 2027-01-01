@@ -58,6 +58,16 @@ const ON_BARS = ['roof-box', 'snowboards'];
 export const BOARDS_OUT = ['snow-strip', 'holder-arms', 'show-bataleon', 'show-orca'];
 // what has to shut or come off first; open is what is open now
 export function clashes(ids, on, open = []) {
+  const shut = [...clashesOf(ids, on, open)],
+    has = (...names) => names.some((id) => ids.includes(id)),
+    RIG = ['cameras', 'cameras-off'];
+  // the camera mast stands right behind the hatch
+  if (on && has('liftgate', 'glass')) shut.push(...RIG);
+  if (on && has(...RIG)) shut.push('liftgate', 'glass', ...clashesOf(['liftgate'], false, open));
+  if (!on && has('cameras')) shut.push('cameras-off');
+  return [...new Set(shut)].filter((id) => !ids.includes(id));
+}
+function clashesOf(ids, on, open) {
   const has = (...names) => names.some((id) => ids.includes(id)),
     other = ON_BARS.filter((id) => !ids.includes(id));
   // the cargo floor comes down before the liner goes back over it or the hatch shuts on it, and the liner goes back with it
@@ -80,8 +90,10 @@ export const toShut = (swings, gear) =>
     .filter(([id, s]) => s.to && !s.comes && !s.goes && !gear.includes(id) && !id.startsWith('bar-'))
     .map(([id]) => id);
 // what has to be on first
-export const needs = (ids, on) =>
-  on && ids.some((id) => BOARDS_OUT.includes(id)) ? ['snowboards', 'bar-front', 'bar-rear'] : [];
+export const needs = (ids, on) => [
+  ...(on && ids.some((id) => BOARDS_OUT.includes(id)) ? ['snowboards', 'bar-front', 'bar-rear'] : []),
+  ...(on && ids.includes('cameras-off') ? ['cameras'] : []),
+];
 // what an open panel lets you see
 const BEHIND = {
   hood: ['engine'],
@@ -106,6 +118,7 @@ const BEHIND = {
   glove: ['cabin'],
   tow: [],
   washers: [],
+  cameras: [],
   bar: [],
   roof: [],
   snowboards: [],

@@ -6,6 +6,7 @@
 import { crossBar } from './bars.js';
 import { buildBay } from './bay.js';
 import { buildBoards } from './boards.js';
+import { CAMERA_HINGES } from './cameras.js';
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
 import { buildDoorPanels } from './doors.js';
@@ -684,6 +685,7 @@ export function buildBody(THREE, k) {
     ...SEAT_HINGES,
     ...STOWAGE_HINGES,
     ...RECOVERY_HINGES,
+    ...CAMERA_HINGES,
     washers: WASHER_HINGE,
     // the mats lift out, and are out of sight when they are out
     mats: { at: [0, 134, 0], slide: [0, 90, 0], goes: true },

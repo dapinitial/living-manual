@@ -19,6 +19,7 @@ import {
   worn,
 } from './builds.js';
 import { callouts } from './callouts.js';
+import { chaseView } from './cameras.js';
 import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
@@ -1107,6 +1108,22 @@ const washersButton = () =>
     world?.turn(0.5, 0.1, { x: 0.25, y: 0.42, z: 2.3, r: 2.9 });
     world?.wash();
   });
+// the road trip cameras: on the truck, the view from the mast, and off the truck to go with you
+const cameraButtons = () => [
+  swing(['cameras'], 'Road trip cameras', 'Road trip cameras', [2.5, 0.14, { x: 0.1, y: 0.72, z: -0.5, r: 10.5 }]),
+  once('See what the chase camera sees', () => {
+    putTogether();
+    world?.open(['cameras'], true);
+    const { turn, fov } = chaseView();
+    world?.turn(...turn, fov);
+    sayAll();
+  }),
+  swing(['cameras-off'], 'Take the cameras with you', 'Put the cameras back on the truck', [
+    0.95,
+    0.24,
+    { x: 1.33, y: -0.16, z: 2.25, r: 2.1 },
+  ]),
+];
 // the room goes dark enough to see the light in it
 function gloveBox() {
   const turn = by(m.parts, 'glove-box').close,
@@ -1133,15 +1150,18 @@ const cabinOpeners = () => ({
     swing(BED, 'Make a flat bed', 'Put the back seat up', [2.7, 0.62, { x: 0, y: 0.4, z: -0.9, r: 4.6 }]),
   ],
   'Take off': [swing(['doors-off'], 'Remove doors', 'Put doors back')],
-  Gear: has('seat-beads')
-    ? [
-        swing(['beads'], 'Put bead seat covers on', 'Remove bead seat covers', [
-          2.4,
-          0.5,
-          { x: 0, y: 0.6, z: 0.2, r: 4.2 },
-        ]),
-      ]
-    : [],
+  Gear: [
+    ...(has('camera-dash') ? [swing(['cameras'], 'Dash camera', 'Dash camera', by(m.parts, 'camera-dash').close)] : []),
+    ...(has('seat-beads')
+      ? [
+          swing(['beads'], 'Put bead seat covers on', 'Remove bead seat covers', [
+            2.4,
+            0.5,
+            { x: 0, y: 0.6, z: 0.2, r: 4.2 },
+          ]),
+        ]
+      : []),
+  ],
   'Try it': [swing(['heaters'], 'Show heating wires', 'Hide heating wires'), restButton()],
 });
 function outsideOpeners() {
@@ -1168,6 +1188,7 @@ function outsideOpeners() {
       ...(has('recovery-kit')
         ? [swing(by(m.parts, 'recovery-kit').opens, 'Recovery kit', 'Recovery kit', KIT_TURN)]
         : []),
+      ...(has('camera-mast') ? cameraButtons() : []),
       ...(has('party-lights') ? [partyButton()] : []),
     ],
     'Try it': [
@@ -1250,6 +1271,7 @@ function wholeTruck() {
           SUN_SHADES,
           ['', MATS],
           ['', ['heaters']],
+          ['', ['cameras', 'cameras-off']],
           ['', BED],
           ['', ['covers', 'covers-timing']],
           ['', ['doors-off']],
