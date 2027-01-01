@@ -54,7 +54,7 @@ test('every change is complete and only names parts and jobs the manual has', ()
     for (const c of b.changes) {
       const at = `${b.id}/${c.id}`;
       assert.match(c.id, /^[a-z0-9-]+$/, at);
-      assert.ok(c.name && c.system && ['mod', 'repair', 'option'].includes(c.kind), at);
+      assert.ok(c.name && c.system && ['mod', 'repair', 'option', 'look'].includes(c.kind), at);
       for (const id of [...(c.parts || []), ...(c.replaces || []), ...(c.on || [])])
         assert.ok(partIds.has(id), `${at}: no part ${id}`);
       if (c.job) assert.ok(jobIds.has(c.job), `${at}: no job ${c.job}`);
@@ -113,6 +113,15 @@ test('a job is confirmed only on trucks whose owner did it', () => {
 test('generations, engines and fitment claims all name a source', () => {
   for (const x of [...manual.generations, ...manual.engines]) assert.ok(manual.sources[x.source] && x.years, x.id);
   for (const j of manual.jobs) if (j.fits) assert.ok(j.fits.text && manual.sources[j.fits.source], j.id);
+});
+
+test("the name on dapinitial's liftgate says RAGEOUT, and it is not counted as a change to the real truck", () => {
+  const sorted = (s) => [...s].sort().join('');
+  assert.equal(sorted('RAGEOUT'), sorted('TOUAREG'));
+  const all = changesOf('dapinitial-2006-v8', builds);
+  const on = worn(all);
+  assert.ok(on.fitted.has('name-rageout') && on.replaced.has('name-touareg'));
+  assert.ok(!modified(all).some((x) => x.change.id === 'rageout'));
 });
 
 test("a factory option shows on the owner's truck and not on stock", () => {

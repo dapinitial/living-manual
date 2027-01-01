@@ -29,8 +29,20 @@ const SHOWN = {
   'bay-top': ['engine'],
   under: ['engine'],
 };
+// a panel turns on its hinge, and the magnetic emblem slides off: 0 is shut, 1 is open
+export function swingTo(group, { axis, angle, slide, at }, open) {
+  if (slide) group.position.set(...at.map((v, i) => v + slide[i] * open));
+  else group.rotation[axis] = angle * open;
+}
 // what an open panel lets you see
-const BEHIND = { hood: ['engine'], liftgate: ['cabin'], glass: ['cabin'], door: ['cabin'], cargo: ['cabin'] };
+const BEHIND = {
+  hood: ['engine'],
+  liftgate: ['cabin'],
+  glass: ['cabin'],
+  door: ['cabin'],
+  cargo: ['cabin'],
+  emblem: [],
+};
 export const zonesBehind = (open) => new Set(open.flatMap((name) => BEHIND[name.split('-')[0]]));
 
 // How each part follows when the body goes up or down on its air suspension. The body is the part that stays put here, and the

@@ -491,9 +491,10 @@ export function buildBody(THREE, k) {
     liftgate: { at: [0, 1188, -1560], axis: 'x', angle: 1.32 },
     glass: { at: [0, 1150, -1604], axis: 'x', angle: 0.95 },
     'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
+    emblem: { at: [0, 529, 2700], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
-    const { at, axis, angle } = HINGE[name],
+    const { at } = HINGE[name],
       pivot = new THREE.Group(),
       inner = new THREE.Group();
     pivot.userData = inner.userData = { id: g.userData.id };
@@ -501,7 +502,7 @@ export function buildBody(THREE, k) {
     inner.position.set(...at.map((v) => -v));
     pivot.add(inner);
     g.add(pivot);
-    if (!hinges.has(name)) hinges.set(name, { axis, angle, groups: [] });
+    if (!hinges.has(name)) hinges.set(name, { ...HINGE[name], groups: [] });
     hinges.get(name).groups.push(pivot);
     return inner;
   };
@@ -581,10 +582,10 @@ export function buildBody(THREE, k) {
     o.lookAt(p.clone().add(n));
     return o;
   };
-  const emblem = (g, on, a, b, r) => {
-    place(add(g, new THREE.CylinderGeometry(r, r, 10, 56).rotateX(PI / 2), trim), on, a, b, 12);
-    place(add(g, new THREE.TorusGeometry(r, r * 0.09, 12, 64), chrome), on, a, b, 17);
-    place(add(g, badge(THREE, r * 0.98, 7), chrome), on, a, b, 15).userData.badge = true;
+  const emblem = (g, on, a, b, r, out = 0) => {
+    place(add(g, new THREE.CylinderGeometry(r, r, 10, 56).rotateX(PI / 2), trim), on, a, b, 12 + out);
+    place(add(g, new THREE.TorusGeometry(r, r * 0.09, 12, 64), chrome), on, a, b, 17 + out);
+    place(add(g, badge(THREE, r * 0.98, 7), chrome), on, a, b, 15 + out).userData.badge = true;
   };
 
   const shell = part('body-shell', 0, 700, 0),
@@ -976,7 +977,14 @@ export function buildBody(THREE, k) {
   panel(grille, nose, mouth, trim, 3);
   frame(grille, nose, mouth, chrome, 8, 7);
   for (const v of [0.26, 0.5, 0.74]) bar(grille, mouth, v, chrome, 5.5);
-  emblem(grille, nose, 0, 529, 80);
+  emblem(part('grille-emblem', 0, 0, 640), nose, 0, 529, 80);
+  // on a truck with the winch the emblem is a magnet over an opening; what shows inside is an estimate
+  const magnetic = part('emblem-magnetic', 0, 0, 640);
+  emblem(hang(magnetic, 'emblem'), nose, 0, 529, 80, 6);
+  place(add(magnetic, new THREE.CylinderGeometry(76, 76, 3, 56).rotateX(PI / 2), m.black), nose, 0, 529, 14);
+  place(add(magnetic, new THREE.TorusGeometry(76, 3.5, 10, 64), m.steel), nose, 0, 529, 15);
+  place(add(magnetic, new THREE.CylinderGeometry(24, 24, 5, 40).rotateX(PI / 2), m.steel), nose, 0, 529, 15);
+  place(add(magnetic, new THREE.CylinderGeometry(19, 19, 5, 40).rotateX(PI / 2), trim), nose, 0, 529, 16);
   const intake = [
     [-1.3, 236],
     [1.3, 236],
@@ -1124,19 +1132,24 @@ export function buildBody(THREE, k) {
     4,
   );
   emblem(gate, tail, 0, 588, 60);
-  const word = (text, x0, y0, size) => {
+  const word = (on, text, x0, y0, size) => {
     [...text].forEach((c, i) => {
       for (const stroke of LETTERS[c]) {
         const points = stroke.map(([u, v]) => {
           const x = x0 - (i * 1.32 + u) * size * 0.86;
           return [Math.sign(x) * find((s) => tailPlan.x(s), 6, 0, Math.abs(x)), y0 + v * size];
         });
-        for (let j = 0; j + 1 < points.length; j++) line(gate, tail, [points[j], points[j + 1]], chrome, 2.6, 2, 2);
+        for (let j = 0; j + 1 < points.length; j++) line(on, tail, [points[j], points[j + 1]], chrome, 2.6, 2, 2);
       }
     });
   };
-  word('TOUAREG', 640, 446, 30);
-  word('V8', -470, 446, 30);
+  // the name is its own part, so a truck can wear the same seven letters in another order
+  for (const [id, text] of [
+    ['name-touareg', 'TOUAREG'],
+    ['name-rageout', 'RAGEOUT'],
+  ])
+    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 640, 446, 30);
+  word(gate, 'V8', -470, 446, 30);
 
   // 2,230 mm across both mirrors
   const mirrors = part('mirrors', 0, 700, 0);

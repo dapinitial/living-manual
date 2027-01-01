@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { diagramParts, levelFacts, tireLift } from '../site/builds.js';
 import { place } from '../site/callouts.js';
-import { hiddenCorner, RIDE, rideRow } from '../site/corners.js';
+import { hiddenCorner, RIDE, rideRow, swingTo } from '../site/corners.js';
 import { find } from '../site/search.js';
 
 const read = (file) => JSON.parse(fs.readFileSync(new URL(`../site/data/${file}`, import.meta.url)));
@@ -18,8 +18,8 @@ const box = (o) => new THREE.Box3().setFromObject(o);
 const middle = (id) => box(parts.get(id)).getCenter(new THREE.Vector3());
 const partOf = (id) => m.parts.find((p) => p.id === id);
 const swing = (name, amount) => {
-  const { groups, axis, angle } = hinges.get(name);
-  for (const g of groups) g.rotation[axis] = angle * amount;
+  const h = hinges.get(name);
+  for (const g of h.groups) swingTo(g, h, amount);
   root.updateMatrixWorld(true);
 };
 const boxOf = (name) => hinges.get(name).groups.reduce((b, g) => b.union(box(g)), new THREE.Box3());
@@ -31,6 +31,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'door-front-right',
     'door-rear-left',
     'door-rear-right',
+    'emblem',
     'glass',
     'hood',
     'liftgate',
@@ -43,10 +44,19 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     if (name.startsWith('door')) {
       const out = name.endsWith('left') ? open.max.x - shut.max.x : shut.min.x - open.min.x;
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
-    } else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);
+    } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
+    else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);
     swing(name, 0);
     assert.ok(boxOf(name).min.distanceTo(shut.min) < 0.01, `${name} closes`);
   }
+});
+
+test('the magnetic emblem is on the truck with the winch, and the stock emblem does not come off', () => {
+  const winch = build.changes.find((c) => c.id === 'winch');
+  assert.ok(winch.parts.includes('emblem-magnetic') && winch.replaces.includes('grille-emblem'));
+  assert.deepEqual(partOf('emblem-magnetic').opens, ['emblem']);
+  assert.ok(!partOf('grille-emblem').opens);
+  assert.ok(middle('grille-emblem').distanceTo(middle('emblem-magnetic')) < 30, 'both sit in the middle of the grille');
 });
 
 test('an open panel leaves a hole behind it, not another skin', () => {
@@ -155,6 +165,7 @@ test('the winch is the size its maker prints, and sits between the bumper and th
     'winch-mount',
     'winch-bolts',
     'winch-fairlead-bolts',
+    'emblem-magnetic',
   ]);
   assert.equal(hiddenCorner(partOf('winch'), 'bay', []), true);
   assert.equal(hiddenCorner(partOf('winch'), 'outside', []), false);

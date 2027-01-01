@@ -1,7 +1,7 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
 import { fits, swapsOf } from './builds.js';
-import { coversOf, hiddenCorner, liftOf, RIDE, rideRow, zonesBehind } from './corners.js';
+import { coversOf, hiddenCorner, liftOf, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { frameOf } from './frame.js';
 import { drawn } from './looks.js';
@@ -306,7 +306,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     floor.material.opacity = 1 - now.ghost * 0.8;
     for (const s of swings.values()) {
       ease(s, 'open', s.to);
-      for (const g of s.groups) g.rotation[s.axis] = s.angle * s.open;
+      for (const g of s.groups) swingTo(g, s, s.open);
     }
     ease(height, 'higher', height.to);
     ease(height, 'tires', height.tiresTo);

@@ -3590,7 +3590,18 @@
       "also": "harbor freight recovery synthetic rope 12k",
       "view": "winch",
       "zone": "winch",
-      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"]
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "grille-emblem",
+        "emblem-magnetic",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors"
+      ]
     },
     {
       "id": "winch-mount",
@@ -3600,12 +3611,34 @@
       "also": "bumper bracket plate t1",
       "view": "winch",
       "zone": "winch",
-      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"]
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "grille-emblem",
+        "emblem-magnetic",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors"
+      ]
     },
     {
       "view": "winch",
       "zone": "winch",
-      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"],
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "grille-emblem",
+        "emblem-magnetic",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors"
+      ],
       "id": "winch-bolts",
       "name": "Mounting bolts for the winch",
       "about": "M10 x 30 mm, grade 8.8. The manual lists eight, but its drawing shows four holes in the base, so four are drawn.",
@@ -3616,7 +3649,18 @@
     {
       "view": "winch",
       "zone": "winch",
-      "behind": ["body-shell", "hood", "grille", "headlights", "doors", "liftgate", "glass", "mirrors"],
+      "behind": [
+        "body-shell",
+        "hood",
+        "grille",
+        "grille-emblem",
+        "emblem-magnetic",
+        "headlights",
+        "doors",
+        "liftgate",
+        "glass",
+        "mirrors"
+      ],
       "id": "winch-fairlead-bolts",
       "name": "Fairlead bolts for the winch",
       "about": "Two M12 x 40 mm bolts, grade 8.8, 10 inches apart.",
@@ -3648,6 +3692,43 @@
       "about": "Two round lamps behind one clear lens that wraps around the corner. Drawn by eye from photos.",
       "source": "practice",
       "also": "headlamp bulb xenon front lamp",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "grille-emblem",
+      "name": "VW emblem on the grille",
+      "about": "The round badge in the middle of the grille. Drawn by eye from photos.",
+      "source": "practice",
+      "also": "front badge logo",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "emblem-magnetic",
+      "name": "Magnetic VW emblem",
+      "about": "Held on by magnets. Pull it off to reach the winch controls behind the grille. What you see in the opening is an estimate until we have a photo.",
+      "source": "owner",
+      "also": "badge logo grille winch access apex 12000 remote",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["emblem"]
+    },
+    {
+      "id": "name-touareg",
+      "name": "TOUAREG letters",
+      "about": "The name on the left side of the liftgate. Drawn by eye from photos.",
+      "source": "practice",
+      "also": "badge emblem model name lettering rear back",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "name-rageout",
+      "name": "RAGEOUT letters",
+      "about": "The seven letters of TOUAREG in another order.",
+      "source": "owner",
+      "also": "touareg badge emblem anagram custom lettering rear back",
       "view": "outside",
       "zone": "shell"
     },
@@ -5853,12 +5934,22 @@
           "spread": 0.75
         },
         {
+          "part": "grille-emblem",
+          "or": "emblem-magnetic",
+          "away": [0, 0, 820]
+        },
+        {
           "part": "grille",
           "away": [0, 0, 600]
         },
         {
           "part": "headlights",
           "away": [0, 40, 380]
+        },
+        {
+          "part": "name-touareg",
+          "or": "name-rageout",
+          "away": [0, 100, -850]
         },
         {
           "part": "taillights",

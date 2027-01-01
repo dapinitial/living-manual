@@ -170,7 +170,8 @@
       "system": "Recovery and towing",
       "name": "12K Apex winch on a Eurowise mount, behind the bumper",
       "note": "Synthetic line through the lower grille. A magnetic VW emblem lifts off to reach the winch controls.",
-      "parts": ["winch", "winch-mount", "winch-bolts", "winch-fairlead-bolts"]
+      "replaces": ["grille-emblem"],
+      "parts": ["winch", "winch-mount", "winch-bolts", "winch-fairlead-bolts", "emblem-magnetic"]
     },
     {
       "id": "towing",
@@ -185,6 +186,15 @@
       "name": "Lock box in place of the spare tire",
       "note": "Next to the air compressor.",
       "replaces": ["spare-tire"]
+    },
+    {
+      "id": "rageout",
+      "kind": "look",
+      "system": "Body and interior",
+      "name": "TOUAREG rearranged to say RAGEOUT",
+      "note": "The same seven letters. This is only in the drawing for now.",
+      "replaces": ["name-touareg"],
+      "parts": ["name-rageout"]
     },
     {
       "id": "rear-seat-heat",

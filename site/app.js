@@ -983,7 +983,8 @@ function spreadTo(v) {
   spreads.set(page, v);
   world?.apart(v / 100);
 }
-const showOpeners = () => openers.replaceChildren(...OPENERS.map(([name, ids, turn]) => swing(ids, name, name, turn)));
+const showOpeners = () =>
+  openers.replaceChildren(...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)));
 // the whole truck, taken apart and put back together on the home page
 function wholeTruck() {
   const range = h('input', {
@@ -1001,7 +1002,7 @@ function wholeTruck() {
       const together = +range.value > 0;
       range.value = together ? 0 : 100;
       if (together) {
-        for (const [, ids] of OPENERS) world?.open(ids, false);
+        for (const [, ids] of [...OPENERS, EMBLEM]) world?.open(ids, false);
         showOpeners();
       }
       move(+range.value);
@@ -1163,6 +1164,10 @@ const OPENERS = [
   ['Hatch glass', ['glass'], [2.55, 0.3]],
   ['Spare tire', by(m.parts, 'cargo-floor').opens, [2.95, 0.56, { x: 0, y: 0.02, z: -1.5, r: 5.4 }]],
 ];
+// only what this truck has: the emblem comes off on a truck with the winch
+const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
+const openersFor = () =>
+  worn(changesOf(truck, builds, picked)).fitted.has('emblem-magnetic') ? [...OPENERS, EMBLEM] : OPENERS;
 const openers = h('div', { class: 'arounds openers', role: 'group', 'aria-label': 'Open the truck' });
 // walk round it, or see through it
 const inside = h(
