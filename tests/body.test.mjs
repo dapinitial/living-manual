@@ -37,7 +37,7 @@ test('the face is upright and the lamps wrap around the corners, as in the photo
   near(hull.top(2594), 600, 15, 'the front edge of the hood');
   near(grille.max.y, 588, 20, 'the top of the grille');
   near(lamps.max.y, 594, 20, 'the top of the headlights');
-  assert.ok(lamps.max.z - lamps.min.z > 200 && lamps.max.x > 880, 'the headlights wrap around the corner');
+  assert.ok(lamps.max.z - lamps.min.z > 200 && lamps.max.x > 835, 'the headlights wrap around the corner');
   const rear = box('taillights');
   assert.ok(rear.max.x > 830 && rear.max.z - rear.min.z > 200, 'so do the tail lights');
   near(rear.max.y, 744, 20, 'the top of the tail lights');

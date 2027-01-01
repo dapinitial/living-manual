@@ -168,6 +168,25 @@ test('the rear struts stand between the cargo wall and the tire, so nothing come
   }
 });
 
+test('the liner hides the top of the rear strut from the wheel opening', () => {
+  for (const z of [-1180, -1060, -940]) {
+    const [first] = new THREE.Raycaster(
+      new THREE.Vector3(1400, 470, z + 0.5),
+      new THREE.Vector3(-1, 0, 0),
+    ).intersectObjects(
+      ['rear-struts', 'body-shell'].map((id) => parts.get(id)),
+      true,
+    );
+    assert.equal(first.object.userData.part, 'body-shell', `at z ${z}`);
+  }
+  const top = Math.max(
+    ...points('rear-struts')
+      .filter((p) => p.y > 395)
+      .map((p) => p.x),
+  );
+  assert.ok(top < 695, `the top reaches ${top.toFixed()}`);
+});
+
 test('from front to back: toe link, axle shaft, strut, sway bar', () => {
   const z = (id) => box(id).getCenter(new THREE.Vector3()).z;
   const [foot] = parts.get('rear-struts').userData.line;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { paintEdge } from '../site/body.js';
+import { hiddenCorner } from '../site/corners.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
 const THREE = await import('../site/vendor/three/three.module.min.js');
@@ -18,13 +19,79 @@ const named = (id, piece) => {
 };
 const middle = (b) => b.getCenter(new THREE.Vector3());
 
-test('each headlight has two round projectors, two small lamps beside them and a turn signal at the outer end', () => {
-  const big = named('headlights', 'projector').map(middle),
-    small = named('headlights', 'small lamp').map(middle),
-    turn = named('headlights', 'turn signal').map(middle);
-  assert.deepEqual([big.length, small.length, turn.length], [4, 4, 2]);
-  const reach = (list) => Math.max(...list.map((c) => Math.abs(c.x)));
-  assert.ok(reach(turn) > reach(big) + 50, 'the turn signal is outside the projectors');
+// Measured from a square front photo of a T1. The one before it was taken at an angle, which put the lamps too far out.
+test('each headlight is a clear lens over a chrome bowl, with two round lamps and two bulbs at the outer end', () => {
+  const big = named('headlights', 'projector'),
+    bulbs = [...named('headlights', 'turn signal'), ...named('headlights', 'small lamp')].map(middle);
+  assert.deepEqual([big.length, bulbs.length], [4, 4]);
+  const x = big.map((b) => Math.abs(middle(b).x)).sort((a, b) => a - b);
+  for (const [got, want] of [
+    [x[0], 581],
+    [x[3], 703],
+  ])
+    assert.ok(Math.abs(got - want) < 15, `${got.toFixed()} is not ${want}`);
+  const wide = (b) => b.max.y - b.min.y;
+  const [inner, outer] = [big.find((b) => Math.abs(middle(b).x) < 640), big.find((b) => Math.abs(middle(b).x) > 660)];
+  assert.ok(wide(outer) > wide(inner) + 8, 'the outer lamp is the larger one');
+  assert.ok(Math.min(...bulbs.map((c) => Math.abs(c.x))) > x[3] + 70, 'the bulbs are outside both lamps');
+  const [turn] = named('headlights', 'turn signal').map(middle),
+    [small] = named('headlights', 'small lamp').map(middle);
+  assert.ok(small.y > turn.y + 30, 'the turn signal is the lower bulb');
+});
+
+// Read from two front photos and a square side photo, with the camera worked out from the width of the truck.
+test('the headlights start close to the grille and wrap back to the wheel opening', () => {
+  const lamps = new THREE.Box3().setFromObject(parts.get('headlights')),
+    [frame] = named('grille', 'grille frame');
+  assert.ok(Math.abs(lamps.max.x - 855) < 20, `the outer end is at ${lamps.max.x.toFixed()}`);
+  assert.ok(lamps.min.z < 2385, `it reaches back to ${lamps.min.z.toFixed()}`);
+  assert.ok(Math.abs(frame.max.x - 450) < 15, `the grille is ${(frame.max.x * 2).toFixed()} wide`);
+  const edges = [];
+  parts.get('headlights').traverse((o) => {
+    if (o.userData.piece !== 'edge') return;
+    const a = o.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++)
+      edges.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld));
+  });
+  const inner = (low, high) => Math.min(...edges.filter((p) => p.x > 0 && p.y > low && p.y < high).map((p) => p.x));
+  const gap = inner(565, 600) - frame.max.x;
+  assert.ok(gap > 45 && gap < 95, `${gap.toFixed()} mm of paint beside the grille`);
+  assert.ok(inner(440, 470) < inner(565, 600) - 10, 'the inner end leans in toward the bottom');
+});
+
+test('the headlights are set into the body behind a lens you can see through', () => {
+  const hit = (ids) =>
+    new THREE.Raycaster(new THREE.Vector3(640.5, 515.5, 2900), new THREE.Vector3(0, 0, -1), 0, 700).intersectObjects(
+      ids.map((id) => parts.get(id)),
+      true,
+    );
+  assert.ok(!hit(['body-shell']).some((h) => h.point.z > 2480), 'the body is open behind the lens');
+  const through = hit(['headlights']),
+    [lens, back] = [through[0], through.at(-1)];
+  assert.ok(lens.object.material.opacity < 0.4, 'the lens is clear');
+  assert.ok(lens.point.z - back.point.z > 30, `${(lens.point.z - back.point.z).toFixed()} mm deep`);
+});
+
+test('the glass is tinted and not solid, and darker behind the front doors', () => {
+  const seen = (x, y, z, way) =>
+    new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(...way))
+      .intersectObjects([parts.get('glass'), parts.get('doors')], true)
+      .find((h) => h.object.material.transparent).object.material.opacity;
+  const front = seen(0, 1000, 2500, [0, 0, -1]),
+    side = seen(1500, 1000, 400, [-1, 0, 0]),
+    rear = seen(1500, 1000, -400, [-1, 0, 0]);
+  assert.ok(front < 0.6 && side < 0.65, `${front} and ${side}`);
+  assert.ok(rear > side + 0.1 && rear < 0.9, `${rear}`);
+  for (const view of ['outside', 'outside-back', 'outside-hatch'])
+    assert.equal(
+      hiddenCorner(
+        m.parts.find((p) => p.id === 'seats-front'),
+        view,
+        [],
+      ),
+      false,
+      'the seats show through it',
+    );
 });
 
 test('the grille has two wide chrome bars on each side of the badge, and no more', () => {
@@ -54,6 +121,8 @@ test('the side markers and the fog lights sit in the black trim, and the paint e
   assert.equal(low.length, 8);
   for (const b of low) assert.ok(b.max.y < paintEdge(b.min.z) + 8, `${b.max.y} at ${b.min.z}`);
   assert.equal(named('grille', 'washer').length, 2);
+  for (const b of named('grille', 'washer'))
+    assert.ok(b.max.y - b.min.y < 52 && b.max.y < 440, 'a small door under the headlight');
 });
 
 test('the manual describes the front the way it is drawn', () => {

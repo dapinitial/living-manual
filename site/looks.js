@@ -12,9 +12,9 @@ export function drawn(THREE, renderer) {
   const vertexShader =
     'out vec3 n; out float d; out vec2 u; void main() { u = uv; n = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.0); d = -p.z; gl_Position = projectionMatrix * p; }';
   const fragmentShader = `precision highp float; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 n; in float d; in vec2 u;
-    uniform vec3 color; uniform float alpha, id, mapped, hot, mid; uniform sampler2D skin;
+    uniform vec3 color; uniform float alpha, id, mapped, hot, mid, blur; uniform sampler2D skin;
     void main() { if (alpha < 0.02) discard; vec3 m = normalize(n); if (!gl_FrontFacing) m = -m;
-      vec3 c = mapped > 0.5 ? texture(skin, u, 2.6).rgb : color; a = vec4(pow(c, vec3(1.0 / 2.2)), alpha); b = vec4(m.xy, id + hot * 0.4, d - mid); }`;
+      vec3 c = mapped > 0.5 ? texture(skin, u, blur).rgb : color; a = vec4(pow(c, vec3(1.0 / 2.2)), alpha); b = vec4(m.xy, id + hot * 0.4, d - mid); }`;
   // depth is kept from the middle of the model, not from the camera: half floats are fine there and coarse far away, which drew bands on curves
   const mid = { value: 0 };
   let count = 0;
@@ -36,6 +36,7 @@ export function drawn(THREE, renderer) {
         id: { value: map ? 0 : 1 + (count++ % 240) },
         mapped: { value: map ? 1 : 0 },
         skin: { value: map },
+        blur: { value: map?.userData.sharp ? 0 : 2.6 },
       },
     });
   };
@@ -104,7 +105,7 @@ export function drawn(THREE, renderer) {
         if (!o.isMesh) return;
         if (!plates.has(o)) plates.set(o, plate(o));
         const p = plates.get(o);
-        p.uniforms.alpha.value = soft ? 1 : o.material.opacity;
+        p.uniforms.alpha.value = soft ? 1 : o.material.opacity / (o.material.userData.solid ?? 1); // a drawing shows glass solid
         p.uniforms.hot.value = soft ? 0 : (o.material.userData.hot ?? 0);
         real.push([o, o.material]);
         o.material = p;

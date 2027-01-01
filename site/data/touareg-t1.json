@@ -584,6 +584,12 @@
       "url": "",
       "note": "Sent by the owner of the truck, from several trucks. Not included in this manual."
     },
+    "cluster-photo": {
+      "name": "Photo of a gauge cluster from a US truck",
+      "kind": "photo",
+      "url": "",
+      "note": "A square view of one off the truck, sent by the owner. Not included in this manual."
+    },
     "roof-photos": {
       "name": "Photos of first-generation roofs",
       "kind": "photo",
@@ -3868,7 +3874,7 @@
     {
       "id": "glass",
       "name": "Windows and windshield",
-      "about": "The shape is an estimate.",
+      "about": "The windshield and the windows that do not open. The glass is tinted, and darker behind the front doors. The shape and the amount of tint are estimates from photos.",
       "source": "practice",
       "also": "windscreen window side glass",
       "view": "outside",
@@ -3886,7 +3892,7 @@
     {
       "id": "headlights",
       "name": "Headlights",
-      "about": "Behind one clear lens: two projectors with chrome rings, two small lamps beside them, and the turn signal at the outer end. Drawn by eye from photos.",
+      "about": "One clear lens over a chrome bowl. Inside are two round lamps, with the larger one farther from the grille, and two bulbs at the outer end: a small one above and the turn signal below. Measured from a photo taken from straight ahead, so the sizes are estimates.",
       "source": "practice",
       "also": "headlamp bulb xenon front lamp projector turn signal",
       "view": "outside",
@@ -4167,10 +4173,19 @@
     },
     {
       "id": "dashboard",
-      "name": "Dashboard and gauges",
-      "about": "The gauges, the vents, the radio and the front climate controls, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
+      "name": "Dashboard",
+      "about": "The vents, the radio and the front climate controls, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
       "source": "cabin-photos",
-      "also": "instrument cluster dash radio navigation vents walnut wood trim",
+      "also": "dash radio navigation vents walnut wood trim",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "gauge-cluster",
+      "name": "Gauge cluster",
+      "about": "Engine speed on the left and road speed on the right, with the display between them. The four small gauges are oil temperature, coolant temperature, fuel and battery voltage. Three tabs along the top hold the screws. Shown with the engine off. Drawn from a photo, and the overall size is an estimate.",
+      "source": "cluster-photo",
+      "also": "instrument cluster gauges speedometer tachometer odometer speedo tach fuel gauge temperature gauge voltmeter MFD display",
       "view": "cabin",
       "zone": "cabin"
     },
@@ -4190,7 +4205,8 @@
       "source": "owner",
       "also": "heated steering wheel element winter cold weather package warm",
       "view": "cabin",
-      "zone": "cabin"
+      "zone": "cabin",
+      "buried": true
     },
     {
       "id": "console",
@@ -6649,6 +6665,9 @@
         },
         {
           "part": "floor-mats"
+        },
+        {
+          "part": "gauge-cluster"
         },
         {
           "part": "dashboard"

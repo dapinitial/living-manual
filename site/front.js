@@ -1,6 +1,38 @@
 // The front of the truck: the grille, the lower openings, the lamps and the small things in the bumper. Drawn from photos, and
 // the sizes are estimates. Places on the front are [s, y]: s runs around the corner from the middle, and y is the height in mm.
 
+// the corners of a headlight, measured from two front photos and a side photo: bottom inner, bottom outer, top outer, top inner
+const LAMP = [
+  [1.87, 450],
+  [5.7, 462],
+  [5.98, 585],
+  [2.03, 581],
+];
+// how round each corner is, in mm, in the same order
+const ROUND = [9, 24, 46, 9];
+const LONG = 420,
+  HIGH = 127;
+// the lowest and highest place inside the lamp, u of the way from its inner end to its outer end
+const lampEdges = (u) => {
+  const inset = (r, far) => (far < r ? r - Math.sqrt(r * r - (r - far) ** 2) : 0) / HIGH,
+    [inner, outer] = [u * LONG, (1 - u) * LONG];
+  return [inset(ROUND[0], inner) + inset(ROUND[1], outer), 1 - inset(ROUND[3], inner) - inset(ROUND[2], outer)];
+};
+// how far inside the lamp a place on the front is, in mm. Less than 0 is outside
+export function lampDepth(s, y) {
+  let u = 0.5,
+    v = 0.5;
+  const line = (a, b, t, k) => LAMP[a][k] + (LAMP[b][k] - LAMP[a][k]) * t;
+  for (let i = 0; i < 4; i++) {
+    const [low, high] = [line(0, 1, u, 1), line(3, 2, u, 1)];
+    v = (y - low) / (high - low);
+    const [a, b] = [line(0, 3, v, 0), line(1, 2, v, 0)];
+    u = (s - a) / (b - a);
+  }
+  const [low, high] = lampEdges(Math.min(1, Math.max(0, u)));
+  return Math.min(u * LONG, (1 - u) * LONG, (v - low) * HIGH, (high - v) * HIGH);
+}
+
 const mix = (a, b, t) => a + (b - a) * t;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
 
@@ -108,10 +140,10 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
   return {
     grille(g) {
       const mouth = [
-        [-1.02, 408],
-        [1.02, 408],
-        [1.46, 574],
-        [-1.46, 574],
+        [-1.23, 408],
+        [1.23, 408],
+        [1.61, 574],
+        [-1.61, 574],
       ];
       const back = steps(0, 1, 48).map((u) => steps(0, 1, 12).map((v) => nose(...spot(mouth, u, v), 2).p.toArray()));
       carve(
@@ -161,14 +193,14 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
         const at = (corners) => corners.map(([s, y]) => [s * side, y]);
         const upper = at([
             [1.72, 252],
-            [3.98, 256],
-            [3.94, 312],
+            [4.3, 256],
+            [4.25, 312],
             [1.74, 310],
           ]),
           low = at([
             [1.8, 168],
-            [3.7, 176],
-            [3.94, 228],
+            [4, 176],
+            [4.25, 228],
             [1.72, 226],
           ]);
         for (const opening of [upper, low]) {
@@ -177,7 +209,7 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
         }
         band(
           g,
-          steps(1.58, 4.1, 18).map((s) => [s * side, mix(238, 242, (s - 1.58) / 2.5)]),
+          steps(1.56, 4.6, 18).map((s) => [s * side, mix(238, 242, (s - 1.56) / 3)]),
           17,
           20,
           paint,
@@ -186,10 +218,10 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
 
         // in the black trim: the marker at the corner, the fog light in its pocket, and the parking sensors
         const marker = at([
-          [4.28, 148],
-          [5.22, 160],
-          [5.26, 196],
-          [4.3, 188],
+          [4.78, 148],
+          [5.72, 160],
+          [5.76, 196],
+          [4.8, 188],
         ]);
         // rounded at both ends
         const ends = steps(0, 1, 16).map((u) => {
@@ -198,17 +230,16 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
           return steps(0.5 - open / 2, 0.5 + open / 2, 3).map((v) => nose(...spot(marker, u, v), 7).p.toArray());
         });
         name(mesh(g, ends, amber), 'side marker');
-        disc(g, [4.5 * side, 169], 8, 3, 9, looks.red);
         const pocket = at([
-          [1.95, 34],
-          [3.25, 40],
-          [3.3, 92],
-          [1.75, 78],
+          [1.6, 34],
+          [2.95, 40],
+          [3, 92],
+          [1.45, 78],
         ]);
         grid(g, pocket, 24, 14);
         band(g, loopOf(pocket, 22, 5), 8, 8, trim, 'edge', true);
-        disc(g, [2.86 * side, 64], 37, 12, 8, lens, 'fog light', 0.66);
-        ring(g, [2.86 * side, 64], 38, 3, 13, chrome, 0.66);
+        disc(g, [2.52 * side, 64], 37, 12, 8, lens, 'fog light', 0.66);
+        ring(g, [2.52 * side, 64], 38, 3, 13, chrome, 0.66);
         for (const s of [0.72, 2.15]) {
           disc(g, [s * side, 108], 12, 5, 4, trim, 'sensor');
           ring(g, [s * side, 108], 12, 1.4, 6, looks.wire);
@@ -218,15 +249,15 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
           g,
           loopOf(
             at([
-              [2.55, 378],
-              [3.1, 378],
-              [3.1, 424],
-              [2.55, 424],
+              [2.7, 391],
+              [3.06, 391],
+              [3.1, 430],
+              [2.74, 430],
             ]),
-            9,
+            13,
             3,
           ),
-          2.4,
+          2,
           0.8,
           trim,
           'washer',
@@ -236,34 +267,117 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
     },
     headlight(g, side) {
       const at = (corners) => corners.map(([s, y]) => [s * side, y]);
-      // one clear lens around the corner; its inner end leans in toward the bottom of the grille
-      const lamp = at([
-        [1.56, 450],
-        [4.72, 462],
-        [5.12, 584],
-        [2.12, 578],
-      ]);
-      panel(g, nose, lamp, looks.silver, 4, 36, 8);
-      band(g, loopOf(lamp, 20, 9), 7, 6, trim, 'edge', true);
-      for (const s of [2.72, 3.66]) {
-        const c = [s * side, 520];
-        name(ring(g, c, 50, 5, 9, chrome), 'projector');
-        ring(g, c, 41, 2.6, 12, chrome);
-        disc(g, c, 47, 6, 4, trim);
-        place(add(g, new THREE.SphereGeometry(32, 28, 16), bulb), nose, ...c, 4).scale.z = 0.6;
-      }
+      // u runs from the inner end to the outer end, and v from the bottom edge to the top one
+      const lamp = at(LAMP),
+        across = [...steps(0, 0.03, 3), ...steps(0.07, 0.87, 16), ...steps(0.89, 1, 8)],
+        on = (u, v, out) => {
+          const [low, high] = lampEdges(u);
+          return nose(...spot(lamp, u, mix(low, high, v)), out).p.toArray();
+        },
+        sheet = (out, material) =>
+          mesh(
+            g,
+            across.map((u) => steps(0, 1, 4).map((v) => on(u, v, out))),
+            material,
+          );
+      // a chrome bowl set into the body: the back, and the walls around it out to the edge
+      const DEEP = -52;
+      sheet(DEEP, looks.bright);
+      const rim = [
+        ...across.map((u) => [u, 0]),
+        ...steps(0, 1, 4).map((v) => [1, v]),
+        ...[...across].reverse().map((u) => [u, 1]),
+        ...steps(1, 0, 4).map((v) => [0, v]),
+      ];
+      mesh(
+        g,
+        rim.map(([u, v]) => [2, DEEP].map((out) => on(u, v, out))),
+        looks.bright,
+      );
+      const around = rim
+        .map(([u, v]) => {
+          const [low, high] = lampEdges(u);
+          return spot(lamp, u, mix(low, high, v));
+        })
+        .filter((a, i, all) => !i || long(a, all[i - 1]) > 0.5);
+      band(g, around, 6, 4, trim, 'edge', true);
+      // a round lamp: stepped chrome rings around a clear ball
+      const turned = (points, c, out, material, piece) => {
+        const geo = new THREE.LatheGeometry(
+          points.map(([r, z]) => new THREE.Vector2(r, z)),
+          40,
+        ).rotateX(Math.PI / 2);
+        const o = place(add(g, geo, material), nose, ...c, out);
+        return piece ? name(o, piece) : o;
+      };
       for (const [s, y, r] of [
-        [3.2, 538, 19],
-        [4.13, 540, 15],
+        [2.35, 522, 50],
+        [3.34, 528, 56],
       ]) {
-        name(ring(g, [s * side, y], r, 3, 8, chrome), 'small lamp');
-        disc(g, [s * side, y], r - 1, 5, 6, lens);
+        const c = [s * side, y];
+        turned(
+          [
+            [r, DEEP],
+            [r, -14],
+            [r - 2, -11],
+            [r - 6, -12],
+            [r - 8, -18],
+            [r - 11, -18],
+            [r - 13, -14],
+            [r - 16, -15],
+            [r - 18, -30],
+          ],
+          c,
+          0,
+          chrome,
+          'projector',
+        );
+        turned(
+          [
+            [0, -14],
+            [(r - 18) * 0.5, -17],
+            [(r - 18) * 0.85, -24],
+            [r - 18, -31],
+          ],
+          c,
+          0,
+          looks.ball,
+        );
+        disc(g, c, r - 18, 2, -36, bulb);
       }
-      const turn = [4.42 * side, 502];
-      name(ring(g, turn, 27, 3, 8, chrome), 'turn signal');
-      disc(g, turn, 25, 5, 6, lens);
-      ring(g, [4.62 * side, 552], 15, 2.6, 8, chrome);
-      disc(g, [4.62 * side, 552], 14, 5, 6, amber);
+      // two bulbs in their own round cups at the outer end: the turn signal below, and a small one above
+      for (const [s, y, r, piece] of [
+        [4.72, 508, 30, 'turn signal'],
+        [4.74, 557, 17, 'small lamp'],
+      ]) {
+        const c = [s * side, y];
+        turned(
+          [
+            [r, DEEP],
+            [r, -14],
+            [r - 2, -11],
+            [r - 4, -14],
+            [r * 0.45, -40],
+          ],
+          c,
+          0,
+          chrome,
+          piece,
+        );
+        turned(
+          [
+            [0, -14],
+            [r * 0.4, -16],
+            [r * 0.62, -24],
+            [r * 0.62, -40],
+          ],
+          c,
+          0,
+          looks.coral,
+        );
+      }
+      // the clear lens over all of it
+      sheet(2, looks.cover);
     },
   };
 }

@@ -124,7 +124,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         o.material = own.get(o.material);
       }
     });
-    for (const material of own.values()) material.userData.own = material.color.clone();
+    for (const material of own.values()) {
+      material.userData.own = material.color.clone();
+      material.userData.solid = material.opacity; // less than 1 for glass
+    }
     live.set(id, {
       g,
       mats: [...own.values()],
@@ -354,12 +357,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82);
         s.emissive.copy(HOT);
         s.emissiveIntensity = p.hot * 0.1;
-        const clear = p.gone > 0.01;
+        const clear = p.gone > 0.01 || s.userData.solid < 1;
         if (s.transparent !== clear) {
           s.transparent = clear;
           s.needsUpdate = true;
         }
-        s.opacity = 1 - p.gone;
+        s.opacity = s.userData.solid * (1 - p.gone);
       }
     }
     height.was = height.higher;

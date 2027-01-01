@@ -1,4 +1,5 @@
 // The dashboard and the center console, drawn from photos. The sizes and positions are estimates.
+import { buildCluster } from './cluster.js';
 import { skin } from './skin.js';
 
 const PI = Math.PI;
@@ -30,7 +31,7 @@ function tools(THREE, { add, extrude, round }, looks) {
 
 export function buildDash(THREE, k, looks) {
   const { part, add, m } = k,
-    { dark, lower, wood, silver, deep, screen, dial, red } = looks,
+    { dark, lower, wood, silver, deep, screen, red } = looks,
     dash = part('dashboard', 0, 300, 420),
     { named, plate, knob, vent } = tools(THREE, k, looks);
   // the outline from the knees up to the windshield, as [z, y]; the ends sweep forward a little
@@ -158,35 +159,7 @@ export function buildDash(THREE, k, looks) {
     ]),
     dark,
   );
-  plate(dash, 352, 142, 6, deep, 372, 700, 868, 50);
-  const gauge = (x, y, r, turn) => {
-    named(add(dash, new THREE.TorusGeometry(r, 3.5, 8, 40), silver, x, y, 858), 'gauge');
-    knob(dash, r - 2, 3, dial, x, y, 860, 40);
-    const needle = add(
-      dash,
-      new THREE.BoxGeometry(2.5, r * 0.8, 2),
-      red,
-      x + Math.sin(turn) * r * 0.36,
-      y + Math.cos(turn) * r * 0.36,
-      856,
-    );
-    needle.rotation.z = -turn;
-    for (const a of steps(-2.2, 2.2, 10)) {
-      const tick = add(
-        dash,
-        new THREE.BoxGeometry(1.6, r * 0.14, 1),
-        looks.mark,
-        x + Math.sin(a) * r * 0.84,
-        y + Math.cos(a) * r * 0.84,
-        857,
-      );
-      tick.rotation.z = -a;
-    }
-  };
-  gauge(462, 704, 54, 2.1);
-  gauge(282, 704, 54, 2.1);
-  for (const x of [404, 340]) gauge(x, 660, 21, 0.9);
-  plate(dash, 66, 72, 4, screen, 372, 722, 861, 5);
+  buildCluster(THREE, k, looks, [372, 700, 868]);
 
   // the middle: vents, the radio, a row of switches and the climate controls, between two silver sides
   const stack = new THREE.Group();

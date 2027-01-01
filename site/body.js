@@ -6,7 +6,7 @@
 import { crossBar } from './bars.js';
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
-import { buildFront } from './front.js';
+import { buildFront, lampDepth } from './front.js';
 import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
@@ -75,13 +75,13 @@ export function split(piece, f) {
 const NOSE_PLAN = [
   [0, 0, 0],
   [1, 300, 15],
-  [2, 560, 62],
-  [3, 740, 142],
-  [4, 852, 240],
-  [5, 917, 322],
-  [5.5, 934, 363],
-  [5.75, 938.5, 384],
-  [6, 941, 405],
+  [2, 530, 66],
+  [3, 672, 147],
+  [4, 758, 233],
+  [5, 818, 322],
+  [5.5, 841, 363],
+  [5.75, 852, 384],
+  [6, 862, 405],
 ];
 const TAIL_PLAN = [
   [0, 0, 0],
@@ -102,9 +102,12 @@ const sideX = curve([
   [-1300, 942],
   [-1000, 949],
   [1400, 952],
-  [2050, 949],
-  [2250, 946],
-  [2357, 941],
+  [1900, 951],
+  [2050, 943],
+  [2150, 930],
+  [2250, 908],
+  [2310, 886],
+  [2357, 862],
 ]);
 // how far the face and the tail reach at each height
 const noseAt = curve([
@@ -540,14 +543,20 @@ export function buildBody(THREE, k) {
       side: THREE.DoubleSide,
     }),
     trim = mat(0x1d1f21, 0, 0.75),
-    glassMat = mat(0x14191d, 0.3, 0.12),
+    // clear or tinted: how much of what is behind it you see
+    clearer = (color, solid, rough = 0.06) => {
+      const o = mat(color, 0.1, rough);
+      Object.assign(o, { transparent: true, opacity: solid, depthWrite: false, forceSinglePass: true });
+      return o;
+    },
+    glassMat = clearer(0x0a0e10, 0.56),
+    darkGlass = clearer(0x07090a, 0.74), // the windows behind the front doors
     lens = mat(0xaab3b8, 0.55, 0.16),
     clear = mat(0xe2e6e7, 0.25, 0.12),
     bulb = mat(0x4d5a63, 0.5, 0.08),
     red = mat(0xa01217, 0.1, 0.2),
     pale = mat(0xd9a3a0, 0.1, 0.2),
     amber = mat(0xe8780c, 0, 0.35),
-    wire = mat(0x5a5f63, 0.3, 0.5),
     plate = mat(0xd8dad8, 0, 0.6),
     chrome = mat(0xd4d8da, 0.85, 0.18),
     boxMat = mat(0x2b2e31, 0.1, 0.5);
@@ -847,6 +856,13 @@ export function buildBody(THREE, k) {
   // the round opening in the grille behind the emblem, wide enough for a hand. Its size is an estimate.
   const HAND = { y: 498, r: 66, lean: nose(0, 498).n.z }; // the grille leans back, so the opening is round along its slope
   const inHand = (v) => (v[2] > 2400 ? HAND.r - Math.hypot(v[0], (v[1] - HAND.y) / HAND.lean) : -1);
+  // inside a headlight, by how far around the corner a point is
+  const turnOf = (x, z) => Math.atan2(Math.abs(x), z - 1900);
+  const inLamp = (v) => {
+    if (v[2] < 2320 || v[1] < 430 || v[1] > 610) return -1;
+    const s = find((q) => -turnOf(nose(q, v[1]).p.x, nose(q, v[1]).p.z), 1.2, 6, -turnOf(v[0], v[2]));
+    return lampDepth(s, v[1]);
+  };
   const lowerRows = lap(half.map((st, i) => ({ st, mark: tailMark[i] })));
   const heights = (st) => {
     const low = bottom(st.z),
@@ -897,6 +913,7 @@ export function buildBody(THREE, k) {
       },
       { where: [(v) => inTail(v) + 0.008, (v) => v[1] - GATE_LOW + GAP] },
       { where: [inHand] },
+      { where: [inLamp] },
       { where: [under], to: [[shell, trim]] },
     ],
     [[shell, paint]],
@@ -905,17 +922,18 @@ export function buildBody(THREE, k) {
   // the liner over each wheel reaches the sheet metal, is open at the bottom and has a wall behind the tire
   for (const side of [1, -1])
     for (const z0 of [ARCH_F, ARCH_R]) {
+      const wall = z0 === ARCH_R ? 695 : 636; // the rear one covers the top of the strut, just inside the tire
       const arch = [...steps(-0.16, PI + 0.16, 46).map((a) => [Math.cos(a) * ARCH, ARCH_Y + Math.sin(a) * ARCH])];
       const liner = mesh(
         shell,
         arch.map(([z, y]) => {
           const [x] = lower(atSide(z0 + z), y);
-          return [636, 780, x - 2].map((q) => [side * q, y, z0 + z]);
+          return [wall, 780, x - 2].map((q) => [side * q, y, z0 + z]);
         }),
         trim,
       );
       liner.userData.liner = true;
-      add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * 636, ARCH_Y, z0);
+      add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * wall, ARCH_Y, z0);
     }
   const acrossTruck = steps(-1, 1, 64);
   // the top of the lower skin: the hood in front, a ledge around the cabin, and nothing where the cabin stands
@@ -1198,7 +1216,19 @@ export function buildBody(THREE, k) {
   const front = buildFront(
     THREE,
     { nose, spot, place, panel, mesh, add, carve, find },
-    { paint, trim, chrome, lens, bulb, amber, red, silver: mat(0xa9b1b5, 0.6, 0.28), wire },
+    {
+      paint,
+      trim,
+      chrome,
+      lens,
+      bulb,
+      amber,
+      wire: mat(0x34383b, 0.3, 0.5),
+      bright: mat(0xe4e8ea, 0.55, 0.2),
+      ball: mat(0x59666e, 0.75, 0.06),
+      coral: mat(0xb8806c, 0.2, 0.15),
+      cover: clearer(0xffffff, 0.1),
+    },
     { HAND, inHand },
   );
   front.grille(grille);
@@ -1437,7 +1467,7 @@ export function buildBody(THREE, k) {
       [1.95, 0.9],
       [-1.95, 0.9],
     ],
-    glassMat,
+    darkGlass,
     3,
     36,
     10,
@@ -1454,7 +1484,7 @@ export function buildBody(THREE, k) {
           [d, 0.9],
           [c, 0.9],
         ],
-        glassMat,
+        darkGlass,
         4,
         24,
         10,

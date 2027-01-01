@@ -33,10 +33,7 @@ test('the front seats have stitched channels across the middle and sides that st
   assert.equal(pieces('seats-front', 'headrest').length, 2);
 });
 
-test('the dashboard has two big gauges in front of the driver, and vents in the middle and at both ends', () => {
-  const big = pieces('dashboard', 'gauge').filter((b) => b.max.x - b.min.x > 90);
-  assert.equal(big.length, 2);
-  for (const b of big) assert.ok(Math.abs(middle(b).x - 372) < 110);
+test('the dashboard has vents in the middle and at both ends', () => {
   const vents = pieces('dashboard', 'vent').map((b) => middle(b).x);
   assert.equal(vents.length, 4);
   assert.ok(Math.min(...vents) < -600 && Math.max(...vents) > 600);
