@@ -38,6 +38,23 @@ const tree = (c, x, foot, tall, color) => {
     );
   c.fillRect(x - tall * 0.045, foot - tall * 0.14, tall * 0.09, tall * 0.14);
 };
+// lines of even width; a smooth one bends through its points instead of turning at them
+const strokes = (c, color, thick, lines, smooth = false) => {
+  c.strokeStyle = color;
+  c.lineCap = c.lineJoin = 'round';
+  c.lineWidth = thick;
+  for (const points of lines) {
+    c.beginPath();
+    for (const [n, [x, y]] of points.entries()) {
+      const next = points[n + 1];
+      if (smooth && n && next) {
+        const last = n === points.length - 2;
+        c.quadraticCurveTo(x, y, last ? next[0] : (x + next[0]) / 2, last ? next[1] : (y + next[1]) / 2);
+      } else c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+};
 const SANS = 'Arial, Helvetica, sans-serif',
   SERIF = 'Georgia, "Times New Roman", serif';
 
@@ -188,6 +205,393 @@ const ART = {
     }
     hole(c, 200, 62, 42);
   },
+  // the climbing gym: a V over a W, above its name
+  vertical(c) {
+    const white = '#f4f5f2';
+    shape(
+      c,
+      [
+        [186, 8],
+        [326, 8],
+        [256, 82],
+      ],
+      white,
+    );
+    shape(
+      c,
+      [
+        [184, 46],
+        [232, 100],
+        [256, 78],
+        [280, 100],
+        [328, 46],
+        [328, 160],
+        [184, 160],
+      ],
+      white,
+    );
+    c.textAlign = 'left';
+    text(c, 'VERTICAL', 6, 238, `700 62px ${SANS}`, white, 286);
+    text(c, 'WORLD', 298, 238, `400 62px ${SANS}`, white, 208);
+  },
+  // a hex nut seen from a corner, beside one line of plain letters and one drawn by hand
+  hardwear(c) {
+    const white = '#f4f5f2';
+    shape(
+      c,
+      [
+        [40, 2],
+        [80, 2],
+        [80, 48],
+        [45, 82],
+        [1, 82],
+        [1, 40],
+      ],
+      white,
+    );
+    shape(
+      c,
+      [
+        [85, 6],
+        [114, 36],
+        [114, 77],
+        [85, 47],
+      ],
+      white,
+    );
+    cut(c, () => c.ellipse(41, 43, 32, 18, -Math.PI / 4, 0, Math.PI * 2));
+    c.strokeStyle = white;
+    c.lineWidth = 4.5;
+    for (const along of [2, 11]) {
+      c.beginPath();
+      c.ellipse(41 + along, 43 + along, 27, 15, -Math.PI / 4, Math.PI * 1.02, Math.PI * 1.98);
+      c.stroke();
+    }
+    // the near side is spots, cut off at its edges
+    c.save();
+    c.beginPath();
+    for (const [x, y] of [
+      [82, 51],
+      [114, 81],
+      [78, 115],
+      [47, 84],
+    ])
+      c.lineTo(x, y);
+    c.clip();
+    c.fillStyle = white;
+    for (const [x, y] of [
+      [86, 59],
+      [66, 67],
+      [102, 76],
+      [79, 82],
+      [57, 89],
+      [93, 97],
+      [73, 106],
+    ]) {
+      c.beginPath();
+      c.arc(x, y, 9.5, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+    c.textAlign = 'center';
+    for (const [i, letter] of [...'MOUNTAIN'].entries())
+      text(c, letter, [157, 210, 261, 311, 361, 408, 448, 490][i], 40, `700 53px "DIN Alternate", ${SANS}`, white);
+    strokes(
+      c,
+      white,
+      7.5,
+      [
+        [
+          [145, 57],
+          [141, 82],
+          [141, 110],
+        ],
+        [
+          [177, 56],
+          [173, 84],
+          [166, 110],
+        ],
+        [
+          [140, 86],
+          [156, 82],
+          [171, 82],
+        ], // H
+        [
+          [183, 111],
+          [194, 82],
+          [206, 57],
+          [214, 66],
+          [216, 110],
+        ],
+        [
+          [187, 92],
+          [200, 90],
+          [218, 85],
+        ], // A
+        [
+          [236, 60],
+          [234, 84],
+          [232, 111],
+        ],
+        [
+          [235, 58],
+          [257, 56],
+          [271, 72],
+          [252, 83],
+          [236, 86],
+        ],
+        [
+          [238, 87],
+          [251, 98],
+          [264, 110],
+        ], // R
+        [
+          [281, 64],
+          [280, 84],
+          [277, 103],
+        ],
+        [
+          [277, 57],
+          [304, 60],
+          [318, 80],
+          [303, 104],
+          [281, 111],
+        ], // D
+        [
+          [325, 59],
+          [325, 104],
+          [334, 114],
+          [344, 96],
+          [352, 66],
+        ],
+        [
+          [355, 67],
+          [354, 104],
+          [363, 114],
+          [374, 94],
+          [380, 60],
+        ], // W
+        [
+          [419, 57],
+          [399, 57],
+          [392, 84],
+          [387, 110],
+          [396, 109],
+          [413, 103],
+        ],
+        [
+          [391, 87],
+          [402, 83],
+          [414, 82],
+        ], // E
+        [
+          [425, 111],
+          [436, 82],
+          [448, 57],
+          [456, 66],
+          [458, 110],
+        ],
+        [
+          [429, 92],
+          [442, 90],
+          [460, 85],
+        ], // A
+        [
+          [477, 60],
+          [475, 84],
+          [473, 111],
+        ],
+        [
+          [476, 58],
+          [498, 56],
+          [512, 72],
+          [493, 83],
+          [477, 86],
+        ],
+        [
+          [479, 87],
+          [492, 98],
+          [505, 110],
+        ], // R
+      ],
+      true,
+    );
+  },
+  // a line of peaks with the name cut out of it
+  feathered(c) {
+    c.beginPath();
+    for (const [x, y] of [
+      [0, 44],
+      [9, 35],
+      [16, 33],
+      [27, 24],
+      [41, 34],
+      [49, 28],
+      [56, 27],
+      [68, 17],
+      [79, 28],
+      [86, 37],
+      [105, 18],
+      [119, 31],
+      [125, 29],
+      [143, 47],
+      [166, 34],
+      [173, 33],
+      [196, 20],
+      [202, 25],
+      [218, 19],
+      [236, 28],
+      [245, 34],
+      [258, 36],
+      [268, 43],
+      [284, 32],
+      [297, 25],
+      [306, 30],
+      [323, 21],
+      [335, 31],
+      [351, 48],
+      [372, 32],
+      [379, 31],
+      [398, 16],
+      [410, 36],
+      [427, 34],
+      [440, 46],
+      [462, 34],
+      [470, 39],
+      [483, 31],
+      [491, 24],
+      [511, 31],
+      [511, 111],
+      [0, 111],
+    ])
+      c.lineTo(x, y);
+    c.fillStyle = '#f4f5f2';
+    c.fill();
+    c.textAlign = 'center';
+    cut(c, () => {
+      c.font = `900 56px Futura, "Arial Black", ${SANS}`;
+      c.lineWidth = 2.5;
+      c.lineJoin = 'miter';
+      for (const [word, x, wide] of [
+        ['FEATHERED', 152, 268],
+        ['FRIENDS', 401, 188],
+      ]) {
+        c.save();
+        c.translate(x, 101);
+        c.scale(wide / c.measureText(word).width, 1);
+        c.fillText(word, 0, 0);
+        c.strokeText(word, 0, 0);
+        c.restore();
+      }
+      c.beginPath();
+    });
+  },
+  // the bones of an early bird, in a few strokes
+  teryx(c) {
+    const white = '#f4f5f2';
+    strokes(c, white, 15, [
+      [
+        [17, 26],
+        [83, 62],
+        [167, 125],
+        [200, 135],
+        [261, 133],
+        [333, 114],
+        [353, 92],
+        [339, 70],
+        [305, 66],
+        [286, 84],
+        [253, 86],
+        [236, 62],
+        [220, 12],
+      ],
+      [
+        [264, 42],
+        [302, 64],
+      ], // the crest
+      [
+        [361, 131],
+        [357, 42],
+        [436, 109],
+        [500, 82],
+      ], // the far wing
+      [
+        [83, 78],
+        [117, 172],
+        [146, 174],
+        [189, 139],
+      ], // the near wing
+      [
+        [205, 144],
+        [207, 206],
+        [190, 236],
+        [165, 229],
+        [110, 194],
+        [78, 188],
+        [22, 250],
+      ], // the far leg
+      [
+        [361, 168],
+        [333, 198],
+        [258, 220],
+        [361, 253],
+        [340, 332],
+      ], // the near leg
+    ]);
+    strokes(c, white, 11, [
+      [
+        [83, 78],
+        [20, 104],
+      ],
+      [
+        [83, 78],
+        [50, 134],
+      ],
+      [
+        [83, 78],
+        [68, 150],
+      ],
+      [
+        [436, 109],
+        [502, 98],
+      ],
+      [
+        [372, 44],
+        [446, 104],
+      ],
+      [
+        [56, 210],
+        [22, 222],
+      ],
+      [
+        [361, 253],
+        [366, 322],
+      ],
+      ...[0, 1, 2, 3, 4].map((i) => [
+        [222 + i * 25, 136],
+        [208 + i * 25, 188],
+      ]), // ribs
+    ]);
+  },
+  // an apple with a bite out of it
+  apple(c) {
+    c.beginPath();
+    c.moveTo(256, 178);
+    c.bezierCurveTo(300, 178, 330, 142, 384, 146);
+    c.bezierCurveTo(540, 160, 520, 420, 420, 548);
+    c.bezierCurveTo(362, 622, 312, 566, 258, 566);
+    c.bezierCurveTo(200, 566, 152, 622, 96, 548);
+    c.bezierCurveTo(-28, 384, 0, 160, 132, 146);
+    c.bezierCurveTo(184, 142, 212, 178, 256, 178);
+    c.fillStyle = '#f4f5f2';
+    c.fill();
+    hole(c, 522, 268, 104);
+    c.beginPath(); // the leaf
+    c.moveTo(252, 138);
+    c.bezierCurveTo(246, 66, 300, 8, 366, 4);
+    c.bezierCurveTo(372, 78, 318, 138, 252, 138);
+    c.fill();
+  },
   // the hangtag for the national parks pass: clear plastic with a green band, and the card in its pocket
   parks(c) {
     const green = '#b6e61c',
@@ -254,14 +658,16 @@ const ART = {
     text(c, 'AMERICA THE BEAUTIFUL', 256, 572, `700 32px ${SANS}`, '#fff', 380);
   },
 };
-function hole(c, x, y, r) {
+// take a shape out of what is drawn so far
+function cut(c, draw) {
   c.save();
   c.globalCompositeOperation = 'destination-out';
   c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
+  draw();
   c.fill();
   c.restore();
 }
+const hole = (c, x, y, r) => cut(c, () => c.arc(x, y, r, 0, Math.PI * 2));
 
 // the chameleon: 56 moments, 12 a second, in 7 rows of 8
 export const KAF = { frames: 56, rate: 12, across: 8, wide: 240, tall: 210, url: 'media/stickers/kaf.webp' };
@@ -274,10 +680,15 @@ export const kafAt = (seconds) => {
 // Where each sticker goes on the side window behind the back door, seen from outside on the driver side: across from the
 // window's middle and up from its bottom edge, both along the glass, in mm.
 export const STICKERS = [
-  { art: 'climbers', x: -45, up: 82, wide: 168, ratio: 300 / 512 },
-  { art: 'access', x: 106, up: 82, wide: 98, ratio: 1 },
-  { art: 'kaf', x: -66, up: 222, wide: 140, ratio: KAF.tall / KAF.wide },
-  { art: 'trails', x: 58, up: 222, wide: 100, ratio: 544 / 512 },
+  { art: 'feathered', x: -56, up: 30, wide: 144, ratio: 112 / 512 },
+  { art: 'vertical', x: 68, up: 32, wide: 84, ratio: 250 / 512 },
+  { art: 'apple', x: 136, up: 31, wide: 24, ratio: 600 / 512 },
+  { art: 'climbers', x: -55, up: 106, wide: 150, ratio: 300 / 512 },
+  { art: 'access', x: 76, up: 106, wide: 90, ratio: 1 },
+  { art: 'hardwear', x: -54, up: 190, wide: 146, ratio: 116 / 512, tilt: 0.2 },
+  { art: 'trails', x: 72, up: 214, wide: 94, ratio: 544 / 512 },
+  { art: 'kaf', x: -58, up: 288, wide: 140, ratio: KAF.tall / KAF.wide },
+  { art: 'teryx', x: 151, up: 72, wide: 56, ratio: 345 / 512 },
 ];
 const MIDDLE = 970; // how far back the middle of that window is
 
@@ -301,8 +712,11 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, { wi
     return material;
   };
   const art = (name, ratio) => {
-    const canvas = canvasFor(W, Math.round(W * ratio));
-    if (canvas) ART[name](canvas.getContext('2d'));
+    // printed at twice the size it is drawn, so small letters stay crisp
+    const canvas = canvasFor(W * 2, Math.round(W * 2 * ratio)),
+      c = canvas?.getContext('2d');
+    c?.scale(2, 2);
+    if (c) ART[name](c);
     return printed(canvas);
   };
 
@@ -328,10 +742,12 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, { wi
   };
   const side = part('window-stickers', 0, 1000, 0);
   const N = 5;
-  for (const { art: name, x, up, wide, ratio } of STICKERS) {
+  for (const { art: name, x, up, wide, ratio, tilt = 0 } of STICKERS) {
     const tall = wide * ratio,
       steps = Array.from({ length: N }, (_, i) => i / (N - 1)),
-      geo = skin(steps.map((v) => steps.map((u) => onGlass(x + (u - 0.5) * wide, up + (v - 0.5) * tall))));
+      [c, s] = [Math.cos(tilt), Math.sin(tilt)],
+      place = (a, b) => onGlass(x + a * c - b * s, up + a * s + b * c),
+      geo = skin(steps.map((v) => steps.map((u) => place((u - 0.5) * wide, (v - 0.5) * tall))));
     geo.setAttribute(
       'uv',
       new THREE.Float32BufferAttribute(

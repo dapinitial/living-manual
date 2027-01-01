@@ -304,11 +304,20 @@
       "on": ["liftgate"]
     },
     {
+      "id": "carplay",
+      "kind": "look",
+      "system": "Electrical",
+      "name": "Alpine iLX-107 with wireless CarPlay",
+      "note": "It takes the place of the factory radio. The dash kit, the wiring and the cost are not recorded yet, so it is not counted as a change for now.",
+      "replaces": ["radio"],
+      "parts": ["radio-alpine"]
+    },
+    {
       "id": "window-stickers",
       "kind": "look",
       "system": "Body and interior",
       "name": "Stickers on the driver side rear window",
-      "note": "Washington Climbers Coalition, Washington Trails Association, Access Fund and Kaf Adventures. Where each one sits is a guess.",
+      "note": "Washington Climbers Coalition, Access Fund, Washington Trails Association, Mountain Hardwear, Arc'teryx, Vertical World, Feathered Friends, Apple and Kaf Adventures. Where each one sits is a guess.",
       "parts": ["window-stickers"]
     },
     {

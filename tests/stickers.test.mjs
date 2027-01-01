@@ -19,12 +19,12 @@ const pieces = (id) => {
 };
 
 // the owner wants them on the side window behind the back door, on the driver side, which faces you when the truck rolls in
-test('four stickers lie on the rear side window of the driver side, apart from each other', () => {
+test('nine stickers lie on the rear side window of the driver side, apart from each other', () => {
   const on = pieces('window-stickers'),
     list = STICKERS.map(({ art }) => on[art]),
     ray = new THREE.Raycaster(),
     at = new THREE.Vector3();
-  assert.equal(list.length, 4);
+  assert.equal(list.length, 9);
   for (const o of list) {
     const { position } = o.geometry.attributes;
     for (let i = 0; i < position.count; i++) {

@@ -452,6 +452,12 @@
       "url": "https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/",
       "note": "Read from a copy the owner of this truck saved. They posted most of the rebuild, and other owners added part numbers and fixes."
     },
+    "ilx107-review": {
+      "name": "9to5Mac review of the Alpine iLX-107, 2017",
+      "kind": "reference",
+      "url": "https://9to5mac.com/2017/09/25/review-alpine-ilx-107-wireless-carplay/",
+      "note": ""
+    },
     "ecoflow": {
       "name": "EcoFlow 800W Alternator Charger, user manual",
       "kind": "maker",
@@ -4354,9 +4360,9 @@
     {
       "id": "window-stickers",
       "name": "Stickers on the rear side window",
-      "about": "Washington Climbers Coalition, Washington Trails Association, Access Fund, and the Kaf Adventures chameleon, which catches a fly when you come round to the driver side. The first three are our own simple drawings, and these groups have nothing to do with this manual.",
+      "about": "Washington Climbers Coalition, Access Fund, Washington Trails Association, Mountain Hardwear, Arc'teryx, Vertical World, Feathered Friends, a small Apple logo, and the Kaf Adventures chameleon, which catches a fly when you come round to the driver side. The rest are our own simple drawings, and these groups and companies have nothing to do with this manual.",
       "source": "owner",
-      "also": "decal climbing trails access fund kaf chameleon quarter glass",
+      "also": "decal climbing gym trails access fund mountain hardwear arcteryx vertical world feathered friends apple kaf chameleon quarter glass",
       "view": "outside",
       "zone": "shell"
     },
@@ -4709,9 +4715,27 @@
     {
       "id": "dashboard",
       "name": "Dashboard",
-      "about": "The vents, the radio and the front climate controls, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
+      "about": "The vents and the front climate controls, with dark walnut and silver trim. Drawn from photos, and the sizes are estimates.",
       "source": "cabin-photos",
-      "also": "dash radio navigation vents walnut wood trim",
+      "also": "dash vents walnut wood trim",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "radio",
+      "name": "Factory radio",
+      "about": "In the middle of the dashboard, under the vents. Drawn from photos, and the size is an estimate.",
+      "source": "cabin-photos",
+      "also": "stereo head unit navigation audio dash",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "radio-alpine",
+      "name": "Alpine iLX-107 with wireless CarPlay",
+      "about": "A 7 inch touch screen in place of the factory radio. CarPlay is wireless: an iPhone connects over Wi-Fi, with no cable. Volume and seek are touch controls along the bottom, and Siri has its own button. The layout follows a published review, and the picture on the screen is our own drawing.",
+      "source": "ilx107-review",
+      "also": "ilx107 car play stereo head unit touchscreen wifi iphone apple radio music siri",
       "view": "cabin",
       "zone": "cabin"
     },
@@ -7245,6 +7269,10 @@
         },
         {
           "part": "gauge-cluster"
+        },
+        {
+          "part": "radio",
+          "or": "radio-alpine"
         },
         {
           "part": "dashboard"

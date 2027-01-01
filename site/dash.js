@@ -1,5 +1,6 @@
 // The dashboard and the center console, drawn from photos. The sizes and positions are estimates.
 import { buildCluster } from './cluster.js';
+import { buildRadio } from './radio.js';
 import { skin } from './skin.js';
 
 const PI = Math.PI;
@@ -177,12 +178,16 @@ export function buildDash(THREE, k, looks) {
   plate(stack, 262, 376, 40, silver, 0, -2, 20, 30);
   plate(stack, 240, 362, 10, dark, 0, -2, -19, 24);
   for (const s of [-1, 1]) vent(stack, 104, 56, s * 56, 146, -28);
-  named(plate(stack, 212, 124, 6, deep, 0, 52, -28, 6), 'radio');
-  plate(stack, 124, 78, 3, screen, 0, 62, -33, 3);
-  for (const s of [-1, 1]) {
-    for (const y of [84, 62, 40]) plate(stack, 30, 16, 5, dark, s * 84, y, -33, 4);
-    knob(stack, 10, 12, silver, s * 84, 12, -38, 24);
-  }
+  // the radio comes out on its own, toward the seats
+  buildRadio(THREE, k, looks, { named, plate, knob }, (id) => {
+    const g = new THREE.Group();
+    g.userData = { id };
+    g.position.copy(stack.position);
+    g.position.y += UP;
+    g.rotation.copy(stack.rotation);
+    part(id, 0, 340, 180).add(g);
+    return g;
+  });
   for (const x of steps(-88, 88, 5)) plate(stack, 30, 18, 5, Math.abs(x) < 20 ? red : deep, x, -32, -28, 4);
   plate(stack, 212, 98, 6, deep, 0, -98, -28, 10);
   plate(stack, 92, 24, 3, screen, 0, -70, -33, 3);
