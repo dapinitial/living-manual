@@ -1705,6 +1705,82 @@
       "source": "vwbook"
     },
     {
+      "name": "Oil drain plug and washer, 4.2 V8 (AXQ)",
+      "value": "Plug 028103059A, M24 x 1.5. Washer WHT000406, 24.3 x 31.9 x 2 mm.",
+      "also": "oil change sump bolt seal ring crush washer part number",
+      "source": "partscopy",
+      "note": "The catalog counts two of each for this engine, but its drawing shows one plug, in the lower pan. Look before you order."
+    },
+    {
+      "name": "Lower oil pan, 4.2 V8 (AXQ)",
+      "value": "077103604D, held by 22 bolts, M6 x 25, N10340801",
+      "also": "sump leak part number bolts",
+      "source": "partscopy",
+      "note": "The catalog lists no gasket. It seals with silicone, D176501A1. OEMWolf says the bolt was replaced by N10340802."
+    },
+    {
+      "name": "Upper oil pan, 4.2 V8 (AXQ)",
+      "value": "077103603AA. Bolts: 22 M7 x 20, N90853801; 4 M7 x 50, N90853901; 5 M8 x 55, N10035204; 1 M8 x 30, N0903168.",
+      "also": "sump leak part number bolts",
+      "source": "partscopy",
+      "note": "It seals with the same silicone as the lower pan, D176501A1."
+    },
+    {
+      "name": "Front crankshaft seal, 4.2 V8 (AXQ)",
+      "value": "077115147B, 55 x 68 x 8 mm",
+      "also": "crank oil leak front main radial shaft timing belt part number",
+      "source": "partscopy",
+      "note": "It sits in the front sealing flange, 077103151J. The gasket behind the flange is 077103161G."
+    },
+    {
+      "name": "Rear crankshaft seal, 4.2 V8 (AXQ)",
+      "value": "077103171N, sold with its flange. The gasket is 077103181H.",
+      "also": "crank oil leak rear main flange part number",
+      "source": "partscopy",
+      "note": "Twelve M6 x 22 bolts hold it, N10131305."
+    },
+    {
+      "name": "Engine valley cover, 4.2 V8 (AXQ)",
+      "value": "077103129J. The plate under it is 077103197C.",
+      "also": "valley pan gasket oil leak breather crankcase part number",
+      "source": "partscopy",
+      "note": "Six M6 x 30 bolts hold it. For a 2006 truck the number is N10117405. Another entry in this manual says 077103197C is discontinued."
+    },
+    {
+      "name": "Air filters, 4.2 V8 (AXQ)",
+      "value": "Two, 7L0129620",
+      "also": "engine air filter element part number dust",
+      "source": "partscopy",
+      "note": "For dusty places the catalog lists 7L0129620A."
+    },
+    {
+      "name": "Mass air flow sensors, 4.2 V8 (AXQ)",
+      "value": "Two, 06A906461G",
+      "also": "maf air mass meter g70 part number",
+      "source": "partscopy",
+      "note": "The catalog also lists 06A906461GX and does not say how it differs."
+    },
+    {
+      "name": "Secondary air pump, 4.2 V8 (AXQ)",
+      "value": "06A959253E or 06A959253B",
+      "also": "smog pump cold start emissions p0410 part number",
+      "source": "partscopy",
+      "note": "It sits on a bracket, 7L0906287, on three rubber mounts, 06A133567F. The manual does not show it yet."
+    },
+    {
+      "name": "Secondary air valves, 4.2 V8 (AXQ)",
+      "value": "078131101AC and 078131102L, one for each cylinder head",
+      "also": "combi kombi valve smog pump cold start emissions part number",
+      "source": "partscopy",
+      "note": "Each bolts to an adapter on the head. Seals: 078131120E, 078131120M and four 078131120K. OEMWolf says 078131102L was replaced by 078131102N."
+    },
+    {
+      "name": "Fuel rail, 4.2 V8 (AXQ)",
+      "value": "077133681AB, held by four M6 x 15 bolts, N10051507",
+      "also": "injector fuel line part number",
+      "source": "partscopy"
+    },
+    {
       "name": "Oil filter part number, 4.2 V8 (AXQ)",
       "value": "079 115 561, or Mann HU 7005 X",
       "also": "motor element",
