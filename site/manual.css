@@ -1062,8 +1062,8 @@ a.row:hover b {
     font-size: 16px;
   }
 }
-/* a shorter window: the list on the right stays clear of the heading */
-@media (min-width: 761px) and (max-height: 960px) {
+/* a shorter window: what opens gets its own column beside the views, so both stay clear of the heading */
+@media (min-width: 761px) and (max-height: 1060px) {
   .round button,
   .openers .see {
     min-height: 32px;
@@ -1072,5 +1072,23 @@ a.row:hover b {
   .round .in,
   .arounds {
     margin-top: 8px;
+  }
+  .openers {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 28px);
+    margin-top: 0;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  .round {
+    font-size: 17px;
+  }
+  .round button,
+  .openers .see {
+    min-height: 26px;
+    padding: 3px 0;
+    font-size: 17px;
   }
 }

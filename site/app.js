@@ -172,15 +172,16 @@ const partRow = (p) => {
   return toggle ? h('div', { class: 'opens' }, row, toggle) : row;
 };
 // a button that opens or shuts part of the body; turn faces the camera to it
-function swing(ids, open, shut = open, turn = null) {
+function swing(ids, open, shut = open, turn = null, also = []) {
   const button = h('button', {
     type: 'button',
     class: 'see',
     onclick: () => {
       const on = !world?.isOpen(ids);
       world?.open(ids, on);
+      if (on && also.length) world?.open(also, true);
       if (on && turn) world?.turn(...turn);
-      say();
+      for (const b of [button, ...openers.children]) b.say?.(); // one button can change what another one says
     },
   });
   const say = () => {
@@ -990,7 +991,13 @@ function spreadTo(v) {
   world?.apart(v / 100);
 }
 const showOpeners = () =>
-  openers.replaceChildren(...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)));
+  openers.replaceChildren(
+    ...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)),
+    // taking the mats out opens the hatch too, so you can see the floor
+    ...(worn(changesOf(truck, builds, picked)).fitted.has('cargo-liner')
+      ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
+      : []),
+  );
 // the whole truck, taken apart and put back together on the home page
 function wholeTruck() {
   const range = h('input', {
@@ -1008,7 +1015,7 @@ function wholeTruck() {
       const together = +range.value > 0;
       range.value = together ? 0 : 100;
       if (together) {
-        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX]) world?.open(ids, false);
+        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX, ['', MATS]]) world?.open(ids, false);
         showOpeners();
       }
       move(+range.value);
@@ -1172,14 +1179,16 @@ const arounds = h(
 );
 // what opens, on the home page
 const DOORS = by(m.parts, 'doors').opens;
+const SPARE_TURN = [2.95, 0.56, { x: 0, y: 0.02, z: -1.5, r: 5.4 }]; // from behind, down into the cargo floor
 const OPENERS = [
   ['Hood', ['hood'], [0.62, 0.36]],
   ['Doors', DOORS, [1.05, 0.22]],
   ['Rear hatch', ['liftgate'], [2.55, 0.16]],
   ['Hatch glass', ['glass'], [2.55, 0.3]],
-  ['Spare tire', by(m.parts, 'cargo-floor').opens, [2.95, 0.56, { x: 0, y: 0.02, z: -1.5, r: 5.4 }]],
+  ['Spare tire', by(m.parts, 'cargo-floor').opens, SPARE_TURN],
 ];
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
+const MATS = ['mats', 'mats-cargo'];
 const ROOF_BOX = ['Roof box', by(m.parts, 'roof-box').opens, [0.75, 0.24]];
 // only what this truck has: the emblem comes off on a truck with the winch, and the box goes on a truck that has one
 const openersFor = () => {

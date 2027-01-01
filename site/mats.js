@@ -54,13 +54,13 @@ const BACK = [
   [172, 24],
 ];
 
-export function buildMats(THREE, k, letters) {
+export function buildMats(THREE, k, letters, hang) {
   const { part, add, extrude, poly, flat, mat } = k;
   const rubber = mat(0x1f2123, 0, 0.82),
     rib = mat(0x2b2e30, 0, 0.7),
     silver = mat(0xbfc3c4, 0.3, 0.5);
   const FLOOR = 186;
-  const mats = part('floor-mats', 0, 260, 0);
+  const mats = hang(part('floor-mats', 0, 260, 0), 'mats');
   // a low rib along a line on the floor
   const ridge = (points, w, h, y, material) => {
     const p = [],
@@ -184,23 +184,26 @@ export function buildMats(THREE, k, letters) {
     });
 }
 
-// The liner lies on the cargo floor and lifts with it. hang puts each piece on the floor's hinge.
+// The liner lies over the whole cargo floor and comes out on its own. The lock is in the lid and lifts with it.
 export function buildCargo(THREE, k, hang) {
   const { part, add, extrude, poly, flat, pipe, hole, mat, m } = k;
   const rubber = mat(0x1b1d1f, 0, 0.8),
     tile = mat(0x26292b, 0, 0.72),
     chrome = mat(0xd4d8da, 0.85, 0.18);
   const TOP = 268;
-  // straight at the seats, curved along the back edge
-  const back = (x) => -1846 + 30 * (Math.abs(x) / 412) ** 2.4;
-  const across = Array.from({ length: 25 }, (_, i) => 412 - (i * 824) / 24);
-  const outline = [[-412, -1206], [412, -1206], ...across.map((x) => [x, back(x)])];
-  const liner = hang(part('cargo-liner', 0, 760, 0), 'cargo-floor');
-  add(liner, flat(extrude(poly(outline), 5, 1)), rubber, 0, TOP + 2, 0);
+  // It covers the whole floor, wall to wall: straight at the seats, curved along the sill. It stands a little off the floor, because
+  // the charger's wires run under it.
+  const HALF = 546,
+    SHEET = TOP + 19;
+  const back = (x) => -1850 + 56 * (Math.abs(x) / HALF) ** 2.4;
+  const across = Array.from({ length: 25 }, (_, i) => HALF - (i * HALF) / 12);
+  const outline = [[-HALF, -916], [HALF, -916], ...across.map((x) => [x, back(x)])];
+  const liner = hang(part('cargo-liner', 0, 760, 0), 'mats-cargo');
+  add(liner, flat(extrude(poly(outline), 5, 1)), rubber, 0, SHEET, 0);
   const rim = [...outline, outline[0]];
   for (const [y, r] of [
-    [TOP + 9, 9],
-    [TOP + 21, 8],
+    [TOP + 12, 9],
+    [SHEET + 7, 8],
   ])
     for (let i = 0; i + 1 < rim.length; i++)
       pipe(
@@ -214,17 +217,19 @@ export function buildCargo(THREE, k, hang) {
         1,
       );
   // low blocks in rows, each row moved over by half a block
-  const LONG = 54,
-    WIDE = 74;
-  for (let row = 0; row < 11; row++)
+  const LONG = 72,
+    WIDE = 98;
+  for (let row = 0; row < 14; row++)
     for (let i = -7; i <= 7; i++) {
-      const z = -1262 - row * LONG,
-        x = (i + (row % 2) / 2) * WIDE;
-      if (Math.abs(x) + WIDE / 2 > 396 || z - LONG / 2 < back(Math.abs(x) + WIDE / 2) + 14) continue;
-      add(liner, new THREE.BoxGeometry(WIDE - 7, 3, LONG - 7), tile, x, TOP + 6, z).userData.tile = true;
+      // the last block in a row is cut short, so the pattern stops in a straight line at each side
+      const mid = (i + (row % 2) / 2) * WIDE,
+        z = -974 - row * LONG,
+        [a, b] = [Math.max(-HALF + 20, mid - WIDE / 2 + 4), Math.min(HALF - 20, mid + WIDE / 2 - 4)];
+      if (b - a < 20 || z - LONG / 2 < back(Math.max(-a, b)) + 14) continue;
+      add(liner, new THREE.BoxGeometry(b - a, 3, LONG - 8), tile, (a + b) / 2, SHEET + 4, z).userData.tile = true;
     }
 
-  // a round key lock through the floor, behind the liner, with a tongue that turns under the edge of the well
+  // a round key lock through the lid, under the liner, with a tongue that turns under the edge of the well
   const lock = hang(part('floor-lock', 0, 860, 0), 'cargo-floor');
   const [x, z] = [128, -1826];
   const ring = new THREE.Shape();

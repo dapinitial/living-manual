@@ -3635,18 +3635,18 @@
     {
       "id": "cargo-floor",
       "name": "Cargo floor",
-      "about": "The middle of the floor is a stiff lid that lifts at the back edge. The spare tire, the tools and the rear air suspension tank are under it. Drawn from photos and not measured.",
+      "about": "The middle of the floor is a stiff lid that lifts at the back edge. The spare tire, the tools and the rear air suspension tank are under it. If there is a liner, take it out first. Drawn from photos and not measured.",
       "source": "sparephotos",
       "also": "trunk hatch load floor cover board",
       "view": "outside-back",
       "zone": "shell",
-      "opens": ["liftgate", "cargo-floor"]
+      "opens": ["liftgate", "mats-cargo", "cargo-floor"]
     },
     {
       "id": "cargo-liner",
       "name": "Cargo liner",
-      "about": "A rubber liner with a raised edge, in the WeatherTech style. It lies on the floor lid and lifts with it. The pattern follows a photo, and the size is an estimate.",
-      "source": "practice",
+      "about": "A rubber liner with a raised edge, in the WeatherTech style. It covers the whole floor, from the sill to the back seat, and the charger's wires run under it. Take it out before you lift the floor. The pattern follows a photo, and the size is an estimate.",
+      "source": "owner",
       "also": "weathertech weather tech trunk hatch mat tray rubber",
       "view": "outside-back",
       "zone": "shell",

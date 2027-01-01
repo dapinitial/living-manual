@@ -700,11 +700,11 @@ export function buildDriveline(THREE) {
   buildCorners(THREE, kit);
   buildEngine(THREE, kit);
   buildRear(THREE, kit);
-  const { hinges, lifts } = buildBody(THREE, kit);
+  const { hang, hinges, lifts } = buildBody(THREE, kit);
   buildWinch(THREE, kit);
   buildPower(THREE, kit);
   buildSpare(THREE, kit);
   buildCabin(THREE, kit);
-  buildMats(THREE, kit, LETTERS);
+  buildMats(THREE, kit, LETTERS, hang);
   return { root, parts, hinges, lifts };
 }

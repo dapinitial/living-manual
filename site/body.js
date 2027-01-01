@@ -531,6 +531,9 @@ export function buildBody(THREE, k) {
     glass: { at: [0, 1160, -1525], axis: 'x', angle: 1.2, on: 'liftgate', limit: 1.69 },
     'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
     ...SEAT_HINGES,
+    // the mats lift out, and are out of sight when they are out
+    mats: { at: [0, 190, 0], slide: [0, 90, 0], goes: true },
+    'mats-cargo': { at: [0, 280, -1400], slide: [0, 130, -500], goes: true },
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
@@ -1677,5 +1680,5 @@ export function buildBody(THREE, k) {
       for (const end of [1, -1])
         add(carried, new THREE.BoxGeometry(34, 46, 8), m.black, side * 267, REST_ON - 26, z + end * 52);
     }
-  return { hinges, lifts: buildLifts(THREE, k, hang, HINGE) };
+  return { hang, hinges, lifts: buildLifts(THREE, k, hang, HINGE) };
 }

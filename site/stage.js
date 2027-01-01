@@ -154,6 +154,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   engine.updateMatrixWorld(true);
   const rest = new Map([...parts].map(([id, g]) => [id, new THREE.Box3().setFromObject(g)]));
   let wearing = { fitted: new Set(), replaced: new Set() }; // the build on screen; empty is stock
+  // a mat that was taken out still shows when you ask for it, or when the page is not about the whole truck
+  const wanted = (id) => !(mode.startsWith('outside') || mode === 'cabin') || live.get(id).to.hot;
   // what the open panels let you see
   const zonesOpen = () => zonesBehind([...swings].filter(([, s]) => s.to).map(([id]) => id));
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
@@ -311,7 +313,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     for (const s of swings.values()) ease(s, 'open', s.to);
     // a parts diagram shows the gear too, whether or not it is on the truck
     for (const [id, s] of swings)
-      for (const g of s.groups) swingTo(g, s, s.comes && !mode.startsWith('outside') ? 1 : openNow(id, swings));
+      for (const g of s.groups)
+        swingTo(
+          g,
+          s,
+          s.comes && !mode.startsWith('outside') ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
+        );
     for (const lift of lifts) lift.follow();
     ease(height, 'higher', height.to);
     ease(height, 'tires', height.tiresTo);

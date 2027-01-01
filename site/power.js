@@ -25,8 +25,8 @@ export function buildPower(THREE, k) {
       [
         wallAt(380, -1330 + shift * 3, 20),
         wallAt(330, -1310 + shift * 2, 14),
-        [546 + shift, 288, -1264],
-        [484 + shift, 279, -1190],
+        [548 + shift, 277, -1276],
+        [486 + shift, 277, -1200],
         [462 + shift, 276, -1140],
         [462 + shift, 276, -910],
         [600 + shift, 250, -720],

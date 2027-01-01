@@ -36,20 +36,61 @@ test('the grooved mats lie on the floor, inside the doors, one on each side in f
   assert.equal(places.size, 4);
 });
 
-test('the cargo liner lies on the cargo floor, and both lift together with the lock', () => {
+const move = (name, amount) => {
+  for (const g of hinges.get(name).groups) swingTo(g, hinges.get(name), amount);
+  root.updateMatrixWorld(true);
+};
+const fromAbove = (x, z, ids) =>
+  new THREE.Raycaster(new THREE.Vector3(x, 420, z), new THREE.Vector3(0, -1, 0)).intersectObjects(
+    ids.map((id) => parts.get(id)),
+    true,
+  )[0]?.object.userData.part;
+
+test('the cargo liner covers the whole floor, from the sill to the back seat, and the wires run under it', () => {
   const liner = box('cargo-liner'),
-    floor = box('cargo-floor'),
-    lock = box('floor-lock');
-  assert.ok(liner.min.y >= 262 && liner.min.y < 270, 'on top of the floor');
-  assert.ok(liner.min.x > floor.min.x && liner.max.x < floor.max.x && liner.min.z > floor.min.z, 'inside its edges');
+    floor = box('cargo-floor');
+  assert.ok(liner.min.y >= 262 && liner.min.y < 273, 'on the floor');
+  assert.ok(liner.max.x - liner.min.x > 1080 && liner.max.x > floor.max.x + 100, 'wall to wall');
+  assert.ok(liner.max.z > -925 && liner.min.z < floor.min.z + 30, `${liner.max.z} to ${liner.min.z}`);
   assert.ok(marked('cargo-liner', 'tile').length > 80, 'covered in blocks');
-  assert.ok(lock.max.z < liner.min.z + 90 && lock.max.y > floor.max.y - 6, 'you can reach the key');
+  for (const [x, z] of [
+    [471, -1120],
+    [453, -1000],
+    [494, -1236], // a tie-down ring
+    [128, -1826], // the lock
+  ])
+    assert.equal(
+      fromAbove(x, z, ['cargo-liner', 'ecoflow-cable', 'cargo-strips', 'floor-lock', 'cargo-floor']),
+      'cargo-liner',
+    );
+});
+
+test('the floor mats and the liner come out and go back, and the lid only lifts with the liner out', () => {
+  for (const [name, id] of [
+    ['mats', 'floor-mats'],
+    ['mats-cargo', 'cargo-liner'],
+  ]) {
+    const groups = hinges.get(name).groups;
+    assert.ok(groups.length && groups.every((g) => g.userData.id === id), id);
+    move(name, 1);
+    assert.ok(
+      groups.every((g) => !g.visible),
+      `${id} is out`,
+    );
+    move(name, 0);
+    assert.ok(
+      groups.every((g) => g.visible),
+      `${id} is back`,
+    );
+  }
+  assert.ok(m.parts.find((p) => p.id === 'cargo-floor').opens.includes('mats-cargo'));
+  const lock = box('floor-lock');
+  assert.ok(lock.max.y > box('cargo-floor').max.y - 6, 'you can reach the key with the liner out');
   assert.ok(marked('floor-lock', 'tongue').length === 1 && lock.min.y < 240, 'the tongue is under the floor');
-  for (const g of hinges.get('cargo-floor').groups) swingTo(g, hinges.get('cargo-floor'), 1);
-  root.updateMatrixWorld(true);
-  for (const id of ['cargo-liner', 'floor-lock']) assert.ok(box(id).max.y > 500, `${id} lifts with the floor`);
-  for (const g of hinges.get('cargo-floor').groups) swingTo(g, hinges.get('cargo-floor'), 0);
-  root.updateMatrixWorld(true);
+  move('cargo-floor', 1);
+  assert.ok(box('floor-lock').max.y > 500, 'the lock lifts with the lid');
+  assert.ok(box('cargo-liner').max.y < 320, 'the liner does not');
+  move('cargo-floor', 0);
 });
 
 test('the cargo floor and the panels beside it stay inside the back of the body', () => {
