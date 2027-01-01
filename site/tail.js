@@ -1,4 +1,4 @@
-// The back of the body: tail lights, license plate, bumper trim and the metal skid panel. Every size is read from a straight rear
+// The back of the body: tail lights, license plate and bumper trim. Every size is read from a straight rear
 // photo of a 2006 V8, using the width of the body as the ruler.
 const mix = (a, b, t) => a + (b - a) * t;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
@@ -24,7 +24,11 @@ const LAMPS = [
 const STRIP = 46; // the clear part along the bottom
 const PLATE = { y: 413, wide: 305, tall: 152 };
 
+// how far the opening for the hitch reaches to each side and up
+export const NOTCH = { s: 0.5, x: 150, top: 100 };
+
 export function buildTail(
+  THREE,
   { tail, backlight, mesh, panel, frame, line, place, add, hang, extrude, round },
   looks,
   parts,
@@ -136,7 +140,7 @@ export function buildTail(
     'license plate',
   );
 
-  // the bumper: a painted ledge under the hatch, a raised black panel in the middle, and the metal skid panel below it
+  // the bumper: a painted ledge under the hatch, and a raised black panel in the middle with a notch for the hitch and its plug
   line(
     shell,
     tail,
@@ -146,44 +150,44 @@ export function buildTail(
     2,
     50,
   );
-  const raised = [
-    [-1.85, 84],
-    [1.85, 84],
-    [1.85, 150],
-    [-1.85, 150],
-  ];
-  piece(panel(shell, tail, raised, looks.trim, 7), 'bumper panel');
-  frame(shell, tail, raised, looks.trim, 5, 4);
-  const WIDE = 1.86;
-  piece(
-    mesh(
-      shell,
-      steps(-WIDE, WIDE, 30).map((s) => {
-        const top = 76 - corner(WIDE - Math.abs(s), 0.1, 14),
-          low = 3 + corner(WIDE - Math.abs(s), 0.3, 34);
-        return [[top, 2], ...steps(0, 1, 5).map((v) => [mix(top, low, v), 9]), [low, -30]].map(([y, out]) =>
-          tail(s, y, out).p.toArray(),
-        );
-      }),
-      looks.metal,
-    ),
-    'rear skid panel',
-  );
-  for (const s of [-1.35, -0.9, -0.45, 0, 0.45, 0.9, 1.35])
+  const [LOW, TOP, EDGE] = [68, 150, 1.85];
+  for (const [a, b, low] of [
+    [-EDGE, -NOTCH.s, LOW],
+    [-NOTCH.s, NOTCH.s, NOTCH.top],
+    [NOTCH.s, EDGE, LOW],
+  ])
     piece(
-      line(
+      panel(
         shell,
         tail,
         [
-          [s, 68],
-          [s, 40],
-          [s, 14],
+          [a, low],
+          [b, low],
+          [b, TOP],
+          [a, TOP],
         ],
-        looks.metal,
-        6,
-        9,
-        8,
+        looks.trim,
+        7,
+        12,
       ),
-      'skid rib',
+      'bumper panel',
     );
+  const outline = [
+    [-NOTCH.s, LOW],
+    [-EDGE, LOW],
+    [-EDGE + 0.12, TOP],
+    [EDGE - 0.12, TOP],
+    [EDGE, LOW],
+    [NOTCH.s, LOW],
+    [NOTCH.s, NOTCH.top],
+    [-NOTCH.s, NOTCH.top],
+    [-NOTCH.s, LOW],
+  ];
+  const along = outline
+    .slice(1)
+    .flatMap(([s, y], k) => steps(0, 1, 8).map((t) => [mix(outline[k][0], s, t), mix(outline[k][1], y, t)]));
+  line(shell, tail, along, looks.trim, 5, 6, 90);
+  // the round plugs along its top edge
+  for (const s of [-1.5, -0.75, 0.75, 1.5])
+    place(add(shell, new THREE.CylinderGeometry(7, 7, 3, 16).rotateX(Math.PI / 2), looks.trim), tail, s, 136, 9);
 }

@@ -54,23 +54,30 @@ test('the license plate is the US size, in a recess the color of the body', () =
   near(recess.max.x - recess.min.x, 360, 20, 'the recess');
 });
 
-test('the black bumper ends over a metal skid panel, and the hitch sticks out below it', () => {
-  const [skid] = pieces('body-shell', 'rear skid panel');
-  near(skid.max.y, 76, 10, 'its top');
-  near(skid.min.y, 3, 12, 'its bottom');
-  near(skid.max.x, 510, 25, 'half its width');
-  const v = new THREE.Vector3();
-  let low = 1e9;
-  parts.get('body-shell').traverse((o) => {
-    if (!o.isMesh || o.userData.piece) return;
-    const at = o.geometry.attributes.position;
-    for (let i = 0; i < at.count; i++) {
-      v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
-      if (v.z < -1900) low = Math.min(low, v.y);
-    }
-  });
-  near(low, 72, 12, 'the bottom of the bumper');
-  assert.ok(boxOf(parts.get('hitch')).min.y < skid.min.y - 30, 'the hitch is below it');
+// Four photos from behind agree: the wide silver piece under the bumper is the muffler. An earlier drawing had it as a skid panel.
+test('the silver piece under the bumper is the muffler, with ribs around it and a pipe out of each end', () => {
+  assert.equal(pieces('body-shell', 'rear skid panel').length, 0);
+  const [drum] = pieces('muffler', 'drum');
+  near(drum.max.x - drum.min.x, 880, 30, 'its width');
+  assert.ok(drum.min.z < -1700, 'it reaches back to the bumper');
+  assert.ok(drum.max.y < 45, 'it is below the bumper');
+  for (const b of pieces('muffler', 'tailpipe')) {
+    assert.ok(Math.min(Math.abs(b.min.x), Math.abs(b.max.x)) < 445, 'the pipe starts at the end of the drum');
+    assert.ok(Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) > 640, 'and ends at the tip');
+  }
+});
+
+test('the receiver and the trailer plug sit in a notch in the bumper, above the muffler', () => {
+  const [receiver] = pieces('hitch', 'receiver'),
+    [plug] = pieces('trailer-plug', 'socket'),
+    [drum] = pieces('muffler', 'drum');
+  for (const b of [receiver, plug]) assert.ok(middle(b).y > drum.max.y, 'above the muffler');
+  assert.ok(middle(plug).x > 60 && middle(plug).x < 150, 'the plug is beside the receiver, on the left from behind');
+  assert.ok(receiver.min.z < drum.min.z - 150, 'the receiver reaches past the muffler');
+  const hit = new THREE.Raycaster(new THREE.Vector3(0.5, middle(receiver).y + 0.5, -3000), new THREE.Vector3(0, 0, 1))
+    .intersectObjects([parts.get('body-shell'), parts.get('hitch')], true)
+    .filter((h) => h.point.z < receiver.min.z + 150);
+  assert.equal(hit.length, 0, 'it is open for a ball mount');
 });
 
 test('the exhaust tips are wide ovals at the corners of the bumper', () => {

@@ -2,6 +2,7 @@
 // The layout, the parts of the differential lock and the size of the air tanks come from VW Self-Study Program 302.
 // The muffler and hitch follow a hitch maker's installation photos. Every other size and position is an estimate.
 import { AXLE } from './corners.js';
+import { skin } from './skin.js';
 
 const PI = Math.PI;
 
@@ -10,7 +11,7 @@ const tankOf = (liters, r) => ({ r, long: (liters * 1e6) / (PI * r * r) });
 export const AIR_TANKS = { rear: tankOf(4.8, 67), front: tankOf(5.2, 60) };
 
 export function buildRear(THREE, k) {
-  const { part, add, S, extrude, round, hole, flat, spin, pipe, hex, mat, m } = k;
+  const { part, add, S, extrude, round, hole, spin, pipe, hex, mat, m } = k;
   const tankMat = mat(0x26282a, 0, 0.6),
     disc = mat(0x8f8577, 0.5, 0.6),
     blue = mat(0x4b5563, 0.7, 0.4),
@@ -218,9 +219,44 @@ export function buildRear(THREE, k) {
     add(pumps, rod(6, 34).rotateZ(PI / 2), m.zinc, s * 316, 322, -488);
   }
 
-  // one wide muffler across the back, with a pipe to each side of the bumper
-  const muffler = part('muffler', 0, -230, -120);
-  add(muffler, flat(extrude(round(860, 270, 90), 150, 34)), m.hot, 0, -34, -1470);
+  // one wide silver muffler under the back bumper, with pressed ribs around it and a pipe out of each end to an oval tip
+  const muffler = part('muffler', 0, -230, -120),
+    silver = mat(0xbab8b2, 0.55, 0.42),
+    HALF = 440,
+    MID = { y: -42, z: -1600 };
+  const loop = [];
+  for (const [cx, cy, from] of [
+    [72, 12, 0],
+    [-72, 12, 1],
+    [-72, -12, 2],
+    [72, -12, 3],
+  ])
+    for (let i = 0; i <= 5; i++) {
+      const a = ((from + i / 5) * PI) / 2;
+      loop.push([cx + 63 * Math.cos(a), cy + 63 * Math.sin(a)]);
+    }
+  loop.push(loop[0]);
+  const cuts = [
+    [-HALF, 0.02],
+    [-HALF, 0.62],
+    [-HALF + 8, 0.82],
+    [-HALF + 24, 0.94],
+  ];
+  for (let x = -350; x <= 350; x += 87.5) cuts.push([x - 15, 0.965], [x - 7, 1], [x + 7, 1], [x + 15, 0.965]);
+  cuts.push(
+    ...cuts
+      .slice(0, 4)
+      .map(([x, size]) => [-x, size])
+      .reverse(),
+  );
+  add(
+    muffler,
+    skin(
+      THREE,
+      cuts.map(([x, size]) => loop.map(([z, y]) => [x, MID.y + y * size, MID.z + z * size])),
+    ),
+    silver,
+  ).userData.piece = 'drum';
   for (const x of [-226, -292])
     pipe(
       muffler,
@@ -228,40 +264,42 @@ export function buildRear(THREE, k) {
       [
         [x, -70, -982],
         [x + 6, -78, -1120],
-        [x + 10, -66, -1250],
-        [x + 10, -40, -1372],
+        [x + 10, -66, -1300],
+        [x + 10, -44, -1480],
       ],
       27,
     );
   for (const s of [-1, 1]) {
     pipe(
       muffler,
-      m.hot,
+      silver,
       [
-        [s * 400, -48, -1590],
-        [s * 570, -40, -1660],
-        [s * 638, 8, -1770],
-        [s * 645, 36, -1850],
+        [s * 430, -50, -1610],
+        [s * 540, -52, -1622],
+        [s * 618, -30, -1690],
+        [s * 643, 18, -1780],
+        [s * 645, 40, -1832],
       ],
       27,
-    );
-    // a polished oval tip under each corner of the bumper
-    const tip = round(122, 62, 30);
-    tip.holes.push(round(108, 48, 23, new THREE.Path()));
-    add(muffler, extrude(tip, 130, 2), m.steel, s * 645, 38, -1872).userData.piece = 'exhaust tip';
+    ).userData.piece = 'tailpipe';
+    const tip = round(138, 74, 36);
+    tip.holes.push(round(122, 58, 28, new THREE.Path()));
+    add(muffler, extrude(tip, 130, 2), m.steel, s * 645, 42, -1872).userData.piece = 'exhaust tip';
+    add(muffler, new THREE.BoxGeometry(122, 56, 4), m.black, s * 645, 42, -1840); // dark inside
   }
 
   // the hitch takes the place of the bumper beam and uses its eight bolts
   const hitch = part('hitch', 0, -120, -260),
     bolts = part('hitch-bolts', 0, 0, -170);
   add(hitch, sideways(extrude(round(70, 70, 9), 1060, 3)), m.black, 0, 44, -1800);
+  const OUT = 46; // the receiver and the plug sit in the notch in the bumper, above the muffler
   const receiver = round(66, 66, 6);
   hole(receiver, 0, 0, 1);
   receiver.holes.length = 0;
   receiver.holes.push(round(51, 51, 3, new THREE.Path()));
-  add(hitch, extrude(receiver, 230, 1), m.black, 0, -24, -1880);
+  add(hitch, extrude(receiver, 230, 1), m.black, 0, OUT, -1900).userData.piece = 'receiver';
   for (const s of [-1, 1]) {
-    add(hitch, sideways(extrude(round(150, 110, 8), 9, 1)), m.black, s * 46, 14, -1810);
+    add(hitch, sideways(extrude(round(150, 110, 8), 9, 1)), m.black, s * 41, 30, -1900);
     add(hitch, extrude(round(120, 150, 10), 12, 2), m.black, s * 500, 60, -1752);
     for (const [x, y] of [
       [-40, 52],
@@ -276,26 +314,26 @@ export function buildRear(THREE, k) {
       hitch,
       m.steel,
       [
-        [s * 36, -52, -1950],
-        [s * 66, -66, -1956],
-        [s * 78, -40, -1950],
-        [s * 60, -24, -1936],
+        [s * 36, OUT - 10, -2002],
+        [s * 62, OUT - 20, -2012],
+        [s * 70, OUT + 4, -2010],
+        [s * 36, OUT + 14, -2002],
       ],
       5,
     );
   }
   const plug = part('trailer-plug', 0, -120, -380);
-  add(plug, rod(34, 46).rotateX(PI / 2), m.black, 172, -34, -1950);
-  add(plug, extrude(round(72, 72, 12), 6, 1), m.black, 172, -34, -1930);
-  const lid = add(plug, rod(37, 7).rotateX(PI / 2), m.plastic, 172, 0, -1984);
+  add(plug, rod(34, 46).rotateX(PI / 2), m.black, 104, OUT, -1960).userData.piece = 'socket';
+  add(plug, extrude(round(72, 72, 12), 6, 1), m.black, 104, OUT, -1944);
+  const lid = add(plug, rod(37, 7).rotateX(PI / 2), m.plastic, 104, OUT + 18, -1992);
   lid.rotation.x = -0.6;
   pipe(
     plug,
     m.black,
     [
-      [172, -34, -1926],
-      [190, 0, -1860],
-      [260, 60, -1700],
+      [104, OUT, -1930],
+      [130, OUT + 24, -1870],
+      [260, 130, -1740],
       [330, 180, -1560],
     ],
     7,

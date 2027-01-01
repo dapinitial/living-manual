@@ -3604,16 +3604,16 @@
     {
       "id": "muffler",
       "name": "Rear muffler and tailpipes",
-      "about": "One wide muffler ahead of the rear bumper, with an oval tip under each corner. The shape is based on photos in hitch instructions and of the back of a 2006 V8.",
-      "source": "cequent",
-      "also": "silencer exhaust tip back box",
+      "about": "The wide silver piece you see under the back bumper, with a pipe out of each end to an oval tip. It can look like a skid plate, and it gets hot. Drawn from photos of several first-generation trucks; the sizes are estimates.",
+      "source": "rear-photos",
+      "also": "silencer exhaust tip tailpipe back box silver skid plate",
       "view": "back",
       "zone": "back"
     },
     {
       "id": "hitch",
       "name": "Tow hitch",
-      "about": "Bolts on in place of the bumper beam, with the same eight bolts. The factory hitch may look different.",
+      "about": "Bolts on in place of the bumper beam, with the same eight bolts. On the owner's truck the receiver sits in a notch in the black bumper, above the silver muffler. The factory hitch may look different.",
       "source": "cequent",
       "also": "trailer receiver towing package towbar 2 inch",
       "view": "back",
@@ -3632,8 +3632,8 @@
     {
       "id": "trailer-plug",
       "name": "Trailer wiring socket",
-      "about": "Where the trailer lights plug in. The position is an estimate.",
-      "source": "practice",
+      "about": "Where the trailer lights plug in. On the owner's truck it is beside the receiver, above the silver muffler. The exact spot is an estimate from photos.",
+      "source": "owner",
       "also": "7 pin 7-pin seven pin connector tow towing hitch lights",
       "view": "back",
       "zone": "back"

@@ -11,7 +11,7 @@ import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
-import { buildTail } from './tail.js';
+import { buildTail, NOTCH } from './tail.js';
 import { frontWindow } from './windows.js';
 
 const PI = Math.PI;
@@ -157,7 +157,7 @@ const belt = curve([
   [NOSE, 590],
 ]);
 const sill = curve([
-  [TAIL, 72], // the back bumper ends above the metal skid panel
+  [TAIL, 66], // the back bumper ends above the muffler
   [-1720, 50],
   [-1452, -20],
   [1420, -35],
@@ -916,6 +916,8 @@ export function buildBody(THREE, k) {
         ],
       },
       { where: [(v) => inTail(v) + 0.008, (v) => v[1] - GATE_LOW + GAP] },
+      // the notch in the back bumper for the hitch and its plug
+      { where: [(v) => -1900 - v[2], (v) => NOTCH.top - v[1], (v) => NOTCH.x - Math.abs(v[0])] },
       { where: [inHand] },
       { where: [inLamp] },
       { where: [under], to: [[shell, trim]] },
@@ -1287,6 +1289,7 @@ export function buildBody(THREE, k) {
 
   // the back: liftgate, plate, badges and the dark lower bumper
   buildTail(
+    THREE,
     { tail, backlight, mesh, panel, frame, line, place, add, hang, extrude, round },
     {
       paint,
@@ -1296,7 +1299,6 @@ export function buildBody(THREE, k) {
       dark: mat(0x4a070b, 0.1, 0.3),
       bright: mat(0xc4161d, 0.15, 0.14),
       clear: mat(0xd6d3d3, 0.25, 0.16),
-      metal: mat(0xb4b8ba, 0.6, 0.42),
       shade: paint,
     },
     { tails, gate, shell },
