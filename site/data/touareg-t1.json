@@ -2902,7 +2902,7 @@
     {
       "id": "flap-seals",
       "name": "Flap shaft seals and O-rings",
-      "about": "Each shaft turns in a rubber shaft seal, 15 x 21 x 5 mm in FKM. A larger O-ring seals the outside of each flange to the manifold.",
+      "about": "Each shaft turns in a rubber shaft seal, 15 x 21 x 5 mm in FKM. The thread also calls these rubber insert spacers. A larger O-ring seals the outside of each flange to the manifold.",
       "source": "clubintake",
       "also": "intake manifold vacuum leak",
       "view": "bay-front",
@@ -2913,7 +2913,7 @@
     {
       "id": "flap-flanges",
       "name": "Flap shaft flanges",
-      "about": "Cast flanges that hold the two shafts in the front of the manifold and stop the springs. Corrosion inside them is what locks the flaps, and they can crack when you pull them. They are not sold on their own.",
+      "about": "Cast flanges that hold the two shafts in the front of the manifold and stop the springs. Corrosion inside them is what locks the flaps, and they can crack when you pull them. They are not sold on their own: they come as part of the whole intake manifold.",
       "source": "clubintake",
       "also": "intake manifold bearing pivot",
       "view": "bay-front",
@@ -2933,8 +2933,8 @@
     {
       "id": "flap-levers",
       "name": "Flap levers",
-      "about": "Black plastic levers on the ends of the shafts. A seller of replacements says the plastic breaks and leaves the flaps stuck, which causes a rough idle and a loss of power.",
-      "source": "gruven",
+      "about": "Black plastic levers on the ends of the shafts. dapinitial reports that VW supplies them only as part of the whole intake manifold, so take care of the originals. Aftermarket aluminum levers have been made for the 4.2, and owners in the thread disagree about them: one fitted a set, and another with a 2006 V8 found they would not go over the shafts.",
+      "source": "clubintake",
       "also": "intake manifold pivot broken stuck",
       "view": "bay-front",
       "zone": "engine",
@@ -2943,7 +2943,7 @@
     {
       "id": "vacuum-pods",
       "name": "Vacuum pods",
-      "about": "Two round vacuum units on the front of the manifold. Each one pulls a lever that turns a set of flaps.",
+      "about": "Two round vacuum units on the front of the manifold. Each one pulls a lever that turns a set of flaps. They come as part of the whole intake manifold. The thread also gives them their own part number, 077198327A, and says it is discontinued.",
       "source": "intakephotos",
       "also": "intake manifold actuator diaphragm unit",
       "view": "bay-front",
@@ -2953,7 +2953,7 @@
     {
       "id": "pod-arms",
       "name": "Vacuum pod arms",
-      "about": "Black plastic arms with a ball joint at the end, between each vacuum pod and its lever.",
+      "about": "Black plastic arms with a ball joint at the end, between each vacuum pod and its lever. They come as part of the whole intake manifold.",
       "source": "intakephotos",
       "also": "intake manifold linkage rod",
       "view": "bay-front",
@@ -4883,7 +4883,7 @@
         },
         {
           "title": "Take off the levers and springs",
-          "text": "Mark which way each lever and spring faces before you move it.",
+          "text": "Mark which way each lever and spring faces before you move it. Go gently: the levers are plastic, and dapinitial reports that VW supplies them only as part of the whole intake manifold.",
           "source": "clubintake",
           "takes": ["flap-levers"],
           "tools": ["allen"]

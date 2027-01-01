@@ -68,7 +68,13 @@ The bolt is a genuine VW hex bolt that FCP Euro lists for all VWs, so the number
 | Flap shaft seal                   | 2     | no VW number  | 15 x 21 x 5 mm, FKM                     |
 | O-ring around each flange         | 2     | not known     | not confirmed                           |
 
+The "rubber insert spacers" in the thread are the 15 x 21 x 5 mm flap shaft seals, as the owner of this truck confirms. They are not a separate part.
+
 Parts under the manifold, from the same thread: valley pan gasket 077 103 197 D, two oil check valves 059 103 175 F, six M6 x 30 cover bolts N 101 174 05, one O-ring N 908 514 01 (14 x 1.78 mm), one clamp N 102 019 01.
+
+## Parts that come with the manifold
+
+Black plastic. The owner of this truck reports that VW does not sell them on their own: the levers, vacuum pods, arms and flanges all come as part of the whole intake manifold. The thread also gives the pods their own number, 077 198 327 A, now discontinued. The thread's optional list does name aftermarket "Billet Intake Manifold Pivot Levers" for the 4.2. One owner there fitted aluminum levers and links. Another, with a 2006 V8, used the links but found the levers would not fit over the shafts. Not known: whether the aluminum levers are still sold, and which shafts they fit.
 
 ## Still missing
 
