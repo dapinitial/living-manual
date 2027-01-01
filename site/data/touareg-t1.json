@@ -4604,7 +4604,7 @@
     {
       "id": "sno-strip",
       "name": "SnoStrip",
-      "about": "A rubber strip with magnets inside, 16 inches long and 1.5 inches wide. It holds skis or two snowboards upright against the side of a parked truck. It sticks only to steel, so try it with a kitchen magnet first. Here it is on the passenger's rear door, with both boards leaning on it. Drawn from a photo.",
+      "about": "A rubber strip with magnets inside, 16 inches long and 1.5 inches wide. It holds skis or two snowboards upright against the side of a parked truck. It sticks only to steel, so try it with a kitchen magnet first. Here it is on the passenger's rear door, with a board on edge in the slot at each end. Drawn from a photo.",
       "source": "snostrip",
       "also": "magnetic ski snowboard rack rigstrips tailgate gear winter",
       "view": "outside",
@@ -4921,6 +4921,15 @@
       "also": "accelerator throttle foot pedals aluminum pads brake pedal gas pedal",
       "view": "cabin",
       "zone": "cabin"
+    },
+    {
+      "id": "door-seals",
+      "name": "Door seals",
+      "about": "The black strips around the door openings. They stay on the body and keep water, wind and light out when the doors are shut. The shape is an estimate.",
+      "source": "photos",
+      "also": "weatherstrip weather stripping door rubber gasket leak wind noise",
+      "view": "outside",
+      "zone": "shell"
     },
     {
       "id": "door-panels",
@@ -7350,6 +7359,9 @@
         {
           "part": "sun-shades",
           "away": [0, 700, 0]
+        },
+        {
+          "part": "door-seals"
         },
         {
           "part": "door-panels",

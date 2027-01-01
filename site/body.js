@@ -692,7 +692,19 @@ export function buildBody(THREE, k) {
     beads: { at: [0, 0, 0], slide: [0, 0, 0], comes: true, indoors: true }, // the bead covers on the front seats
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
+  // everything on a door goes with it when the doors come off: out to the side, then out of sight
+  HINGE['doors-off'] = {
+    at: [0, 0, 0],
+    moves: (g, open) => {
+      g.position.x = g.userData.side * 800 * open;
+      g.visible = open < 0.98;
+    },
+  };
   const hang = (g, name) => {
+    if (name.startsWith('door-')) {
+      g = hang(g, 'doors-off');
+      g.parent.userData.side = name.endsWith('left') ? 1 : -1;
+    }
     const { at } = HINGE[name],
       pivot = new THREE.Group(),
       inner = new THREE.Group();
@@ -1121,6 +1133,7 @@ export function buildBody(THREE, k) {
       points.map(({ p, n }) => [p.toArray(), p.clone().addScaledVector(n, -deep).toArray()]),
       material,
     );
+  const seals = part('door-seals', 0, 0, 0);
   for (const d of DOORS) {
     const on = flank(d.side),
       up = windows(d.side),
@@ -1142,6 +1155,22 @@ export function buildBody(THREE, k) {
       ];
     edge(d.g, loop(GAP, 0.01), 46);
     edge(shell, loop(-GAP, -0.005), 74);
+    // the seal around the opening. It stays on the body, behind the edge of the shut door, so no light comes through the gap
+    const band = (rows) =>
+      mesh(
+        seals,
+        rows.map((row) => row.map(({ p }) => p.toArray())),
+        trim,
+      );
+    const across = [-26, 0, 20];
+    for (const [way, at] of [
+      [-1, d.front],
+      [1, d.back],
+    ])
+      band(steps(SILL - 14, 786, 24).map((y) => across.map((e) => on(at(y) + way * e, y, -56))));
+    band(steps(d.back(SILL) - 14, d.front(SILL) + 14, 14).map((z) => across.map((e) => on(z, SILL + e, -56))));
+    // and up the post between the windows
+    if (d.s[1] === 4) band(steps(0, 0.917, 12).map((t) => [3.96, 4, 4.04].map((s) => up(s, t, -56))));
   }
   for (const [g, e, deep] of [
     [gate, GAP, 44],

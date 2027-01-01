@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { hiddenCorner, swingTo } from '../site/corners.js';
+import { hiddenCorner, swingTo, zonesBehind } from '../site/corners.js';
 import { find } from '../site/search.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
@@ -110,4 +110,24 @@ test('the parking brake cable runs under the floor and never through the cabin',
   });
   const part = m.parts.find((x) => x.id === 'parking-brake-cable');
   assert.equal(hiddenCorner(part, 'cabin', []), true);
+});
+
+test('the doors come off with everything on them, and nothing else does', () => {
+  const visible = (o) => {
+    for (let p = o; p; p = p.parent) if (!p.visible) return false;
+    return true;
+  };
+  const shown = (id) => {
+    let n = 0;
+    parts.get(id).traverse((o) => o.isMesh && visible(o) && n++);
+    return n;
+  };
+  const before = { glass: shown('glass'), shell: shown('body-shell') };
+  swing('doors-off', 1);
+  for (const id of ['doors', 'door-panels', 'door-handles', 'mirrors']) assert.equal(shown(id), 0, id);
+  assert.ok(shown('glass') > 0 && shown('glass') < before.glass, 'the door glass goes, and the windshield stays');
+  assert.equal(shown('body-shell'), before.shell);
+  swing('doors-off', 0);
+  assert.equal(shown('glass'), before.glass);
+  assert.ok([...zonesBehind(['doors-off'])].includes('cabin'), 'and you can see in');
 });

@@ -39,9 +39,9 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'door-front-right',
     'door-rear-left',
     'door-rear-right',
+    'doors-off',
     'driver-seat',
     'emblem',
-    'flip-boards',
     'glass',
     'heaters',
     'holder-arms',
@@ -78,8 +78,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
     else if (name.startsWith('sunshade')) assert.ok(open.max.y - shut.max.y > 250, `${name} pulls up`);
-    else if (name === 'flip-boards')
-      continue; // tests/boards.test.mjs turns them round
+    else if (name === 'doors-off')
+      continue; // tests/doors.test.mjs takes them off
     else if (name === 'beads') assert.ok(hinges.get(name).groups[0].visible, 'the beads show');
     else if (name === 'heaters') assert.ok(hinges.get(name).groups[0].visible, 'the wires show');
     else if (name === 'driver-seat') assert.ok(shut.min.z - open.min.z > 200, 'the seat tips back');

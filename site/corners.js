@@ -53,41 +53,31 @@ export function openNow(id, hinges) {
   return Math.min(open, (limit - other.angle * (other.open || 0)) / angle);
 }
 // The cross bars hold one thing at a time, and nothing once they slide back together. The boards come down off the roof to lean on
-// the passenger's rear door, so that door stays shut behind them.
+// the passenger's rear door, so that door stays on, and shut, behind them.
 const ON_BARS = ['roof-box', 'snowboards'];
 export const BOARDS_OUT = ['snow-strip', 'holder-arms', 'show-bataleon', 'show-orca'];
 // what has to shut or come off first
 export function clashes(ids, on) {
   const has = (...names) => names.some((id) => ids.includes(id)),
     other = ON_BARS.filter((id) => !ids.includes(id));
-  if (!on)
-    return has('bar-front')
-      ? [...other, ...BOARDS_OUT, 'flip-boards']
-      : has('snowboards')
-        ? [...BOARDS_OUT, 'flip-boards']
-        : has(...BOARDS_OUT)
-          ? ['flip-boards']
-          : [];
+  if (!on) return has('bar-front') ? [...other, ...BOARDS_OUT] : has('snowboards') ? BOARDS_OUT : [];
   if (has('heaters')) return ['beads']; // the wires would be under the beads
   if (has('beads')) return ['heaters'];
-  if (has(...BOARDS_OUT)) return ['roof-box', 'door-rear-right'];
-  if (has('roof-box')) return [...other, ...BOARDS_OUT, 'flip-boards'];
+  if (has(...BOARDS_OUT)) return ['roof-box', 'door-rear-right', 'doors-off'];
+  if (has('roof-box')) return [...other, ...BOARDS_OUT];
   if (has('snowboards')) return other;
-  return has('door-rear-right') ? [...BOARDS_OUT, 'flip-boards'] : [];
+  return has('door-rear-right', 'doors-off') ? BOARDS_OUT : [];
 }
 // what has to be on first
 export const needs = (ids, on) =>
-  on && ids.some((id) => BOARDS_OUT.includes(id))
-    ? ['snowboards', 'bar-front', 'bar-rear']
-    : on && ids.includes('flip-boards')
-      ? ['snowboards', 'bar-front', 'bar-rear', ...BOARDS_OUT]
-      : [];
+  on && ids.some((id) => BOARDS_OUT.includes(id)) ? ['snowboards', 'bar-front', 'bar-rear'] : [];
 // what an open panel lets you see
 const BEHIND = {
   hood: ['engine'],
   liftgate: ['cabin'],
   glass: ['cabin'],
   door: ['cabin'],
+  doors: ['cabin'],
   cargo: ['cabin'],
   emblem: ['winch', 'engine'],
   seat: ['cabin'],
@@ -107,7 +97,6 @@ const BEHIND = {
   snow: [],
   holder: [],
   show: [],
-  flip: [],
 };
 export const zonesBehind = (open) => new Set(open.flatMap((name) => BEHIND[name.split('-')[0]]));
 
