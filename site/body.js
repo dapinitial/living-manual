@@ -9,6 +9,7 @@ import { buildFront } from './front.js';
 import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
+import { frontWindow } from './windows.js';
 
 const PI = Math.PI;
 const FRONT = 1865,
@@ -224,11 +225,11 @@ function deck(station, q) {
 // The cabin: s, then half width and z at the belt line, then the same at the edge of the roof. s = 0 is the middle of the
 // windshield, 2.5 the front pillar, 4 and 5 the door pillars, 6.6 the last pillar and 9 the middle of the rear window.
 const CABIN = [
-  [0, 0, 1368, 0, 640],
-  [1, 400, 1358, 330, 634],
-  [2, 700, 1340, 556, 610],
-  [2.5, 840, 1305, 620, 590],
-  [3, 872, 1120, 642, 440],
+  [0, 0, 1368, 0, 690],
+  [1, 400, 1362, 330, 686],
+  [2, 700, 1352, 556, 672],
+  [2.5, 840, 1335, 620, 645],
+  [3, 872, 1120, 642, 470],
   [4, 880, 200, 655, 130],
   [5, 878, -690, 652, -705],
   [6, 852, -1290, 630, -1040],
@@ -239,14 +240,14 @@ const CABIN = [
 ];
 const [baseX, baseZ, roofX, roofZ] = [1, 2, 3, 4].map((i) => column(CABIN, i));
 const roofEdge = curve([
-  [-1540, 1150],
-  [-1260, 1205],
-  [-700, 1243],
-  [-330, 1252],
-  [130, 1248],
-  [440, 1220],
-  [600, 1193],
-  [640, 1187],
+  [-1540, 1198],
+  [-1260, 1253],
+  [-700, 1291],
+  [-330, 1300],
+  [130, 1296],
+  [440, 1270],
+  [600, 1236],
+  [690, 1210],
 ]);
 const roofCrown = curve([
   [-1540, 0],
@@ -254,17 +255,20 @@ const roofCrown = curve([
   [-700, 34],
   [0, 34],
   [400, 26],
-  [640, 0],
+  [690, 0],
 ]);
 function cabin(s, t) {
   const low = belt(baseZ(s)) - 25,
     high = roofEdge(roofZ(s)),
     bulge = Math.sin(PI * t),
-    end = s < 2.5 ? 1 - s / 2.5 : s > 6.6 ? -(s - 6.6) / 2.4 : 0;
+    end = s < 2.5 ? 1 - s / 2.5 : s > 6.6 ? -(s - 6.6) / 2.4 : 0,
+    // the windshield and its pillars bow forward, and the bow fades out along the front door
+    fade = Math.min(1, Math.max(0, (s - 2.3) / 1.5)),
+    bow = s > 6.6 ? 26 * end : 42 * (1 - fade * fade * (3 - 2 * fade));
   return [
     mix(baseX(s), roofX(s), t) + 24 * bulge * (1 - Math.abs(end)),
     mix(low, high, t),
-    mix(baseZ(s), roofZ(s), t) + 26 * bulge * end,
+    mix(baseZ(s), roofZ(s), t) + bulge * bow,
   ];
 }
 
@@ -771,6 +775,8 @@ export function buildBody(THREE, k) {
   const lid = hang(hoodPart, 'hood'),
     gate = hang(gatePart, 'liftgate'),
     hatch = hang(hang(hatchGlass, 'liftgate'), 'glass');
+  const arch = frontWindow(THREE, cabin);
+  const SAIL = 962; // the black corner behind the mirror ends here, and the glass starts
   const GAP = 2.5; // half of the gap around each panel
   // the doors: where the front and back edges run, in z at each height on the lower skin and in s on the cabin
   const frontEdge = (y) => 1314 - Math.max(0, y - 600) * 0.12;
@@ -947,7 +953,7 @@ export function buildBody(THREE, k) {
     [[shell, paint]],
   );
   // the cabin and the roof
-  const around = [...steps(0, 2.5, 16), ...steps(2.6, 6.6, 34), ...steps(6.7, 9, 16)];
+  const around = [...steps(0, 2.5, 16), ...steps(2.6, 4, 24), ...steps(4.1, 6.6, 22), ...steps(6.7, 9, 16)];
   const S = (v) => Math.abs(v[U]);
   const between = (a, b) => [(v) => S(v) - a, (v) => b - S(v)];
   const upright = (a, b) => [(v) => v[V] - a, (v) => b - v[V]];
@@ -955,6 +961,8 @@ export function buildBody(THREE, k) {
   // the black around the side windows narrows toward the back
   const quarter = (v) => 5.88 + (v[V] - 0.1) * 0.2 - S(v);
   const cabinRows = lap(around);
+  // under the chrome over the front door window, by at least mm
+  const inArch = (mm) => (v) => arch.inside(v[2], v[1]) - mm;
   carve(
     cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => flip(cabin(s, t), side))),
     cabinRows.map(([s, side]) => steps(0, 1, 12).map((t) => [s * side, t])),
@@ -964,24 +972,32 @@ export function buildBody(THREE, k) {
       { where: [...between(5.12, 6.3), ...upright(0.13, 0.89), (v) => quarter(v) - 0.09] },
       ...DOORS.flatMap((d) => {
         const mine = onSide(d.side),
-          [a, b] = d.s;
+          [a, b] = d.s,
+          front = a < 3;
+        // the top of the door is under the chrome, which stays on the body
+        const frame = (mm, e, top) =>
+          front ? [mine, ...between(2, b - e), inArch(mm)] : [mine, ...between(a + e, b - e), ...upright(0, top)];
         return [
-          { where: [mine, ...between(d.glass[0] + 0.02, d.glass[1] - 0.02), ...upright(0.1, 0.89)] },
           {
-            where: [mine, ...between(Math.max(2.72, a + 0.01), b - 0.01), ...upright(0.07, 0.92)],
+            where: front
+              ? [mine, ...between(2, d.glass[1] - 0.02), inArch(34), (v) => v[V] - 0.1, (v) => SAIL - 8 - v[2]]
+              : [mine, ...between(d.glass[0] + 0.02, d.glass[1] - 0.02), ...upright(0.1, 0.89)],
+          },
+          {
+            where: [...frame(6, 0.01, 0.912), (v) => v[V] - 0.07],
             to: [
               [d.g, trim],
               [d.g, trim, 26],
             ],
           },
           {
-            where: [mine, ...between(a + 0.01, b - 0.01), ...upright(0, 0.965)],
+            where: frame(6, 0.01, 0.912),
             to: [
               [d.g, paint],
               [d.g, trim, 26],
             ],
           },
-          { where: [mine, ...between(a - 0.01, b + 0.01), ...upright(0, 0.975)] },
+          { where: frame(1, -0.01, 0.922) },
         ];
       }),
       { where: [...between(5.05, 6.6), ...upright(0.08, 0.92), quarter], to: [[shell, trim]] },
@@ -1016,9 +1032,17 @@ export function buildBody(THREE, k) {
       up = windows(d.side),
       loop = (e, w) => [
         ...steps(SILL + e, 768, 18).map((y) => on(d.front(y) - e, y)),
-        ...steps(0, 0.97 - w, 10).map((t) => up(d.s[0] + w, t)),
-        ...steps(d.s[0] + w, d.s[1] - w, 10).map((s) => up(s, 0.97 - w)),
-        ...steps(0.97 - w, 0, 10).map((t) => up(d.s[1] - w, t)),
+        ...(d.s[0] < 3
+          ? arch
+              .along(w > 0 ? 6 : 1, 0.03, 0.93, 40)
+              .map((p) => arch.spot(...p))
+              .filter(([s]) => s < d.s[1] - w)
+              .map((p) => up(...p))
+          : [
+              ...steps(0, 0.917 - w / 2, 10).map((t) => up(d.s[0] + w, t)),
+              ...steps(d.s[0] + w, d.s[1] - w, 10).map((s) => up(s, 0.917 - w / 2)),
+            ]),
+        ...steps(0.917 - w / 2, 0, 10).map((t) => up(d.s[1] - w, t)),
         ...steps(786, SILL + e, 18).map((y) => on(d.back(y) + e, y)),
         ...steps(d.back(SILL) + e, d.front(SILL) - e, 14).map((z) => on(z, SILL + e)),
       ];
@@ -1354,19 +1378,13 @@ export function buildBody(THREE, k) {
     add(arm, extrude(face(0.005), 6, 1), trim, 0, 0, BACK);
     add(arm, extrude(face(0.05), 3, 1), chrome, 0, 0, BACK - 4).userData.mirror = 'glass';
     // the black corner piece on the window, the black arm under the shell and the short painted neck above it
-    const corner = panel(
+    const corner = mesh(
       arm,
-      windows(s),
-      [
-        [2.73, 0.05],
-        [3.1, 0.05],
-        [2.82, 0.52],
-        [2.78, 0.52],
-      ],
+      arch
+        .along(12, 0.05, 0.5, 40)
+        .filter(([z, y]) => z > SAIL - 6 && y > 806)
+        .map(([z, y]) => steps(806, y, 4).map((h) => windows(s)(...arch.spot(z, h), 7).p.toArray())),
       trim,
-      9,
-      12,
-      12,
     );
     corner.userData.mirror = 'corner';
     pipe(
@@ -1440,31 +1458,51 @@ export function buildBody(THREE, k) {
       );
     pane(glass, 5.1, 5.82, 0.1, 5.1, 5.98);
     const mine = DOORS.filter((d) => d.side === side);
-    for (const d of mine) pane(d.window, ...d.glass, 0.09);
-    // the chrome around the windows, in one piece per door
+    pane(mine[1].window, ...mine[1].glass, 0.09);
+    // the front pane follows the curve: each column runs from the chrome at the bottom up to it
+    const edge = arch
+      .along(26, 0.02, 0.97, 80)
+      .map((p) => arch.spot(...p))
+      .filter(([q, t]) => cabin(q, t)[2] < SAIL && q < mine[0].glass[1]);
+    const back = [mine[0].glass[1], 0.905],
+      foot = arch.spot(SAIL, 810)[0];
+    mesh(
+      mine[0].window,
+      [...edge, back].map(([q, t], i, all) => {
+        const low = [mix(foot, back[0], i / (all.length - 1)), 0.09];
+        return steps(0, 1, 8).map((v) => on(mix(low[0], q, v), mix(low[1], t, v), 4).p.toArray());
+      }),
+      glassMat,
+    );
+    // the chrome: the strips along the bottom go with the doors, and the ones over the top stay on the body
     for (const [g, a, b] of [
-      [mine[0].window, 2.72, 3.985],
+      [mine[0].window, arch.spot(1238, 796)[0], 3.985],
       [mine[1].window, 4.015, 5.025],
     ])
-      for (const t of [0.07, 0.92])
-        line(
-          g,
-          on,
-          steps(a, b, 8).map((s) => [s, t + (t < 0.5 ? (s - 2.72) * 0.008 : 0)]),
-          chrome,
-          5,
-          3,
-          40,
-        );
+      line(
+        g,
+        on,
+        steps(a, b, 8).map((q) => [q, 0.07 + (q - 2.72) * 0.008]),
+        chrome,
+        5,
+        3,
+        40,
+      );
     line(
-      mine[0].window,
+      glass,
       on,
-      steps(0.07, 0.92, 6).map((t) => [2.72, t]),
+      [
+        ...arch
+          .along(1, 0.045, 0.93, 40)
+          .map((p) => arch.spot(...p))
+          .filter(([q]) => q < 3.95),
+        ...steps(4.05, 5.03, 5).map((q) => [q, 0.92]),
+      ],
       chrome,
-      5,
+      5.5,
       3,
-      24,
-    );
+      110,
+    ).userData.piece = 'window arch';
     line(
       glass,
       on,
