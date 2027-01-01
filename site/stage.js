@@ -30,6 +30,7 @@ import { fresh, pose } from './pose.js';
 import { KAF, kafAt } from './stickers.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { buildSpray, LASTS as WASHED, washing } from './washers.js';
+import { buildWine, DONE } from './wine.js';
 
 const FOV = 26; // the usual lens
 // a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
@@ -283,7 +284,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const dust = buildDust(THREE);
   // the party in the back: how far it has come up, and how long it has been going
   const ball = buildParty(THREE, parts, root),
-    party = { on: 0, to: 0, time: 0 },
+    wine = buildWine(THREE, parts),
+    party = { on: 0, to: 0, time: 0, poured: null }, // poured is how long ago the bottle came out, and null without wine
     spray = buildSpray(THREE, parts, root);
   let wash = null, // seconds since the headlight washers started
     dim = 0; // the room goes dark to show a small light
@@ -504,7 +506,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     }
     scene.environmentIntensity = 1 - 0.7 * night.dark;
     for (const [i, l] of lamps.entries()) l.intensity = day[i] * (1 - 0.8 * night.dark);
-    ball.set(party.on, party.time, root.position.y, renderer.domElement.height);
+    if (party.poured !== null) {
+      party.poured = calm ? DONE : Math.min(DONE, party.poured + dt);
+      if (!party.to && party.on < 0.01) party.poured = null; // the bottle goes back once the lights are out
+      wine.set(party.poured);
+    }
+    ball.set(party.on, party.time, root.position.y, renderer.domElement.height, party.poured !== null);
     lights.set(night.on, root.position.y, engine, { dark: night.dark, flare: night.flare });
     ground.set(floorSeen({ mode, up: now.e, open }), night.dark);
     engine.visible = now.ghost > 0.02;
@@ -557,7 +564,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     }
     for (const { id, o, lamp, spill } of glows) {
       const p = live.get(id);
-      lamp.intensity = p.g.visible ? spill.strength * night.dark * (1 - p.gone) * (1 - p.hot) : 0;
+      lamp.intensity =
+        p.g.visible && (!spill.soft || party.poured !== null)
+          ? spill.strength * night.dark * (1 - p.gone) * (1 - p.hot)
+          : 0;
       if (lamp.intensity) o.localToWorld(lamp.position.set(0, spill.up, 0));
     }
     // the model sits in the part of the screen the words leave free
@@ -872,11 +882,16 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     },
     isDim: () => dim > 0,
     // the mirror ball and the string lights, in a dark room
-    party(on) {
+    party(on, withWine = false) {
       party.to = +on;
+      if (on && withWine !== (party.poured !== null)) {
+        party.poured = withWine ? 0 : null;
+        wine.set(party.poured);
+      }
       wake();
     },
     isParty: () => party.to === 1,
+    isWine: () => party.to === 1 && party.poured !== null,
     fogs: (color) => {
       lights.fogs(color);
       wake();

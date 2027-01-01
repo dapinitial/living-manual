@@ -5077,9 +5077,9 @@
     {
       "id": "wine-bottle",
       "name": "Bottle of wine",
-      "about": "It lies in the cooled glove box. Drawn as an ordinary 750 ml bottle, by eye.",
+      "about": "It lies in the cooled glove box. Open it at camp and the evening moves to the back: low light, a slow tune and a pour into the mug. For when the truck is parked for the night. Drawn as an ordinary 750 ml bottle, by eye.",
       "source": "owner",
-      "also": "wine cooler drink red white",
+      "also": "wine cooler drink red white open the wine pour romantic evening music date night",
       "view": "cabin",
       "zone": "cabin",
       "opens": ["glove-box"]

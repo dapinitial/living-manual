@@ -2,10 +2,12 @@
 // Millimeters, same axes as driveline.js. The stove follows photos and the maker's size for the 1.7 liter pot. Where it all goes is
 // up to us, and not from a photo.
 import { buildNalgene } from './nalgene.js';
+import { fall } from './wine.js';
 
 const PI = Math.PI;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 export const BALL = [0, 935, -1440];
+export const WARM = 0xffa24a; // the one color of the string when there is wine
 export const COLORS = [0xffd9a0, 0xff4f9a, 0x45d7ff, 0xffb02e, 0xa56bff];
 
 export function buildCamp(THREE, k, hang) {
@@ -264,7 +266,7 @@ export function buildCamp(THREE, k, hang) {
     ),
     'mug',
   );
-  add(mug, new THREE.CircleGeometry(39.5, 24).rotateX(-PI / 2), coffee, 0, 70, 0);
+  named(add(mug, new THREE.CircleGeometry(39.5, 24).rotateX(-PI / 2), coffee, 0, 70, 0), 'coffee');
   pipe(
     mug,
     brushed,
@@ -279,6 +281,23 @@ export function buildCamp(THREE, k, hang) {
     14,
     5,
   );
+  // for the evening with the wine, and out of sight until then
+  const glass = stand(-95, -1795, 0),
+    red2 = mat(0x4a0a18, 0, 0.18),
+    path = new THREE.CatmullRomCurve3(fall.map((p) => new THREE.Vector3(...p)));
+  for (const [name, shape, material, ...to] of [
+    ['wine', new THREE.CircleGeometry(39, 24).rotateX(-PI / 2), red2, 0, 8, 0],
+    ['stream', new THREE.TubeGeometry(path, 10, 2.6, 5), red2, 0, 0, 0],
+    [
+      'cork on the floor',
+      new THREE.CylinderGeometry(10, 10, 40, 12).rotateZ(PI / 2),
+      mat(0xb98d5c, 0, 0.9),
+      68,
+      10,
+      -48,
+    ],
+  ])
+    named(add(glass, shape, material, ...to), name).visible = false;
   const kanteen = stand(45, -1610, 0),
     steelBottle = [
       [0, 1],
@@ -339,17 +358,20 @@ export function buildCamp(THREE, k, hang) {
   round2.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
   const mirror = mat(0xffffff, 0.92, 0.12);
   mirror.vertexColors = true;
-  named(add(lights, round2, mirror, ...BALL), 'ball');
+  const hung = named(new THREE.Group(), 'mirror ball');
+  hung.userData.id = 'party-lights';
+  lights.add(hung);
+  named(add(hung, round2, mirror, ...BALL), 'ball');
   const TOP = 1086;
   add(
-    lights,
+    hung,
     new THREE.CylinderGeometry(1.5, 1.5, TOP - BALL[1] - 85, 5),
     dark,
     BALL[0],
     (TOP + BALL[1] + 85) / 2,
     BALL[2],
   );
-  add(lights, new THREE.CylinderGeometry(14, 14, 12, 14), steel, BALL[0], BALL[1] + 88, BALL[2]);
+  add(hung, new THREE.CylinderGeometry(14, 14, 12, 14), steel, BALL[0], BALL[1] + 88, BALL[2]);
 
   // ---- the string: three loops at the back of the roof and two farther in, with a small solar panel on the floor ----
   const swags = (x0, x1, n, y, z, sag) =>
@@ -375,6 +397,11 @@ export function buildCamp(THREE, k, hang) {
     20,
     3,
   );
+  // the low light of the evening with the wine: it comes from the whole string, so one lamp in the middle stands in for it
+  const low = new THREE.Object3D();
+  low.position.set(0, 900, -1560);
+  low.userData = { id: 'party-lights', spill: { color: WARM, strength: 0.5, reach: 2.2, up: 0, soft: true } };
+  lights.add(low);
   const gem = new THREE.OctahedronGeometry(8.5, 0).scale(1, 1.45, 1);
   const bulbs = COLORS.map((c) => {
     const b = mat(c, 0, 0.35);

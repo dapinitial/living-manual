@@ -124,15 +124,20 @@ export function buildGloveBox(THREE, { part, add, mat, m, hang }, { lower, dark,
     foil = mat(0x7d1420, 0.3, 0.4),
     paper = mat(0xe9e2d0, 0, 0.85),
     at = [middle - 150, low + 8 + R, 990];
+  // drawn standing up, from its bottom, so wine.js can take it out and pour it
+  const lying = named(new THREE.Group(), 'bottle of wine');
+  lying.userData.id = 'wine-bottle';
+  lying.position.set(...at);
+  lying.rotation.z = -PI / 2;
+  wine.add(lying);
   const turned = (points, seg, material) =>
     add(
-      wine,
+      lying,
       new THREE.LatheGeometry(
         points.map(([r, y]) => new THREE.Vector2(r, y)),
         seg,
-      ).rotateZ(-PI / 2),
+      ),
       material,
-      ...at,
     );
   turned(
     [
@@ -156,11 +161,14 @@ export function buildGloveBox(THREE, { part, add, mat, m, hang }, { lower, dark,
       [16.6, 291],
       [16.6, 299],
       [14, 300],
-      [0, 300],
+      [10, 299],
+      [10, 270],
+      [0, 270],
     ],
     24,
     foil,
   );
+  named(add(lying, new THREE.CylinderGeometry(10, 10, 20, 12), mat(0xb98d5c, 0, 0.9), 0, 289, 0), 'cork');
   turned(
     [
       [R + 0.3, 62],
@@ -169,9 +177,8 @@ export function buildGloveBox(THREE, { part, add, mat, m, hang }, { lower, dark,
     32,
     paper,
   );
-  add(wine, new THREE.BoxGeometry(3, 26, 1), foil, at[0] + 110, at[1] + 4, at[2] - R - 0.6);
-  for (const s of steps(0, 1, 2))
-    add(wine, new THREE.BoxGeometry(1.4, 34, 1), m.black, at[0] + 128 + s * 12, at[1], at[2] - R - 0.4);
+  add(lying, new THREE.BoxGeometry(26, 3, 1), foil, -4, 110, -R - 0.6);
+  for (const s of steps(0, 1, 2)) add(lying, new THREE.BoxGeometry(34, 1.4, 1), m.black, 0, 128 + s * 12, -R - 0.4);
 }
 
 // The carpeted box under the front passenger seat, and the drawer in it. x is the middle of the seat.

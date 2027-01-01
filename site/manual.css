@@ -1305,6 +1305,9 @@ a.row:hover b {
 .opens .see {
   margin-bottom: 12px;
 }
+.opens .see + .see {
+  margin-left: 18px;
+}
 .arounds[hidden] {
   display: none;
 }
@@ -1566,7 +1569,10 @@ body[data-view="home"] .ask:not(:focus-within) .try {
     padding-block: 0;
   }
   .openers .head {
-    min-height: 28px;
-    padding: 2px 0;
+    min-height: 26px;
+    padding: 1px 0;
+  }
+  .openers .list {
+    padding-bottom: 2px;
   }
 }

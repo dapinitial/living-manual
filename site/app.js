@@ -24,6 +24,7 @@ import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
 import { HEADINGS, sections, turnTo } from './menu.js';
+import { buildMusic } from './music.js';
 import { both, diagramOf, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
 
@@ -171,8 +172,14 @@ const partRow = (p) => {
     h('b', {}, p.name),
     h('p', {}, p.about),
   );
-  const toggle = p.opens && swing(p.opens, ...(p.puts ? ['Put it on', 'Take it off'] : ['Open it', 'Close it']));
-  return toggle ? h('div', { class: 'opens' }, row, toggle) : row;
+  const pour = p.id === 'wine-bottle' && offerWine() && wineButton(),
+    words = p.puts
+      ? ['Put it on', 'Take it off']
+      : pour
+        ? ['Open the glove box', 'Close the glove box']
+        : ['Open it', 'Close it'];
+  const toggle = p.opens && swing(p.opens, ...words);
+  return toggle ? h('div', { class: 'opens' }, row, toggle, pour) : row;
 };
 // a button that opens or shuts part of the body; turn faces the camera to it
 function swing(ids, open, shut = open, turn = null, also = []) {
@@ -1054,19 +1061,72 @@ function setLights(on) {
   night();
 }
 // the stove, the mirror ball and the string lights come out, and the hatch opens on them
+const partying = () => !!world?.isParty() && !world.isWine();
 const PARTY = ['party', 'liftgate'],
   PARTY_TURN = [2.86, 0.06, { x: -0.05, y: 0.62, z: -1.5, r: 3.5 }];
-function setParty(on) {
+function setParty(on, wine = false) {
+  if (!wine) music.stop();
   world?.open(PARTY, on);
-  world?.party(on);
+  world?.party(on, wine);
   night();
+}
+// The quiet evening: the bottle comes out of the glove box, the hatch opens, and the tune plays until someone stops it
+// on a phone the heading covers more of the picture, so the camera aims lower there to keep the mug above it
+const wineTurn = () =>
+  innerWidth <= 760
+    ? [2.93, 0.24, { x: -0.05, y: 0.45, z: -1.6, r: 3 }]
+    : [2.93, 0.2, { x: -0.05, y: 0.6, z: -1.6, r: 3 }];
+const music = buildMusic();
+const offerWine = () => ['wine-bottle', 'camp-drinks', 'party-lights'].every(has);
+function openWine() {
+  goAround('outside');
+  ask('');
+  putTogether();
+  world?.open(['glove-box'], false);
+  setParty(true, true);
+  music.start();
+  world?.turn(...wineTurn());
+  heading = 'Gear';
+  showOpeners();
+  $('.openers .wine')?.focus();
+}
+function wineButton() {
+  const on = !!world?.isWine(),
+    button = h('button', {
+      type: 'button',
+      class: 'see wine',
+      'aria-pressed': String(on),
+      onclick: () => {
+        if (!world?.isWine()) return openWine();
+        setParty(false);
+        world.turn(2.55, 0.16);
+        showOpeners();
+        $('.openers .wine')?.focus();
+      },
+    });
+  button.textContent = 'Open the wine (plays music)';
+  return Object.assign(button, { on: () => !!world?.isWine() });
+}
+function musicButton() {
+  const button = h('button', {
+    type: 'button',
+    class: 'see',
+    onclick: () => {
+      if (music.isOn()) music.stop();
+      else music.start();
+      button.setAttribute('aria-pressed', String(music.isOn()));
+    },
+  });
+  button.textContent = 'Music';
+  button.setAttribute('aria-pressed', String(music.isOn()));
+  return Object.assign(button, { on: () => music.isOn() });
 }
 function partyButton() {
   const button = h('button', {
     type: 'button',
     class: 'see',
     onclick: () => {
-      const on = !world?.isParty();
+      const on = !partying();
       if (on) putTogether();
       setParty(on);
       world?.turn(...(on ? PARTY_TURN : [2.55, 0.16]));
@@ -1074,8 +1134,8 @@ function partyButton() {
     },
   });
   button.textContent = 'Party in the back';
-  button.setAttribute('aria-pressed', String(!!world?.isParty()));
-  return Object.assign(button, { on: () => !!world?.isParty() });
+  button.setAttribute('aria-pressed', String(partying()));
+  return Object.assign(button, { on: partying });
 }
 function lightsButton() {
   const button = h('button', {
@@ -1109,21 +1169,35 @@ const washersButton = () =>
     world?.wash();
   });
 // the road trip cameras: on the truck, the view from the mast, and off the truck to go with you
-const cameraButtons = () => [
-  swing(['cameras'], 'Road trip cameras', 'Road trip cameras', [2.5, 0.14, { x: 0.1, y: 0.72, z: -0.5, r: 10.5 }]),
-  once('See what the chase camera sees', () => {
-    putTogether();
-    world?.open(['cameras'], true);
-    const { turn, fov } = chaseView();
-    world?.turn(...turn, fov);
-    sayAll();
-  }),
-  swing(['cameras-off'], 'Take the cameras with you', 'Put the cameras back on the truck', [
-    0.95,
-    0.24,
-    { x: 1.33, y: -0.16, z: 2.25, r: 2.1 },
-  ]),
-];
+// what else the cameras do shows once they are on the truck, which keeps the list short
+function cameraButtons() {
+  const rig = swing(['cameras'], 'Road trip cameras', 'Road trip cameras', [
+    2.5,
+    0.14,
+    { x: 0.1, y: 0.72, z: -0.5, r: 10.5 },
+  ]);
+  rig.classList.add('rig');
+  rig.addEventListener('click', () => {
+    showOpeners();
+    $('.openers .rig')?.focus();
+  });
+  if (!rig.on()) return [rig];
+  return [
+    rig,
+    once('See what the chase camera sees', () => {
+      putTogether();
+      world?.open(['cameras'], true);
+      const { turn, fov } = chaseView();
+      world?.turn(...turn, fov);
+      sayAll();
+    }),
+    swing(['cameras-off'], 'Take the cameras with you', 'Put the cameras back on the truck', [
+      0.95,
+      0.24,
+      { x: 1.33, y: -0.16, z: 2.25, r: 2.1 },
+    ]),
+  ];
+}
 // turn the lights down to see the bottle glow
 function glowButton() {
   let on = false;
@@ -1150,6 +1224,7 @@ function glowButton() {
 function gloveBox() {
   const turn = by(m.parts, 'glove-box').close,
     button = swing(['glove-box'], 'Glove box', 'Glove box', turn);
+  button.classList.add('glove');
   button.addEventListener('click', () => {
     world?.dim(button.on());
     night();
@@ -1161,6 +1236,7 @@ const has = (id) => worn(changesOf(truck, builds, picked)).fitted.has(id);
 const cabinOpeners = () => ({
   Open: [
     gloveBox(),
+    ...(offerWine() ? [wineButton()] : []),
     swing(
       ['seat-drawer'],
       'Drawer under the seat',
@@ -1195,7 +1271,16 @@ function outsideOpeners() {
     button = ([name, ids, turn]) => swing(ids, name, name, turn),
     all = openersFor();
   return {
-    Open: all.filter(([name]) => !gear.includes(name)).map(button),
+    Open: [
+      ...all.filter(([name]) => !gear.includes(name)).map(button),
+      // you can only see into it from the seats, so this goes to the Cabin view
+      once('Glove box', () => {
+        goAround('cabin');
+        route();
+        $('.openers .glove')?.click();
+        $('.openers .glove')?.focus();
+      }),
+    ],
     'Take off': [
       swing(['covers'], 'Remove engine covers', 'Put engine covers back', BAY_TURN, ['hood']),
       swing(['covers-timing'], 'Remove timing belt covers', 'Put timing belt covers back', BELT_TURN, ['hood']),
@@ -1216,6 +1301,8 @@ function outsideOpeners() {
         : []),
       ...(has('camera-mast') ? cameraButtons() : []),
       ...(has('party-lights') ? [partyButton()] : []),
+      ...(offerWine() ? [wineButton()] : []),
+      ...(world?.isWine() ? [musicButton()] : []),
     ],
     'Try it': [
       lightsButton(),
@@ -1463,6 +1550,11 @@ for (const b of document.querySelectorAll('button[data-look]'))
   });
 looks();
 // what the home page shows: the whole truck, underneath, or the cabin
+function goAround(id) {
+  around = id;
+  if (id !== 'outside' && world?.isWine()) setParty(false); // its buttons are on the Body tab
+  for (const b of arounds.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+}
 const arounds = h(
   'div',
   { class: 'arounds', role: 'group', 'aria-label': 'What to show' },
@@ -1476,9 +1568,9 @@ const arounds = h(
       {
         type: 'button',
         'aria-pressed': String(id === around),
-        onclick: (e) => {
-          around = id;
-          for (const b of arounds.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+        'data-id': id,
+        onclick: () => {
+          goAround(id);
           route();
         },
       },

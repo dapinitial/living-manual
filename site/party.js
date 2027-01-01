@@ -1,6 +1,6 @@
 // party.js: the light the mirror ball throws and the glow on the string lights. They are drawn over the truck in their own scene
 // and only ever add light, like the lamps in lights.js. Millimeters inside, meters outside.
-import { BALL, COLORS } from './camp.js';
+import { BALL, COLORS, WARM } from './camp.js';
 
 const PI = Math.PI,
   ROWS = [-66, -54, -43, -33, -24, -16, -8, 3], // how far down each ring of spots points, in degrees
@@ -49,8 +49,28 @@ export function buildParty(THREE, parts, root) {
     count,
   );
   for (let i = 0; i < count; i++) discs.setColorAt(i, tints[(i * 7 + Math.floor(i / EACH)) % tints.length]);
+  discs.name = 'spots';
   discs.frustumCulled = false;
   body.add(discs);
+
+  let hung = null;
+  const bulbs = new Map(); // each bulb's material, and the color it has at the party
+  parts.get('party-lights').traverse((o) => {
+    if (o.userData.piece === 'mirror ball') hung = o;
+    if (o.userData.piece === 'bulb') bulbs.set(o.material, new THREE.Color(o.userData.color));
+  });
+  const warm = new THREE.Color(WARM),
+    soft = { value: 0 };
+  // a quiet evening: no ball, and every bulb the same warm color
+  function quiet(on2) {
+    soft.value = +on2;
+    hung.visible = discs.visible = !on2;
+    for (const [material, color] of bulbs) {
+      const { own, shine } = material.userData;
+      own?.copy(on2 ? warm : color);
+      shine?.color.copy(on2 ? warm : color);
+    }
+  }
 
   // the glow on each bulb, and a few glints on the ball
   const spots = [],
@@ -86,15 +106,15 @@ export function buildParty(THREE, parts, root) {
     glow = new THREE.Points(
       dots,
       light(
-        `attribute vec3 tint; attribute float power; attribute float wide; uniform float tall; varying vec3 shade;
-          void main() { shade = tint * power; vec4 seen = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * seen;
+        `attribute vec3 tint; attribute float power; attribute float wide; uniform float tall; uniform float soft; uniform vec3 warm; varying vec3 shade;
+          void main() { shade = mix(tint, warm * step(0.1, wide), soft) * power; vec4 seen = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * seen;
           gl_Position.z -= 0.0008 * gl_Position.w; gl_PointSize = wide * tall * projectionMatrix[1][1] / (2.0 * gl_Position.w); }`,
         `varying vec3 shade; uniform float on;
-          void main() { float far = length(gl_PointCoord - 0.5) * 2.0; float soft = pow(max(0.0, 1.0 - far), 2.6) + smoothstep(0.16, 0.0, far);
-          gl_FragColor = vec4(mix(shade, vec3(1.0), 0.5 * smoothstep(0.2, 0.0, far)) * soft * on, 0.0);
+          void main() { float far = length(gl_PointCoord - 0.5) * 2.0; float halo = pow(max(0.0, 1.0 - far), 2.6) + smoothstep(0.16, 0.0, far);
+          gl_FragColor = vec4(mix(shade, vec3(1.0), 0.5 * smoothstep(0.2, 0.0, far)) * halo * on * min(1.0, dot(shade, vec3(9.0))), 0.0);
           #include <colorspace_fragment>
           }`,
-        { tall },
+        { tall, soft, warm: { value: warm } },
       ),
     );
   glow.frustumCulled = false;
@@ -161,7 +181,9 @@ export function buildParty(THREE, parts, root) {
     trace,
     spots: (turn) => lit(turn).filter(Boolean),
     // how bright, how long it has been on, how high the body stands in meters, and how tall the picture is
-    set(bright, time, height, pixels) {
+    // and whether it is the quiet evening
+    set(bright, time, height, pixels, low = false) {
+      if (+low !== soft.value) quiet(low);
       on.value = bright;
       if (bright < 0.01) return;
       tall.value = pixels;
