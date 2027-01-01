@@ -295,6 +295,15 @@
       "on": ["grille"]
     },
     {
+      "id": "license-plate",
+      "kind": "look",
+      "system": "Body and interior",
+      "name": "Washington national parks plate, UNAKN",
+      "note": "The mountains are our own drawing, not the state's picture.",
+      "tag": { "design": "wa-national-parks", "text": "UNAKN" },
+      "on": ["liftgate"]
+    },
+    {
       "id": "rear-skid",
       "kind": "option",
       "system": "Body and interior",

@@ -179,6 +179,15 @@ export function buildTail(
     place(add(gate, extrude(round(PLATE.wide, PLATE.tall, 10), 3, 1), looks.plate), tail, 0, PLATE.y, 4 - deep),
     'license plate',
   );
+  const print = place(
+    add(gate, new THREE.PlaneGeometry(PLATE.wide - 3, (PLATE.wide - 3) / 2), looks.print.face),
+    tail,
+    0,
+    PLATE.y,
+    8.5 - deep,
+  );
+  print.userData.say = looks.print.say;
+  piece(print, 'plate face');
 
   // the bumper: a painted ledge under the hatch, and a raised black panel in the middle with a notch for the hitch and its plug
   line(

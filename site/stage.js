@@ -685,6 +685,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     // a new part takes the place of the old ones it replaces
     wear(worn) {
       wearing = worn;
+      parts.get('liftgate').traverse((o) => o.userData.say?.(worn.tag));
       for (const [id, p] of live)
         for (const s of p.mats)
           if (s.userData.finish) {

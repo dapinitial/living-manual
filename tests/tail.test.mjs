@@ -71,6 +71,11 @@ test('the license plate is the US size, in a recess the color of the body', () =
     [recess] = pieces('liftgate', 'plate recess');
   near(plate.max.x - plate.min.x, 305, 2, 'its width');
   near(middle(plate).y, 413, 8, 'its height off the wheels');
+  const [face] = pieces('liftgate', 'plate face');
+  // the hatch leans, so their middles are compared: the print is just behind the plate, and close to it
+  const proud = middle(plate).z - middle(face).z;
+  assert.ok(proud > 2 && proud < 6, `its print lies on it: ${proud}`);
+  near((face.max.x - face.min.x) / (face.max.y - face.min.y), 2, 0.05, 'a US plate is twice as wide as it is high');
   near(recess.max.x - recess.min.x, 360, 20, 'the recess');
 });
 

@@ -12,6 +12,7 @@ import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { wideWord } from './lettering.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
+import { plateFace } from './plate.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
 import { buildTail, LIP, lipTop, POCKET } from './tail.js';
 import { frontWindow } from './windows.js';
@@ -1343,6 +1344,7 @@ export function buildBody(THREE, k) {
       trim,
       red,
       plate,
+      print: plateFace(THREE, mat),
       dark: mat(0x6a0a10, 0.1, 0.3),
       bright: mat(0xa31219, 0.15, 0.16),
       clear: mat(0xb9b3b2, 0.45, 0.2),
