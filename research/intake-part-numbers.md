@@ -76,6 +76,14 @@ Parts under the manifold, from the same thread: valley pan gasket 077 103 197 D,
 
 Black plastic. The owner of this truck reports that VW does not sell them on their own: the levers, vacuum pods, arms and flanges all come as part of the whole intake manifold. The thread also gives the pods their own number, 077 198 327 A, now discontinued. The thread's optional list does name aftermarket "Billet Intake Manifold Pivot Levers" for the 4.2. One owner there fitted aluminum levers and links. Another, with a 2006 V8, used the links but found the levers would not fit over the shafts. Not known: whether the aluminum levers are still sold, and which shafts they fit.
 
+## Aftermarket repair kits
+
+[URO Parts](https://images.carid.com/uro-parts/items/pdf/077198327aprm-product-information.pdf) makes intake manifold actuator repair kits for the 2000 to 2008 Audi and VW 4.2 V8. The sheet describes vacuum pods with a silicone diaphragm, Delrin arms and aluminum levers. It covers four kit numbers, 077 198 327A-PRM, 077 133 185ML-PRM, 077 133 185BT-PRM and 079 133 185AB-PRM, and does not say what is in each one. It does not name the Touareg. This agrees with the thread that 077 198 327 A is the vacuum pod.
+
+## Checked and not used
+
+An AI search answer said 077 129 717 Q is a round seal at the throttle, 74 x 78 x 4 mm. The catalog and the thread both call it the intake manifold gasket, two needed, and the throttle body gasket has its own number, 077 133 073 K. A store listing for the Elring version, 530.982, gives a package about 15.8 x 5.9 inches, seen only in a search result. No source was found for the 74 x 78 x 4 mm size. It is also not the O-ring around the flap shaft flange.
+
 ## Still missing
 
 The size of the O-ring around each flange, the vacuum hose sizes, and whether the manifold bolts can be used again. The catalog's manifold drawing is for the 3.2 V6.
