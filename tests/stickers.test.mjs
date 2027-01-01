@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { changesOf, modified, worn } from '../site/builds.js';
 import { buildDriveline } from '../site/driveline.js';
+import { find } from '../site/search.js';
 import { KAF, kafAt, STICKERS } from '../site/stickers.js';
 import * as THREE from '../site/vendor/three/three.module.min.js';
 
@@ -19,12 +20,12 @@ const pieces = (id) => {
 };
 
 // the owner wants them on the side window behind the back door, on the driver side, which faces you when the truck rolls in
-test('nine stickers lie on the rear side window of the driver side, apart from each other', () => {
+test('ten stickers lie on the rear side window of the driver side, apart from each other', () => {
   const on = pieces('window-stickers'),
     list = STICKERS.map(({ art }) => on[art]),
     ray = new THREE.Raycaster(),
     at = new THREE.Vector3();
-  assert.equal(list.length, 9);
+  assert.equal(list.length, 10);
   for (const o of list) {
     const { position } = o.geometry.attributes;
     for (let i = 0; i < position.count; i++) {
@@ -87,4 +88,10 @@ test('they are on the owner’s truck, and are not counted as changes', () => {
     assert.ok(!modified(changes).some((x) => x.change.parts?.includes(id)), id);
   }
   assert.ok(!worn(changes).fitted.has('inside-mirror'), 'every truck has the mirror');
+});
+
+test('the joke about Squamish can be found, and the page says it is a joke', () => {
+  const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
+  assert.ok(find(m, 'squamish sucks').parts.some((p) => p.id === 'window-stickers'));
+  assert.match(m.parts.find((p) => p.id === 'window-stickers').about, /joke about Squamish/);
 });

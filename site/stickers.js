@@ -56,10 +56,212 @@ const strokes = (c, color, thick, lines, smooth = false) => {
   }
 };
 const SANS = 'Arial, Helvetica, sans-serif',
+  HEAVY = 'Impact, "Arial Black", Arial, sans-serif',
   SERIF = 'Georgia, "Times New Roman", serif';
 
 // each drawing is 512 across, and as tall as its shape asks for
 const ART = {
+  // what a climber says about a place they want to keep to themselves
+  squamish(c) {
+    const ink = '#17181a';
+    box(c, 0, 0, W, 300, 22, '#f4f1ea');
+    c.textAlign = 'center';
+    text(c, 'SQUAMISH', 256, 92, `900 88px ${HEAVY}`, ink, 470);
+    text(c, 'SUCKS', 196, 198, `900 112px ${HEAVY}`, '#c8281e', 330);
+    // it always rains, they will tell you
+    c.fillStyle = ink;
+    for (const [x, y, r] of [
+      [400, 134, 24],
+      [432, 122, 30],
+      [462, 138, 22],
+    ]) {
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillRect(398, 132, 66, 27);
+    strokes(
+      c,
+      '#2b6ea8',
+      8,
+      [396, 422, 448, 474].map((x, i) => [
+        [x, 174 + (i % 2) * 6],
+        [x - 9, 194 + (i % 2) * 6],
+      ]),
+    );
+    c.save();
+    c.beginPath();
+    c.roundRect(0, 0, W, 300, 22);
+    c.clip();
+    c.fillStyle = ink;
+    c.fillRect(0, 216, W, 84);
+    c.restore();
+    text(c, 'DON’T GO', 256, 282, `900 68px ${HEAVY}`, '#f4f1ea', 440);
+  },
+  // for the glowing bottle, in black ink only: the grim reader, looking over the top of a book. The glow comes through the rest.
+  reader(c) {
+    const ink = '#0e0f10';
+    c.textAlign = 'center';
+    const words = 'GRIM READERS'; // along an arch
+    for (const [i, letter] of [...words].entries()) {
+      const turn = (i - (words.length - 1) / 2) * 0.178;
+      c.save();
+      c.translate(256 + Math.sin(turn) * 214, 282 - Math.cos(turn) * 214);
+      c.rotate(turn);
+      text(c, letter, 0, 24, `900 62px ${HEAVY}`, ink);
+      c.restore();
+    }
+    text(c, 'READING HEARTS CLUB', 256, 498, `900 50px ${HEAVY}`, ink, 372);
+    const both = (half) => [...half.map(([x, y]) => [256 + x, y]), ...half.toReversed().map(([x, y]) => [256 - x, y])];
+    const open = (points) => cut(c, () => points.forEach(([x, y], i) => void c[i ? 'lineTo' : 'moveTo'](x, y)));
+    // the scythe behind, then the hood and the shoulders
+    strokes(c, ink, 13, [
+      [
+        [398, 224],
+        [386, 438],
+      ],
+    ]);
+    shape(
+      c,
+      [
+        [388, 212],
+        [420, 206],
+        [452, 222],
+        [472, 256],
+        [476, 306],
+        [458, 270],
+        [434, 246],
+        [392, 242],
+      ],
+      ink,
+    );
+    shape(
+      c,
+      both([
+        [0, 104],
+        [34, 124],
+        [70, 168],
+        [92, 226],
+        [96, 282],
+        [122, 320],
+        [140, 372],
+        [146, 430],
+        [0, 430],
+      ]),
+      ink,
+    );
+    // folds in the cloth
+    for (const s of [1, -1]) {
+      const at = (points) => points.map(([x, y]) => [256 + s * x, y]);
+      open(
+        at([
+          [20, 126],
+          [56, 172],
+          [76, 226],
+          [62, 192],
+          [36, 152],
+        ]),
+      );
+      open(
+        at([
+          [104, 314],
+          [122, 352],
+          [128, 400],
+          [116, 360],
+        ]),
+      );
+    }
+    // the face, in the shade of the hood
+    open(
+      both([
+        [0, 176],
+        [34, 182],
+        [58, 206],
+        [64, 240],
+        [56, 268],
+        [40, 280],
+        [36, 330],
+        [0, 330],
+      ]),
+    );
+    for (const s of [1, -1]) {
+      const at = (points) => points.map(([x, y]) => [256 + s * x, y]);
+      shape(
+        c,
+        at([
+          [8, 244],
+          [18, 222],
+          [46, 216],
+          [54, 238],
+          [44, 264],
+          [20, 266],
+        ]),
+        ink,
+      ); // an eye socket
+      cut(c, () => c.arc(256 + s * 29, 254, 8, 0, Math.PI * 2)); // looking down at the page
+      shape(
+        c,
+        at([
+          [2, 270],
+          [12, 288],
+          [3, 286],
+        ]),
+        ink,
+      ); // the nose
+      strokes(c, ink, 4, [
+        [
+          [256 + s * 12, 296],
+          [256 + s * 12, 330],
+        ],
+        [
+          [256 + s * 25, 294],
+          [256 + s * 25, 330],
+        ],
+      ]);
+    }
+    // the book, open toward the reader, with a heart on its back
+    open(
+      both([
+        [0, 322],
+        [30, 306],
+        [112, 302],
+        [124, 312],
+        [124, 440],
+        [0, 448],
+      ]),
+    );
+    shape(
+      c,
+      both([
+        [0, 334],
+        [32, 318],
+        [106, 314],
+        [112, 320],
+        [112, 428],
+        [30, 430],
+        [0, 440],
+      ]),
+      ink,
+    );
+    for (const s of [1, -1]) {
+      strokes(c, ink, 5, [
+        [
+          [256 + s * 6, 324],
+          [256 + s * 32, 309],
+          [256 + s * 108, 305],
+        ],
+      ]); // the edges of the pages
+      // bony fingers around the covers
+      for (const y of [346, 366, 386]) cut(c, () => c.roundRect(256 + s * 100 - 20, y, 40, 12, 6));
+    }
+    cut(c, () => {
+      c.moveTo(256, 420);
+      c.bezierCurveTo(196, 380, 204, 338, 232, 340);
+      c.bezierCurveTo(246, 341, 254, 352, 256, 362);
+      c.bezierCurveTo(258, 352, 266, 341, 280, 340);
+      c.bezierCurveTo(308, 338, 316, 380, 256, 420);
+    });
+  },
   // white vinyl letters with a climber on the W
   climbers(c) {
     const white = '#f4f5f2';
@@ -689,10 +891,12 @@ export const STICKERS = [
   { art: 'trails', x: 72, up: 214, wide: 94, ratio: 544 / 512 },
   { art: 'kaf', x: -58, up: 288, wide: 140, ratio: KAF.tall / KAF.wide },
   { art: 'teryx', x: 151, up: 72, wide: 56, ratio: 345 / 512 },
+  { art: 'squamish', x: 58, up: 293, wide: 74, ratio: 300 / 512 },
 ];
 const MIDDLE = 970; // how far back the middle of that window is
 
-export function buildStickers(THREE, { part, add, mat, extrude, round, m }, { windows, windshield, skin }) {
+// turns the drawings into materials; without a page to draw on, as in the tests, they are plain white
+export function printShop(THREE, mat) {
   const canvasFor = (wide, tall) => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
@@ -719,6 +923,11 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, { wi
     if (c) ART[name](c);
     return printed(canvas);
   };
+  return { canvasFor, printed, art };
+}
+
+export function buildStickers(THREE, { part, add, mat, extrude, round, m }, { windows, windshield, skin }) {
+  const { canvasFor, printed, art } = printShop(THREE, mat);
 
   // a place on the window by distance along the glass, found by halving
   const solve = (f, want, lo, hi) => {

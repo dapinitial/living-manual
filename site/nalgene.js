@@ -36,7 +36,7 @@ const SHAPE = {
 };
 
 // it stands on y; the strap points to +x of g, turned by spin. Pieces are named name, name + ' cap' and name + ' strap'
-export function buildNalgene(THREE, { add, pipe }, g, { mouth, name, body, cap, mark, at = [0, 0, 0], spin = 0 }) {
+export function buildNalgene(THREE, { add, pipe }, g, { mouth, name, body, cap, mark, art, at = [0, 0, 0], spin = 0 }) {
   const s = SHAPE[mouth],
     own = new THREE.Group();
   own.userData = { id: g.userData.id };
@@ -75,9 +75,22 @@ export function buildNalgene(THREE, { add, pipe }, g, { mouth, name, body, cap, 
     [ring - 2, neck, 0],
   ];
   named(pipe(own, cap, loop, 1.6, 20, 5), `${name} strap`).scale.z = 2.6; // flat, like a ribbon
+  // a picture printed on the side that faces +z; it is as wide as it is tall, and the lines go on the far side
+  if (art) {
+    const turn = art.size / 44.9,
+      wrap = new THREE.CylinderGeometry(44.9, 44.9, art.size, 20, 1, true, -turn / 2, turn);
+    named(add(own, wrap, art.material, 0, art.low + art.size / 2, 0), `${name} art`);
+  }
   // the lines that say how full it is
   const [first, step, count] = s.marks;
   for (let i = 0; i < count; i++)
-    add(own, new THREE.BoxGeometry(i % 2 ? 9 : 15, 0.9, 0.6), mark, i % 2 ? 3 : 0, first + i * step, 44.5);
+    add(
+      own,
+      new THREE.BoxGeometry(i % 2 ? 9 : 15, 0.9, 0.6),
+      mark,
+      i % 2 ? 3 : 0,
+      first + i * step,
+      art ? -44.5 : 44.5,
+    );
   return own;
 }

@@ -94,3 +94,23 @@ test('the glow is sea green, strongest in the middle of the bottle, and lights w
   const { spill } = bottle.parent.userData;
   assert.ok(spill.color && spill.strength > 0 && spill.reach < 1.2);
 });
+
+test('the bottle has a picture that wraps its side, above the cup and facing the passenger', () => {
+  const [art] = pieces('cup-bottle', 'bottle art'),
+    body = boxOf(pieces('cup-bottle', 'bottle')[0]),
+    at = body.getCenter(new THREE.Vector3()),
+    b = boxOf(art),
+    { position, uv } = art.geometry.attributes;
+  const rim = boxOf(pieces('console', 'cup holder')[0]).max.y;
+  assert.ok(b.min.y > rim && b.max.y < body.min.y + 166, 'between the cup and the shoulder');
+  const v = new THREE.Vector3();
+  let left, right;
+  for (let i = 0; i < position.count; i++) {
+    v.fromBufferAttribute(position, i).applyMatrix4(art.matrixWorld);
+    assert.ok(Math.abs(Math.hypot(v.x - at.x, v.z - at.z) - 44.9) < 0.3, 'on the plastic');
+    assert.ok(v.x < at.x, 'on the passenger side');
+    if (uv.getX(i) === 0) left = v.z;
+    if (uv.getX(i) === 1) right = v.z;
+  }
+  assert.ok(right > left, 'it reads the right way from the passenger seat');
+});

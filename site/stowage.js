@@ -3,6 +3,7 @@
 
 import { buildNalgene } from './nalgene.js';
 import { skin } from './skin.js';
+import { printShop } from './stickers.js';
 
 const PI = Math.PI;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -235,7 +236,8 @@ export function buildCupBottle(THREE, k, [x, y, z]) {
     cap: k.mat(0x15171a, 0, 0.5),
     mark: k.mat(0x17795c, 0, 0.6),
     at: [x, y - 62, z], // it sits down into the cup
-    spin: Math.PI, // the strap is on the passenger's side, and the lines face the back seat
+    spin: -Math.PI / 2, // the picture faces the passenger, and the strap points to the front
+    art: { material: printShop(THREE, k.mat).art('reader', 1), size: 92, low: 69 },
   });
   bottle.userData.spill = { color: 0x00f7b4, strength: 0.16, reach: 0.9, up: 150 }; // the light it throws, in meters; up is in millimeters
 }
