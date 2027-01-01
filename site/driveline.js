@@ -701,7 +701,7 @@ export function buildDriveline(THREE) {
   buildWinch(THREE, kit);
   buildPower(THREE, kit);
   buildSpare(THREE, kit);
-  buildCabin(THREE, kit);
+  buildCabin(THREE, { ...kit, hang });
   buildMats(THREE, kit, LETTERS, hang);
   buildSubframe(THREE, kit);
   buildUnderbody(THREE, kit, hang);

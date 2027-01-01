@@ -2,6 +2,7 @@
 // Drawn from photos. The sizes are estimates.
 import { skin } from './skin.js';
 
+export const AHEAD = 90; // about the middle of the seat's travel
 export const LEATHER = 0x1b1b1d; // black, as in the owner's truck
 
 const PI = Math.PI;
@@ -19,15 +20,19 @@ const withChannels = (from, to, channels) =>
 const channel = (v, u, channels) =>
   Math.abs(u) > 0.59 ? 0 : Math.max(0, ...channels.map((c) => 1 - (Math.abs(v - c) / 0.022) ** 0.8));
 
-export function buildSeats(THREE, { part, add, extrude, round, m }, { leather, dark, red }) {
-  const front = part('seats-front', 0, 420, 0);
+export function buildSeats(THREE, { part, add, extrude, round, m, hang }, { leather, dark, red }) {
+  const both = part('seats-front', 0, 420, 0);
   const named = (o, piece) => {
     o.userData.piece = piece;
     return o;
   };
   for (const s of [-1, 1]) {
     const x = s * 372,
-      half = 252;
+      half = 252,
+      front = new THREE.Group();
+    front.userData = { id: 'seats-front' };
+    front.position.z = AHEAD;
+    (s > 0 ? hang(both, 'driver-seat') : both).add(front); // the driver's tips back
     // the cushion: v runs from the front edge to the back
     const lines = [0.3, 0.46, 0.62, 0.78];
     const top = (v) => 398 - 14 * v - 70 * Math.max(0, (0.14 - v) / 0.14) ** 2.2;
@@ -57,7 +62,9 @@ export function buildSeats(THREE, { part, add, extrude, round, m }, { leather, d
       [58, 22],
     ])
       add(front, extrude(round(w, 16, 7), 10, 2, 4).rotateY((s * PI) / 2), m.black, out + s * 5, 314, 250 + dz);
-    for (const q of [-1, 1]) add(front, new THREE.BoxGeometry(34, 24, 560), m.steel, x + q * 190, 226, 190);
+    // a carpeted skirt down to the rails
+    add(front, new THREE.BoxGeometry(430, 92, 450), dark, x, 196, 240);
+    for (const q of [-1, 1]) add(front, new THREE.BoxGeometry(34, 18, 520), m.steel, x + q * 190, 140, 200);
     add(front, new THREE.BoxGeometry(16, 90, 34), dark, x - s * 262, 385, 20).rotation.x = -0.2;
     add(front, new THREE.BoxGeometry(18, 20, 36), red, x - s * 262, 432, 11).rotation.x = -0.2;
 
@@ -67,7 +74,7 @@ export function buildSeats(THREE, { part, add, extrude, round, m }, { leather, d
     back.position.set(x, 372, -22);
     back.rotation.x = -0.25;
     front.add(back);
-    const TALL = 640,
+    const TALL = 590,
       flutes = [0.2, 0.33, 0.46, 0.59, 0.72];
     const rows = withChannels([0, 0.06, 0.13], [0.8, 0.87, 0.93, 0.965, 0.985, 1], flutes).map((v) => {
       const close = Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.9) / 0.1) ** 2)),
@@ -89,9 +96,9 @@ export function buildSeats(THREE, { part, add, extrude, round, m }, { leather, d
     add(back, skin(THREE, rows), leather);
     // the pocket on the back
     add(back, extrude(round(330, 250, 30), 8, 3, 6), leather, 0, 230, -62);
-    for (const q of [-1, 1]) add(back, new THREE.CylinderGeometry(6, 6, 90, 14), m.zinc, q * 62, TALL + 30, 6);
+    for (const q of [-1, 1]) add(back, new THREE.CylinderGeometry(6, 6, 70, 14), m.zinc, q * 62, TALL + 20, 6);
     const head = steps(0, PI, 12).map((a) => {
-      const up = TALL + 142 - 88 * Math.cos(a),
+      const up = TALL + 118 - 88 * Math.cos(a),
         r = Math.sin(a) ** 0.42;
       return steps(0, 2 * PI, 22).map((b) => [
         142 * Math.max(0.01, r) * Math.sign(Math.cos(b)) * Math.abs(Math.cos(b)) ** 0.6,

@@ -590,6 +590,12 @@
       "url": "",
       "note": "A square view of one off the truck, sent by the owner. Not included in this manual."
     },
+    "battery-photos": {
+      "name": "Photos of the battery under a front seat",
+      "kind": "photo",
+      "url": "",
+      "note": "First-generation trucks with the driver's seat tipped back, sent by the owner. Not included in this manual."
+    },
     "roof-photos": {
       "name": "Photos of first-generation roofs",
       "kind": "photo",
@@ -3517,11 +3523,12 @@
     {
       "id": "battery",
       "name": "Battery",
-      "about": "Under the driver's seat.",
-      "source": "carwiki",
+      "about": "Under the driver's seat, in a well in the floor. The seat tips back to reach it.",
+      "source": "battery-photos",
       "also": "12v jump start location",
       "view": "truck",
-      "zone": "engine"
+      "zone": "engine",
+      "opens": ["door-front-left", "driver-seat"]
     },
     {
       "id": "air-compressor",
@@ -4009,7 +4016,7 @@
       "also": "heated seat element cold weather package warm",
       "view": "cabin",
       "zone": "cabin",
-      "buried": true
+      "opens": ["heaters"]
     },
     {
       "id": "seat-heaters-rear",
@@ -4019,7 +4026,7 @@
       "also": "heated rear seats back seat element winter cold weather package warm",
       "view": "cabin",
       "zone": "cabin",
-      "buried": true
+      "opens": ["heaters"]
     },
     {
       "id": "seats-rear",
@@ -4154,6 +4161,15 @@
       "behind": ["cargo-trim", "hatch-trim"]
     },
     {
+      "id": "cabin-floor",
+      "name": "Cabin floor and carpet",
+      "about": "Flat carpet on each side, with a raised tunnel over the transmission, a slope up to the pedals and a well for the battery under the driver's seat. The height is read from a side photo, and the shape is an estimate.",
+      "source": "battery-photos",
+      "also": "floor pan carpet footwell tunnel firewall",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
       "id": "floor-mats",
       "name": "All-weather floor mats",
       "about": "Grooved rubber mats with a raised edge and the Touareg name on the front pair. The pattern follows photos, and the sizes are estimates.",
@@ -4206,7 +4222,7 @@
       "also": "heated steering wheel element winter cold weather package warm",
       "view": "cabin",
       "zone": "cabin",
-      "buried": true
+      "opens": ["heaters"]
     },
     {
       "id": "console",
@@ -4280,7 +4296,8 @@
         "seats-rear",
         "seat-heaters",
         "seat-heaters-rear",
-        "console"
+        "console",
+        "cabin-floor"
       ]
     },
     {
@@ -6671,6 +6688,9 @@
         },
         {
           "part": "dashboard"
+        },
+        {
+          "part": "cabin-floor"
         }
       ],
       "bolts": "none"

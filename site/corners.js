@@ -58,6 +58,8 @@ const BEHIND = {
   emblem: ['winch', 'engine'],
   seat: ['cabin'],
   armrest: ['cabin'],
+  driver: ['cabin', 'battery'],
+  heaters: [],
   ski: ['cabin'],
   shade: ['cabin'],
   mats: [],

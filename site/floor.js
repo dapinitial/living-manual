@@ -1,0 +1,89 @@
+// The cabin floor: flat carpet on each side, a tunnel over the transmission, a slope up to the pedals and a step up under the back
+// seat. Drawn from photos. The heights are read from a side photo, and the rest is an estimate.
+export const FLOOR = 130;
+export const WELL = { x: [300, 540], z: [208, 572] }; // where the battery sits, under the driver's seat
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
+
+export function buildFloor(THREE, { part, add, mat }) {
+  const floor = part('cabin-floor', 0, -160, 0),
+    carpet = mat(0x1e1f21, 0, 0.98),
+    metal = mat(0x2b2e30, 0.1, 0.7);
+  const ROWS = [
+    1350,
+    1310,
+    1260,
+    1210,
+    1160,
+    1120,
+    1080,
+    1000,
+    940,
+    900,
+    860,
+    700,
+    WELL.z[1],
+    390,
+    WELL.z[0],
+    0,
+    -150,
+    -334,
+  ];
+  const rows = [...ROWS.map((z) => [z, 0]), [-344, 0.9], [-352, 1], [-600, 1], [-880, 1]];
+  const at = rows.map(([z, step]) => {
+    // the tunnel is wide and high by the transmission, and narrow under the console
+    const big = ease((z - 850) / 100),
+      top = mix(215, 290, big),
+      [inner, outer] = [mix(108, 218, big), mix(132, 262, big)],
+      low = mix(FLOOR, 276, step) + 285 * Math.max(0, (z - 1080) / 270) ** 1.15;
+    const half = [
+      [0, top],
+      [inner - 24, top],
+      [inner, top - 14],
+      [outer, low],
+      [WELL.x[0], low],
+      [420, low],
+      [WELL.x[1], low],
+      [690, low],
+      [700, low + 24],
+    ].map(([x, y]) => [x, Math.max(y, low), z]);
+    return [
+      ...half
+        .slice(1)
+        .reverse()
+        .map(([x, y, q]) => [-x, y, q]),
+      ...half,
+    ];
+  });
+  const index = [],
+    wide = at[0].length,
+    first = WELL.x[0];
+  for (let i = 0; i + 1 < at.length; i++)
+    for (let j = 0; j + 1 < wide; j++) {
+      const [x, , z] = at[i][j];
+      if (x >= first && x < WELL.x[1] && z <= WELL.z[1] && z > WELL.z[0]) continue;
+      const a = i * wide + j,
+        b = a + wide;
+      index.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(at.flat(2), 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  carpet.side = THREE.DoubleSide;
+  add(floor, geo, carpet);
+  // the walls of the well
+  const [x0, x1] = WELL.x,
+    [z0, z1] = WELL.z,
+    deep = 150;
+  for (const [w, x, z] of [
+    [x1 - x0, (x0 + x1) / 2, z0],
+    [x1 - x0, (x0 + x1) / 2, z1],
+  ])
+    add(floor, new THREE.BoxGeometry(w, deep, 3), metal, x, FLOOR - deep / 2, z);
+  for (const x of [x0, x1])
+    add(floor, new THREE.BoxGeometry(3, deep, z1 - z0), metal, x, FLOOR - deep / 2, (z0 + z1) / 2);
+}

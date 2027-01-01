@@ -53,7 +53,7 @@ test('the numbers are spread evenly, with the middle one at the top', () => {
 
 test('the gauge cluster is a part of its own, under the hood of the dashboard', () => {
   const all = new THREE.Box3().setFromObject(parts.get('gauge-cluster'));
-  assert.ok(all.max.y < 790 && all.min.y > 630 && all.min.z > 812, 'behind the edge of the hood');
+  assert.ok(all.max.y < 920 && all.min.y > 760 && all.min.z > 812, 'behind the edge of the hood');
   for (const q of ['speedometer', 'instrument cluster', 'fuel gauge', 'tachometer'])
     assert.equal(find(m, q).parts[0].id, 'gauge-cluster', q);
 });

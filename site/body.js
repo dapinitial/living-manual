@@ -663,9 +663,12 @@ export function buildBody(THREE, k) {
     'cargo-floor': { at: [0, 266, -1186], axis: 'x', angle: 1.25 },
     ...SEAT_HINGES,
     // the mats lift out, and are out of sight when they are out
-    mats: { at: [0, 190, 0], slide: [0, 90, 0], goes: true },
+    mats: { at: [0, 134, 0], slide: [0, 90, 0], goes: true },
     'mats-cargo': { at: [0, 280, -1400], slide: [0, 130, -500], goes: true },
     panels: { at: [0, -200, 1400], slide: [0, -260, 0], goes: true }, // the underbody panels drop down
+    'driver-seat': { at: [372, 150, 90], axis: 'x', angle: -0.85 }, // to reach the battery
+    // the heating wires, which are inside the leather
+    heaters: { at: [0, 0, 0], slide: [0, 0, 0], comes: true, indoors: true },
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
@@ -935,6 +938,36 @@ export function buildBody(THREE, k) {
       liner.userData.liner = true;
       add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * wall, ARCH_Y, z0);
     }
+  // the sill you step over, from the front door to the rear wheel: paint outside, black trim with a metal strip inside
+  for (const side of [1, -1]) {
+    const sillOf = (points, material) =>
+      mesh(
+        shell,
+        [1330, 900, 400, -100, -480].map((z) => points.map(([x, y]) => [side * x, y, z])),
+        material,
+      );
+    sillOf(
+      [
+        [900, -30],
+        [900, 52],
+        [874, 82],
+        [848, 94],
+      ],
+      paint,
+    );
+    sillOf(
+      [
+        [848, 94],
+        [842, 140],
+        [828, 150],
+        [760, 150],
+        [700, 136],
+        [690, 100],
+      ],
+      trim,
+    );
+    add(shell, new THREE.BoxGeometry(44, 2, 620), chrome, side * 794, 151.5, 620);
+  }
   const acrossTruck = steps(-1, 1, 64);
   // the top of the lower skin: the hood in front, a ledge around the cabin, and nothing where the cabin stands
   const cabinSide = (z) => baseX(find((s) => baseZ(s), 0, 9, z));
@@ -1123,10 +1156,9 @@ export function buildBody(THREE, k) {
       }),
       paint,
     );
-  // plain floors and a wall behind the engine, so an open panel never shows the ground through the truck
+  // a wall behind the engine (the cabin floor is in floor.js), so an open panel never shows the ground through the truck
   const slab = (w, tall, deep, x, y, z) => add(shell, new THREE.BoxGeometry(w, tall, deep), trim, x, y, z);
   slab(1520, 560, 8, 0, 440, 1332);
-  slab(1500, 8, 2150, 0, 178, 180);
   slab(1270, 8, 246, 0, 262, -1063);
   for (const side of [1, -1]) slab(150, 8, 540, side * 635, 262, -1456);
   // the cargo floor: a stiff board with a handle at the back edge, over the spare tire well

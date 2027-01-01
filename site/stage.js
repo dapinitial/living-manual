@@ -159,6 +159,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   let wearing = { fitted: new Set(), replaced: new Set() }; // the build on screen; empty is stock
   // a mat that was taken out still shows when you ask for it, or when the page is not about the whole truck
   const wanted = (id) => !(mode.startsWith('outside') || mode === 'cabin') || live.get(id).to.hot;
+  // gear that comes and goes always shows away from the whole truck. The heating wires stay inside the leather in the cabin too,
+  // until you ask for them
+  const shownAnyway = (s, id) =>
+    s.indoors
+      ? !(mode.startsWith('outside') || ['cabin', 'cargo'].includes(mode)) || live.get(id).to.hot
+      : !mode.startsWith('outside');
   // what the open panels let you see
   const zonesOpen = () => zonesBehind([...swings].filter(([, s]) => s.to).map(([id]) => id));
   const near = { at: [0, -0.1, 0], r: 1.3, a: 0.5, e: -0.52, ghost: 1 };
@@ -320,7 +326,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         swingTo(
           g,
           s,
-          s.comes && !mode.startsWith('outside') ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
+          s.comes && shownAnyway(s, g.userData.id) ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
         );
     for (const lift of lifts) lift.follow();
     ease(height, 'higher', height.to);
@@ -633,7 +639,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         live.get(part.id).to.gone = +(
           !fits(part.id, ids, wearing, swaps) ||
           (part.buried && !indoors && !ids.includes(part.id)) ||
-          (hiddenCorner(part, mode, ids, covers) && !(seen.has(part.zone) && !covers.has(part.id)))
+          (hiddenCorner(part, mode, ids, covers) &&
+            !((seen.has(part.zone) || seen.has(part.id)) && !covers.has(part.id)))
         );
       if (isNew && ids.includes('hoses'))
         for (const [id, p] of live)
@@ -660,7 +667,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         p.gone = +(
           !fits(part.id, handled, wearing, swaps) ||
           (part.buried && !handled.includes(part.id)) ||
-          (hiddenCorner(part, mode, handled, covers, now) && !(seen.has(part.zone) && !covers.has(part.id)))
+          (hiddenCorner(part, mode, handled, covers, now) &&
+            !((seen.has(part.zone) || seen.has(part.id)) && !covers.has(part.id)))
         );
         if (!steps.some((x) => (x.takes || []).includes(part.id)) && !SEEN.includes(mode) && !p.hot) p.gone = 1;
       }

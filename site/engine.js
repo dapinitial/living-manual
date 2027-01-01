@@ -673,8 +673,8 @@ export function buildEngine(THREE, k) {
   add(coolant, extrude(round(130, 150, 34), 170, 14), tankMat, 446, 360, 1890);
   add(coolant, rod(30, 24), m.black, 446, 446, 1890);
   const battery = part('battery', 160, 200, 0);
-  add(battery, extrude(round(175, 180, 8), 340, 4), m.black, 400, 110, 180);
-  for (const z of [50, 310]) add(battery, rod(9, 20), m.steel, 450, 208, z);
+  add(battery, extrude(round(175, 180, 8), 340, 4), m.black, 400, 30, 390);
+  for (const z of [260, 520]) add(battery, rod(9, 20), m.steel, 450, 126, z);
   const compressor = part('air-compressor', -200, -60, 0);
   add(compressor, along(48, 170), m.black, -420, -60, 220);
   add(compressor, rod(40, 110), alu, -420, -30, 340);

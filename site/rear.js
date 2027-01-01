@@ -196,14 +196,14 @@ export function buildRear(THREE, k) {
   saddle.quadraticCurveTo(-150, 110, -190, 0);
   saddle.closePath();
   const fuel = part('fuel-tank', 0, 340, 0);
-  add(fuel, extrude(saddle, 420, 22), tankMat, 0, 8, -420);
+  add(fuel, extrude(saddle, 290, 22), tankMat, 0, 8, -508);
   for (const s of [-1, 1])
-    for (const z of [-520, -330]) add(fuel, extrude(round(200, 6, 2), 26, 1), tankMat, s * 350, 304, z);
+    for (const z of [-590, -430]) add(fuel, extrude(round(200, 6, 2), 26, 1), tankMat, s * 350, 304, z);
   pipe(
     fuel,
     tankMat,
     [
-      [-520, 200, -520],
+      [-520, 200, -560],
       [-640, 260, -640],
       [-720, 420, -820],
       [-760, 560, -940],
@@ -212,10 +212,10 @@ export function buildRear(THREE, k) {
   );
   const pumps = part('fuel-pumps', 0, 560, 0);
   for (const s of [-1, 1]) {
-    add(pumps, rod(66, 12, 48), m.black, s * 340, 308, -420);
-    add(pumps, rod(42, 200, 40), m.plastic, s * 340, 200, -420);
-    add(pumps, rod(78, 7, 48), m.zinc, s * 340, 302, -420);
-    add(pumps, rod(6, 34).rotateZ(PI / 2), m.zinc, s * 316, 322, -400);
+    add(pumps, rod(66, 12, 48), m.black, s * 340, 308, -508);
+    add(pumps, rod(42, 200, 40), m.plastic, s * 340, 200, -508);
+    add(pumps, rod(78, 7, 48), m.zinc, s * 340, 302, -508);
+    add(pumps, rod(6, 34).rotateZ(PI / 2), m.zinc, s * 316, 322, -488);
   }
 
   // one wide muffler across the back, with a pipe to each side of the bumper

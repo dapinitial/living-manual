@@ -36,8 +36,10 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'door-front-right',
     'door-rear-left',
     'door-rear-right',
+    'driver-seat',
     'emblem',
     'glass',
+    'heaters',
     'hood',
     'liftgate',
     'mats',
@@ -63,6 +65,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       const out = name.endsWith('left') ? open.max.x - shut.max.x : shut.min.x - open.min.x;
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
+    else if (name === 'heaters') assert.ok(hinges.get(name).groups[0].visible, 'the wires show');
+    else if (name === 'driver-seat') assert.ok(shut.min.z - open.min.z > 200, 'the seat tips back');
     else if (name.startsWith('bar')) assert.ok(open.min.z - shut.min.z > 300, `${name} slides forward`);
     else if (name === 'panels') assert.ok(shut.min.y - open.min.y > 200, 'the panels drop');
     else if (name.startsWith('mats')) assert.ok(open.max.y - shut.max.y > 50, `${name} lifts out`);
@@ -390,5 +394,5 @@ test('every painted panel faces the way its shading does, so the paint is lit fr
 test('the winch view shows the mount too, and heating wires stay inside the seats', () => {
   assert.equal(hiddenCorner(partOf('winch-mount'), 'winch', ['winch']), false);
   assert.equal(hiddenCorner(partOf('winch-mount'), 'outside', []), false);
-  for (const id of ['seat-heaters', 'seat-heaters-rear']) assert.equal(partOf(id).buried, true, id);
+  for (const id of ['seat-heaters', 'seat-heaters-rear']) assert.deepEqual(partOf(id).opens, ['heaters'], id);
 });

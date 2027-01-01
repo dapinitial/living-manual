@@ -59,7 +59,7 @@ export function buildMats(THREE, k, letters, hang) {
   const rubber = mat(0x1f2123, 0, 0.82),
     rib = mat(0x2b2e30, 0, 0.7),
     silver = mat(0xbfc3c4, 0.3, 0.5);
-  const FLOOR = 186;
+  const FLOOR = 133; // on the carpet
   const mats = hang(part('floor-mats', 0, 260, 0), 'mats');
   // a low rib along a line on the floor
   const ridge = (points, w, h, y, material) => {

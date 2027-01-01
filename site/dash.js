@@ -32,8 +32,13 @@ function tools(THREE, { add, extrude, round }, looks) {
 export function buildDash(THREE, k, looks) {
   const { part, add, m } = k,
     { dark, lower, wood, silver, deep, screen, red } = looks,
-    dash = part('dashboard', 0, 300, 420),
+    dash = new THREE.Group(),
     { named, plate, knob, vent } = tools(THREE, k, looks);
+  // everything here is drawn from the floor up and then raised to the height in the side photo
+  const UP = 130;
+  dash.userData = { id: 'dashboard' };
+  dash.position.y = UP;
+  part('dashboard', 0, 300, 420).add(dash);
   // the outline from the knees up to the windshield, as [z, y]; the ends sweep forward a little
   const sheet = (points, material, a = -745, b = 745, n = 30, out = 0) =>
     add(
@@ -41,8 +46,9 @@ export function buildDash(THREE, k, looks) {
       skin(
         THREE,
         steps(a, b, n).map((x) => {
+          // the sweep fades toward the windshield
           const sweep = 46 * Math.abs(x / 745) ** 5;
-          return points.map(([z, y]) => [x, y, z + sweep - out]);
+          return points.map(([z, y]) => [x, y, z + sweep * Math.min(1, Math.max(0, (1180 - z) / 200)) - out]);
         }),
       ),
       material,
@@ -72,17 +78,17 @@ export function buildDash(THREE, k, looks) {
       [872, 690],
       [882, 724],
       [906, 750],
-      [950, 765],
-      [1060, 774],
-      [1190, 776],
-      [1310, 768],
+      [950, 760],
+      [1060, 752],
+      [1180, 704],
+      [1270, 655],
     ],
     dark,
   );
   // the back, which shows through the windshield and an open hood
   sheet(
     [
-      [1310, 768],
+      [1270, 655],
       [1010, 372],
     ],
     dark,
@@ -90,9 +96,10 @@ export function buildDash(THREE, k, looks) {
   for (const s of [-1, 1]) {
     // the closed ends, which an open door shows
     const end = [
-      [1310, 768],
-      [1060, 774],
-      [950, 765],
+      [1270, 655],
+      [1180, 704],
+      [1060, 752],
+      [950, 760],
       [906, 750],
       [872, 690],
       [866, 606],
@@ -105,7 +112,7 @@ export function buildDash(THREE, k, looks) {
       skin(
         THREE,
         end.map(([z, y]) => [
-          [s * 745, y, z + 46],
+          [s * 745, y, z + 46 * Math.min(1, Math.max(0, (1180 - z) / 200))],
           [s * 745, 560, 1100],
         ]),
       ),
@@ -159,7 +166,7 @@ export function buildDash(THREE, k, looks) {
     ]),
     dark,
   );
-  buildCluster(THREE, k, looks, [372, 700, 868]);
+  buildCluster(THREE, k, looks, [372, 700 + UP, 868]);
 
   // the middle: vents, the radio, a row of switches and the climate controls, between two silver sides
   const stack = new THREE.Group();
@@ -189,8 +196,13 @@ export function buildDash(THREE, k, looks) {
 export function buildConsole(THREE, k, looks) {
   const { part, add, m } = k,
     { dark, lower, leather, wood, woodTurned, silver, deep, screen, mark } = looks,
-    c = part('console', 0, 360, 0),
+    c = new THREE.Group(),
     { named, plate, knob, vent } = tools(THREE, k, looks);
+  // raised to the height in the side photo, with its sides reaching down to the carpet
+  const UP = 110;
+  c.userData = { id: 'console' };
+  c.position.y = UP;
+  part('console', 0, 360, 0).add(c);
   // the body, from the dash back to the rear seat: [z, half width, height]
   const along = [
     [872, 118, 396],
@@ -207,16 +219,16 @@ export function buildConsole(THREE, k, looks) {
     skin(
       THREE,
       along.map(([z, w, y]) => [
-        [-w + 8, 205, z],
-        [-w, 300, z],
+        [-w + 8, 15, z],
+        [-w, 250, z],
         [-w, y - 16, z],
         [-w + 5, y - 5, z],
         [-w + 16, y, z],
         [w - 16, y, z],
         [w - 5, y - 5, z],
         [w, y - 16, z],
-        [w, 300, z],
-        [w - 8, 205, z],
+        [w, 250, z],
+        [w - 8, 15, z],
       ]),
     ),
     lower,
@@ -275,6 +287,7 @@ export function buildConsole(THREE, k, looks) {
     panel = new THREE.Group();
   panel.userData = { id: 'rear-climate' };
   panel.position.copy(face.position);
+  panel.position.y += UP;
   panel.rotation.copy(face.rotation);
   climate.add(panel);
   plate(panel, 172, 104, 5, dark, 0, -36, -13, 8);

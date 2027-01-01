@@ -2,13 +2,14 @@
 // The parking brake and the chassis switches come from VW Self-Study Program 302. Every size and position is an estimate.
 import { badge } from './corners.js';
 import { buildConsole, buildDash } from './dash.js';
-import { buildSeats, LEATHER } from './seats.js';
+import { buildFloor } from './floor.js';
+import { AHEAD, buildSeats, LEATHER } from './seats.js';
 import { walnut } from './wood.js';
 
 const PI = Math.PI;
 
 export function buildCabin(THREE, k) {
-  const { part, add, extrude, round, pipe, mat, m } = k;
+  const { part, add, extrude, round, pipe, mat, m, hang } = k;
   // black leather and dark walnut, as in the owner's truck
   const leather = mat(LEATHER, 0, 0.66),
     dark = mat(0x232527, 0, 0.85),
@@ -29,10 +30,15 @@ export function buildCabin(THREE, k) {
   };
   const rod = (r, len, seg = 32) => new THREE.CylinderGeometry(r, r, len, seg);
   buildSeats(THREE, k, looks);
+  buildFloor(THREE, k);
   // thin wires in the cushion and the backrest
-  const warm = part('seat-heaters', 0, 760, 60);
+  const warmFront = hang(part('seat-heaters', 0, 760, 60), 'heaters');
   for (const s of [-1, 1]) {
-    const x = s * 372;
+    const x = s * 372,
+      warm = new THREE.Group();
+    warm.userData = { id: 'seat-heaters' };
+    warm.position.z = AHEAD;
+    (s > 0 ? hang(warmFront, 'driver-seat') : warmFront).add(warm);
     pipe(
       warm,
       heat,
@@ -50,8 +56,8 @@ export function buildCabin(THREE, k) {
       heat,
       Array.from({ length: 17 }, (_, i) => [
         x + (Math.floor((i + 1) / 2) % 2 ? 120 : -120),
-        480 + i * 24,
-        58 - i * 5.8,
+        470 + i * 22,
+        60 - i * 5.3,
       ]),
       3.5,
       100,
@@ -59,7 +65,7 @@ export function buildCabin(THREE, k) {
     );
   }
   // the outer two rear seats, wired like the front ones
-  const warmRear = part('seat-heaters-rear', 0, 760, -140);
+  const warmRear = hang(part('seat-heaters-rear', 0, 760, -140), 'heaters');
   for (const x of [-342, 345]) {
     const zigzag = (place) =>
       pipe(
@@ -80,7 +86,7 @@ export function buildCabin(THREE, k) {
   const wheel = part('steering-wheel', 0, 220, -260);
   const held = new THREE.Group();
   held.userData = { id: 'steering-wheel' };
-  held.position.set(372, 620, 660);
+  held.position.set(372, 800, 690);
   held.rotation.x = 0.42;
   wheel.add(held);
   add(held, new THREE.TorusGeometry(186, 16, 24, 90), leather);
@@ -100,7 +106,7 @@ export function buildCabin(THREE, k) {
   add(held, rod(28, 300).rotateX(PI / 2), m.steel, 0, 0, 170);
 
   // a thin wire wound around the rim, under the leather
-  const warmWheel = part('steering-heater', 0, 220, -260);
+  const warmWheel = hang(part('steering-heater', 0, 220, -260), 'heaters');
   const wound = new THREE.Group();
   wound.userData = { id: 'steering-heater' };
   wound.position.copy(held.position);

@@ -994,6 +994,7 @@ const showOpeners = () =>
   openers.replaceChildren(
     ...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)),
     swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
+    swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
     // taking the mats out opens the hatch too, so you can see the floor
     ...(worn(changesOf(truck, builds, picked)).fitted.has('cargo-liner')
       ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
@@ -1016,7 +1017,8 @@ function wholeTruck() {
       const together = +range.value > 0;
       range.value = together ? 0 : 100;
       if (together) {
-        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX, ['', MATS], ['', ['panels']]]) world?.open(ids, false);
+        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX, ['', MATS], ['', ['heaters']], ['', ['panels']]])
+          world?.open(ids, false);
         showOpeners();
       }
       move(+range.value);
@@ -1190,6 +1192,7 @@ const OPENERS = [
   ['Roof bars', ['bar-front', 'bar-rear'], [2.2, 0.35]],
   ['Hatch glass', ['glass'], [2.55, 0.3]],
   ['Spare tire', by(m.parts, 'cargo-floor').opens, SPARE_TURN],
+  ['Battery', by(m.parts, 'battery').opens, [1.6, 0.5, { x: 0.45, y: 0.55, z: 0.5, r: 3.6 }]],
 ];
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
 const MATS = ['mats', 'mats-cargo'];

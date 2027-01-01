@@ -25,7 +25,7 @@ const marked = (id, key) => {
 
 test('the grooved mats lie on the floor, inside the doors, one on each side in front and in back', () => {
   const b = box('floor-mats');
-  assert.ok(b.min.y > 180 && b.max.y < 205, `${b.min.y} to ${b.max.y}`);
+  assert.ok(b.min.y > 130 && b.max.y < 155, `${b.min.y} to ${b.max.y}`);
   assert.ok(b.max.x < 640 && b.min.x > -640, 'inside the sills');
   const places = new Set(
     marked('floor-mats', 'groove').map((o) => {
