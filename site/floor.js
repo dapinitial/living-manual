@@ -75,6 +75,20 @@ export function buildFloor(THREE, { part, add, mat }) {
   geo.computeVertexNormals();
   carpet.side = THREE.DoubleSide;
   add(floor, geo, carpet);
+  // The steel under the carpet, and a box rail along each side that the crossmember bolts to. The one on the driver's side
+  // stops at the battery well.
+  const pan = part('floor-pan', 0, -240, 0),
+    steel = mat(0x26292c, 0.25, 0.8);
+  steel.side = THREE.DoubleSide;
+  const sheet = geo.clone();
+  sheet.translate(0, -10, 0);
+  add(pan, sheet, steel);
+  for (const [x, from, to] of [
+    [-485, -330, 1400],
+    [485, -330, WELL.z[0] - 6],
+    [485, WELL.z[1] + 6, 1400],
+  ])
+    add(pan, new THREE.BoxGeometry(70, 82, to - from), steel, x, 79, (from + to) / 2).userData.piece = 'rail';
   // the walls of the well
   const [x0, x1] = WELL.x,
     [z0, z1] = WELL.z,

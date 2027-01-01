@@ -668,6 +668,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         p.gone = isNew ? +(removed.has(id) && id !== 'brace-bolts') : +off(id);
         p.hot = ids.includes(id) ? 1 : 0;
         if (p.hot && lifted.has(id)) p.out = lifted.get(id);
+        // the pieces drawn for the jobs beside the driveshaft; the whole truck has its own floor and fuel tank
+        if (mode.startsWith('outside') && ['body', 'tank'].includes(id) && !p.hot) p.gone = 1;
         if (['motor', 'locker'].includes(mode) && ['exhaust', 'tank'].includes(id) && !p.hot) p.gone = 1;
       });
       const covers = coversOf(manual.parts, ids);

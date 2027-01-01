@@ -40,6 +40,26 @@ test('each tail light is two pieces, with a round lamp in each and a clear strip
   root.updateMatrixWorld(true);
 });
 
+// from a close photo of a first-generation truck, taken from the corner
+test('the lamps are one smooth red cover, the clear strip is ribbed, and a crease runs out from the plate to the corners', () => {
+  const at = (x, y) =>
+    new THREE.Raycaster(new THREE.Vector3(x, y, -3000), new THREE.Vector3(0, 0, 1)).intersectObject(
+      parts.get('taillights'),
+      true,
+    )[0];
+  const [lamp] = pieces('taillights', 'round lamp').filter((b) => middle(b).x > 0 && middle(b).x < 640);
+  const c = middle(lamp),
+    rise = at(c.x - 72, c.y).point.z - at(c.x, c.y).point.z;
+  assert.ok(Math.abs(rise) < 16, `the round lamp is inside the cover, not a dome on it: ${rise.toFixed(1)}`);
+  const ribs = Array.from({ length: 40 }, (_, i) => at(c.x - 20 + i, 575).face.normal.x);
+  assert.ok(ribs.filter((n, i) => i && Math.abs(n - ribs[i - 1]) > 0.2).length > 4, 'ribs in the clear strip');
+  const crease = [...pieces('liftgate', 'crease'), ...pieces('body-shell', 'crease')];
+  assert.equal(crease.length, 4, 'two on the hatch, two on the corners');
+  for (const b of crease) near(middle(b).y, 516, 8, 'just under the lamps');
+  for (const b of pieces('taillights', 'reflector')) near(middle(b).y, 184, 5, 'the reflectors');
+  assert.equal(pieces('taillights', 'reflector').length, 2);
+});
+
 test('a third brake light is over the rear window', () => {
   const [b] = pieces('taillights', 'third brake light');
   near(b.max.x - b.min.x, 396, 40, 'its width');
@@ -58,11 +78,12 @@ test('the license plate is the US size, in a recess the color of the body', () =
 test('the silver piece under the bumper is the muffler, with ribs around it and a pipe out of each end', () => {
   assert.equal(pieces('body-shell', 'rear skid panel').length, 0);
   const [drum] = pieces('muffler', 'drum');
-  near(drum.max.x - drum.min.x, 880, 30, 'its width');
+  // two photos from behind show it reaching nearly from tip to tip, about 1,080 mm by the width of the license plate
+  near(drum.max.x - drum.min.x, 1080, 30, 'its width');
   assert.ok(drum.min.z < -1700, 'it reaches back to the bumper');
   assert.ok(drum.max.y < 45, 'it is below the bumper');
   for (const b of pieces('muffler', 'tailpipe')) {
-    assert.ok(Math.min(Math.abs(b.min.x), Math.abs(b.max.x)) < 445, 'the pipe starts at the end of the drum');
+    assert.ok(Math.min(Math.abs(b.min.x), Math.abs(b.max.x)) < 545, 'the pipe starts at the end of the drum');
     assert.ok(Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) > 640, 'and ends at the tip');
   }
 });
@@ -130,4 +151,16 @@ test('the rear window is narrower at the bottom than the glass was, and reaches 
   assert.ok(b.max.x < 645, `half its width is ${b.max.x.toFixed()}`);
   assert.ok(b.min.y < 815, `its bottom is at ${b.min.y.toFixed()}`);
   assert.match(m.parts.find((p) => p.id === 'taillights').also, /third brake light/);
+});
+
+test('the silver skid plate sits between the exhaust tips, above the muffler, with an opening for the hitch', () => {
+  const plate = new THREE.Box3().setFromObject(parts.get('rear-skid')),
+    tips = pieces('muffler', 'exhaust tip'),
+    [drum] = pieces('muffler', 'drum');
+  assert.ok(plate.max.x < Math.min(...tips.map((b) => Math.max(Math.abs(b.min.x), Math.abs(b.max.x)))) - 60);
+  assert.ok(middle(plate).y > middle(drum).y + 50);
+  const from = new THREE.Raycaster(new THREE.Vector3(0.5, 50, -3000), new THREE.Vector3(0, 0, 1));
+  assert.equal(from.intersectObject(parts.get('rear-skid'), true).length, 0, 'open for the receiver');
+  // the tips are level with the plate, not hanging under it
+  for (const b of tips) assert.ok(b.min.y > plate.min.y - 20, `${b.min.y} and ${plate.min.y}`);
 });

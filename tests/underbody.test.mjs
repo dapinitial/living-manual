@@ -61,7 +61,8 @@ test('the front tray covers the front ends of the subframe rails, then narrows a
 test('the panels tuck up under the engine, and the shield is not the lowest thing under the truck', () => {
   const low = (id) => box(id).min.y;
   assert.ok(low('under-center') > -166 && low('under-front') > -170);
-  for (const id of ['transfer', 'lower-arms', 'catalysts']) assert.ok(low(id) < low('under-center'), id);
+  // the front pipes used to be in this list: photos from below show them tucked up beside the gearbox
+  for (const id of ['transfer', 'lower-arms']) assert.ok(low(id) < low('under-center'), id);
   // and still clear of the oil pan and its drain plug
   const up = (x, z) => new THREE.Raycaster(new THREE.Vector3(x, -147, z), new THREE.Vector3(0, 1, 0));
   for (const id of ['oil-pan', 'oil-drain-plug', 'gearbox', 'front-diff'])
@@ -93,8 +94,10 @@ test('the panels show on the body views, and come off in one go', () => {
   assert.ok(h.groups.every((g) => !g.visible));
   for (const g of h.groups) swingTo(g, h, 0);
   assert.ok(zonesBehind(['panels']).has('engine'), 'the engine shows once they are off');
-  for (const q of ['belly pan', 'splash shield', 'skid plate', 'undertray'])
-    assert.ok(PANELS.includes(find(m, q).parts[0]?.id), q);
+  for (const q of ['belly pan', 'splash shield', 'undertray']) assert.ok(PANELS.includes(find(m, q).parts[0]?.id), q);
+  // the back bumper has a skid plate of its own, so these words find both
+  const plates = find(m, 'skid plate').parts.map((p) => p.id);
+  assert.ok(plates.includes('rear-skid') && plates.some((id) => PANELS.includes(id)), plates.join());
 });
 
 test('the brakes show through the wheels on the body views', () => {
@@ -111,4 +114,37 @@ test('taken apart, the wheel and tire come well clear of the brakes, on the outs
       assert.ok(out(id) - out(brake) > 400, `${id} and ${brake}`);
   assert.equal(out('wheels'), out('tires-at'), 'the tire stays on the wheel');
   assert.ok(out('wheel-bolts') > out('wheels') + 150 && out('center-caps') > out('wheel-bolts'));
+});
+
+// The owner saw the exhaust, the crossmember and the side panels hanging in the air under the body. Photos from below show
+// them tucked up against the floor.
+test('everything under the cabin is tucked up, and the crossmember is bolted to the floor rails', () => {
+  const low = (id) => box(id).min.y;
+  assert.ok(low('under-sides') > -35, `side panels ${low('under-sides')}`);
+  assert.ok(box('under-sides').max.x > 800, 'out to the door sills');
+  assert.ok(low('exhaust') > -125, `exhaust ${low('exhaust')}`);
+  assert.ok(low('catalysts') > -130, `front pipes ${low('catalysts')}`);
+  assert.ok(low('gearbox-crossmember') > -155, `crossmember ${low('gearbox-crossmember')}`);
+  const pan = box('floor-pan');
+  assert.ok(box('gearbox-crossmember').max.y >= pan.min.y, 'the crossmember reaches the rails');
+  for (const z of [-200, 300, 700, 1100])
+    for (const x of [-600, -350, 350, 600]) {
+      const up = new THREE.Raycaster(new THREE.Vector3(x, 40, z), new THREE.Vector3(0, 1, 0));
+      if (x === 350 && z === 300) continue; // the battery well
+      assert.ok(up.intersectObject(parts.get('floor-pan'), true).length, `floor over ${x}, ${z}`);
+    }
+});
+
+test('the pipes, the gearbox and the crossmember do not run through each other', () => {
+  // nothing of the pipes inside the crossmember's own bar
+  const bar = box('gearbox-crossmember'),
+    p = new THREE.Vector3();
+  bar.max.y = bar.min.y + 20;
+  let inside = 0;
+  parts.get('catalysts').traverse((o) => {
+    const at = o.geometry?.attributes.position;
+    for (let i = 0; i < (at?.count ?? 0); i++)
+      if (bar.containsPoint(p.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld))) inside++;
+  });
+  assert.equal(inside, 0);
 });

@@ -1315,6 +1315,8 @@ export function buildBody(THREE, k) {
   }
 
   // the back: liftgate, plate, badges and the dark lower bumper
+  const sheetSteel = mat(0xb4b6b5, 0.6, 0.5);
+  sheetSteel.side = THREE.DoubleSide;
   buildTail(
     THREE,
     {
@@ -1335,12 +1337,13 @@ export function buildBody(THREE, k) {
       trim,
       red,
       plate,
-      dark: mat(0x4a070b, 0.1, 0.3),
-      bright: mat(0xc4161d, 0.15, 0.14),
-      clear: mat(0xd6d3d3, 0.25, 0.16),
+      dark: mat(0x6a0a10, 0.1, 0.3),
+      bright: mat(0xa31219, 0.15, 0.16),
+      clear: mat(0xb9b3b2, 0.45, 0.2),
       seam: mat(0x050506, 0, 0.9),
+      steel: sheetSteel,
     },
-    { tails, gate, shell },
+    { tails, gate, shell, skid: part('rear-skid', 0, -60, -520) },
   );
   emblem(gate, tail, 0, 650, 72);
   // each letter lies flat on the metal behind it, so the word follows the curve of the liftgate

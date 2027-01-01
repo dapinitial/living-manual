@@ -141,9 +141,9 @@ export function buildUnderbody(THREE, k, hang) {
       screw(center, s * x, DEEP - 2, z);
   }
 
-  // 1,960 x 290 mm, one along each side
+  // 1,960 x 290 mm, one along each side, tucked up between the door sill and the floor rail
   const sides = panel('under-sides', -300);
-  const [BACK, FRONT, IN, OUT] = [-560, 1400, 470, 760];
+  const [BACK, FRONT, IN, OUT] = [-560, 1400, 545, 835];
   for (const s of [-1, 1]) {
     const along = Array.from({ length: 15 }, (_, i) => FRONT - ((FRONT - BACK) * i) / 14);
     sheet(
@@ -153,21 +153,21 @@ export function buildUnderbody(THREE, k, hang) {
         return [
           [inner, 28],
           [inner + 12, 0],
-          [615, -6],
+          [690, -6],
           [OUT - 30, 0],
           [OUT, 24],
-        ].map(([x, up]) => [s * x, -74 + up, z]);
+        ].map(([x, up]) => [s * x, -10 + up, z]);
       }),
     );
-    for (const x of [560, 670])
+    for (const x of [635, 745])
       add(
         sides,
         new THREE.CapsuleGeometry(8, 1560, 4, 10).rotateX(Math.PI / 2),
         plastic,
         s * x,
-        -80,
+        -16,
         (FRONT + BACK) / 2,
       );
-    for (const z of [1330, 880, 420, -40, -490]) screw(sides, s * 715, -75, z);
+    for (const z of [1330, 880, 420, -40, -490]) screw(sides, s * 790, -11, z);
   }
 }

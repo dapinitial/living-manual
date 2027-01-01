@@ -222,14 +222,14 @@ export function buildRear(THREE, k) {
   // one wide silver muffler under the back bumper, with pressed ribs around it and a pipe out of each end to an oval tip
   const muffler = part('muffler', 0, -230, -120),
     silver = mat(0xbab8b2, 0.55, 0.42),
-    HALF = 440,
-    MID = { y: -42, z: -1600 };
+    HALF = 540,
+    MID = { y: -46, z: -1590 };
   const loop = [];
   for (const [cx, cy, from] of [
-    [72, 12, 0],
-    [-72, 12, 1],
-    [-72, -12, 2],
-    [72, -12, 3],
+    [104, 12, 0],
+    [-104, 12, 1],
+    [-104, -12, 2],
+    [104, -12, 3],
   ])
     for (let i = 0; i <= 5; i++) {
       const a = ((from + i / 5) * PI) / 2;
@@ -242,7 +242,7 @@ export function buildRear(THREE, k) {
     [-HALF + 8, 0.82],
     [-HALF + 24, 0.94],
   ];
-  for (let x = -350; x <= 350; x += 87.5) cuts.push([x - 15, 0.965], [x - 7, 1], [x + 7, 1], [x + 15, 0.965]);
+  for (let x = -450; x <= 450; x += 100) cuts.push([x - 15, 0.965], [x - 7, 1], [x + 7, 1], [x + 15, 0.965]);
   cuts.push(
     ...cuts
       .slice(0, 4)
@@ -263,9 +263,9 @@ export function buildRear(THREE, k) {
       m.hot,
       [
         [x, -70, -982],
-        [x + 6, -78, -1120],
-        [x + 10, -66, -1300],
-        [x + 10, -44, -1480],
+        [x + 6, -72, -1120],
+        [x + 10, -46, -1300],
+        [x + 10, -46, -1470],
       ],
       27,
     );
@@ -274,22 +274,22 @@ export function buildRear(THREE, k) {
       muffler,
       silver,
       [
-        [s * 430, -50, -1610],
-        [s * 540, -52, -1622],
-        [s * 618, -30, -1690],
-        [s * 643, 18, -1780],
-        [s * 645, 40, -1832],
+        [s * 530, -40, -1630],
+        [s * 590, -38, -1650],
+        [s * 634, -12, -1712],
+        [s * 645, 28, -1786],
+        [s * 645, 48, -1836],
       ],
       27,
     ).userData.piece = 'tailpipe';
     const sleeve = (w, h, wall, long, bevel, z) => {
       const shape = round(w, h, h / 2 - 1);
       shape.holes.push(round(w - 2 * wall, h - 2 * wall, h / 2 - wall - 1, new THREE.Path()));
-      return add(muffler, extrude(shape, long, bevel), m.steel, s * 645, 42, z);
+      return add(muffler, extrude(shape, long, bevel), m.steel, s * 645, 50, z);
     };
     sleeve(140, 74, 7, 120, 2, -1868).userData.piece = 'exhaust tip';
     sleeve(150, 84, 13, 10, 4, -1932); // the rolled edge
-    add(muffler, new THREE.BoxGeometry(122, 56, 4), m.black, s * 645, 42, -1840); // dark inside
+    add(muffler, new THREE.BoxGeometry(122, 56, 4), m.black, s * 645, 50, -1840); // dark inside
   }
 
   // the hitch takes the place of the bumper beam and uses its eight bolts
@@ -377,5 +377,5 @@ export function buildRear(THREE, k) {
     for (const s of [-1, 1]) add(air, new THREE.TorusGeometry(r + 2, 4, 10, 56), m.zinc, x, y, z + s * h * 0.55);
   };
   bottle('air-tanks', AIR_TANKS.rear, m.steel, 440, 174, -1548);
-  bottle('air-tank-front', AIR_TANKS.front, m.black, 640, -20, 760);
+  bottle('air-tank-front', AIR_TANKS.front, m.black, 640, 46, 760);
 }

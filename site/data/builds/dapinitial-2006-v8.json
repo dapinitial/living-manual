@@ -295,6 +295,14 @@
       "on": ["grille"]
     },
     {
+      "id": "rear-skid",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Silver skid plate under the back bumper",
+      "note": "The owner says the truck has it. The drawing follows a photo of another truck.",
+      "parts": ["rear-skid"]
+    },
+    {
       "id": "sun-shades",
       "kind": "option",
       "system": "Body and interior",

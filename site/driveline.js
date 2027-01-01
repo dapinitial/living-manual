@@ -646,25 +646,31 @@ export function buildDriveline(THREE) {
     add(diff, extrude(hex(14), 10, 1), zinc, Math.cos(a) * 84, Math.sin(a) * 84, -1106);
   }
   const ex = part('exhaust', -240, -60, 0);
-  for (const [x, y] of [
-    [-196, -84],
-    [-262, -92],
+  for (const [x, front] of [
+    [-196, [[-196, -54, 400]]],
+    [
+      -262,
+      [
+        [-292, -48, 840],
+        [-272, -38, 600],
+      ],
+    ],
   ]) {
     pipe(
       ex,
       hot,
       [
-        [x - 76, y - 40, 840],
-        [x - 30, y - 20, 600],
-        [x, y - 6, 200],
-        [x, y - 6, -200],
-        [x - 10, y, -640],
-        [x - 30, y + 20, -980],
+        ...front,
+        [x, -32, 200],
+        [x, -32, -200],
+        [x - 10, -52, -600],
+        [x - 20, -90, -790], // under the rear subframe
+        [x - 30, -66, -980],
       ],
       27,
     );
-    for (const z of [250, 120]) {
-      const c = add(ex, new THREE.TorusGeometry(31, 5, 12, 40), hot, x, y - 6, z);
+    for (const z of [-150, -280]) {
+      const c = add(ex, new THREE.TorusGeometry(31, 5, 12, 40), hot, x, -33, z);
       c.scale.z = 1.6;
     }
   }
@@ -683,8 +689,8 @@ export function buildDriveline(THREE) {
     ),
     hot,
     -229,
-    -90,
-    0,
+    -38,
+    -180,
   ).scale.set(1.2, 0.95, 1);
   const tank = part('tank', 260, -40, 0);
   add(tank, extrude(round(190, 150, 40), 560, 26), plastic, 262, -98, -430);

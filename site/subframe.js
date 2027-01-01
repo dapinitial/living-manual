@@ -111,7 +111,7 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
       [-470, 1196],
       [470, 1196],
     ],
-    -194,
+    -134,
     16,
     4,
   );
@@ -120,14 +120,14 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
       cross,
       steel,
       [
-        [s * 440, -190, 1229],
-        [s * 462, -150, 1229],
-        [s * 470, -104, 1229],
+        [s * 440, -130, 1229],
+        [s * 470, -84, 1229],
+        [s * 485, 46, 1229],
       ],
       17,
       16,
     );
-    add(cross, rod(12, 8, 6), m.zinc, s * 410, -207, 1229);
+    add(cross, rod(12, 8, 6), m.zinc, s * 410, -147, 1229);
   }
 
   // the rack sits behind the axle, in front of the deep part of the oil pan

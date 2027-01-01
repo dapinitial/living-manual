@@ -317,22 +317,27 @@ export function buildEngine(THREE, k) {
     [-222, 90, 1500],
     [-250, 30, 1420],
     [-262, -50, 1200],
-    [-300, -120, 960],
-    [-338, -130, 840],
+    [-296, -54, 960],
+    [-292, -48, 840],
   ]);
   run([
     [222, 90, 1500],
     [250, 20, 1420],
-    [200, -90, 1290],
-    [0, -160, 1170],
-    [-190, -170, 1000],
-    [-272, -124, 840],
+    [214, -44, 1290],
+    [238, -50, 1180],
+    [240, -50, 1000],
+    [236, -52, 760],
+    // across to the other pipe, behind the transfer case and under the driveshaft
+    [196, -76, 640],
+    [70, -94, 550],
+    [-90, -86, 480],
+    [-196, -54, 400],
   ]);
   for (const [x, y, z, a] of [
     [-250, 34, 1425, 0.5],
-    [-268, -66, 1165, 0.32],
+    [-268, -54, 1165, 0.24],
     [250, 24, 1425, 0.5],
-    [212, -72, 1305, 0.7],
+    [214, -40, 1305, 0.62],
   ]) {
     const c = add(
       cats,
@@ -696,17 +701,17 @@ export function buildEngine(THREE, k) {
   add(battery, extrude(round(175, 180, 8), 340, 4), m.black, 400, 30, 390);
   for (const z of [260, 520]) add(battery, rod(9, 20), m.steel, 450, 126, z);
   const compressor = part('air-compressor', -200, -60, 0);
-  add(compressor, along(48, 170), m.black, -420, -60, 220);
-  add(compressor, rod(40, 110), alu, -420, -30, 340);
-  add(compressor, along(30, 150), m.plastic, -350, -40, 240);
+  add(compressor, along(48, 170), m.black, -390, -14, 220);
+  add(compressor, rod(40, 110), alu, -390, 4, 340);
+  add(compressor, along(30, 150), m.plastic, -326, 4, 240);
   pipe(
     compressor,
     m.hose,
     [
-      [-420, 26, 340],
-      [-430, 40, 420],
-      [-440, 20, 700],
-      [-450, 60, 1100],
+      [-390, 62, 340],
+      [-400, 76, 420],
+      [-420, 76, 700],
+      [-430, 90, 1100],
       [-470, 240, 1600],
     ],
     4,

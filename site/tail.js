@@ -10,13 +10,13 @@ const LAMPS = [
   {
     gate: true,
     s: [1.47, 2.56],
-    low: (s) => 552 + corner(s - 1.47, 0.08, 14),
+    low: (s) => 552 + corner(s - 1.47, 0.1, 20),
     high: (s) => 740 - 9 * (2.56 - s) - corner(s - 1.47, 0.26, 44),
     round: 2.02,
   },
   {
     s: [2.64, 4.5],
-    low: (s) => 552 + corner(4.5 - s, 0.12, 14),
+    low: (s) => 552 + corner(4.5 - s, 0.16, 20),
     high: (s) => 740 - corner(4.5 - s, 0.6, 46),
     round: 3.5,
   },
@@ -42,44 +42,49 @@ export function buildTail(
   looks,
   parts,
 ) {
-  const { tails, gate, shell } = parts;
+  const { tails, gate, shell, skid } = parts;
   const piece = (o, name) => Object.assign(o, { userData: { ...o.userData, piece: name } });
   for (const side of [1, -1]) {
     const on = (s, y, out) => tail(s * side, y, out).p.toArray();
     for (const lamp of LAMPS) {
       const g = lamp.gate ? hang(tails, 'liftgate') : tails,
         across = steps(...lamp.s, 22);
-      const strip = (from, to, out, material) =>
+      const strip = (from, to, out, material, along = across) =>
         mesh(
           g,
-          across.map((s) => steps(0, 1, 3).map((v) => on(s, mix(from(s), to(s), v), out))),
+          along.map((s, i) => steps(0, 1, 3).map((v) => on(s, mix(from(s), to(s), v), out(i)))),
           material,
         );
       const split = (s) => 552 + STRIP + 3 * (s - 2.6);
-      strip(split, lamp.high, 6, looks.red);
-      piece(strip(lamp.low, split, 6, looks.clear), 'clear strip');
+      strip(split, lamp.high, () => 6, looks.red);
+      // upright ribs in the clear part, so it catches the light in bands
+      const ribs = steps(...lamp.s, 70);
+      piece(
+        strip(lamp.low, split, (i) => 5 + 2.2 * (i % 2), looks.clear, ribs),
+        'clear strip',
+      );
       const edge = [...across.map((s) => [s, lamp.low(s)]), ...across.toReversed().map((s) => [s, lamp.high(s)])];
       line(
         g,
         tail,
         [...edge, edge[0]].map(([s, y]) => [s * side, y]),
         looks.dark,
-        3,
-        4,
+        2.6,
+        5,
         70,
       );
-      // the round lamp follows the curve of the body: rings that step up to a shallow dome
+      // the round lamp is behind the red cover: soft rings that barely rise, and follow the curve of the body
       const [a, b] = [on(lamp.round - 0.05, 668, 0), on(lamp.round + 0.05, 668, 0)],
         perMm = 0.1 / Math.hypot(...a.map((v, i) => v - b[i]));
       const RINGS = [
         [64, 6],
-        [62, 11],
-        [55, 11],
-        [53, 8],
-        [47, 8],
-        [45, 12],
-        [22, 14],
-        [1, 15],
+        [61, 7.6],
+        [56, 7.2],
+        [53, 6.6],
+        [36, 7.4],
+        [33, 6.8],
+        [14, 8],
+        [1, 8.2],
       ];
       piece(
         mesh(
@@ -93,16 +98,34 @@ export function buildTail(
       );
     }
     // the reflector in the black part of the bumper, with round ends
-    mesh(
+    const reflector = mesh(
       tails,
       [2.25, 2.255, 2.27, 2.29, ...steps(2.32, 3.98, 14), 4.01, 4.03, 4.045, 4.05].map((s) => {
         const half = 12 - corner(Math.min(s - 2.25, 4.05 - s), 0.07, 11);
-        return [-half, 0, half].map((y) => on(s, 175 + y, 5));
+        return [-half, 0, half].map((y) => on(s, 184 + y, 5));
       }),
       looks.red,
     );
+    piece(reflector, 'reflector');
+    // a crease in the paint from the plate out to the lamps, and on around the corner of the body
+    for (const [g, from, to] of [
+      [gate, 0.66, 2.56],
+      [shell, 2.64, 4.6],
+    ])
+      piece(
+        line(
+          g,
+          tail,
+          steps(from, to, 14).map((s) => [s * side, 516]),
+          looks.seam,
+          1.5,
+          0.4,
+          40,
+        ),
+        'crease',
+      );
     // inboard of it, the cover over the tow eye
-    const [u, v] = [sAt(500), 176],
+    const [u, v] = [sAt(500), 184],
       c = 0.5;
     const rounded = steps(0, 2 * Math.PI, 28).map((a) => {
       const [x, y] = [Math.cos(a), Math.sin(a)];
@@ -168,16 +191,16 @@ export function buildTail(
     50,
   );
   // each row is one line from the top of the lip, over it and forward to the muffler
-  const fold = (from, to, n, tucked) =>
+  const fold = (from, to, n, tucked, g = shell, material = looks.trim, lift = 0) =>
     mesh(
-      shell,
+      g,
       steps(from, to, n).map((x) => {
         const s = Math.sign(x) * sAt(Math.abs(x)),
           top = lipTop(x),
           flat = Math.min(1, (top - 70) / 80), // the lip thins out toward its ends
           low = top - LIP.drop * flat,
           on = (y, out, ahead = 0) => {
-            const p = tail(s, y, out).p;
+            const p = tail(s, y, out + lift).p;
             p.z += ahead;
             return p.toArray();
           };
@@ -185,11 +208,17 @@ export function buildTail(
         if (!tucked) return [...lip, on(low - 6, 0, 30)];
         return [...lip, ...steps(0.25, 1, 3).map((t) => on(mix(low - 4, 26, t), 0, 130 * t))];
       }),
-      looks.trim,
+      material,
     );
   piece(fold(-LIP.half, -NOTCH, 24, true), 'bumper tuck');
   piece(fold(NOTCH, LIP.half, 24, true), 'bumper tuck');
   piece(fold(-NOTCH, NOTCH, 10, false), 'bumper lip');
+  // the silver skid plate some trucks have: the same shape over the black panel, with a rib every so often
+  const INSET = 40;
+  piece(fold(-LIP.half + INSET, -NOTCH, 24, true, skid, looks.steel, 5), 'plate');
+  piece(fold(NOTCH, LIP.half - INSET, 24, true, skid, looks.steel, 5), 'plate');
+  piece(fold(-NOTCH, NOTCH, 10, false, skid, looks.steel, 5), 'plate');
+  for (const x of [-450, -350, -250, 250, 350, 450]) piece(fold(x - 7, x + 7, 2, true, skid, looks.steel, 10), 'rib');
   add(shell, new THREE.BoxGeometry(2 * NOTCH + 40, 70, 4), looks.seam, 0, 116, -1850); // dark behind the hitch
   for (const x of [-400, -190, 190, 400])
     place(

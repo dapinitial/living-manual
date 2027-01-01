@@ -4426,6 +4426,15 @@
       "zone": "shell"
     },
     {
+      "id": "rear-skid",
+      "name": "Silver skid plate under the back bumper",
+      "about": "A brushed metal plate over the black panel between the exhaust tips, with an opening for the tow receiver. The muffler is the other silver piece, just below it. Drawn from a photo of another truck, so the ribs and the size are estimates.",
+      "source": "rear-photos",
+      "also": "rear skid plate diffuser stainless bumper guard trim",
+      "view": "outside-back",
+      "zone": "shell"
+    },
+    {
       "id": "fuel-door",
       "name": "Fuel door",
       "about": "On the passenger side, behind the back door. The shape is from the owner's photo. The size and exact position are estimates from photos of three other trucks.",
@@ -4824,6 +4833,15 @@
       "also": "underbody under body belly pan skid plate splash shield undertray engine cover lower protection guard center transmission 7L0825231",
       "view": "outside",
       "zone": "panels"
+    },
+    {
+      "id": "floor-pan",
+      "name": "Floor and floor rails",
+      "about": "The steel floor under the carpet, with a box rail along each side. The transmission crossmember bolts to the rails. The layout follows photos from below, and the sizes are estimates.",
+      "source": "underbody-photos",
+      "also": "unibody underbody frame rail chassis floor pan",
+      "view": "outside",
+      "zone": "inside"
     },
     {
       "id": "under-sides",
@@ -6694,6 +6712,10 @@
         },
         {
           "part": "under-sides"
+        },
+        {
+          "part": "floor-pan",
+          "away": [0, 320, 0]
         }
       ],
       "close": {
@@ -7120,6 +7142,10 @@
         {
           "part": "taillights",
           "away": [0, 40, -380]
+        },
+        {
+          "part": "rear-skid",
+          "away": [0, -160, -460]
         },
         {
           "part": "fuel-door",
