@@ -180,6 +180,9 @@ export function stance(higher, kneel) {
   return { y: higher + AXLE.rear * Math.sin(pitch), pitch, front: higher + kneel, rear: higher };
 }
 
+// Out of sight until asked for: a buried part shows indoors too, and a tucked one, like a wire under the carpet, never does.
+export const tuckedAway = (part, ids, indoors) =>
+  !ids.includes(part.id) && !!(part.tucked || (part.buried && !indoors));
 export const hiddenCorner = (part, view, ids, covers = new Set(), pointed = ids) => {
   if (!part.zone || pointed.includes(part.id)) return false;
   const shown = SHOWN[view] || []; // zones, or a single part by its id

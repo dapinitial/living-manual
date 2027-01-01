@@ -25,9 +25,9 @@ test('a lamp keeps its own light, a picked part turns orange, and a plain part g
   assert.ok(own, 'the lamp gives off light');
   const lit = emits(own, 0, 0);
   assert.ok(lit.mix === 0 && lit.strength === own.strength);
-  assert.deepEqual(emits(own, 1, 0), { mix: 1, strength: 0.1 });
+  assert.deepEqual(emits(own, 1, 0), { mix: 1, strength: 0.1, keep: 1 });
   assert.equal(shineOf(new THREE.MeshStandardMaterial()), null);
-  assert.deepEqual(emits(null, 0.5, 1), { mix: 1, strength: 0.05 });
+  assert.deepEqual(emits(null, 0.5, 1), { mix: 1, strength: 0.05, keep: 1 });
 });
 
 test('the bottle glows only once the room is dark', () => {
@@ -77,4 +77,20 @@ test('both Nalgenes have a cap of the right width, and a strap that loops out pa
     const reach = Math.max(...[strap.min, strap.max].flatMap((v) => [Math.abs(v.x - at.x), Math.abs(v.z - at.z)]));
     assert.ok(reach > 50 && reach < 70, `${part} strap reaches ${reach}`);
   }
+});
+
+// from a photo the owner sent of a glowing bottle at night
+test('the glow is sea green, strongest in the middle of the bottle, and lights what stands beside it', () => {
+  const bottle = pieces('cup-bottle', 'bottle')[0],
+    { r, g, b } = bottle.material.emissive;
+  assert.ok(g > 0.8 && b > g * 0.3 && b < g * 0.8 && r < 0.1, [r, g, b].join());
+  const { data, height } = bottle.material.emissiveMap.image,
+    at = (v) => data[Math.round(v * (height - 1)) * 4 + 1];
+  assert.ok(at(0.42) > at(0.05) * 1.4 && at(0.42) > at(0.95) * 1.4, 'strongest in the middle');
+  const own = shineOf(bottle.material);
+  assert.equal(emits(own, 0, 0).keep, 1, 'by day it shows its own color');
+  assert.ok(emits(own, 0, 1).keep < 0.3, 'in the dark the glow is all you see');
+  assert.equal(emits(shineOf(pieces('glove-box', 'light')[0].material), 0, 1).keep, 1);
+  const { spill } = bottle.parent.userData;
+  assert.ok(spill.color && spill.strength > 0 && spill.reach < 1.2);
 });

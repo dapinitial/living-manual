@@ -1,5 +1,7 @@
 // The cabin floor: flat carpet on each side, a tunnel over the transmission, a slope up to the pedals and a step up under the back
 // seat. Drawn from photos. The heights are read from a side photo, and the rest is an estimate.
+import { skin } from './skin.js';
+
 export const FLOOR = 130;
 export const WELL = { x: [300, 540], z: [208, 572] }; // where the battery sits, under the driver's seat
 const mix = (a, b, t) => a + (b - a) * t;
@@ -34,7 +36,16 @@ export function buildFloor(THREE, { part, add, mat }) {
     -232,
     -334,
   ];
-  const rows = [...ROWS.map((z) => [z, 0]), [-344, 0.9], [-352, 1], [-600, 1], [-780, 1], [-800, 4.6], [-880, 4.6]]; // a low step under the back seat, and the edge of the cargo floor behind it
+  const rows = [
+    ...ROWS.map((z) => [z, 0]),
+    [-344, 0.9],
+    [-352, 1],
+    [-600, 1],
+    [-780, 1],
+    [-800, 4.6],
+    [-880, 4.6],
+    [-930, 5.4],
+  ]; // a low step under the back seat, and the edge of the cargo floor behind it
   const at = rows.map(([z, step]) => {
     // the tunnel is wide and high by the transmission, and narrow under the console
     const big = ease((z - 850) / 100),
@@ -77,6 +88,32 @@ export function buildFloor(THREE, { part, add, mat }) {
   geo.computeVertexNormals();
   carpet.side = THREE.DoubleSide;
   add(floor, geo, carpet);
+  // the plastic trim beside the back seat, down the step to the door sill: wires run inside it. [z, floor, top]
+  const trim = mat(0x191b1d, 0, 0.75);
+  trim.side = THREE.DoubleSide;
+  for (const side of [1, -1]) {
+    const rows = [
+      [-892, 250, 254],
+      [-886, 250, 290],
+      [-800, 250, 292],
+      [-780, 158, 290],
+      [-735, 158, 250],
+      [-690, 158, 200],
+      [-500, 158, 194],
+      [-482, 158, 192, 752],
+      [-430, 158, 190, 752],
+      [-405, 158, 168, 752],
+    ].map(([z, low, top, out = 708]) =>
+      [
+        [640, low],
+        [645, top - 8],
+        [654, top],
+        [706, top + 2],
+        [out, out > 708 ? 151 : Math.min(low, 182)],
+      ].map(([x, y]) => [side * x, y, z]),
+    );
+    add(floor, skin(THREE, rows), trim).userData.piece = 'seat side trim';
+  }
   // The steel under the carpet, and a box rail along each side that the crossmember bolts to. The one on the driver's side
   // stops at the battery well.
   const pan = part('floor-pan', 0, -240, 0),

@@ -1024,6 +1024,7 @@ export function buildBody(THREE, k) {
         [760, 150],
         [700, 136],
         [690, 100],
+        [848, 94], // closed underneath
       ],
       trim,
     );

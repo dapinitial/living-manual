@@ -206,19 +206,36 @@ export function buildDrawer(THREE, { part, add, mat, extrude, round, hang }, { d
   box(66, 8, 9, grey, x + (a + b) / 2, (low + high) / 2 + 15, front);
 }
 
+// how bright each height of the glowing bottle is, from its bottom to its neck: the middle is brightest
+function glowMap(THREE) {
+  const tall = 64,
+    data = new Uint8Array(tall * 4);
+  for (let i = 0; i < tall; i++) {
+    const near = Math.exp(-(((i / (tall - 1) - 0.42) / 0.3) ** 2)),
+      v = Math.round(255 * (0.5 + 0.5 * near));
+    data.set([v, v, v, 255], i * 4);
+  }
+  const map = new THREE.DataTexture(data, 1, tall);
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
 // A 32 ounce narrow mouth Nalgene in the passenger's cup holder; [x, y, z] is the middle of the cup's rim. It glows in the dark.
 export function buildCupBottle(THREE, k, [x, y, z]) {
-  const milky = k.mat(0xdfe8cf, 0, 0.4);
-  milky.emissive.set(0x59ff6a);
-  milky.emissiveIntensity = 0.75;
+  const milky = k.mat(0x2fc79a, 0, 0.35);
+  milky.emissive.set(0x00f4b0);
+  milky.emissiveIntensity = 0.52;
+  milky.emissiveMap = glowMap(THREE);
   milky.userData.glow = true;
-  buildNalgene(THREE, k, k.part('cup-bottle', 0, 300, 0), {
+  const bottle = buildNalgene(THREE, k, k.part('cup-bottle', 0, 300, 0), {
     mouth: 'narrow',
     name: 'bottle',
     body: milky,
-    cap: k.mat(0x2f86d6, 0, 0.45),
-    mark: k.mat(0x5c8f66, 0, 0.6),
+    cap: k.mat(0x15171a, 0, 0.5),
+    mark: k.mat(0x17795c, 0, 0.6),
     at: [x, y - 62, z], // it sits down into the cup
     spin: Math.PI, // the strap is on the passenger's side, and the lines face the back seat
   });
+  bottle.userData.spill = { color: 0x00f7b4, strength: 0.16, reach: 0.9, up: 150 }; // the light it throws, in meters; up is in millimeters
 }

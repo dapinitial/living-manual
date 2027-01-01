@@ -337,6 +337,21 @@ export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, 
       }),
       dark,
     );
+    // its front edge turns out to the body, so you cannot see in behind the wall when the seat is down
+    mesh(
+      sides,
+      heights.map((y) => {
+        const [x] = wallAt(y, 0);
+        return [x, y < 440 ? 694 : x + 130].map((v) => [s * v, y, front(y)]);
+      }),
+      dark,
+    );
+    // and its foot turns in under the edge of the liner
+    mesh(
+      sides,
+      [front(282), -1300, -1700].map((z) => [wallAt(282, z)[0] + 4, 544].map((v) => [s * v, 282, z])),
+      dark,
+    );
     // the ledge on top, out to the windows
     mesh(
       sides,

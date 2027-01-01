@@ -54,34 +54,55 @@ export function buildPower(THREE, k) {
     fix('charger plug', new THREE.BoxGeometry(22, 40, wide), black, 0, -109, z);
 
   const cable = part('ecoflow-cable', 0, 260, 0);
-  // down the side panel, past the strut and under the rear seat, along the floor by the doors, then in under the carpet to the battery
-  const run = (material, shift, end) =>
+  // None of it shows, as on the owner's truck: into the side panel right below its plug, under the cargo floor, through the trim
+  // beside the back seat, inside the plastic sill along the doors, and under the carpet to the battery. 6 gauge wire, 8 mm across.
+  const run = (material, plug, n, end) =>
     pipe(
       cable,
       material,
       [
-        wallAt(380, -1330 + shift * 3, 20),
-        wallAt(330, -1310 + shift * 2, 14),
-        [548 + shift, 277, -1276],
-        [486 + shift, 277, -1200],
-        [462 + shift, 276, -1140],
-        [462 + shift, 276, -910],
-        [600 + shift, 250, -720],
-        [655 + shift, 240, -360],
-        [655 + shift, 122, -270],
-        [650 + shift, 120, -40],
+        wallAt(364, plug, 20),
+        wallAt(348, plug, 16),
+        wallAt(334, plug + 2, -8),
+        wallAt(310, plug + 8, -24),
+        [600, 282, plug + 16],
+        [578, 272, plug + 32],
+        [530, 272, plug + 56],
+        [488 + n, 275, -1225],
+        [478 + n, 275, -1140],
+        [478 + n, 275, -960],
+        [484 + n, 268, -918],
+        [510 + n, 254, -880 + n],
+        [640, 254, -850 + n],
+        [668 + n, 266, -822 + n],
+        [672 + n, 268, -785],
+        [672 + n, 226, -745],
+        [672 + n, 176, -700],
+        [672 + n, 169, -530],
+        [686 + n, 165, -474],
+        [722 + n, 140, -446],
+        [748 + n, 122, -410],
+        [765 + n, 120, -340],
+        [765 + n, 120, 100],
         ...end,
       ],
-      5.5,
-      160,
+      4,
+      130,
+      8,
     );
-  run(red, 9, [
-    [630, 120, 240],
-    [560, 142, 320],
+  run(red, -1308, 5, [
+    [750, 121, 240],
+    [700, 122, 290],
+    [600, 125, 308],
+    [570, 126, 315],
+    [552, 140, 320],
   ]);
-  run(black, -9, [
-    [620, 120, 400],
-    [500, 146, 510],
+  run(black, -1358, -5, [
+    [750, 121, 330],
+    [700, 121, 400],
+    [600, 125, 465],
+    [566, 126, 485],
+    [530, 140, 505],
     [450, 134, 520],
   ]);
   const fuse = part('ecoflow-fuse', 0, 420, 0);

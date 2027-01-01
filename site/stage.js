@@ -15,6 +15,7 @@ import {
   stance,
   swingTo,
   toShut,
+  tuckedAway,
   zonesBehind,
 } from './corners.js';
 import { buildDriveline } from './driveline.js';
@@ -141,6 +142,17 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   if (!bare) engine.position.set(0, 0.36, 1.42);
   scene.add(engine);
   const live = new Map();
+  // What glows in the dark also lights the things beside it. Its lamp is always in the scene, off by day: adding one later
+  // would stop the picture while every material is prepared again.
+  const glows = [];
+  for (const [id, g] of parts)
+    g.traverse((o) => {
+      const { spill } = o.userData;
+      if (!spill) return;
+      const lamp = new THREE.PointLight(spill.color, 0, spill.reach);
+      scene.add(lamp);
+      glows.push({ id, o, lamp, spill });
+    });
   for (const [id, g] of parts) {
     // each part owns its materials, so one can glow or fade alone
     const own = new Map();
@@ -531,9 +543,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         s.userData.hot = p.hot;
         s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82);
         const own = s.userData.shine,
-          { mix, strength } = emits(own, p.hot, night.dark);
+          { mix, strength, keep } = emits(own, p.hot, night.dark);
         s.emissive.copy(own?.color ?? HOT).lerp(HOT, mix);
         s.emissiveIntensity = strength;
+        if (keep < 1) s.color.multiplyScalar(keep);
         const clear = p.gone > 0.01 || s.userData.solid < 1;
         if (s.transparent !== clear) {
           s.transparent = clear;
@@ -541,6 +554,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         }
         s.opacity = s.userData.solid * (1 - p.gone);
       }
+    }
+    for (const { id, o, lamp, spill } of glows) {
+      const p = live.get(id);
+      lamp.intensity = p.g.visible ? spill.strength * night.dark * (1 - p.gone) * (1 - p.hot) : 0;
+      if (lamp.intensity) o.localToWorld(lamp.position.set(0, spill.up, 0));
     }
     // the model sits in the part of the screen the words leave free
     const phone = w <= 760,
@@ -950,7 +968,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       for (const part of zoned)
         live.get(part.id).to.gone = +(
           !fits(part.id, ids, wearing, swaps) ||
-          (part.buried && !indoors && !ids.includes(part.id)) ||
+          tuckedAway(part, ids, indoors) ||
           (hiddenCorner(part, mode, ids, covers) &&
             !((seen.has(part.zone) || seen.has(part.id)) && !covers.has(part.id)))
         );
@@ -978,7 +996,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         if (keeps.length && steps.some((x) => x.takes?.includes(part.id))) continue;
         p.gone = +(
           !fits(part.id, handled, wearing, swaps) ||
-          (part.buried && !handled.includes(part.id)) ||
+          tuckedAway(part, handled, false) ||
           (hiddenCorner(part, mode, handled, covers, now) &&
             !((seen.has(part.zone) || seen.has(part.id)) && !covers.has(part.id)))
         );

@@ -5067,7 +5067,7 @@
     {
       "id": "cup-bottle",
       "name": "Glow-in-the-dark Nalgene",
-      "about": "A 32 ounce narrow mouth bottle in the passenger's cup holder. Light charges it, and it glows after dark, so you can find it in the tent. Drawn 9.25 x 3.5 inches. The blue cap is from a picture the owner sent of the same bottle in green. A 48 ounce Nalgene fits here too: the owner carries both sizes in this truck, and both are 3.5 inches across.",
+      "about": "A 32 ounce narrow mouth bottle in the passenger's cup holder. Light charges it, and it glows after dark, so you can find it in the tent. Drawn 9.25 x 3.5 inches. The color, the black cap and the glow are from photos the owner sent of a bottle like it. A 48 ounce Nalgene fits here too: the owner carries both sizes in this truck, and both are 3.5 inches across.",
       "source": "nalgene32",
       "also": "glow in the dark nalgene 32 oz 32oz 48 oz 48oz narrow mouth water bottle cup holder cupholder drink",
       "view": "cabin",
@@ -5232,11 +5232,12 @@
     {
       "id": "ecoflow-cable",
       "name": "Charger input cable",
-      "about": "The 6 AWG cable that comes with the charger, 5 m long. It runs under the seats, under the side rail by the doors, and under the carpet. The path is drawn from the owner's description, and where the black wire is fastened has not been confirmed.",
+      "about": "The 6 AWG cable that comes with the charger, 5 m long. None of it shows: it goes into the side panel at the charger, under the cargo floor, inside the plastic trim along the door sills, and under the carpet to the battery. The path is drawn from the owner's description, and where the black wire is fastened has not been confirmed.",
       "source": "owner",
       "also": "ecoflow wire wiring gauge power",
       "view": "cargo",
       "zone": "cabin",
+      "tucked": true,
       "behind": [
         "body-shell",
         "hood",
