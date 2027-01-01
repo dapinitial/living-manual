@@ -80,6 +80,15 @@ test('the receiver and the trailer plug sit in a notch in the bumper, above the 
   assert.equal(hit.length, 0, 'it is open for a ball mount');
 });
 
+// the owner asked for the chain loops and the side plates to come off
+test('nothing is on the sides of the receiver', () => {
+  const extra = [];
+  parts.get('hitch').traverse((o) => {
+    if (o.isMesh && o.userData.piece !== 'receiver' && boxOf(o).min.z < -1850) extra.push(o);
+  });
+  assert.equal(extra.length, 0);
+});
+
 test('the exhaust tips are wide ovals at the corners of the bumper', () => {
   const tips = pieces('muffler', 'exhaust tip');
   assert.equal(tips.length, 2);

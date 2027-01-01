@@ -299,7 +299,6 @@ export function buildRear(THREE, k) {
   receiver.holes.push(round(51, 51, 3, new THREE.Path()));
   add(hitch, extrude(receiver, 230, 1), m.black, 0, OUT, -1900).userData.piece = 'receiver';
   for (const s of [-1, 1]) {
-    add(hitch, sideways(extrude(round(150, 110, 8), 9, 1)), m.black, s * 41, 30, -1900);
     add(hitch, extrude(round(120, 150, 10), 12, 2), m.black, s * 500, 60, -1752);
     for (const [x, y] of [
       [-40, 52],
@@ -310,17 +309,6 @@ export function buildRear(THREE, k) {
       add(bolts, extrude(hex(18), 12, 1), m.zinc, s * 500 + x, 60 + y, -1766);
       add(bolts, rod(6, 45).rotateX(PI / 2), m.zinc, s * 500 + x, 60 + y, -1742);
     }
-    pipe(
-      hitch,
-      m.steel,
-      [
-        [s * 36, OUT - 10, -2002],
-        [s * 62, OUT - 20, -2012],
-        [s * 70, OUT + 4, -2010],
-        [s * 36, OUT + 14, -2002],
-      ],
-      5,
-    );
   }
   const plug = part('trailer-plug', 0, -120, -380);
   add(plug, rod(34, 46).rotateX(PI / 2), m.black, 104, OUT, -1960).userData.piece = 'socket';
