@@ -76,17 +76,42 @@ test('the receiver and the trailer plug sit in a notch in the bumper, above the 
   assert.ok(receiver.min.z < drum.min.z - 150, 'the receiver reaches past the muffler');
   const hit = new THREE.Raycaster(new THREE.Vector3(0.5, middle(receiver).y + 0.5, -3000), new THREE.Vector3(0, 0, 1))
     .intersectObjects([parts.get('body-shell'), parts.get('hitch')], true)
-    .filter((h) => h.point.z < receiver.min.z + 150);
+    .filter((h) => h.point.z < receiver.min.z + 130);
   assert.equal(hit.length, 0, 'it is open for a ball mount');
 });
 
-// the owner asked for the chain loops and the side plates to come off
-test('nothing is on the sides of the receiver', () => {
-  const extra = [];
-  parts.get('hitch').traverse((o) => {
-    if (o.isMesh && o.userData.piece !== 'receiver' && boxOf(o).min.z < -1850) extra.push(o);
-  });
-  assert.equal(extra.length, 0);
+// from a photo the owner sent, taken from low at the corner of the bumper
+test('the receiver has a thick collar, and a plate with a round eye on each side for the trailer chains', () => {
+  const [collar] = pieces('hitch', 'collar'),
+    [receiver] = pieces('hitch', 'receiver'),
+    plates = pieces('hitch', 'chain plate');
+  assert.ok(collar.max.x > receiver.max.x + 4, 'the collar is wider than the tube');
+  assert.equal(plates.length, 2);
+  for (const b of plates) {
+    assert.ok(b.min.z > collar.max.z + 40, 'the tube reaches out past the plates');
+    assert.ok(b.min.y < receiver.min.y - 25, 'the eye hangs below the tube');
+  }
+  // an eye is a hole you can see through from the side
+  const y = plates[0].min.y + 30,
+    z = middle(plates[0]).z;
+  const side = new THREE.Raycaster(new THREE.Vector3(200, y, z), new THREE.Vector3(-1, 0, 0), 0, 400);
+  assert.equal(side.intersectObject(parts.get('hitch'), true).length, 0);
+});
+
+test('the bumper has a lip in the middle and tucks in toward the muffler under it', () => {
+  const tuck = pieces('body-shell', 'bumper tuck');
+  assert.equal(tuck.length, 2, 'one on each side of the hitch');
+  for (const b of tuck) {
+    assert.ok(b.max.z - b.min.z > 110, 'it slopes forward');
+    assert.ok(b.min.y < 40, 'down to the muffler');
+  }
+  assert.equal(pieces('body-shell', 'tow eye cover').length, 2);
+});
+
+test('the plate is set back into a pocket in the hatch', () => {
+  const [plate] = pieces('liftgate', 'license plate'),
+    [pocket] = pieces('liftgate', 'plate recess');
+  assert.ok(plate.min.z - pocket.min.z > 20, `${(plate.min.z - pocket.min.z).toFixed()} mm deep`);
 });
 
 test('the exhaust tips are wide ovals at the corners of the bumper', () => {

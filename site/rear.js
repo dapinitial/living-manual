@@ -282,9 +282,13 @@ export function buildRear(THREE, k) {
       ],
       27,
     ).userData.piece = 'tailpipe';
-    const tip = round(138, 74, 36);
-    tip.holes.push(round(122, 58, 28, new THREE.Path()));
-    add(muffler, extrude(tip, 130, 2), m.steel, s * 645, 42, -1872).userData.piece = 'exhaust tip';
+    const sleeve = (w, h, wall, long, bevel, z) => {
+      const shape = round(w, h, h / 2 - 1);
+      shape.holes.push(round(w - 2 * wall, h - 2 * wall, h / 2 - wall - 1, new THREE.Path()));
+      return add(muffler, extrude(shape, long, bevel), m.steel, s * 645, 42, z);
+    };
+    sleeve(140, 74, 7, 120, 2, -1868).userData.piece = 'exhaust tip';
+    sleeve(150, 84, 13, 10, 4, -1932); // the rolled edge
     add(muffler, new THREE.BoxGeometry(122, 56, 4), m.black, s * 645, 42, -1840); // dark inside
   }
 
@@ -297,7 +301,27 @@ export function buildRear(THREE, k) {
   hole(receiver, 0, 0, 1);
   receiver.holes.length = 0;
   receiver.holes.push(round(51, 51, 3, new THREE.Path()));
-  add(hitch, extrude(receiver, 230, 1), m.black, 0, OUT, -1900).userData.piece = 'receiver';
+  add(hitch, extrude(receiver, 245, 1), m.black, 0, OUT, -1918).userData.piece = 'receiver';
+  const collar = round(82, 82, 9);
+  collar.holes.push(round(53, 53, 3, new THREE.Path()));
+  add(hitch, extrude(collar, 22, 3), m.black, 0, OUT, -2030).userData.piece = 'collar';
+  for (const s of [-1, 1]) {
+    // a plate on each side of the tube, with a round eye at the bottom for the trailer's chains
+    const side = S();
+    side.moveTo(-46, 42);
+    side.lineTo(46, 42);
+    side.lineTo(46, -32);
+    side.lineTo(30, -62);
+    side.absarc(0, -62, 30, 0, -PI, true);
+    side.lineTo(-46, -32);
+    side.closePath();
+    const eye = new THREE.Path();
+    eye.absarc(0, -62, 18, 0, PI * 2);
+    side.holes.push(eye);
+    add(hitch, sideways(extrude(side, 10, 1)), m.black, s * 40, OUT, -1905).userData.piece = 'chain plate';
+    // the hole for the pin that holds a ball mount
+    add(hitch, rod(8, 2).rotateZ(PI / 2), m.zinc, s * 33.5, OUT, -1985);
+  }
   for (const s of [-1, 1]) {
     add(hitch, extrude(round(120, 150, 10), 12, 2), m.black, s * 500, 60, -1752);
     for (const [x, y] of [

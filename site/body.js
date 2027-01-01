@@ -11,7 +11,7 @@ import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
-import { buildTail, NOTCH } from './tail.js';
+import { buildTail, LIP, lipTop, POCKET } from './tail.js';
 import { frontWindow } from './windows.js';
 
 const PI = Math.PI;
@@ -157,9 +157,11 @@ const belt = curve([
   [NOSE, 590],
 ]);
 const sill = curve([
-  [TAIL, 66], // the back bumper ends above the muffler
-  [-1720, 50],
-  [-1452, -20],
+  [TAIL, 74], // the back bumper arches over the exhaust tips, then comes down by the wheel
+  [-1860, 84],
+  [-1780, 52],
+  [-1680, 0],
+  [-1452, -25],
   [1420, -35],
   [2327, -12],
   [NOSE, 0],
@@ -908,6 +910,15 @@ export function buildBody(THREE, k) {
         },
         { where: doorCut(d, -GAP) },
       ]),
+      // the pocket for the license plate
+      {
+        where: [
+          (v) => -1850 - v[2],
+          (v) => POCKET.x - Math.abs(v[0]),
+          (v) => v[1] - POCKET.low,
+          (v) => POCKET.high - v[1],
+        ],
+      },
       {
         where: [(v) => inTail(v) - 0.008, (v) => v[1] - GATE_LOW - GAP],
         to: [
@@ -916,8 +927,8 @@ export function buildBody(THREE, k) {
         ],
       },
       { where: [(v) => inTail(v) + 0.008, (v) => v[1] - GATE_LOW + GAP] },
-      // the notch in the back bumper for the hitch and its plug
-      { where: [(v) => -1900 - v[2], (v) => NOTCH.top - v[1], (v) => NOTCH.x - Math.abs(v[0])] },
+      // the middle of the back bumper under its lip, which tail.js draws
+      { where: [(v) => -1800 - v[2], (v) => LIP.half - Math.abs(v[0]), (v) => lipTop(v[0]) - v[1]] },
       { where: [inHand] },
       { where: [inLamp] },
       { where: [under], to: [[shell, trim]] },
@@ -1290,7 +1301,19 @@ export function buildBody(THREE, k) {
   // the back: liftgate, plate, badges and the dark lower bumper
   buildTail(
     THREE,
-    { tail, backlight, mesh, panel, frame, line, place, add, hang, extrude, round },
+    {
+      tail,
+      backlight,
+      mesh,
+      panel,
+      line,
+      place,
+      add,
+      hang,
+      extrude,
+      round,
+      sAt: (x) => find((q) => -tailPlan.x(q), 0, 6, -x),
+    },
     {
       paint,
       trim,
@@ -1299,7 +1322,7 @@ export function buildBody(THREE, k) {
       dark: mat(0x4a070b, 0.1, 0.3),
       bright: mat(0xc4161d, 0.15, 0.14),
       clear: mat(0xd6d3d3, 0.25, 0.16),
-      shade: paint,
+      seam: mat(0x050506, 0, 0.9),
     },
     { tails, gate, shell },
   );

@@ -24,12 +24,21 @@ const LAMPS = [
 const STRIP = 46; // the clear part along the bottom
 const PLATE = { y: 413, wide: 305, tall: 152 };
 
-// how far the opening for the hitch reaches to each side and up
-export const NOTCH = { s: 0.5, x: 150, top: 100 };
+const ease = (t) => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
+// The middle of the back bumper is a lip with a surface that tucks forward under it. This is the top of the lip, by how far out it
+// is from the middle: level, then down to the edge of the bumper just inside the exhaust tips.
+export const LIP = { half: 560, drop: 30 };
+export const lipTop = (x) => 152 - 78 * ease((Math.abs(x) - 430) / (LIP.half - 430));
+// the pocket the license plate sits in
+export const POCKET = { x: 182, low: 328, high: 498, deep: 38 };
+const NOTCH = 150; // half the gap in the tucked part, where the hitch and its plug come through
 
 export function buildTail(
   THREE,
-  { tail, backlight, mesh, panel, frame, line, place, add, hang, extrude, round },
+  { tail, backlight, mesh, panel, line, place, add, hang, extrude, round, sAt },
   looks,
   parts,
 ) {
@@ -83,21 +92,23 @@ export function buildTail(
         'round lamp',
       );
     }
-    // the reflector in the black part of the bumper
-    panel(
+    // the reflector in the black part of the bumper, with round ends
+    mesh(
       tails,
-      tail,
-      [
-        [2.3, 163],
-        [4.05, 165],
-        [4.05, 187],
-        [2.3, 185],
-      ].map(([s, y]) => [s * side, y]),
+      [2.25, 2.255, 2.27, 2.29, ...steps(2.32, 3.98, 14), 4.01, 4.03, 4.045, 4.05].map((s) => {
+        const half = 12 - corner(Math.min(s - 2.25, 4.05 - s), 0.07, 11);
+        return [-half, 0, half].map((y) => on(s, 175 + y, 5));
+      }),
       looks.red,
-      5,
-      14,
-      2,
     );
+    // inboard of it, the cover over the tow eye
+    const [u, v] = [sAt(500), 176],
+      c = 0.5;
+    const rounded = steps(0, 2 * Math.PI, 28).map((a) => {
+      const [x, y] = [Math.cos(a), Math.sin(a)];
+      return [(u + 0.19 * Math.sign(x) * Math.abs(x) ** c) * side, v + 25 * Math.sign(y) * Math.abs(y) ** c];
+    });
+    piece(line(shell, tail, rounded, looks.seam, 1.6, 1, 56), 'tow eye cover');
   }
   piece(
     panel(
@@ -117,15 +128,21 @@ export function buildTail(
     'third brake light',
   );
 
-  // the plate sits in a recess the color of the body, under a raised edge that hides the handle
-  const recess = [
-    [-0.6, 330],
-    [0.6, 330],
-    [0.6, 496],
-    [-0.6, 496],
+  // the plate sits in a pocket the color of the body, under a raised edge that hides the handle
+  const { x: PX, low: PL, high: PH, deep } = POCKET;
+  const rim = [
+    ...steps(-1, 1, 10).map((a) => [a, -1]),
+    ...steps(-1, 1, 4).map((a) => [1, a]),
+    ...steps(1, -1, 10).map((a) => [a, 1]),
+    ...steps(1, -1, 4).map((a) => [-1, a]),
   ];
-  piece(panel(gate, tail, recess, looks.shade, 1), 'plate recess');
-  frame(gate, tail, recess, looks.paint, 5, 1);
+  const wall = (inset, out) =>
+    rim.map(([a, b]) => {
+      const x = a * (PX - inset);
+      return tail(Math.sign(x) * sAt(Math.abs(x)), mix(PL + inset, PH - inset, (b + 1) / 2), out).p.toArray();
+    });
+  const middle = tail(0, (PL + PH) / 2, -deep).p.toArray();
+  piece(mesh(gate, [wall(-3, 1), wall(2, 0), wall(16, -deep), rim.map(() => middle)], looks.paint), 'plate recess');
   line(
     gate,
     tail,
@@ -136,7 +153,7 @@ export function buildTail(
     24,
   );
   piece(
-    place(add(gate, extrude(round(PLATE.wide, PLATE.tall, 10), 3, 1), looks.plate), tail, 0, PLATE.y, 5),
+    place(add(gate, extrude(round(PLATE.wide, PLATE.tall, 10), 3, 1), looks.plate), tail, 0, PLATE.y, 4 - deep),
     'license plate',
   );
 
@@ -150,44 +167,36 @@ export function buildTail(
     2,
     50,
   );
-  const [LOW, TOP, EDGE] = [68, 150, 1.85];
-  for (const [a, b, low] of [
-    [-EDGE, -NOTCH.s, LOW],
-    [-NOTCH.s, NOTCH.s, NOTCH.top],
-    [NOTCH.s, EDGE, LOW],
-  ])
-    piece(
-      panel(
-        shell,
-        tail,
-        [
-          [a, low],
-          [b, low],
-          [b, TOP],
-          [a, TOP],
-        ],
-        looks.trim,
-        7,
-        12,
-      ),
-      'bumper panel',
+  // each row is one line from the top of the lip, over it and forward to the muffler
+  const fold = (from, to, n, tucked) =>
+    mesh(
+      shell,
+      steps(from, to, n).map((x) => {
+        const s = Math.sign(x) * sAt(Math.abs(x)),
+          top = lipTop(x),
+          flat = Math.min(1, (top - 70) / 80), // the lip thins out toward its ends
+          low = top - LIP.drop * flat,
+          on = (y, out, ahead = 0) => {
+            const p = tail(s, y, out).p;
+            p.z += ahead;
+            return p.toArray();
+          };
+        const lip = [on(top + 3, 0), on(top - 3, 11 * flat), on(low + 3, 12 * flat), on(low - 3, 6 * flat)];
+        if (!tucked) return [...lip, on(low - 6, 0, 30)];
+        return [...lip, ...steps(0.25, 1, 3).map((t) => on(mix(low - 4, 26, t), 0, 130 * t))];
+      }),
+      looks.trim,
     );
-  const outline = [
-    [-NOTCH.s, LOW],
-    [-EDGE, LOW],
-    [-EDGE + 0.12, TOP],
-    [EDGE - 0.12, TOP],
-    [EDGE, LOW],
-    [NOTCH.s, LOW],
-    [NOTCH.s, NOTCH.top],
-    [-NOTCH.s, NOTCH.top],
-    [-NOTCH.s, LOW],
-  ];
-  const along = outline
-    .slice(1)
-    .flatMap(([s, y], k) => steps(0, 1, 8).map((t) => [mix(outline[k][0], s, t), mix(outline[k][1], y, t)]));
-  line(shell, tail, along, looks.trim, 5, 6, 90);
-  // the round plugs along its top edge
-  for (const s of [-1.5, -0.75, 0.75, 1.5])
-    place(add(shell, new THREE.CylinderGeometry(7, 7, 3, 16).rotateX(Math.PI / 2), looks.trim), tail, s, 136, 9);
+  piece(fold(-LIP.half, -NOTCH, 24, true), 'bumper tuck');
+  piece(fold(NOTCH, LIP.half, 24, true), 'bumper tuck');
+  piece(fold(-NOTCH, NOTCH, 10, false), 'bumper lip');
+  add(shell, new THREE.BoxGeometry(2 * NOTCH + 40, 70, 4), looks.seam, 0, 116, -1850); // dark behind the hitch
+  for (const x of [-400, -190, 190, 400])
+    place(
+      add(shell, new THREE.CylinderGeometry(9, 9, 3, 18).rotateX(Math.PI / 2), looks.seam),
+      tail,
+      Math.sign(x) * sAt(Math.abs(x)),
+      137,
+      12,
+    );
 }
