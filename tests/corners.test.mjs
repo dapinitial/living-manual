@@ -82,7 +82,9 @@ test('every corner part says where to look from and names a source', () => {
   assert.ok(corner.length >= 25);
   for (const p of corner) {
     assert.ok(
-      ['wheel', 'inside', 'engine', 'back', 'lock', 'lock-inside', 'shell', 'cabin', 'winch'].includes(p.zone),
+      ['wheel', 'inside', 'engine', 'back', 'lock', 'lock-inside', 'shell', 'cabin', 'winch', 'panels'].includes(
+        p.zone,
+      ),
       p.id,
     );
     assert.ok(views.includes(p.view), p.id);
@@ -174,8 +176,8 @@ test('a small part slides out only far enough to see it', () => {
   assert.equal(liftOf(by('pads')), 1);
   assert.equal(liftOf(by('wheels')), 0);
   // a cap that slid its full take-apart distance landed beside the truck, or behind the camera
-  assert.ok(liftOf(by('center-caps')) * 620 <= 200);
-  assert.ok(liftOf(by('valve-caps')) * 520 <= 60);
+  assert.ok(liftOf(by('center-caps')) * 1180 <= 200);
+  assert.ok(liftOf(by('valve-caps')) * 980 <= 60);
   assert.ok(liftOf(by('valve-caps')) > 0);
 });
 

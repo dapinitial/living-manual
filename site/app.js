@@ -993,6 +993,7 @@ function spreadTo(v) {
 const showOpeners = () =>
   openers.replaceChildren(
     ...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)),
+    swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
     // taking the mats out opens the hatch too, so you can see the floor
     ...(worn(changesOf(truck, builds, picked)).fitted.has('cargo-liner')
       ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
@@ -1015,7 +1016,7 @@ function wholeTruck() {
       const together = +range.value > 0;
       range.value = together ? 0 : 100;
       if (together) {
-        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX, ['', MATS]]) world?.open(ids, false);
+        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX, ['', MATS], ['', ['panels']]]) world?.open(ids, false);
         showOpeners();
       }
       move(+range.value);
@@ -1180,6 +1181,7 @@ const arounds = h(
 // what opens, on the home page
 const DOORS = by(m.parts, 'doors').opens;
 const SPARE_TURN = [2.95, 0.56, { x: 0, y: 0.02, z: -1.5, r: 5.4 }]; // from behind, down into the cargo floor
+const UNDER_TURN = [0.55, -0.6, { x: 0.1, y: -0.35, z: 0.5, r: 10.4 }]; // from below, at the engine and transmission
 const OPENERS = [
   ['Hood', ['hood'], [0.62, 0.36]],
   ['Doors', DOORS, [1.05, 0.22]],

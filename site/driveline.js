@@ -10,6 +10,7 @@ import { buildPower } from './power.js';
 import { buildRear } from './rear.js';
 import { buildShifter } from './shifter.js';
 import { buildSpare } from './spare.js';
+import { buildUnderbody } from './underbody.js';
 import { buildWinch } from './winch.js';
 
 export function buildDriveline(THREE) {
@@ -706,5 +707,6 @@ export function buildDriveline(THREE) {
   buildSpare(THREE, kit);
   buildCabin(THREE, kit);
   buildMats(THREE, kit, LETTERS, hang);
+  buildUnderbody(THREE, kit, hang);
   return { root, parts, hinges, lifts };
 }

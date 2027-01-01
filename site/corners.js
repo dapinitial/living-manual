@@ -7,6 +7,8 @@ const HALF = { front: 822.5, rear: 828.5 }; // half the track
 import { allTerrain } from './tires.js';
 
 // Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
+// what you can see between the spokes
+const THROUGH = ['rotors', 'calipers', 'pads', 'pads-ebc', 'knuckles', 'rear-knuckles'];
 const SHOWN = {
   home: ['wheel', 'inside', 'engine', 'back', 'lock'],
   truck: ['wheel', 'inside', 'engine', 'back', 'lock'],
@@ -14,9 +16,9 @@ const SHOWN = {
   tank: ['back', 'lock'],
   well: ['back'],
   locker: ['lock'],
-  outside: ['wheel', 'back', 'shell', 'winch'],
-  'outside-back': ['wheel', 'back', 'shell', 'winch'],
-  'outside-hatch': ['wheel', 'back', 'shell', 'winch'],
+  outside: ['wheel', 'back', 'shell', 'winch', 'panels', ...THROUGH],
+  'outside-back': ['wheel', 'back', 'shell', 'winch', 'panels', ...THROUGH],
+  'outside-hatch': ['wheel', 'back', 'shell', 'winch', 'panels', ...THROUGH],
   winch: ['engine', 'winch'],
   manifold: [],
   cabin: ['cabin'],
@@ -60,6 +62,7 @@ const BEHIND = {
   ski: ['cabin'],
   shade: ['cabin'],
   mats: [],
+  panels: ['engine'],
   bar: [],
   roof: [],
 };
@@ -241,9 +244,9 @@ export function buildCorners(THREE, k, letters) {
     return merge(list);
   };
   const stockTire = tire(368.85, 255, 64, 6);
-  corner('tires', 420, all, (w, a) => add(w, stockTire, tread, HALF[a]));
+  corner('tires', 820, all, (w, a) => add(w, stockTire, tread, HALF[a]));
   const at = allTerrain(THREE, ring, letters, 400.85, 265);
-  corner('tires-at', 420, all, (w, a) => {
+  corner('tires-at', 820, all, (w, a) => {
     for (const [name, material, mark] of [
       ['casing', tread],
       ['blocks', block, 'treadBlocks'],
@@ -310,7 +313,7 @@ export function buildCorners(THREE, k, letters) {
       [36, 52],
     ]),
   ]);
-  corner('wheels', 330, all, (w, a) => add(w, rim, alloy, HALF[a]));
+  corner('wheels', 820, all, (w, a) => add(w, rim, alloy, HALF[a]));
   // the cap snaps into the middle of the wheel: a domed face, a bright ring, and clips behind it
   const capFace = ring(
     [
@@ -337,7 +340,7 @@ export function buildCorners(THREE, k, letters) {
     Array.from({ length: 6 }, (_, i) => new THREE.BoxGeometry(24, 4, 10).translate(74, 29, 0).rotateX((i * PI) / 3)),
   );
   const capBadge = across(badge(THREE, 27.5, 3.2));
-  corner('center-caps', 620, all, (w, a) => {
+  corner('center-caps', 1180, all, (w, a) => {
     add(w, capFace, satin, HALF[a]);
     add(w, capRing, billet, HALF[a]);
     add(w, capBadge, billet, HALF[a] + 93).userData.badge = true;
@@ -353,11 +356,11 @@ export function buildCorners(THREE, k, letters) {
       w.add(v);
       draw(v);
     });
-  valve('valve-stems', 360, (v) => {
+  valve('valve-stems', 900, (v) => {
     add(v, rod(8, 10), m.rubber, 0, -2, 0);
     add(v, rod(4.2, 30), billet, 0, 14, 0);
   });
-  valve('valve-caps', 520, (v) => {
+  valve('valve-caps', 980, (v) => {
     add(v, rod(5.6, 15), satin, 0, 29, 0);
     // the badge sits on the flat end of the cap
     add(v, new THREE.TorusGeometry(5, 0.4, 8, 32).rotateX(PI / 2), billet, 0, 36.6, 0);
@@ -380,7 +383,7 @@ export function buildCorners(THREE, k, letters) {
       .rotateZ(PI / 2)
       .translate(60, 0, 0),
   ]);
-  corner('wheel-bolts', 520, all, (w, a) => add(w, five(65, lug), m.zinc, HALF[a]));
+  corner('wheel-bolts', 1040, all, (w, a) => add(w, five(65, lug), m.zinc, HALF[a]));
 
   // brakes: the rotor bolts up against the hub, 50 mm outside the middle of the wheel
   const face = (a) => HALF[a] + 50;
@@ -422,9 +425,9 @@ export function buildCorners(THREE, k, letters) {
     ]);
   };
   const rotors = { front: rotorOf(BRAKE.front), rear: rotorOf(BRAKE.rear) };
-  corner('rotors', 230, all, (w, a) => add(w, rotors[a], iron, face(a)));
+  corner('rotors', 140, all, (w, a) => add(w, rotors[a], iron, face(a)));
   const grip = [-0.62, 0.62];
-  corner('calipers', 270, all, (w, a) => {
+  corner('calipers', 260, all, (w, a) => {
     const x = face(a) - 50,
       { r, pistons } = BRAKE[a];
     for (const s of [-1, 1]) {
@@ -446,8 +449,8 @@ export function buildCorners(THREE, k, letters) {
       add(w, arc(106, BRAKE[a].r + 3, -0.4, 0.4, 5), m.steel, x + s * (BRAKE[a].thick / 2 + 14.5));
     }
   };
-  corner('pads', 330, all, (w, a) => pads(w, a, lining));
-  corner('pads-ebc', 330, all, (w, a) => pads(w, a, yellow));
+  corner('pads', 200, all, (w, a) => pads(w, a, lining));
+  corner('pads-ebc', 200, all, (w, a) => pads(w, a, yellow));
   const line = (w, a, material, r) => {
     const x = face(a) - 104;
     pipe(

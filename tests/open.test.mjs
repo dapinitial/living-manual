@@ -42,6 +42,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'liftgate',
     'mats',
     'mats-cargo',
+    'panels',
     'roof-box',
     'seat-back-left',
     'seat-back-right',
@@ -62,6 +63,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
     else if (name.startsWith('bar')) assert.ok(open.min.z - shut.min.z > 300, `${name} slides forward`);
+    else if (name === 'panels') assert.ok(shut.min.y - open.min.y > 200, 'the panels drop');
     else if (name.startsWith('mats')) assert.ok(open.max.y - shut.max.y > 50, `${name} lifts out`);
     else if (seats.includes(name)) assert.ok(shut.max.y - open.max.y > 60, `${name} folds down`);
     else if (name.startsWith('shade')) assert.ok(shut.min.z - open.min.z > 400, `${name} pulls back`);

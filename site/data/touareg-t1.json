@@ -535,6 +535,18 @@
       "kind": "shop",
       "url": "https://www.strutsdepot.com/product/612003-volkswagen-touareg-gas-struts/",
       "note": "Lists the part numbers and the full length."
+    },
+    "under-photos": {
+      "name": "Photos of the underside of several T1 trucks",
+      "kind": "photo",
+      "url": "",
+      "note": "Found with an image search. Not included in this manual."
+    },
+    "under-side-page": {
+      "name": "Volkswagen Classic Parts, 7L0 825 211 A",
+      "kind": "maker",
+      "url": "https://www.volkswagen-classic-parts.com/catalog/en_uk/part/7L0825211A",
+      "note": "Gives 1,960 x 294 x 80 mm for the left panel, and model years 2003 to 2007."
     }
   },
   "torque": [
@@ -2160,7 +2172,7 @@
       "also": "centre hub cap caps wheels rims emblem badge",
       "view": "wheel",
       "zone": "wheel",
-      "lift": 0.3
+      "lift": 0.158
     },
     {
       "id": "valve-stems",
@@ -2179,7 +2191,7 @@
       "also": "tire tyre air cover covers wheel dust",
       "view": "valve",
       "zone": "wheel",
-      "lift": 0.1
+      "lift": 0.053
     },
     {
       "id": "tires",
@@ -4145,6 +4157,33 @@
         "seat-heaters-rear",
         "console"
       ]
+    },
+    {
+      "id": "under-front",
+      "name": "Front underbody tray",
+      "about": "Black plastic under the radiator, from the bumper back to the engine shield. The shape follows photos, and the sizes and screws are estimates. It is not a steel skid plate.",
+      "source": "under-photos",
+      "also": "underbody under body belly pan skid plate splash shield undertray engine cover lower protection guard front radiator",
+      "view": "outside",
+      "zone": "panels"
+    },
+    {
+      "id": "under-center",
+      "name": "Engine and transmission shield",
+      "about": "Black plastic under the engine and transmission. It narrows toward the back and ends under the transfer case. Sellers list it as 7L0825231 with several endings. We have not confirmed which one fits the 2006 V8. The shape follows photos, and the sizes are estimates.",
+      "source": "under-photos",
+      "also": "underbody under body belly pan skid plate splash shield undertray engine cover lower protection guard center transmission 7L0825231",
+      "view": "outside",
+      "zone": "panels"
+    },
+    {
+      "id": "under-sides",
+      "name": "Side underbody panels",
+      "about": "One along each side, between the wheels. VW's parts site lists the left one as 7L0825211A, 1,960 x 294 mm, for 2003 to 2007. The outline is an estimate.",
+      "source": "under-side-page",
+      "also": "underbody under body belly pan skid plate splash shield undertray engine cover lower protection guard sill rocker 7L0825211A",
+      "view": "outside",
+      "zone": "panels"
     }
   ],
   "jobs": [
@@ -5984,6 +6023,32 @@
       "bolts": "none"
     },
     {
+      "id": "underbody",
+      "name": "Underbody panels",
+      "also": "belly pan skid plate splash shield undertray",
+      "about": "The plastic panels that protect the engine, transmission and floor from below.",
+      "missing": "Most screws are not drawn, and their number is not confirmed. This shows how things fit together, and it is not a repair procedure.",
+      "aim": [0.8, -0.5],
+      "bolts": "none",
+      "items": [
+        {
+          "part": "under-front"
+        },
+        {
+          "part": "under-center"
+        },
+        {
+          "part": "under-sides"
+        }
+      ],
+      "close": {
+        "x": 0,
+        "y": -0.2,
+        "z": 0.9,
+        "r": 9.4
+      }
+    },
+    {
       "id": "exhaust-fuel",
       "name": "Exhaust and fuel tank",
       "also": "exhaust catalytic converter muffler fuel pump tank",
@@ -6022,37 +6087,37 @@
       "items": [
         {
           "part": "center-caps",
-          "spread": 2.677
+          "spread": 1.407
         },
         {
           "part": "valve-caps",
-          "spread": 2.885
+          "spread": 1.531
         },
         {
           "part": "valve-stems",
-          "spread": 3.833
+          "spread": 1.533
         },
         {
           "part": "wheel-bolts",
-          "spread": 2.885
+          "spread": 1.442
         },
         {
           "part": "wheels",
-          "spread": 3.576
+          "spread": 1.439
         },
         {
           "part": "tires",
           "or": "tires-at",
-          "spread": 1.905
+          "spread": 0.976
         },
         {
           "part": "calipers",
-          "spread": 1.481
+          "spread": 1.538
         },
         {
           "part": "pads",
           "or": "pads-ebc",
-          "spread": 0.606
+          "spread": 1.0
         },
         {
           "part": "brake-hoses",
@@ -6061,7 +6126,7 @@
         },
         {
           "part": "rotors",
-          "spread": 0
+          "spread": 0.0
         }
       ],
       "close": {

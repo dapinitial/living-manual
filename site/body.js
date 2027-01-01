@@ -640,6 +640,7 @@ export function buildBody(THREE, k) {
     // the mats lift out, and are out of sight when they are out
     mats: { at: [0, 190, 0], slide: [0, 90, 0], goes: true },
     'mats-cargo': { at: [0, 280, -1400], slide: [0, 130, -500], goes: true },
+    panels: { at: [0, -200, 1400], slide: [0, -260, 0], goes: true }, // the underbody panels drop down
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
