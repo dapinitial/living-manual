@@ -1044,9 +1044,34 @@ function spreadTo(v) {
 }
 // the page goes dark with the truck's lights on, and only the home page does this
 const LIGHTS_TURN = [0.62, 0.13];
+const night = () => document.body.classList.toggle('night', !!(world?.isLit() || world?.isParty()));
 function setLights(on) {
   world?.light(on);
-  document.body.classList.toggle('night', on);
+  night();
+}
+// the stove, the mirror ball and the string lights come out, and the hatch opens on them
+const PARTY = ['party', 'liftgate'],
+  PARTY_TURN = [2.86, 0.06, { x: -0.05, y: 0.62, z: -1.5, r: 3.5 }];
+function setParty(on) {
+  world?.open(PARTY, on);
+  world?.party(on);
+  night();
+}
+function partyButton() {
+  const button = h('button', {
+    type: 'button',
+    class: 'see',
+    onclick: () => {
+      const on = !world?.isParty();
+      if (on) putTogether();
+      setParty(on);
+      world?.turn(...(on ? PARTY_TURN : [2.55, 0.16]));
+      showOpeners();
+    },
+  });
+  button.textContent = 'Party in the back';
+  button.setAttribute('aria-pressed', String(!!world?.isParty()));
+  return button;
 }
 function lightsButton() {
   const button = h('button', {
@@ -1099,6 +1124,7 @@ const outsideOpeners = () => [
       : [button];
   }),
   lightsButton(),
+  ...(worn(changesOf(truck, builds, picked)).fitted.has('party-lights') ? [partyButton()] : []),
   swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
   swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
   // taking the mats out opens the hatch too, so you can see the floor
@@ -1151,8 +1177,9 @@ function wholeTruck() {
   const move = (v) => {
     spreadTo(v);
     const out = world?.isOpen(BOARDS_OUT);
-    if (v > 0 && (world?.isLit() || out)) {
+    if (v > 0 && (world?.isLit() || world?.isParty() || out)) {
       setLights(false);
+      if (world.isParty()) setParty(false);
       if (out) world.open(BOARDS_OUT, false);
       showOpeners();
     }
@@ -1179,7 +1206,10 @@ function openFor(j) {
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   page = kind ? `${kind}/${a}` : 'home';
-  if (page !== 'home') setLights(false);
+  if (page !== 'home') {
+    setLights(false);
+    if (world?.isParty()) setParty(false);
+  }
   if (!['home', 'find'].includes(kind || 'home') && world?.isOpen(BOARDS_OUT)) world.open(BOARDS_OUT, false);
   openFor(kind === 'job' && by(m.jobs, a));
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);

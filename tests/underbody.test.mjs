@@ -62,11 +62,12 @@ test('the panels tuck up under the engine, and the shield is not the lowest thin
   const low = (id) => box(id).min.y;
   assert.ok(low('under-center') > -166 && low('under-front') > -170);
   // the front pipes used to be in this list: photos from below show them tucked up beside the gearbox
-  for (const id of ['transfer', 'lower-arms']) assert.ok(low(id) < low('under-center'), id);
+  // and so did the transfer case: a photo from the side shows it above the bottom of the sills (tests/tucked.test.mjs)
+  assert.ok(low('lower-arms') < low('under-center'));
   // and still clear of the oil pan and its drain plug
-  const up = (x, z) => new THREE.Raycaster(new THREE.Vector3(x, -147, z), new THREE.Vector3(0, 1, 0));
+  const up = (x, z) => new THREE.Raycaster(new THREE.Vector3(x, -128, z), new THREE.Vector3(0, 1, 0));
   for (const id of ['oil-pan', 'oil-drain-plug', 'gearbox', 'front-diff'])
-    assert.ok(box(id).min.y > -147, `${id} is above the plastic`);
+    assert.ok(box(id).min.y > -128, `${id} is above the plastic`);
   assert.ok(up(60, 1640).intersectObject(parts.get('oil-drain-plug'), true).length);
 });
 

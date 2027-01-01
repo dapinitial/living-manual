@@ -690,6 +690,7 @@ export function buildBody(THREE, k) {
     covers: { at: [0, 0, 0], slide: [0, 260, 0], goes: true },
     'covers-timing': { at: [0, 0, 0], slide: [0, 220, 40], goes: true },
     beads: { at: [0, 0, 0], slide: [0, 0, 0], comes: true, indoors: true }, // the bead covers on the front seats
+    party: { at: [0, 0, 0], slide: [0, 0, 0], comes: true, indoors: true }, // the stove, the mirror ball and the string lights
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   // everything on a door goes with it when the doors come off: out to the side, then out of sight

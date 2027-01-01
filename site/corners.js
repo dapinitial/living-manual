@@ -68,13 +68,13 @@ export function clashes(ids, on) {
   if (has('snowboards')) return other;
   return has('door-rear-right', 'doors-off') ? BOARDS_OUT : [];
 }
-// what has to be on first
 // What has to shut before the truck drives off: whatever someone opened. The gear it travels with stays on, and so do the bars
 // under it; what is off the truck or comes and goes (the boards, the roof box) does not stop it either.
 export const toShut = (swings, gear) =>
   [...swings]
     .filter(([id, s]) => s.to && !s.comes && !s.goes && !gear.includes(id) && !id.startsWith('bar-'))
     .map(([id]) => id);
+// what has to be on first
 export const needs = (ids, on) =>
   on && ids.some((id) => BOARDS_OUT.includes(id)) ? ['snowboards', 'bar-front', 'bar-rear'] : [];
 // what an open panel lets you see
@@ -97,6 +97,7 @@ const BEHIND = {
   sunshade: [],
   mats: [],
   panels: ['engine'],
+  party: ['cabin'],
   bar: [],
   roof: [],
   snowboards: [],
@@ -1232,15 +1233,16 @@ export function buildCorners(THREE, k, letters) {
     drive,
     m.paint,
     [
-      [-128, -92, 1066],
-      [-124, -58, 1390],
+      [-128, -26, 1066],
+      [-152, -26, 1230],
+      [-142, -24, 1430],
       [DX, -20, F - 160],
     ],
     25,
     40,
   );
   for (const [x, y, z] of [
-    [-128, -90, 1086],
+    [-128, -26, 1086],
     [DX, -24, F - 176],
   ])
     add(drive, new THREE.SphereGeometry(40, 28, 20), m.steel, x, y, z);

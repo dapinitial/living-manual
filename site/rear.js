@@ -223,17 +223,18 @@ export function buildRear(THREE, k) {
   const muffler = part('muffler', 0, -230, -120),
     silver = mat(0xbab8b2, 0.55, 0.42),
     HALF = 540,
-    MID = { y: -46, z: -1590 };
+    MID = { y: 24, z: -1592 },
+    TILT = -0.14; // it slopes up toward the back, with the underside of the bumper
   const loop = [];
   for (const [cx, cy, from] of [
-    [104, 12, 0],
-    [-104, 12, 1],
-    [-104, -12, 2],
-    [104, -12, 3],
+    [106, 5, 0],
+    [-106, 5, 1],
+    [-106, -5, 2],
+    [106, -5, 3],
   ])
     for (let i = 0; i <= 5; i++) {
       const a = ((from + i / 5) * PI) / 2;
-      loop.push([cx + 63 * Math.cos(a), cy + 63 * Math.sin(a)]);
+      loop.push([cx + 42 * Math.cos(a), cy + 42 * Math.sin(a)]);
     }
   loop.push(loop[0]);
   const cuts = [
@@ -253,7 +254,7 @@ export function buildRear(THREE, k) {
     muffler,
     skin(
       THREE,
-      cuts.map(([x, size]) => loop.map(([z, y]) => [x, MID.y + y * size, MID.z + z * size])),
+      cuts.map(([x, size]) => loop.map(([z, y]) => [x, MID.y + (y + z * TILT) * size, MID.z + z * size])),
     ),
     silver,
   ).userData.piece = 'drum';
@@ -263,9 +264,10 @@ export function buildRear(THREE, k) {
       m.hot,
       [
         [x, -70, -982],
-        [x + 6, -72, -1120],
-        [x + 10, -46, -1300],
-        [x + 10, -46, -1470],
+        [x + 2, -70, -1180],
+        [x + 10, -46, -1290],
+        [x + 10, -12, -1400],
+        [x + 10, 6, -1480],
       ],
       27,
     );
@@ -274,10 +276,10 @@ export function buildRear(THREE, k) {
       muffler,
       silver,
       [
-        [s * 530, -40, -1630],
-        [s * 590, -38, -1650],
-        [s * 634, -12, -1712],
-        [s * 645, 28, -1786],
+        [s * 530, 26, -1630],
+        [s * 590, 26, -1650],
+        [s * 634, 30, -1712],
+        [s * 645, 42, -1786],
         [s * 645, 48, -1836],
       ],
       27,

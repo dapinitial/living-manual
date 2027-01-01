@@ -548,6 +548,12 @@
       "url": "https://www.evo.com/splitboard-bindings/spark-rd-surge-pro-pucks",
       "note": "How the pucks and the toe ramp work on one Spark model."
     },
+    "msrreactor": {
+      "name": "Backcountry, MSR Reactor 1.7L stove system",
+      "kind": "shop",
+      "url": "https://www.backcountry.com/msr-reactor-1.7l-stove-system",
+      "note": "Size and capacity. Shops give slightly different heights."
+    },
     "vwflashlight": {
       "name": "Carter Volkswagen parts, mini 12 volt LED flashlight",
       "kind": "shop",
@@ -4083,7 +4089,7 @@
     {
       "id": "muffler",
       "name": "Rear muffler and tailpipes",
-      "about": "The wide silver piece you see under the back bumper, with a pipe out of each end to an oval tip. It can look like a skid plate, and it gets hot. Drawn from photos of several first-generation trucks; the sizes are estimates.",
+      "about": "The wide silver piece you see under the back bumper, with a pipe out of each end to an oval tip. It can look like a skid plate, and it gets hot. It is tucked up under the bumper, and a photo from the side sets how high. Drawn from photos of several first-generation trucks; the sizes are estimates.",
       "source": "rear-photos",
       "also": "silencer exhaust tip tailpipe back box silver skid plate",
       "view": "back",
@@ -4768,6 +4774,36 @@
       "view": "outside-hatch",
       "zone": "cabin",
       "opens": ["liftgate"]
+    },
+    {
+      "id": "camp-stove",
+      "name": "MSR Reactor camp stove",
+      "about": "The owner melts snow with it. Drawn as the 1.7 liter system on a fuel can, from photos and the size shops give: 5.8 x 5.4 x 6.7 inches. Light it outside and away from the truck, never in the cargo area: it gives off carbon monoxide, which can kill you in a closed space, and the fuel is flammable.",
+      "source": "msrreactor",
+      "also": "msr reactor stove kettle pot jetboil camping cooking melt snow water coffee isopro fuel canister",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate", "party"]
+    },
+    {
+      "id": "camp-drinks",
+      "name": "Mug, Klean Kanteen and Nalgene",
+      "about": "For the water the stove makes. The Klean Kanteen is drawn as the 27 ounce bottle, 10.9 x 2.9 inches with its cap, and the Nalgene as the 32 ounce wide mouth, 8.25 x 3.5 inches. The mug is drawn by eye.",
+      "source": "owner",
+      "also": "water bottle cup coffee camping drink thermos canteen",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate", "party"]
+    },
+    {
+      "id": "party-lights",
+      "name": "Mirror ball and solar string lights",
+      "about": "For when you get to camp. The ball hangs from the back of the roof, and the lights charge from a small solar panel. Just for fun: where they hang is our idea and not from a photo.",
+      "source": "owner",
+      "also": "disco ball party led solar string fairy lights camp",
+      "view": "outside-hatch",
+      "zone": "cabin",
+      "opens": ["liftgate", "party"]
     },
     {
       "id": "outlet-115",
@@ -7537,6 +7573,18 @@
         {
           "part": "socket-flashlight",
           "away": [-520, 120, 0]
+        },
+        {
+          "part": "camp-stove",
+          "away": [-300, 60, -620]
+        },
+        {
+          "part": "camp-drinks",
+          "away": [160, 60, -620]
+        },
+        {
+          "part": "party-lights",
+          "away": [0, 620, 0]
         },
         {
           "part": "outlet-115",

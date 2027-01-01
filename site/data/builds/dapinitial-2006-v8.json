@@ -289,6 +289,14 @@
       "parts": ["socket-flashlight"]
     },
     {
+      "id": "party",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Camp stove, drinks, mirror ball and solar lights",
+      "note": "The MSR Reactor melts snow for water. The ball and the lights are for fun. None of it is counted as a change.",
+      "parts": ["camp-stove", "camp-drinks", "party-lights"]
+    },
+    {
       "id": "outlet-115",
       "kind": "option",
       "system": "Body and interior",

@@ -3,6 +3,7 @@
 // Nothing here has been measured on a truck: every size is an estimate until one is.
 import { buildBody, LETTERS } from './body.js';
 import { buildCabin } from './cabin.js';
+import { buildCamp } from './camp.js';
 import { buildCorners } from './corners.js';
 import { buildEngine } from './engine.js';
 import { buildMats } from './mats.js';
@@ -561,7 +562,7 @@ export function buildDriveline(THREE) {
   }
   // the lower lobe, on the passenger side: a round cover with ribs like a fan, bolted around its edge
   const LX = -128,
-    LY = -92,
+    LY = -26, // tucked up: from the side it does not show below the sills
     lobe = (r) => {
       const s = S();
       s.absarc(0, 0, r, 0, PI * 2);
@@ -635,10 +636,10 @@ export function buildDriveline(THREE) {
         [58, -840],
         [50, -850],
         [64, -880],
-        [112, -930],
-        [132, -990],
-        [126, -1060],
-        [92, -1104],
+        [102, -930],
+        [116, -990],
+        [112, -1060],
+        [90, -1104],
         [0, -1112],
       ],
       48,
@@ -715,6 +716,7 @@ export function buildDriveline(THREE) {
   buildSpare(THREE, kit);
   buildCabin(THREE, { ...kit, hang });
   buildMats(THREE, kit, LETTERS, hang);
+  buildCamp(THREE, kit, hang);
   buildSubframe(THREE, kit);
   buildUnderbody(THREE, kit, hang);
   return { root, parts, hinges, lifts };

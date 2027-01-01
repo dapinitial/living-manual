@@ -50,6 +50,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'mats',
     'mats-cargo',
     'panels',
+    'party',
     'roof-box',
     'seat-back-left',
     'seat-back-right',
@@ -80,6 +81,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     else if (name.startsWith('sunshade')) assert.ok(open.max.y - shut.max.y > 250, `${name} pulls up`);
     else if (name === 'doors-off')
       continue; // tests/doors.test.mjs takes them off
+    else if (name === 'party') assert.ok(hinges.get(name).groups[0].visible, 'the stove and the lights show');
     else if (name === 'beads') assert.ok(hinges.get(name).groups[0].visible, 'the beads show');
     else if (name === 'heaters') assert.ok(hinges.get(name).groups[0].visible, 'the wires show');
     else if (name === 'driver-seat') assert.ok(shut.min.z - open.min.z > 200, 'the seat tips back');

@@ -23,6 +23,7 @@ import { frameOf } from './frame.js';
 import { buildGround, floorSeen } from './ground.js';
 import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
+import { buildParty, TURN } from './party.js';
 import { fresh, pose } from './pose.js';
 import { KAF, kafAt } from './stickers.js';
 import * as THREE from './vendor/three/three.module.min.js';
@@ -262,6 +263,13 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     }
   };
   const dust = buildDust(THREE);
+  // the party in the back: how far it has come up, and how long it has been going
+  const ball = buildParty(THREE, parts, root),
+    party = { on: 0, to: 0, time: 0 };
+  let mirrors = null;
+  parts.get('party-lights').traverse((o) => {
+    if (o.userData.piece === 'ball') mirrors = o;
+  });
   const ground = buildGround(THREE),
     solid = new THREE.MeshBasicMaterial({ colorWrite: false });
   const height = { higher: 0, to: 0, tires: 0, tiresTo: 0, kneel: 0, kneelTo: 0, jack: false },
@@ -325,7 +333,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       renderer.autoClear = false;
       renderer.render(dust.scene, camera);
     }
-    if (night.on < 0.01) return;
+    if (night.on < 0.01 && party.on < 0.01) return;
     renderer.autoClear = false;
     // the drawn looks leave no depth behind, so lay it down again to keep the light behind the truck behind it
     if (style !== 'real') {
@@ -334,7 +342,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       renderer.render(scene, camera);
       scene.overrideMaterial = null;
     }
-    renderer.render(lights.scene, camera);
+    if (night.on >= 0.01) renderer.render(lights.scene, camera);
+    if (party.on >= 0.01) renderer.render(ball.scene, camera);
   }
   function drawTruck(away) {
     if (style === 'real') {
@@ -448,9 +457,18 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     root.position.y = (stand.y + height.tires) * 0.001;
     root.rotation.x = stand.pitch;
     ease(night, 'on', night.to);
-    ease(night, 'dark', night.to);
+    ease(night, 'dark', Math.max(night.to, party.to));
+    ease(party, 'on', party.to);
+    if (party.on > 0.01) {
+      if (!calm) {
+        party.time += dt;
+        far = 1; // it keeps turning
+      }
+      mirrors.rotation.y = party.time * TURN;
+    }
     scene.environmentIntensity = 1 - 0.7 * night.dark;
     for (const [i, l] of lamps.entries()) l.intensity = day[i] * (1 - 0.8 * night.dark);
+    ball.set(party.on, party.time, root.position.y, renderer.domElement.height);
     lights.set(night.on, root.position.y, engine, { dark: night.dark, flare: night.flare });
     ground.set(floorSeen({ mode, up: now.e, open }), night.dark);
     engine.visible = now.ghost > 0.02;
@@ -785,6 +803,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       wake();
     },
     isLit: () => night.to === 1,
+    // the mirror ball and the string lights, in a dark room
+    party(on) {
+      party.to = +on;
+      wake();
+    },
+    isParty: () => party.to === 1,
     fogs: (color) => {
       lights.fogs(color);
       wake();

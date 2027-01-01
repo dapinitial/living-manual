@@ -3,9 +3,9 @@
 import { AXLE } from './corners.js';
 
 const F = AXLE.front;
-const MOUNT = { front: [425, -56, 2190], back: [340, -128, 1445] };
-// ahead of the axle the rails rise, so their front ends are tucked above the plastic tray
-const rise = (z) => Math.max(0, z - 1960) * 0.25;
+const MOUNT = { front: [425, -56, 2190], back: [340, -62, 1445] };
+// ahead of the axle the rails rise, so their front ends are tucked above the plastic tray, and behind it they rise to the floor
+const rise = (z) => Math.max(0, z - 1960) * 0.25 + Math.max(0, 1610 - z) * 0.32;
 // one rail seen from above as [x, z]: wide where the front crossbar joins, bent in behind the axle, then out to its rear mount
 const RAIL = [
   [345, 2236],
@@ -48,8 +48,8 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
     const rail = plate(
       frame,
       outline.map(([x, z]) => [s * x, z]),
-      -135,
-      44,
+      -133,
+      36,
     ).geometry;
     const at = rail.attributes.position;
     for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + rise(at.getZ(i)));
@@ -59,7 +59,7 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
       [330, 1880],
       [256, 1560],
     ])
-      add(frame, rod(13, 2, 20), dark, s * x, -158 + rise(z), z);
+      add(frame, rod(13, 2, 20), dark, s * x, -152 + rise(z), z);
     for (const [x, y, z] of Object.values(MOUNT)) {
       const mount = add(frame, rod(50, 62, 36), steel, s * x, y, z);
       mount.userData.piece = 'mount';
@@ -96,7 +96,7 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
       [-236, 1516],
       [236, 1516],
     ],
-    -122,
+    -95,
     8,
     2,
   );
@@ -111,27 +111,27 @@ export function buildSubframe(THREE, { part, add, extrude, poly, flat, pipe, mat
       [-470, 1196],
       [470, 1196],
     ],
-    -134,
-    16,
-    4,
+    -79,
+    12,
+    3,
   );
   for (const s of [1, -1]) {
     pipe(
       cross,
       steel,
       [
-        [s * 440, -130, 1229],
-        [s * 470, -84, 1229],
+        [s * 440, -72, 1229],
+        [s * 470, -44, 1229],
         [s * 485, 46, 1229],
       ],
       17,
       16,
     );
-    add(cross, rod(12, 8, 6), m.zinc, s * 410, -147, 1229);
+    add(cross, rod(12, 5, 6), m.zinc, s * 410, -87, 1229);
   }
 
   // the rack sits behind the axle, in front of the deep part of the oil pan
   const rack = part('steering-rack', 0, -90, -120);
-  add(rack, rod(22, 640).rotateZ(Math.PI / 2), m.cast, 0, -87, F - 140);
+  add(rack, rod(22, 640).rotateZ(Math.PI / 2), m.cast, 0, -85, F - 140);
   add(rack, rod(28, 74), m.cast, 176, -69, F - 140);
 }

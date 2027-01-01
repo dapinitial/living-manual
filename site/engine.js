@@ -171,7 +171,7 @@ export function buildEngine(THREE, k) {
       add(b, along(12, 400), m.steel, x, y, MID);
       for (const [i, z] of CYL.entries())
         for (let j = 0; j < lobes; j++) {
-          const lobe = add(b, extrude(round(32, 46, 15), 11, 1.5, 7), m.steel, x, y, z + (j - (lobes - 1) / 2) * 24);
+          const lobe = add(b, extrude(round(32, 46, 15), 11, 1, 5), m.steel, x, y, z + (j - (lobes - 1) / 2) * 24);
           lobe.rotation.z = i * 2.2 + (first ? 0.6 : 0);
         }
       add(b, wheel(27, 12, 0), m.cast, x, y, 12);
@@ -316,28 +316,28 @@ export function buildEngine(THREE, k) {
   run([
     [-222, 165, 1494],
     [-250, 70, 1420],
-    [-262, -50, 1200],
-    [-296, -54, 960],
+    [-264, -34, 1229],
+    [-296, -42, 1000],
     [-292, -48, 840],
   ]);
   run([
     [222, 165, 1494],
     [250, 60, 1420],
-    [214, -44, 1290],
-    [238, -50, 1180],
-    [240, -50, 1000],
+    [216, -36, 1290],
+    [236, -40, 1200],
+    [240, -42, 1000],
     [236, -52, 760],
     // across to the other pipe, behind the transfer case and under the driveshaft
-    [196, -76, 640],
-    [70, -94, 550],
-    [-90, -86, 480],
+    [196, -62, 640],
+    [70, -72, 550],
+    [-90, -68, 480],
     [-196, -54, 400],
   ]);
   for (const [x, y, z, a] of [
     [-250, 34, 1425, 0.5],
-    [-268, -54, 1165, 0.24],
+    [-282, -38, 1110, 0],
     [250, 24, 1425, 0.5],
-    [214, -40, 1305, 0.62],
+    [240, -38, 1110, 0],
   ]) {
     const c = add(
       cats,

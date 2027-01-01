@@ -86,7 +86,9 @@ test('the silver piece under the bumper is the muffler, with ribs around it and 
   // two photos from behind show it reaching nearly from tip to tip, about 1,080 mm by the width of the license plate
   near(drum.max.x - drum.min.x, 1080, 30, 'its width');
   assert.ok(drum.min.z < -1700, 'it reaches back to the bumper');
-  assert.ok(drum.max.y < 45, 'it is below the bumper');
+  // it used to hang entirely below the bumper; a photo from the side shows only its underside reaches past the bumper's edge
+  const edge = Math.min(...pieces('body-shell', 'bumper tuck').map((b) => b.min.y));
+  assert.ok(drum.min.y < edge - 20 && drum.min.y > edge - 90, `it shows under the bumper: ${drum.min.y} and ${edge}`);
   for (const b of pieces('muffler', 'tailpipe')) {
     assert.ok(Math.min(Math.abs(b.min.x), Math.abs(b.max.x)) < 545, 'the pipe starts at the end of the drum');
     assert.ok(Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) > 640, 'and ends at the tip');
@@ -97,7 +99,10 @@ test('the receiver and the trailer plug sit in a notch in the bumper, above the 
   const [receiver] = pieces('hitch', 'receiver'),
     [plug] = pieces('trailer-plug', 'socket'),
     [drum] = pieces('muffler', 'drum');
-  for (const b of [receiver, plug]) assert.ok(middle(b).y > drum.max.y, 'above the muffler');
+  for (const b of [receiver, plug]) {
+    assert.ok(middle(b).y > middle(drum).y + 10 && b.min.y > drum.min.y + 20, 'higher than the muffler');
+    assert.ok(!b.intersectsBox(drum), 'and behind it');
+  }
   assert.ok(middle(plug).x > 60 && middle(plug).x < 150, 'the plug is beside the receiver, on the left from behind');
   assert.ok(receiver.min.z < drum.min.z - 150, 'the receiver reaches past the muffler');
   const hit = new THREE.Raycaster(new THREE.Vector3(0.5, middle(receiver).y + 0.5, -3000), new THREE.Vector3(0, 0, 1))

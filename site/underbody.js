@@ -36,7 +36,9 @@ const CENTER = [
 ];
 // how far the bumper curves back from its middle, at a distance x to the side
 const bumper = (x) => 62 * (Math.abs(x) / 560) ** 2.3;
-const DEEP = -148; // tucked up close under the oil pan
+const DEEP = -127; // tucked up close under the front differential
+// behind the engine it slopes up to the crossmember
+const slope = (z) => Math.max(0, 1660 - z) * 0.108;
 
 export function buildUnderbody(THREE, k, hang) {
   const { part, add, extrude, poly, flat, pipe, mat, m } = k;
@@ -72,12 +74,12 @@ export function buildUnderbody(THREE, k, hang) {
     [2652, 12, 640, 1],
     [2600, -16, 640, 1],
     [2480, -58, 630, 0.7],
-    [2340, -96, 600, 0.2],
-    [2300, -106, 560, 0],
-    [2130, -134, 500, 0],
-    [2080, -142, 330, 0],
-    [2010, -151, 266, 0],
-    [1960, -158, 252, 0],
+    [2340, -94, 600, 0.2],
+    [2300, -102, 560, 0],
+    [2130, -128, 500, 0],
+    [2080, -130, 330, 0],
+    [2010, -133, 266, 0],
+    [1960, -137, 252, 0],
   ];
   sheet(
     front,
@@ -106,16 +108,19 @@ export function buildUnderbody(THREE, k, hang) {
     [300, -30, 2548],
     [-540, -92, 2340],
     [540, -92, 2340],
-    [-200, -156, 1976],
-    [-114, -156, 1976],
-    [0, -156, 1976],
-    [160, -156, 1976],
+    [-200, -135, 1976],
+    [-114, -135, 1976],
+    [0, -135, 1976],
+    [160, -135, 1976],
   ])
     screw(front, x, y, z);
 
   const center = panel('under-center', -420);
-  add(center, flat(extrude(poly(CENTER), 4, 1)), plastic, 0, DEEP, 0);
-  const rim = CENTER.map(([x, z]) => [x, DEEP + 8, z]);
+  const plate = add(center, flat(extrude(poly(CENTER), 4, 1)), plastic, 0, DEEP, 0).geometry,
+    at = plate.attributes.position;
+  for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + slope(at.getZ(i)));
+  plate.computeVertexNormals();
+  const rim = CENTER.map(([x, z]) => [x, DEEP + 8 + slope(z), z]);
   for (let i = 0; i < rim.length; i++) pipe(center, plastic, [rim[i], rim[(i + 1) % rim.length]], 7, 1);
   for (const [x, from, to] of [
     [-130, 1900, 1620],
@@ -124,21 +129,24 @@ export function buildUnderbody(THREE, k, hang) {
   ])
     add(
       center,
-      new THREE.CapsuleGeometry(11, from - to, 4, 12).rotateX(Math.PI / 2),
+      new THREE.CapsuleGeometry(11, from - to, 4, 12).rotateX(
+        Math.PI / 2 + Math.atan((slope(to) - slope(from)) / (from - to)),
+      ),
       plastic,
       x,
-      DEEP - 1,
+      DEEP - 1 + (slope(from) + slope(to)) / 2,
       (from + to) / 2,
     );
   for (const s of [-1, 1]) {
     // a square recess on each ear
-    add(center, new THREE.BoxGeometry(70, 5, 70), plastic, s * 130, DEEP - 1, 1474).userData.recess = true;
-    add(center, new THREE.BoxGeometry(50, 3, 50), dark, s * 130, DEEP - 3, 1474);
+    add(center, new THREE.BoxGeometry(70, 5, 70), plastic, s * 130, DEEP - 1 + slope(1474), 1474).userData.recess =
+      true;
+    add(center, new THREE.BoxGeometry(50, 3, 50), dark, s * 130, DEEP - 3 + slope(1474), 1474);
     for (const [x, z] of [
       [164, 1590],
       [64, 1300],
     ])
-      screw(center, s * x, DEEP - 2, z);
+      screw(center, s * x, DEEP - 2 + slope(z), z);
   }
 
   // 1,960 x 290 mm, one along each side, tucked up between the door sill and the floor rail
