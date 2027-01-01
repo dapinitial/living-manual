@@ -160,12 +160,16 @@ const partRow = (p) => {
       onclick: () => {
         input.blur();
         showPart([p]);
+        if (!p.puts) return;
+        world?.open(p.opens, true); // gear goes on the truck when you ask for it
+        toggle.say();
       },
     },
     h('b', {}, p.name),
     h('p', {}, p.about),
   );
-  return p.opens ? h('div', { class: 'opens' }, row, swing(p.opens, 'Open it', 'Close it')) : row;
+  const toggle = p.opens && swing(p.opens, ...(p.puts ? ['Put it on', 'Take it off'] : ['Open it', 'Close it']));
+  return toggle ? h('div', { class: 'opens' }, row, toggle) : row;
 };
 // a button that opens or shuts part of the body; turn faces the camera to it
 function swing(ids, open, shut = open, turn = null) {
@@ -185,7 +189,7 @@ function swing(ids, open, shut = open, turn = null) {
     if (open === shut) button.setAttribute('aria-pressed', String(on));
   };
   say();
-  return button;
+  return Object.assign(button, { say });
 }
 const diagramOf = (id) => m.diagrams.find((d) => d.items.some((i) => i.part === id || i.or === id));
 const diagramRow = (d) =>
@@ -612,7 +616,9 @@ const truckName = (id) => (id === 'stock' ? 'Stock' : id === 'mine' ? 'My build'
 function setTruck(id) {
   truck = id;
   store.set(`manual-truck-${m.machine.id}`, id);
-  world?.wear(worn(changesOf(truck, builds, picked)));
+  const wearing = worn(changesOf(truck, builds, picked));
+  world?.wear(wearing);
+  if (!wearing.fitted.has('roof-box')) world?.open(by(m.parts, 'roof-box').opens, false); // the bars slide back together
   world?.stand(taller());
   world?.paint(paintOf(id).color);
 }
@@ -1002,7 +1008,7 @@ function wholeTruck() {
       const together = +range.value > 0;
       range.value = together ? 0 : 100;
       if (together) {
-        for (const [, ids] of [...OPENERS, EMBLEM]) world?.open(ids, false);
+        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX]) world?.open(ids, false);
         showOpeners();
       }
       move(+range.value);
@@ -1164,10 +1170,19 @@ const OPENERS = [
   ['Hatch glass', ['glass'], [2.55, 0.3]],
   ['Spare tire', by(m.parts, 'cargo-floor').opens, [2.95, 0.56, { x: 0, y: 0.02, z: -1.5, r: 5.4 }]],
 ];
-// only what this truck has: the emblem comes off on a truck with the winch
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
-const openersFor = () =>
-  worn(changesOf(truck, builds, picked)).fitted.has('emblem-magnetic') ? [...OPENERS, EMBLEM] : OPENERS;
+const ROOF_BOX = ['Roof box', by(m.parts, 'roof-box').opens, [0.75, 0.24]];
+// only what this truck has: the emblem comes off on a truck with the winch, and the box goes on a truck that has one
+const openersFor = () => {
+  const { fitted } = worn(changesOf(truck, builds, picked));
+  return [
+    ...OPENERS,
+    ...[
+      ['emblem-magnetic', EMBLEM],
+      ['roof-box', ROOF_BOX],
+    ].flatMap(([id, opener]) => (fitted.has(id) ? [opener] : [])),
+  ];
+};
 const openers = h('div', { class: 'arounds openers', role: 'group', 'aria-label': 'Open the truck' });
 // walk round it, or see through it
 const inside = h(

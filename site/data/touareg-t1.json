@@ -493,6 +493,12 @@
       "kind": "factory",
       "url": "",
       "note": "Printed by Volkswagen of America for its technicians. Cited by page, not copied."
+    },
+    "skybox": {
+      "name": "Yakima, SkyBox 18 product page",
+      "kind": "maker",
+      "url": "https://yakima.com/products/skybox-18-1",
+      "note": "The distance between the bars is from a Yakima answer on etrailer.com."
     }
   },
   "torque": [
@@ -3795,6 +3801,17 @@
       "zone": "shell"
     },
     {
+      "id": "roof-box",
+      "name": "Yakima SkyBox 18 roof box",
+      "about": "A cargo box that clamps to the cross bars. It is 92 x 36 x 16 inches, holds 18 cubic feet and weighs 52 pounds. The bars have to be 24 to 42 inches apart. The size comes from Yakima, and the shape is drawn by eye.",
+      "source": "skybox",
+      "also": "cargo carrier rocket box luggage ski roof rack gear",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["roof-box", "bar-front", "bar-rear"],
+      "puts": true
+    },
+    {
       "id": "seats-front",
       "name": "Front seats",
       "about": "The battery is under the driver's seat and the air compressor is below the floor under the passenger's.",
@@ -5954,6 +5971,10 @@
       "aim": [0.72, 0.25],
       "job": "hitch",
       "items": [
+        {
+          "part": "roof-box",
+          "away": [0, 1050, 0]
+        },
         {
           "part": "cross-bars",
           "away": [0, 550, 0]

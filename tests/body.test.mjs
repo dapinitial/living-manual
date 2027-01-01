@@ -107,6 +107,25 @@ test('the hood runs down to the grille and the headlights in one smooth curve', 
   }
 });
 
+test('the front edge of the hood is one smooth curve', () => {
+  const down = new THREE.Raycaster(),
+    front = (x) => {
+      let [on, off] = [2200, 2700];
+      for (let i = 0; i < 24; i++) {
+        const z = (on + off) / 2;
+        down.set(new THREE.Vector3(x, 1100, z), new THREE.Vector3(0, -1, 0));
+        if (down.intersectObject(parts.get('hood'), true).length) on = z;
+        else off = z;
+      }
+      return on;
+    };
+  const edge = Array.from({ length: 56 }, (_, i) => front(3 + i * 10));
+  for (let i = 2; i < edge.length; i++) {
+    const bend = edge[i] - 2 * edge[i - 1] + edge[i - 2];
+    assert.ok(Math.abs(bend) < 1.2, `x ${3 + i * 10}: the edge bends ${bend.toFixed(2)} mm`);
+  }
+});
+
 test('each mirror has a turn signal strip, a glass that faces back and a black corner piece on the window', () => {
   const found = Object.fromEntries(['shell', 'signal', 'glass', 'corner'].map((id) => [id, mirrorBoxes(id)]));
   for (const id of ['shell', 'signal', 'glass', 'corner']) assert.equal(found[id].length, 2, id);

@@ -26,6 +26,8 @@ const boxOf = (name) => hinges.get(name).groups.reduce((b, g) => b.union(box(g))
 
 test('the hood, four doors, the liftgate, its glass and the cargo floor each open on their own hinge, and close again', () => {
   const names = [
+    'bar-front',
+    'bar-rear',
     'cargo-floor',
     'door-front-left',
     'door-front-right',
@@ -35,6 +37,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'glass',
     'hood',
     'liftgate',
+    'roof-box',
   ];
   assert.deepEqual([...hinges.keys()].sort(), names);
   for (const name of names) {
@@ -45,6 +48,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       const out = name.endsWith('left') ? open.max.x - shut.max.x : shut.min.x - open.min.x;
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
+    else if (name.startsWith('bar')) assert.ok(open.min.z - shut.min.z > 300, `${name} slides forward`);
+    else if (name === 'roof-box') assert.ok(shut.min.y - open.min.y > 300, 'the box comes down onto the bars');
     else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);
     swing(name, 0);
     assert.ok(boxOf(name).min.distanceTo(shut.min) < 0.01, `${name} closes`);
@@ -57,6 +62,39 @@ test('the magnetic emblem is on the truck with the winch, and the stock emblem d
   assert.deepEqual(partOf('emblem-magnetic').opens, ['emblem']);
   assert.ok(!partOf('grille-emblem').opens);
   assert.ok(middle('grille-emblem').distanceTo(middle('emblem-magnetic')) < 30, 'both sit in the middle of the grille');
+});
+
+test('the roof box goes on over bars that slide apart, and is out of sight until then', () => {
+  const gear = build.changes.find((c) => c.id === 'roof-box');
+  assert.equal(gear.kind, 'gear');
+  assert.deepEqual(partOf('roof-box').opens, ['roof-box', 'bar-front', 'bar-rear']);
+  assert.ok(
+    hinges.get('roof-box').groups.every((g) => !g.visible),
+    'hidden at first',
+  );
+  const ids = ['roof-box', 'bar-front', 'bar-rear'];
+  for (const id of ids) swing(id, 1);
+  assert.ok(
+    hinges.get('roof-box').groups.every((g) => g.visible),
+    'shown once it is on',
+  );
+  const size = box(parts.get('roof-box').getObjectByName('box')).getSize(new THREE.Vector3());
+  for (const [got, want] of [
+    [size.z, 2337],
+    [size.x, 914],
+    [size.y, 406],
+  ])
+    assert.ok(Math.abs(got - want) < 12, `${got.toFixed(0)} is not ${want}`);
+  const middleOf = (id) => boxOf(id).getCenter(new THREE.Vector3()).z;
+  const apart = middleOf('bar-front') - middleOf('bar-rear');
+  assert.ok(apart > 610 && apart < 1067, `24 to 42 inches between the bars, not ${apart.toFixed(0)} mm`);
+  const low = box(parts.get('roof-box').getObjectByName('box')).min.y,
+    bars = boxOf('bar-front').max.y;
+  assert.ok(low >= bars - 2 && low - bars < 25, `it rests on the bars: ${low.toFixed(0)} over ${bars.toFixed(0)}`);
+  swing('liftgate', 1);
+  assert.ok(!boxOf('liftgate').intersectsBox(box(parts.get('roof-box'))), 'the liftgate opens under it');
+  swing('liftgate', 0);
+  for (const id of ids) swing(id, 0);
 });
 
 test('an open panel leaves a hole behind it, not another skin', () => {

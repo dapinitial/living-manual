@@ -15,7 +15,7 @@ export function changesOf(truck, builds, picked = []) {
 }
 
 // a factory option came with the truck, and a look is only drawn here, so neither is a change from stock
-export const modified = (changes) => changes.filter((x) => !['option', 'look'].includes(x.change.kind));
+export const modified = (changes) => changes.filter((x) => !['option', 'look', 'gear'].includes(x.change.kind));
 
 // what the 3D model puts on, and what it takes off
 export function worn(changes) {

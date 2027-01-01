@@ -29,8 +29,9 @@ const SHOWN = {
   'bay-top': ['engine'],
   under: ['engine'],
 };
-// a panel turns on its hinge, and the magnetic emblem slides off: 0 is shut, 1 is open
-export function swingTo(group, { axis, angle, slide, at }, open) {
+// a panel turns on its hinge, and the magnetic emblem slides off: 0 is shut, 1 is open. Gear that comes and goes is out of sight at 0
+export function swingTo(group, { axis, angle, slide, at, comes }, open) {
+  if (comes) group.visible = open > 0.02;
   if (slide) group.position.set(...at.map((v, i) => v + slide[i] * open));
   else group.rotation[axis] = angle * open;
 }
@@ -42,6 +43,8 @@ const BEHIND = {
   door: ['cabin'],
   cargo: ['cabin'],
   emblem: [],
+  bar: [],
+  roof: [],
 };
 export const zonesBehind = (open) => new Set(open.flatMap((name) => BEHIND[name.split('-')[0]]));
 

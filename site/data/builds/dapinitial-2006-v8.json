@@ -213,6 +213,14 @@
       "on": ["wipers"]
     },
     {
+      "id": "roof-box",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Yakima SkyBox 18 roof box",
+      "note": "It goes on for trips and comes off after, so it is not counted as a change.",
+      "parts": ["roof-box"]
+    },
+    {
       "id": "rear-seat-heat",
       "kind": "option",
       "system": "Body and interior",

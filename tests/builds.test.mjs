@@ -54,7 +54,7 @@ test('every change is complete and only names parts and jobs the manual has', ()
     for (const c of b.changes) {
       const at = `${b.id}/${c.id}`;
       assert.match(c.id, /^[a-z0-9-]+$/, at);
-      assert.ok(c.name && c.system && ['mod', 'repair', 'option', 'look'].includes(c.kind), at);
+      assert.ok(c.name && c.system && ['mod', 'repair', 'option', 'look', 'gear'].includes(c.kind), at);
       for (const id of [...(c.parts || []), ...(c.replaces || []), ...(c.on || [])])
         assert.ok(partIds.has(id), `${at}: no part ${id}`);
       if (c.job) assert.ok(jobIds.has(c.job), `${at}: no job ${c.job}`);

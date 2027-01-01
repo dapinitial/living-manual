@@ -306,7 +306,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     floor.material.opacity = 1 - now.ghost * 0.8;
     for (const s of swings.values()) {
       ease(s, 'open', s.to);
-      for (const g of s.groups) swingTo(g, s, s.open);
+      // a parts diagram shows the gear too, whether or not it is on the truck
+      for (const g of s.groups) swingTo(g, s, s.comes && !mode.startsWith('outside') ? 1 : s.open);
     }
     ease(height, 'higher', height.to);
     ease(height, 'tires', height.tiresTo);

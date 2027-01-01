@@ -171,9 +171,8 @@ const ease = (s) => (s <= 3.5 ? 1 : (1 + Math.cos((PI * (s - 3.5)) / 2.5)) / 2);
 // the lean of the face fades toward the wheel, slowly enough that the corner never folds back over itself
 const atNose = (s) => {
   const back = nosePlan.back(Math.abs(s)),
-    u = (nosePlan.back(6) - back) / 300,
-    eased = u < 0.3 ? (u * u) / 0.6 : u - 0.15; // it starts gently, so the fender shows no bend
-  return { x: nosePlan.x(Math.abs(s)), z: NOSE - back, nose: Math.min(1, eased / 0.85) };
+    u = Math.min(1, (nosePlan.back(6) - back) / 345); // the lean starts and ends gently, so neither the fender nor the hood shows a bend
+  return { x: nosePlan.x(Math.abs(s)), z: NOSE - back, nose: u * u * (3 - 2 * u) };
 };
 const atTail = (s) => ({ x: tailPlan.x(Math.abs(s)), z: TAIL + tailPlan.back(Math.abs(s)), tail: ease(Math.abs(s)) });
 const atSide = (z) => ({ x: sideX(z), z });
@@ -428,7 +427,8 @@ export function buildBody(THREE, k) {
     pale = mat(0xd9a3a0, 0.1, 0.2),
     amber = mat(0xe8780c, 0, 0.35),
     plate = mat(0xd8dad8, 0, 0.6),
-    chrome = mat(0xd4d8da, 0.85, 0.18);
+    chrome = mat(0xd4d8da, 0.85, 0.18),
+    boxMat = mat(0x2b2e31, 0.1, 0.5);
   paint.userData.paint = '#9aa1a5'; // stage.js puts the owner's color here
 
   const skin = (rows) => {
@@ -678,7 +678,7 @@ export function buildBody(THREE, k) {
 
   // the lower skin, closer together where it curves the most
   const half = [
-    ...steps(0, 5.9, 34).map(atNose),
+    ...steps(0, 5.9, 76).map(atNose),
     ...steps(0, PI, 36).map((a) => atSide(ARCH_F + Math.cos(a) * ARCH)),
     ...steps(ARCH_F - ARCH - 1, ARCH_R + ARCH + 1, 36).map(atSide),
     ...steps(0, PI, 36).map((a) => atSide(ARCH_R + Math.cos(a) * ARCH)),
@@ -760,11 +760,11 @@ export function buildBody(THREE, k) {
       liner.userData.liner = true;
       add(shell, new THREE.CircleGeometry(ARCH, 40, -0.2, PI + 0.4).rotateY(PI / 2), trim, side * 636, ARCH_Y, z0);
     }
-  const acrossTruck = steps(-1, 1, 28);
+  const acrossTruck = steps(-1, 1, 64);
   // the top of the lower skin: the hood in front, a ledge around the cabin, and nothing where the cabin stands
   const cabinSide = (z) => baseX(find((s) => baseZ(s), 0, 9, z));
   const noseEdge = curve(
-    steps(0, 5.9, 40)
+    steps(0, 5.9, 80)
       .map((s) => lower(atNose(s), belt(atNose(s).z)))
       .map(([x, , z]) => [x, z]),
   );
@@ -1518,12 +1518,17 @@ export function buildBody(THREE, k) {
         roofAt(566, z) + 11,
         z,
       );
-  for (const z of [-1096, -1192]) {
+  // the bars sit together at the back, and slide apart along the tracks to carry a box
+  const REST = { 'bar-front': -1096, 'bar-rear': -1192 },
+    APART = { 'bar-front': 60, 'bar-rear': -720 };
+  for (const [name, z] of Object.entries(REST)) {
     const y = roofAt(566, z);
+    HINGE[name] = { at: [0, 0, 0], slide: [0, roofAt(566, APART[name]) - y, APART[name] - z] };
+    const bar = hang(bars, name);
     for (const side of [1, -1]) {
       // a foot with sloped ends, and a small cover over its lock on the outside
       const foot = add(
-        bars,
+        bar,
         extrude(
           poly([
             [-47, -40],
@@ -1543,14 +1548,97 @@ export function buildBody(THREE, k) {
       );
       foot.rotation.y = PI / 2;
       // the cover folds down to reach the lever that locks the bar into a notch
-      add(bars, extrude(round(52, 50, 8), 5, 1.5), m.black, side * 589, y + 42, z).rotation.y = PI / 2;
-      add(bars, new THREE.BoxGeometry(3, 4, 30), m.steel, side * 592, y + 58, z);
+      add(bar, extrude(round(52, 50, 8), 5, 1.5), m.black, side * 589, y + 42, z).rotation.y = PI / 2;
+      add(bar, new THREE.BoxGeometry(3, 4, 30), m.steel, side * 592, y + 58, z);
     }
     const top = steps(-566, 566, 20).map((x) => [x, 78 + 22 * (1 - (x / 566) ** 2), 0]);
     // flat and wide, like a wing
-    const wing = pipe(bars, trim, top, 17, 40);
+    const wing = pipe(bar, trim, top, 17, 40);
     wing.position.set(0, y, z);
     wing.scale.z = 2.5;
   }
+
+  // the roof box: 92 x 36 x 16 inches, as Yakima lists it. Seen from the back (0) to the front (1), each slice has a half width,
+  // a top and a bottom, and the nose narrows and lifts.
+  const gear = part('roof-box', 0, 1500, 0);
+  HINGE['roof-box'] = { at: [0, 0, 0], slide: [0, -420, 0], comes: true };
+  const carried = hang(gear, 'roof-box');
+  const LONG = 2337,
+    HALF = 457,
+    HIGH = 406,
+    BACK_END = -1418,
+    REST_ON = 420 + 122 + Math.max(...Object.values(APART).map((z) => roofAt(566, z)));
+  const wide = curve([
+      [0, 0.74],
+      [0.02, 0.84],
+      [0.07, 0.94],
+      [0.2, 1],
+      [0.55, 1],
+      [0.8, 0.9],
+      [0.93, 0.72],
+      [0.98, 0.58],
+      [1, 0.44],
+    ]),
+    over = curve([
+      [0, 0.66],
+      [0.02, 0.78],
+      [0.07, 0.9],
+      [0.25, 1],
+      [0.5, 1],
+      [0.75, 0.9],
+      [0.92, 0.66],
+      [0.98, 0.5],
+      [1, 0.4],
+    ]),
+    below = curve([
+      [0, 0.14],
+      [0.03, 0.05],
+      [0.1, 0],
+      [0.7, 0],
+      [0.88, 0.07],
+      [1, 0.26],
+    ]);
+  // one point on the box: v from back to front, a around it, with 0 on the driver's side and half a turn on the other
+  const onBox = (v, a, k = 1) => {
+    const [c, d] = [Math.cos(a), Math.sin(a)],
+      middle = (over(v) + below(v)) / 2;
+    return [
+      HALF * wide(v) * k * Math.sign(c) * Math.abs(c) ** 0.5,
+      REST_ON + HIGH * (middle + (over(v) - middle) * k * Math.sign(d) * Math.abs(d) ** 0.62),
+      BACK_END + LONG * v,
+    ];
+  };
+  const around360 = steps(-PI / 2, 1.5 * PI, 72);
+  const along = steps(0, PI, 54).map((a) => 0.5 - Math.cos(a) / 2);
+  const shellOf = mesh(
+    carried,
+    [0, ...along, 1].map((v, i, all) => around360.map((a) => onBox(v, a, i === 0 || i === all.length - 1 ? 0 : 1))),
+    boxMat,
+  );
+  shellOf.name = 'box';
+  // the line where the lid meets the base, two ribs along the lid and a lock on each side
+  const seam = steps(0.01, 0.99, 60);
+  pipe(carried, m.black, [...seam.map((v) => onBox(v, 0)), ...seam.toReversed().map((v) => onBox(v, PI))], 4, 160);
+  for (const a of [1.2, PI - 1.2])
+    pipe(
+      carried,
+      boxMat,
+      steps(0.12, 0.84, 30).map((v) => onBox(v, a)),
+      9,
+      60,
+    );
+  for (const side of [0, PI])
+    for (const v of [0.3, 0.62]) {
+      const [x, y, z] = onBox(v, side);
+      add(carried, new THREE.BoxGeometry(10, 46, 90), m.black, x, y - 6, z);
+      add(carried, new THREE.CylinderGeometry(9, 9, 14, 20).rotateZ(PI / 2), m.steel, x, y - 6, z);
+    }
+  // the clamps that hold it to the bars, 21 inches apart
+  for (const z of Object.values(APART))
+    for (const side of [1, -1]) {
+      add(carried, new THREE.BoxGeometry(46, 12, 120), m.black, side * 267, REST_ON - 4, z);
+      for (const end of [1, -1])
+        add(carried, new THREE.BoxGeometry(34, 46, 8), m.black, side * 267, REST_ON - 26, z + end * 52);
+    }
   return hinges;
 }
