@@ -14,6 +14,7 @@ import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 import { plateFace } from './plate.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
+import { buildStickers } from './stickers.js';
 import { buildTail, LIP, lipTop, POCKET } from './tail.js';
 import { frontWindow } from './windows.js';
 
@@ -1185,6 +1186,7 @@ export function buildBody(THREE, k) {
   add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 269, -1822);
   buildCargo(THREE, k, hang);
   buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, backlight, cabin, rearEdge, paint });
+  buildStickers(THREE, k, hang, { backlight, windshield, skin });
   // a lip over the rear window
   line(
     gate,

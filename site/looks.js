@@ -14,7 +14,8 @@ export function drawn(THREE, renderer) {
   const fragmentShader = `precision highp float; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 n; in float d; in vec2 u;
     uniform vec3 color; uniform float alpha, id, mapped, hot, mid, blur; uniform sampler2D skin;
     void main() { if (alpha < 0.02) discard; vec3 m = normalize(n); if (!gl_FrontFacing) m = -m;
-      vec3 c = mapped > 0.5 ? texture(skin, u, blur).rgb : color; a = vec4(pow(c, vec3(1.0 / 2.2)), alpha); b = vec4(m.xy, id + hot * 0.4, d - mid); }`;
+      vec4 print = mapped > 0.5 ? texture(skin, u, blur) : vec4(color, 1.0); if (print.a < 0.5) discard;
+      vec3 c = print.rgb; a = vec4(pow(c, vec3(1.0 / 2.2)), alpha); b = vec4(m.xy, id + hot * 0.4, d - mid); }`;
   // depth is kept from the middle of the model, not from the camera: half floats are fine there and coarse far away, which drew bands on curves
   const mid = { value: 0 };
   let count = 0;

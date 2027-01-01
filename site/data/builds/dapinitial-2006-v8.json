@@ -304,6 +304,22 @@
       "on": ["liftgate"]
     },
     {
+      "id": "window-stickers",
+      "kind": "look",
+      "system": "Body and interior",
+      "name": "Stickers on the back window",
+      "note": "Washington Climbers Coalition, Washington Trails Association, Access Fund and Kaf Adventures. Where each one sits is a guess.",
+      "parts": ["window-stickers"]
+    },
+    {
+      "id": "park-passes",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Northwest Forest Pass and America the Beautiful pass",
+      "note": "Both hang from the inside mirror.",
+      "parts": ["park-passes"]
+    },
+    {
       "id": "rear-skid",
       "kind": "option",
       "system": "Body and interior",

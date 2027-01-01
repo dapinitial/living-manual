@@ -10,6 +10,7 @@ import { buildGround, floorSeen } from './ground.js';
 import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
 import { fresh, pose } from './pose.js';
+import { KAF, kafAt } from './stickers.js';
 import * as THREE from './vendor/three/three.module.min.js';
 
 // a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
@@ -350,6 +351,21 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         away,
       });
   }
+  // the chameleon on the back window plays once when you come round to it, and again the next time you move the truck. It stops
+  // by itself in under five seconds, and holds still for anyone who asked for less motion.
+  let kaf = null;
+  parts.get('window-stickers').traverse((o) => {
+    if (o.userData.play) kaf = { ...o.userData.play, began: Number.NEGATIVE_INFINITY };
+  });
+  const LASTS = (KAF.frames / KAF.rate) * 1000;
+  function playKaf(t) {
+    if (!kaf || calm || trip || live.get('window-stickers').gone > 0.5) return 0;
+    const behind = mode.startsWith('outside') && Math.cos(now.a) < -0.35;
+    if (behind && t - kaf.began > LASTS + 3000) kaf.began = t;
+    const since = t - kaf.began;
+    kaf.show(kafAt(since / 1000));
+    return since < LASTS ? 1 : 0;
+  }
   function frame(t) {
     // the browser can stamp a frame earlier than the moment it was asked for, and time must not run backward
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
@@ -362,6 +378,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       far = Math.max(far, Math.abs(v - o[k2]));
     };
     for (const k2 of Object.keys(now)) ease(now, k2, to[k2]);
+    far = Math.max(far, playKaf(t));
     if (trip) {
       far = 1;
       trip.time += dt;
@@ -686,6 +703,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     wear(worn) {
       wearing = worn;
       parts.get('liftgate').traverse((o) => o.userData.say?.(worn.tag));
+      if (worn.fitted.has('window-stickers')) kaf?.load(wake);
       for (const [id, p] of live)
         for (const s of p.mats)
           if (s.userData.finish) {

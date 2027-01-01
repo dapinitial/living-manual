@@ -4352,6 +4352,15 @@
       "zone": "shell"
     },
     {
+      "id": "window-stickers",
+      "name": "Stickers on the back window",
+      "about": "Washington Climbers Coalition, Washington Trails Association, Access Fund, and the Kaf Adventures chameleon, which catches a fly when you come round to the back. The first three are our own simple drawings, and these groups have nothing to do with this manual.",
+      "source": "owner",
+      "also": "decal climbing trails access fund kaf chameleon rear glass",
+      "view": "outside-back",
+      "zone": "shell"
+    },
+    {
       "id": "sun-shades",
       "name": "Sun shades in the back doors",
       "about": "A black mesh on a bar that pulls up out of the top of each back door and covers the window from the inside. Drawn from photos the owner sent, so the size is an estimate.",
@@ -4676,6 +4685,24 @@
       "about": "The cloth under the roof, with the sun visors, the front lamps and the sunroof dial. It shows only from below, so you can look down into the cabin. Drawn from a photo and not measured.",
       "source": "roof-photos",
       "also": "roof lining sun visor map light dome light grab handle sagging",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "inside-mirror",
+      "name": "Inside mirror",
+      "about": "The rear view mirror, on an arm at the top of the windshield. The size and the place are estimates.",
+      "source": "practice",
+      "also": "rear view mirror rearview windshield",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "park-passes",
+      "name": "Park and forest passes",
+      "about": "An annual Northwest Forest Pass and an America the Beautiful hangtag, on the inside mirror with their fronts to the windshield. They are our own drawings, with no pass number on them. Take them down before you drive, so they do not block your view.",
+      "source": "owner",
+      "also": "northwest forest pass america the beautiful national parks hangtag trailhead parking",
       "view": "cabin",
       "zone": "cabin"
     },
@@ -7061,6 +7088,10 @@
           "away": [0, 350, -1000]
         },
         {
+          "part": "window-stickers",
+          "away": [0, 500, -1350]
+        },
+        {
           "part": "liftgate",
           "away": [0, 100, -650]
         },
@@ -7181,6 +7212,12 @@
       "items": [
         {
           "part": "headliner"
+        },
+        {
+          "part": "inside-mirror"
+        },
+        {
+          "part": "park-passes"
         },
         {
           "part": "steering-wheel"
