@@ -4,11 +4,12 @@
 export const AXLE = { rear: -990, front: -990 + 2855 };
 const HALF = { front: 822.5, rear: 828.5 }; // half the track
 
+import { caliperTools } from './calipers.js';
 import { allTerrain } from './tires.js';
 
 // Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
 // what you can see between the spokes
-const THROUGH = ['rotors', 'calipers', 'pads', 'pads-ebc', 'knuckles', 'rear-knuckles'];
+const THROUGH = ['rotors', 'calipers', 'caliper-bolts', 'pads', 'pads-ebc', 'knuckles', 'rear-knuckles'];
 const SHOWN = {
   home: ['wheel', 'inside', 'engine', 'back', 'lock'],
   truck: ['wheel', 'inside', 'engine', 'back', 'lock'],
@@ -75,7 +76,7 @@ const arm = (inner, outer) => ({ inner, outer });
 const strut = (top, foot, share) => ({ top, foot, share });
 export const RIDE = {
   ...Object.fromEntries(
-    'tires tires-at wheels center-caps valve-stems valve-caps wheel-bolts rotors calipers pads pads-ebc knuckles rear-knuckles'
+    'tires tires-at wheels center-caps valve-stems valve-caps wheel-bolts rotors calipers caliper-bolts pads pads-ebc knuckles rear-knuckles'
       .split(' ')
       .map((id) => [id, WHEEL]),
   ),
@@ -426,27 +427,15 @@ export function buildCorners(THREE, k, letters) {
   };
   const rotors = { front: rotorOf(BRAKE.front), rear: rotorOf(BRAKE.rear) };
   corner('rotors', 140, all, (w, a) => add(w, rotors[a], iron, face(a)));
-  const grip = [-0.62, 0.62];
-  corner('calipers', 260, all, (w, a) => {
-    const x = face(a) - 50,
-      { r, pistons } = BRAKE[a];
-    for (const s of [-1, 1]) {
-      add(w, arc(108, r + 21, ...grip, 24), caliper, x + s * 45);
-      for (const t of pistons)
-        add(w, across(extrude(hex(26), 6, 2)), caliper, x + s * 59, Math.sin(t) * 142, -Math.cos(t) * 142);
-    }
-    for (const [p, q] of [
-      [-0.62, -0.42],
-      [-0.08, 0.08],
-      [0.42, 0.62],
-    ])
-      add(w, arc(r + 5, r + 23, p, q, 112), caliper, x);
-  });
+  // the calipers sit ahead of the axle, at all four wheels
+  const brembo = caliperTools(k, { across, rod, caliper });
+  corner('calipers', 260, all, (w, a) => brembo.body(w, face(a) - 50, BRAKE[a]));
+  corner('caliper-bolts', -90, all, (w, a) => brembo.bolts(w, face(a) - 50));
   const pads = (w, a, friction) => {
     const x = face(a) - 50;
     for (const s of [-1, 1]) {
-      add(w, arc(108, BRAKE[a].r - 1, -0.38, 0.38, 11), friction, x + s * (BRAKE[a].thick / 2 + 6));
-      add(w, arc(106, BRAKE[a].r + 3, -0.4, 0.4, 5), m.steel, x + s * (BRAKE[a].thick / 2 + 14.5));
+      add(w, arc(108, BRAKE[a].r - 1, PI - 0.38, PI + 0.38, 11), friction, x + s * (BRAKE[a].thick / 2 + 6));
+      add(w, arc(106, BRAKE[a].r + 3, PI - 0.4, PI + 0.4, 5), m.steel, x + s * (BRAKE[a].thick / 2 + 14.5));
     }
   };
   corner('pads', 200, all, (w, a) => pads(w, a, lining));
@@ -457,17 +446,17 @@ export function buildCorners(THREE, k, letters) {
       w,
       material,
       [
-        [x, 60, -150],
-        [x - 60, 110, -190],
-        [x - 130, 150, -200],
-        [x - 210, 215, -205],
+        [x, 60, 150],
+        [x - 60, 110, 190],
+        [x - 130, 150, 200],
+        [x - 210, 215, 205],
       ],
       r,
       40,
     );
     for (const [px, py, pz] of [
-      [x, 60, -150],
-      [x - 210, 215, -205],
+      [x, 60, 150],
+      [x - 210, 215, 205],
     ])
       add(w, across(extrude(hex(15), 22, 1.5)), m.zinc, px, py, pz);
   };
@@ -507,6 +496,23 @@ export function buildCorners(THREE, k, letters) {
     );
   };
   const limb = (w, pts, r, material) => pipe(w, material, pts, r, 40);
+  // two arms of the knuckle reach ahead to the caliper's ears
+  const reach = (w, a) => {
+    for (const [y, z] of brembo.mounts) {
+      const x = face(a) - 120;
+      limb(
+        w,
+        [
+          [x + 20, y * 0.6, 34],
+          [x + 2, y * 0.9, z * 0.7],
+          [x, y, z],
+        ],
+        12,
+        m.cast,
+      );
+      add(w, rod(18, 20).rotateZ(PI / 2), m.cast, x, y, z);
+    }
+  };
   const nut = (w, x, y, z) => add(w, flat(extrude(hex(18), 14, 1.5)), m.zinc, x, y - 50, z); // under a ball joint at the same place
   const joint = (w, x, y, z, r = 24, nutted = true) => {
     add(w, new THREE.SphereGeometry(r, 28, 18), m.black, x, y, z).scale.y = 0.72;
@@ -515,6 +521,7 @@ export function buildCorners(THREE, k, letters) {
   };
   corner('knuckles', 170, front, (w, a) => {
     hub(w, a);
+    reach(w, a);
     limb(
       w,
       [
@@ -551,6 +558,7 @@ export function buildCorners(THREE, k, letters) {
   });
   corner('rear-knuckles', 170, rear, (w, a) => {
     hub(w, a);
+    reach(w, a);
     limb(
       w,
       [
