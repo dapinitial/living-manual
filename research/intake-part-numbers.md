@@ -30,7 +30,7 @@ The owner opened a [copy of the VW parts catalog](https://webautocats.com/etka/v
 | Injector clip                 | 8     | 077 906 037 A                    | new                                                               |
 | Fuel rail bolt, M6 x 15       | 4     | N 100 515 07                     | new                                                               |
 
-The O-ring around each flap shaft flange is not on the page, which fits the flanges being sold only with the manifold. The hose clamp from the thread, N 104 180 01, is not on the page either. The clamps it lists are N 907 683 01 (two, 14 x 12) and N 102 582 01 (one, 12 to 22). OEMWolf says N 101 907 01 was superseded and does not say by what.
+The O-ring around each flap shaft flange is not on the page, which fits the flanges being sold only with the manifold. The hose clamp from the thread, N 104 180 01, is not on the page either. It is on the crankcase breather page for AXQ, which counts seven (see `engine-part-numbers.md`). The clamps it lists are N 907 683 01 (two, 14 x 12) and N 102 582 01 (one, 12 to 22). OEMWolf says N 101 907 01 was superseded and does not say by what.
 
 [Volkswagen Classic Parts](https://www.volkswagen-classic-parts.com/catalog/en_de/part/077133551M) lists AXQ and BHX for the 2003 to 2005 Touareg V8, and only AXQ for 2006 and 2007. So this truck is most likely an AXQ. The sticker still decides.
 

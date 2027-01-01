@@ -34,9 +34,21 @@ OEMWolf addresses follow one pattern, such as [077 103 604 D](https://oemwolf.co
 
 It agrees with the intake list on the injectors, O-rings, clips and rail bolts. New here: the rail, 077 133 681 AB, and the fuel hose clamp, N 102 922 01 (A14 x 12) or N 906 867 01 (14 x 12).
 
+## Crankcase breather page
+
+Hose clamp N 104 180 01 (25.6 x 7 x 0.6) is on this page seven times, all on the breather hoses. That matches the clamp in the intake rebuild thread. OEMWolf lists every number here for a 2006 Touareg, never names the engine, and says 077 103 215 was replaced by 077 103 215 H. The cold climate pipe, 077 103 211 B, was not checked there. Items 15 and 16 in the drawing have no row: the table says "Not for this model". The engine covers, items 17 and 18, are on page 103-085.
+
 ## For the 3D model
 
 - Each secondary air valve bolts to an adapter on a cylinder head, and one pipe (077 131 831 F) joins them. The intake page draws their vacuum line at the throttle end. That suggests the back of the engine, and a photo has to confirm it.
 - The pump takes its air from a port on air filter box 7L6 129 607. The matching port on the other box has a cap.
 - The lower pan is a wide, shallow tray with a deep end. Ours is a small box. Volkswagen Classic Parts gives 350 x 350 x 110 mm, which may be the size of the package.
 - The page does not say where the pump or the vacuum tanks sit on the truck.
+- The breather drawing shows the whole engine. One hose crosses the front from valve cover to valve cover, and the oil filler cap is on the cover at the right of the drawing, seen from the front.
+
+## Catalog pages for this engine
+
+From the catalog's own index for the 2006 to 2007 Touareg, engine group. Pages marked BAR are for the later V8.
+
+- **Read:** 103-010 block and oil pans, 103-080 breather, 129-040 air filters, 131-015 secondary air, 133-085 intake, 133-095 fuel rail, 145-040 power steering pump.
+- **Not read yet:** 103-050 and 103-075 cylinder heads and covers, 103-085 engine covers, 105-020 crank pulley, 109-015 camshafts and valves, 109-060 timing belt, 109-065 timing belt covers, 115-020 oil pump and filter, 199-050 mounts, 903-040 alternator mounting and ribbed belt, 905-050 coils and spark plugs, 906-000 knock and speed sensors, 919-065 switches and sensors, 971-008 engine wiring.

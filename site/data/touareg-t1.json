@@ -1747,6 +1747,27 @@
       "note": "Six M6 x 30 bolts hold it. For a 2006 truck the number is N10117405. Another entry in this manual says 077103197C is discontinued."
     },
     {
+      "name": "Crankcase breather valve (PCV), 4.2 V8 (AXQ)",
+      "value": "077103245B",
+      "also": "pcv valve crankcase vent pressure control oil leak rough idle part number",
+      "source": "partscopy",
+      "note": "A round valve on top of a short hose and pipe. The manual does not show it in 3D yet."
+    },
+    {
+      "name": "Crankcase breather hoses, 4.2 V8 (AXQ)",
+      "value": "077103221AP joins the two valve covers. 077103221N runs from the valley cover to the breather valve. 077103221P is the short hose under the valve. 077103221S goes on the free end of pipe 077103215C.",
+      "also": "pcv vent hose vacuum leak oil leak clamp part number",
+      "source": "partscopy",
+      "note": "Seven clamps, N10418001, 25.6 x 7 x 0.6 mm, and one smaller clamp, N10201901, 22.6 x 7 x 0.6 mm."
+    },
+    {
+      "name": "Crankcase breather pipes, 4.2 V8 (AXQ)",
+      "value": "077103215 under the breather valve, and 077103215C from the valley cover",
+      "also": "pcv breather line metal pipe o-ring part number",
+      "source": "partscopy",
+      "note": "For cold climates the catalog lists 077103211B in place of 077103215. The O-ring on 077103215C is N90851401, 14 x 1.78 mm. Three M6 x 16 bolts hold 077103215, N10451410. OEMWolf says 077103215 was replaced by 077103215H."
+    },
+    {
       "name": "Air filters, 4.2 V8 (AXQ)",
       "value": "Two, 7L0129620",
       "also": "engine air filter element part number dust",

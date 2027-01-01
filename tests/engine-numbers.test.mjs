@@ -18,6 +18,9 @@ test('the engine numbers name the catalog they came from', () => {
     ['Secondary air pump, 4.2 V8 (AXQ)', '06A959253E'],
     ['Secondary air valves, 4.2 V8 (AXQ)', '078131101AC', '078131102L'],
     ['Fuel rail, 4.2 V8 (AXQ)', '077133681AB'],
+    ['Crankcase breather valve (PCV), 4.2 V8 (AXQ)', '077103245B'],
+    ['Crankcase breather hoses, 4.2 V8 (AXQ)', '077103221AP', '077103221N', '077103221P', '077103221S', 'N10418001'],
+    ['Crankcase breather pipes, 4.2 V8 (AXQ)', '077103215', '077103215C', '077103215H', 'N90851401'],
   ]) {
     assert.ok(fact(name), name);
     for (const n of numbers) assert.ok(`${fact(name).value} ${fact(name).note}`.includes(n), `${name}: ${n}`);
@@ -28,6 +31,10 @@ test('the engine numbers name the catalog they came from', () => {
 test('a number another site calls replaced says so, with the new number', () => {
   assert.match(fact('Lower oil pan, 4.2 V8 (AXQ)').note, /N10340802/);
   assert.match(fact('Secondary air valves, 4.2 V8 (AXQ)').note, /078131102N/);
+});
+
+test('a PCV search finds the breather valve', () => {
+  assert.match(JSON.stringify(find(m, 'pcv valve')), /077103245B/);
 });
 
 test('no number from the 2011 and later engines got in', () => {
