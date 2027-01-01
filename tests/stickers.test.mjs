@@ -18,28 +18,42 @@ const pieces = (id) => {
   return found;
 };
 
-test('four stickers lie on the back window, apart from each other and clear of the wiper', () => {
+// the owner wants them on the side window behind the back door, on the driver side, which faces you when the truck rolls in
+test('four stickers lie on the rear side window of the driver side, apart from each other', () => {
   const on = pieces('window-stickers'),
-    glass = boxOf(parts.get('liftgate-glass')),
-    list = STICKERS.map(({ art }) => boxOf(on[art]));
+    list = STICKERS.map(({ art }) => on[art]),
+    ray = new THREE.Raycaster(),
+    at = new THREE.Vector3();
   assert.equal(list.length, 4);
-  for (const b of list) {
-    assert.ok(b.min.x > glass.min.x + 15 && b.max.x < glass.max.x - 15, `inside the glass: ${b.min.x} to ${b.max.x}`);
-    assert.ok(b.min.y > glass.min.y + 10 && b.max.y < glass.max.y - 10);
-    // the 13 inch blade rests between -284 and 46 along the bottom
-    assert.ok(b.max.x < -284 || b.min.x > 46 || b.min.y > 860, 'clear of the wiper');
+  for (const o of list) {
+    const { position } = o.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      // from well inside the truck, every point of a sticker has the glass just under it
+      at.fromBufferAttribute(position, i);
+      ray.set(new THREE.Vector3(at.x - 200, at.y, at.z), new THREE.Vector3(1, 0, 0));
+      const glass = ray.intersectObject(parts.get('glass'), true)[0];
+      assert.ok(
+        glass && at.x > glass.point.x && at.x - glass.point.x < 12,
+        `${o.userData.piece} at ${at.toArray().map(Math.round)}`,
+      );
+    }
   }
-  for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) assert.ok(!a.intersectsBox(b), 'apart');
+  const boxes = list.map(boxOf);
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) {
+      const apart = a.max.z < b.min.z || b.max.z < a.min.z || a.max.y < b.min.y || b.max.y < a.min.y;
+      assert.ok(apart, 'apart');
+    }
 });
 
-test('from behind they read the right way: left to right, and facing out', () => {
+test('from the driver side they read the right way, and face out', () => {
   for (const o of Object.values(pieces('window-stickers'))) {
     const { position, normal, uv } = o.geometry.attributes,
       last = position.count - 1;
     assert.deepEqual([uv.getX(0), uv.getY(0), uv.getX(last), uv.getY(last)], [0, 0, 1, 1]);
-    assert.ok(position.getX(0) > position.getX(last), 'the left edge is on the driver side');
+    assert.ok(position.getZ(0) > position.getZ(last), 'the left edge is toward the front');
     assert.ok(position.getY(last) > position.getY(0), 'the right way up');
-    assert.ok(normal.getZ(12) < 0, 'facing back');
+    assert.ok(normal.getX(12) > 0, 'facing out');
   }
 });
 

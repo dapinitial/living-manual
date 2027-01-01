@@ -1,6 +1,6 @@
-// What the owner put on the glass: stickers on the back window, and two park passes on the inside mirror.
+// What the owner put on the glass: stickers on a rear side window, and two park passes on the inside mirror.
 // The stickers are our own simple drawings of the groups' marks, and the passes leave out every number. The chameleon is the
-// owner's own artwork: one picture with 56 moments in it, which plays once when you come round to the back.
+// owner's own artwork: one picture with 56 moments in it, which plays once when you come round to that side.
 const W = 512;
 
 const text = (c, words, x, y, font, color, most) => {
@@ -271,16 +271,17 @@ export const kafAt = (seconds) => {
   return i > 0 && i < KAF.frames ? i : 0;
 };
 
-// Where each sticker goes on the back window, looking at it from behind: across from the middle and up from the bottom edge,
-// both along the glass, in mm. The wiper and its blade stay clear.
+// Where each sticker goes on the side window behind the back door, seen from outside on the driver side: across from the
+// window's middle and up from its bottom edge, both along the glass, in mm.
 export const STICKERS = [
-  { art: 'climbers', x: -410, up: 150, wide: 190, ratio: 300 / 512 },
-  { art: 'trails', x: -430, up: 310, wide: 120, ratio: 544 / 512 },
-  { art: 'access', x: 275, up: 130, wide: 112, ratio: 1 },
-  { art: 'kaf', x: 420, up: 155, wide: 165, ratio: KAF.tall / KAF.wide },
+  { art: 'climbers', x: -45, up: 82, wide: 168, ratio: 300 / 512 },
+  { art: 'access', x: 106, up: 82, wide: 98, ratio: 1 },
+  { art: 'kaf', x: -66, up: 222, wide: 140, ratio: KAF.tall / KAF.wide },
+  { art: 'trails', x: 58, up: 222, wide: 100, ratio: 544 / 512 },
 ];
+const MIDDLE = 970; // how far back the middle of that window is
 
-export function buildStickers(THREE, { part, add, mat, extrude, round, m }, hang, { backlight, windshield, skin }) {
+export function buildStickers(THREE, { part, add, mat, extrude, round, m }, { windows, windshield, skin }) {
   const canvasFor = (wide, tall) => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
@@ -291,6 +292,7 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, hang
   const printed = (canvas) => {
     const material = mat(0xffffff, 0, 0.55);
     material.alphaTest = 0.5; // cut out along its own edge, like the real ones
+    material.alphaToCoverage = true; // with a smooth edge
     if (!canvas) return material;
     material.map = new THREE.CanvasTexture(canvas);
     material.map.colorSpace = THREE.SRGBColorSpace;
@@ -304,7 +306,7 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, hang
     return printed(canvas);
   };
 
-  // a place on the back window by distance along the glass, found by halving
+  // a place on the window by distance along the glass, found by halving
   const solve = (f, want, lo, hi) => {
     let [a, b] = [lo, hi];
     for (let i = 0; i < 24; i++) {
@@ -314,14 +316,17 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, hang
     }
     return (a + b) / 2;
   };
-  const foot = backlight(0, 0.02, 0).p;
+  const on = windows(1),
+    foot = on(5.4, 0.1, 0).p;
   const onGlass = (x, up) => {
-    const t = solve((v) => backlight(0, v, 0).p.distanceTo(foot), up, 0.02, 0.95);
-    // from behind, the right of the window is the -x side of the truck
-    const way = -Math.sign(backlight(1, t, 0).p.x);
-    return backlight(way * solve((v) => -backlight(way * v, t, 0).p.x, x, -1.9, 1.9), t, 4).p.toArray();
+    const t = solve((v) => on(5.4, v, 0).p.distanceTo(foot), up, 0.1, 0.95);
+    return on(
+      solve((s) => -on(s, t, 0).p.z, MIDDLE + x, 4.8, 6.4),
+      t,
+      8,
+    ).p.toArray();
   };
-  const back = hang(hang(part('window-stickers', 0, 700, -900), 'liftgate'), 'glass');
+  const side = part('window-stickers', 0, 1000, 0);
   const N = 5;
   for (const { art: name, x, up, wide, ratio } of STICKERS) {
     const tall = wide * ratio,
@@ -335,7 +340,7 @@ export function buildStickers(THREE, { part, add, mat, extrude, round, m }, hang
       ),
     );
     const moving = name === 'kaf' && canvasFor(KAF.wide, KAF.tall),
-      o = add(back, geo, name === 'kaf' ? printed(moving || null) : art(name, ratio));
+      o = add(side, geo, name === 'kaf' ? printed(moving || null) : art(name, ratio));
     o.userData.piece = name;
     if (moving) o.userData.play = player(moving, o.material.map);
   }

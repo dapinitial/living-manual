@@ -1,6 +1,6 @@
 // stage.js: the machine and the camera, seen from below. Metres here; the parts are built in millimetres.
 
-import { AWAY, arrival, departure, dusk, END, SHOW, shine } from './arrive.js';
+import { AWAY, arrival, departure, END, flare, SHOW, shine, wink } from './arrive.js';
 import { fits, swapsOf } from './builds.js';
 import { coversOf, hiddenCorner, liftOf, openNow, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
@@ -226,7 +226,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   // the truck's own lights: night is 0 by day and 1 with the lights on
   const lights = buildLights(THREE, lampsOf(THREE, parts, root)),
     day = lamps.map((l) => l.intensity),
-    night = { on: 0, dark: 0, to: 0 }; // dark is how dark the page is, and on is how bright the truck's lights are
+    // dark is how dark the page is, on is how bright the truck's lights are, and flare is how strong they flare in the lens
+    night = { on: 0, dark: 0, flare: 0, to: 0 };
   // A truck on the move, in or out: how long it has been moving, and what to do when it gets there. null when it stands still.
   let trip = null;
   engine.rotation.order = 'YXZ';
@@ -351,7 +352,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         away,
       });
   }
-  // the chameleon on the back window plays once when you come round to it, and again the next time you move the truck. It stops
+  // the chameleon on the side window plays once when you come round to it, and again the next time you move the truck. It stops
   // by itself in under five seconds, and holds still for anyone who asked for less motion.
   let kaf = null;
   parts.get('window-stickers').traverse((o) => {
@@ -360,8 +361,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const LASTS = (KAF.frames / KAF.rate) * 1000;
   function playKaf(t) {
     if (!kaf || calm || trip || live.get('window-stickers').gone > 0.5) return 0;
-    const behind = mode.startsWith('outside') && Math.cos(now.a) < -0.35;
-    if (behind && t - kaf.began > LASTS + 3000) kaf.began = t;
+    const beside = mode.startsWith('outside') && Math.sin(now.a) > 0.3;
+    if (beside && t - kaf.began > LASTS + 3000) kaf.began = t;
     const since = t - kaf.began;
     kaf.show(kafAt(since / 1000));
     return since < LASTS ? 1 : 0;
@@ -407,7 +408,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ease(night, 'dark', night.to);
     scene.environmentIntensity = 1 - 0.7 * night.dark;
     for (const [i, l] of lamps.entries()) l.intensity = day[i] * (1 - 0.8 * night.dark);
-    lights.set(night.on, root.position.y, engine);
+    lights.set(night.on, root.position.y, engine, { dark: night.dark, flare: night.flare });
     ground.set(floorSeen({ mode, up: now.e, open }), night.dark);
     engine.visible = now.ghost > 0.02;
     // from above, this piece of floor would hide the work, and the whole truck has a floor of its own
@@ -496,7 +497,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   }
   // one moment of a trip
   const move = () => {
-    const { way, time, show, cue } = trip,
+    const { way, time, show } = trip,
       out = way === 'out',
       at = out ? departure(time) : arrival(time);
     put(at);
@@ -504,10 +505,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ground.at(at, out ? END : time, out ? Math.max(0, 1 - time / 0.9) : 1);
     if (show) {
       night.on = shine(time);
-      night.dark = dusk(time);
-      const lit = night.dark > 0.3;
-      if (lit !== trip.lit) cue(lit);
-      trip.lit = lit;
+      night.flare = flare(time);
+      lights.wink(...wink(time));
     }
     dust.set(way, time, night.dark, renderer.domElement.height);
     if (time >= trip.end) land(true);
@@ -515,19 +514,19 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   // the end of a trip, or the moment someone wants to get on with it: the truck stands in its place
   const land = (there = false) => {
     if (!trip) return;
-    const { way, show, lit, cue, done } = trip;
+    const { way, show, done } = trip;
     trip = null;
     dust.set('', 0, 0, 1);
     const at = arrival(END);
     put({ ...at, turn: 0 });
     ground.at(at, END);
-    if (show) night.on = night.dark = 0;
-    if (lit) cue(false);
+    if (show) night.on = night.flare = 0;
+    lights.wink(1, 1);
     wake();
     done?.(there && way === 'out');
   };
   const go = (way, more) => {
-    trip = { way, time: 0, end: way === 'out' ? AWAY : more.show ? SHOW : END, lit: false, ...more };
+    trip = { way, time: 0, end: way === 'out' ? AWAY : more.show ? SHOW : END, ...more };
     move();
     wake();
   };
@@ -651,17 +650,17 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     look,
     aim,
     // Roll the truck in, with its lights. It is drawn once where it will stop, so the graphics card has everything ready and no
-    // frame is late. cue(true) is the moment the page goes dark for it, and done() is the end.
-    async arrive({ show, cue, done }) {
+    // frame is late. done() is the end.
+    async arrive({ show, done }) {
       if (calm || !mode.startsWith('outside')) return done();
       Object.assign(now, to);
       assemble();
-      if (show) night.on = 0.02;
+      if (show) night.on = night.flare = 0.02;
       dust.set('in', 1, 0, renderer.domElement.height);
       wake();
       await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
       Object.assign(now, to, { e: to.e * 0.55, r: to.r * 0.94 }); // the camera starts low and rises as it stops
-      go('in', { show, cue, done });
+      go('in', { show, done });
     },
     // Another truck: this one drives off, dress() changes what is on it out of sight, and it rolls back in.
     swap(dress) {

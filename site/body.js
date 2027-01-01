@@ -1186,7 +1186,7 @@ export function buildBody(THREE, k) {
   add(board, flat(extrude(round(150, 46, 14), 5, 1)), m.black, 0, 269, -1822);
   buildCargo(THREE, k, hang);
   buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, backlight, cabin, rearEdge, paint });
-  buildStickers(THREE, k, hang, { backlight, windshield, skin });
+  buildStickers(THREE, k, { windows, windshield, skin });
   // a lip over the rear window
   line(
     gate,

@@ -11,7 +11,7 @@ const PULL = 8; // how hard it drives off
 export const BRAKE = ROLL;
 export const STOP = ROLL + SPEED / GRIP;
 export const END = STOP + 1.3; // the body is still again
-export const LIT = [STOP - 0.35, STOP + 1.7]; // its lights come on once all of it is in view
+export const LIT = [STOP - 0.35, STOP + 2]; // its lights come on once all of it is in view
 export const SHOW = LIT[1] + 0.4;
 export const AWAY = 1.7; // it is out of sight
 export const TIRE = 0.38;
@@ -115,9 +115,19 @@ export const arrival = ride(slide, END, true);
 export const departure = ride(launch, AWAY, false);
 
 // how bright its lights are as it comes in
-// how dark the page is as it comes in: dark from the start, so the lights have something to light up
-export const dusk = (t) => 1 - smooth((t - LIT[1]) / 0.35);
 export const shine = (t) => smooth((t - LIT[0]) / 0.16) * (1 - smooth((t - LIT[1]) / 0.35));
+// The fog lamps, left and right, take turns while the headlights hold steady. Each goes off less than twice a second, and fades
+// as it does: anything over three flashes a second can set off a seizure.
+const TURN = 0.7;
+export const wink = (t) => {
+  const since = t - LIT[0] - 0.35;
+  if (since <= 0) return [1, 1];
+  const swing = Math.sin((2 * Math.PI * since) / TURN),
+    left = smooth(0.5 + 1.6 * swing);
+  return [left, 1 - left];
+};
+// and how strong the lens flare is: one swell as they come on, then about half
+export const flare = (t) => shine(t) * (1 - 0.5 * smooth((t - LIT[0] - 0.2) / 0.6));
 
 // for the dust: where the truck is, and which way its tires push what they throw
 export const sliding = (t) => ({ ...slide(t), push: HEADING });

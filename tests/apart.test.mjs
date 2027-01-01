@@ -106,6 +106,25 @@ test('the EcoFlow charger sits in the driver side rear wall, and its cable runs 
   assert.match(change.note, /driver's seat/);
 });
 
+// from the picture the owner sent: a plain slab with round corners, its name on the front, and four plugs along the bottom
+test('the charger is a plain slab with four plugs along its bottom edge and its name facing into the cargo area', () => {
+  const found = [];
+  parts.get('ecoflow').traverse((o) => {
+    if (o.userData.piece) found.push(o);
+  });
+  const named = (piece) => found.filter((o) => o.userData.piece === piece),
+    [slab] = named('charger case').map((o) => new THREE.Box3().setFromObject(o)),
+    plugs = named('charger plug').map((o) => new THREE.Box3().setFromObject(o)),
+    [name] = named('charger name');
+  assert.equal(plugs.length, 4);
+  assert.ok(slab.max.z - slab.min.z > 240 && slab.max.z - slab.min.z < 250, 'as wide as its manual says');
+  for (const b of plugs) assert.ok(b.max.y > slab.min.y && b.min.y < slab.min.y - 15, 'out of the bottom');
+  const { position, normal } = name.geometry.attributes;
+  assert.ok(normal.getX(0) < -0.9, 'its name faces in');
+  assert.ok(position.getZ(1) > position.getZ(0), 'and reads the right way');
+  assert.equal(found.length, 6, 'no cooling ribs');
+});
+
 test('the charger lies flat on the driver side cargo panel, and its cable stays clear of the rear strut', () => {
   const panel = parts.get('cargo-sides'),
     ray = new THREE.Raycaster();

@@ -8,14 +8,15 @@ import {
   arrival,
   BRAKE,
   departure,
-  dusk,
   END,
+  flare,
   LIT,
   marks,
   SHOW,
   STOP,
   shine,
   TIRE,
+  wink,
 } from '../site/arrive.js';
 import { AXLE } from '../site/corners.js';
 
@@ -72,10 +73,14 @@ test('the wheels only ever roll forward, and come to rest the way they are drawn
   near(arrival(STOP).turn, 0, 1e-6, 'nothing after the stop');
 });
 
-test('the page is dark from the start, and light again as the lights go off', () => {
-  assert.equal(dusk(0), 1);
-  assert.equal(dusk(LIT[1]), 1);
-  assert.equal(dusk(SHOW), 0);
+test('the flare swells once as the lights come on, and then sits back', () => {
+  const at = Array.from({ length: 400 }, (_, i) => flare((i / 399) * SHOW)),
+    top = Math.max(...at),
+    peak = (at.indexOf(top) / 399) * SHOW;
+  assert.equal(flare(LIT[0]), 0);
+  assert.equal(flare(SHOW), 0);
+  assert.ok(top > 0.9 && peak > LIT[0] && peak < LIT[0] + 0.5);
+  assert.ok(flare(LIT[1] - 0.2) > 0.3 && flare(LIT[1] - 0.2) < 0.7);
 });
 
 test('its lights come on as it stops, and are off again before the controls come in', () => {
@@ -89,6 +94,18 @@ test('its lights come on as it stops, and are off again before the controls come
       .map((v, i) => Math.sign(v - (lit[i - 1] ?? 0)))
       .filter((v, i, all) => v && v !== all.slice(0, i).findLast(Boolean));
   assert.deepEqual(turns, [1, -1]);
+});
+
+test('the fog lamps take turns, left and right, slowly enough to be safe', () => {
+  const at = Array.from({ length: 2000 }, (_, i) => wink((i / 1999) * SHOW));
+  for (const pair of at) assert.ok(Math.max(...pair) > 0.5, 'one of them is always on');
+  for (const lamp of [0, 1]) {
+    const lit = at.map((pair) => pair[lamp] > 0.5),
+      offs = lit.filter((v, i) => i && !v && lit[i - 1]).length;
+    assert.ok(offs >= 2, `it goes off ${offs} times`);
+    assert.ok(offs / (LIT[1] - LIT[0]) < 2, 'well under three flashes a second');
+  }
+  assert.deepEqual(wink(LIT[0]), [1, 1]);
 });
 
 test('another truck picked: this one squats, turns and drives off the other way', () => {

@@ -4353,11 +4353,11 @@
     },
     {
       "id": "window-stickers",
-      "name": "Stickers on the back window",
-      "about": "Washington Climbers Coalition, Washington Trails Association, Access Fund, and the Kaf Adventures chameleon, which catches a fly when you come round to the back. The first three are our own simple drawings, and these groups have nothing to do with this manual.",
+      "name": "Stickers on the rear side window",
+      "about": "Washington Climbers Coalition, Washington Trails Association, Access Fund, and the Kaf Adventures chameleon, which catches a fly when you come round to the driver side. The first three are our own simple drawings, and these groups have nothing to do with this manual.",
       "source": "owner",
-      "also": "decal climbing trails access fund kaf chameleon rear glass",
-      "view": "outside-back",
+      "also": "decal climbing trails access fund kaf chameleon quarter glass",
+      "view": "outside",
       "zone": "shell"
     },
     {
@@ -7089,7 +7089,7 @@
         },
         {
           "part": "window-stickers",
-          "away": [0, 500, -1350]
+          "away": [350, 900, 0]
         },
         {
           "part": "liftgate",

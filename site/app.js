@@ -1386,7 +1386,6 @@ try {
   }
   await world.arrive({
     show: home,
-    cue: (on) => body.classList.toggle('night', on),
     done: () => (home ? delete body.dataset.arriving : route()),
   });
   body.dataset.ready = '1';
