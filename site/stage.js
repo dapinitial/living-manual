@@ -458,9 +458,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (now.ghost < 0.5) return null;
     pt.set((e.clientX / w) * 2 - 1, 1 - (e.clientY / hgt) * 2);
     ray.setFromCamera(pt, camera);
+    // a ray also hits what is put away, like the roof box, so look at whether anything around it is hidden
+    const shown = (o) => !o || (o.visible && shown(o.parent));
     return ray.intersectObject(root, true).find((x) => {
       const p = live.get(x.object.userData.part);
-      return p && p.to.gone < 0.5;
+      return p && p.to.gone < 0.5 && shown(x.object);
     })?.object.userData.part;
   };
   canvas.addEventListener('pointerdown', (e) => {
@@ -500,7 +502,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     gap = 0;
     if (tap) {
       const id = hit(e);
-      if (id) pick(id);
+      if (id !== null) pick(id, !!live.get(id)?.to.hot);
     }
   };
   canvas.addEventListener('pointerup', up);

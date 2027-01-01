@@ -34,10 +34,12 @@ const SHOWN = {
   under: ['engine'],
 };
 // a panel turns on its hinge, and the magnetic emblem slides off: 0 is shut, 1 is open. Gear that comes and goes is out of sight at 0
-export function swingTo(group, { axis, angle, slide, stretch, at, comes, goes }, open) {
+export function swingTo(group, { axis, angle, slide, stretch, rolls, at, comes, goes }, open) {
   if (goes) group.visible = open < 0.98;
   if (comes) group.visible = open > 0.02;
-  if (stretch) group.scale.z = 1 + (stretch - 1) * open;
+  // a shade rolls up along the line it is pulled out of
+  if (rolls) group.scale.set(Math.max(open, 0.001), Math.max(open, 0.001), 1);
+  else if (stretch) group.scale.z = 1 + (stretch - 1) * open;
   else if (slide) group.position.set(...at.map((v, i) => v + slide[i] * open));
   else group.rotation[axis] = angle * open;
 }
@@ -62,6 +64,7 @@ const BEHIND = {
   heaters: [],
   ski: ['cabin'],
   shade: ['cabin'],
+  sunshade: [],
   mats: [],
   panels: ['engine'],
   bar: [],

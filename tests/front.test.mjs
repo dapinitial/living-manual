@@ -80,8 +80,9 @@ test('the glass is tinted and not solid, and darker behind the front doors', () 
   const front = seen(0, 1000, 2500, [0, 0, -1]),
     side = seen(1500, 1000, 400, [-1, 0, 0]),
     rear = seen(1500, 1000, -400, [-1, 0, 0]);
-  assert.ok(front < 0.6 && side < 0.65, `${front} and ${side}`);
-  assert.ok(rear > side + 0.1 && rear < 0.9, `${rear}`);
+  // the owner has the darker glass in the back, and a windshield lighter than the door glass
+  assert.ok(front < 0.5 && side > front && side < 0.65, `${front} and ${side}`);
+  assert.ok(rear > side + 0.2 && rear < 0.9, `${rear}`);
   for (const view of ['outside', 'outside-back', 'outside-hatch'])
     assert.equal(
       hiddenCorner(

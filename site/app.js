@@ -619,6 +619,7 @@ function setTruck(id) {
   store.set(`manual-truck-${m.machine.id}`, id);
   const wearing = worn(changesOf(truck, builds, picked));
   world?.wear(wearing);
+  if (!wearing.fitted.has('sun-shades')) world?.open(SUN_SHADES[1], false);
   if (!wearing.fitted.has('roof-box')) world?.open(by(m.parts, 'roof-box').opens, false); // the bars slide back together
   world?.stand(taller());
   world?.paint(paintOf(id).color);
@@ -1017,7 +1018,15 @@ function wholeTruck() {
       const together = +range.value > 0;
       range.value = together ? 0 : 100;
       if (together) {
-        for (const [, ids] of [...OPENERS, EMBLEM, ROOF_BOX, ['', MATS], ['', ['heaters']], ['', ['panels']]])
+        for (const [, ids] of [
+          ...OPENERS,
+          EMBLEM,
+          ROOF_BOX,
+          SUN_SHADES,
+          ['', MATS],
+          ['', ['heaters']],
+          ['', ['panels']],
+        ])
           world?.open(ids, false);
         showOpeners();
       }
@@ -1109,11 +1118,13 @@ addEventListener('keydown', (e) => {
     location.hash = '';
   }
 });
-$('.home').addEventListener('click', (e) => {
-  e.preventDefault();
+const goHome = (e) => {
+  e?.preventDefault();
   input.blur();
-  location.hash = '';
-});
+  if (location.hash.length > 1) location.hash = '';
+  else route();
+};
+for (const a of document.querySelectorAll('.home, .back')) a.addEventListener('click', goHome);
 const homeTruck = h('div', { class: 'which' });
 $('.try').before(homeTruck);
 $('.try').append(
@@ -1196,6 +1207,7 @@ const OPENERS = [
 ];
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
 const MATS = ['mats', 'mats-cargo'];
+const SUN_SHADES = ['Sun shades', by(m.parts, 'sun-shades').opens, [1.15, 0.16]];
 const ROOF_BOX = ['Roof box', by(m.parts, 'roof-box').opens, [0.75, 0.24]];
 // only what this truck has: the emblem comes off on a truck with the winch, and the box goes on a truck that has one
 const openersFor = () => {
@@ -1205,6 +1217,7 @@ const openersFor = () => {
     ...[
       ['emblem-magnetic', EMBLEM],
       ['roof-box', ROOF_BOX],
+      ['sun-shades', SUN_SHADES],
     ].flatMap(([id, opener]) => (fitted.has(id) ? [opener] : [])),
   ];
 };
@@ -1288,8 +1301,10 @@ try {
     style: look,
     builds,
     name: (id) => by(m.parts, id)?.name,
-    pick: (id) => {
-      if (body.dataset.view === 'diagram') return choosePiece(id);
+    // a tap on the part that is already orange, or beside the truck, lets go of it
+    pick: (id, hot) => {
+      if (body.dataset.view === 'diagram') return id && choosePiece(id);
+      if (!id || (hot && body.dataset.view === 'find')) return body.dataset.view === 'find' && goHome();
       input.value = by(m.parts, id).name;
       ask(input.value);
     },

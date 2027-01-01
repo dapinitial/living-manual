@@ -54,6 +54,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'shade-cloth',
     'ski-door',
     'sunroof',
+    'sunshade-left',
+    'sunshade-right',
   ];
   const seats = ['armrest', 'seat-back-left', 'seat-back-right', 'ski-door'];
   assert.deepEqual([...hinges.keys()].sort(), names);
@@ -65,6 +67,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       const out = name.endsWith('left') ? open.max.x - shut.max.x : shut.min.x - open.min.x;
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
+    else if (name.startsWith('sunshade')) assert.ok(open.max.y - shut.max.y > 250, `${name} pulls up`);
     else if (name === 'heaters') assert.ok(hinges.get(name).groups[0].visible, 'the wires show');
     else if (name === 'driver-seat') assert.ok(shut.min.z - open.min.z > 200, 'the seat tips back');
     else if (name.startsWith('bar')) assert.ok(open.min.z - shut.min.z > 300, `${name} slides forward`);
@@ -358,6 +361,60 @@ test('from the front, the body of the winch stays behind the bumper and the gril
         front = ray.intersectObjects(skin, true)[0];
       if (winch && front) assert.ok(winch.point.z < front.point.z, `${x}, ${y}`);
     }
+});
+
+// the owner has them in the back doors, and sent photos of the mesh and the bar along its top
+test('a sun shade never comes through the outside of its door on the way up or down', () => {
+  const skin = ['doors', 'glass', 'body-shell', 'sun-shades'].map((id) => parts.get(id));
+  for (const [side, s] of [
+    ['left', 1],
+    ['right', -1],
+  ]) {
+    for (const open of [0.05, 0.2, 0.4, 0.6, 0.8, 1]) {
+      swing(`sunshade-${side}`, open);
+      for (let y = 450; y < 1250; y += 25)
+        for (let z = -560; z < 200; z += 40) {
+          const ray = new THREE.Raycaster(new THREE.Vector3(s * 1400, y, z), new THREE.Vector3(-s, 0, 0));
+          const first = ray.intersectObjects(skin, true)[0];
+          assert.notEqual(first?.object.userData.part, 'sun-shades', `${side} at ${open}: ${y}, ${z}`);
+        }
+    }
+    swing(`sunshade-${side}`, 0);
+  }
+});
+
+test('the sun shades pull up inside the back windows, go out of sight, and ride on their doors', () => {
+  for (const side of ['left', 'right']) {
+    const shade = `sunshade-${side}`,
+      s = side === 'left' ? 1 : -1;
+    swing(shade, 0);
+    assert.ok(
+      hinges.get(shade).groups.every((g) => !g.visible),
+      'down, it is inside the door',
+    );
+    swing(shade, 1);
+    root.updateMatrixWorld(true);
+    const up = boxOf(shade),
+      ray = (x) =>
+        new THREE.Raycaster(new THREE.Vector3(s * 1400, x, -300), new THREE.Vector3(-s, 0, 0)).intersectObjects(
+          [parts.get('glass'), parts.get('sun-shades')],
+          true,
+        );
+    assert.ok(up.max.y - up.min.y > 250 && up.max.z - up.min.z > 500, 'it covers the window');
+    assert.deepEqual(
+      ray(1000)
+        .slice(0, 2)
+        .map((h) => h.object.userData.part),
+      ['glass', 'sun-shades'],
+      'inside the glass',
+    );
+    const before = boxOf(shade);
+    swing(`door-rear-${side}`, 1);
+    assert.ok(Math.abs(boxOf(shade).max.x - before.max.x) + Math.abs(boxOf(shade).min.x - before.min.x) > 300);
+    swing(`door-rear-${side}`, 0);
+    swing(shade, 0);
+  }
+  for (const q of ['sun shades', 'window mesh']) assert.equal(find(m, q).parts[0].id, 'sun-shades', q);
 });
 
 test('the fairlead is taller in the middle than at its ends', () => {

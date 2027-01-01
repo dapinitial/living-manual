@@ -278,6 +278,22 @@
       "parts": ["keyless-buttons"]
     },
     {
+      "id": "sun-shades",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Sun shades in the back doors",
+      "note": "The owner confirmed the truck has them. The shape is from photos.",
+      "parts": ["sun-shades"]
+    },
+    {
+      "id": "glass",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Darker glass behind the front doors, and the top windshield",
+      "note": "The owner says the windshield is the polarized one, the best offered that year. We have not found a VW page that describes it yet.",
+      "on": ["glass", "liftgate-glass"]
+    },
+    {
       "id": "rear-climate",
       "kind": "option",
       "system": "Body and interior",

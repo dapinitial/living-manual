@@ -554,7 +554,9 @@ export function buildBody(THREE, k) {
       return o;
     },
     glassMat = clearer(0x0a0e10, 0.56),
-    darkGlass = clearer(0x07090a, 0.74), // the windows behind the front doors
+    darkGlass = clearer(0x050607, 0.84), // the windows behind the front doors
+    shieldGlass = clearer(0x10201c, 0.44), // the windshield, a little green
+    netting = clearer(0x0b0c0d, 0.82, 0.95),
     lens = mat(0xaab3b8, 0.55, 0.16),
     clear = mat(0xe2e6e7, 0.25, 0.12),
     bulb = mat(0x4d5a63, 0.5, 0.08),
@@ -774,7 +776,8 @@ export function buildBody(THREE, k) {
     doorsPart = part('doors', 0, 0, 0),
     gatePart = part('liftgate', 0, 700, -500),
     glass = part('glass', 0, 1000, 0),
-    hatchGlass = part('liftgate-glass', 0, 700, -900);
+    hatchGlass = part('liftgate-glass', 0, 700, -900),
+    sunShades = part('sun-shades', 0, 900, 0);
   // the two sides of a part, so a diagram can pull them apart
   const halves = (g) => {
     g.userData.wings = [];
@@ -788,7 +791,8 @@ export function buildBody(THREE, k) {
   };
   const sideOf = (pair, side) => pair[side > 0 ? 0 : 1];
   const doorSides = halves(doorsPart),
-    glassSides = halves(glass);
+    glassSides = halves(glass),
+    shades = halves(sunShades);
   const lid = hang(hoodPart, 'hood'),
     gate = hang(gatePart, 'liftgate'),
     hatch = hang(hang(hatchGlass, 'liftgate'), 'glass');
@@ -1464,7 +1468,7 @@ export function buildBody(THREE, k) {
       [2.2, 0.95],
       [-2.2, 0.95],
     ],
-    glassMat,
+    shieldGlass,
     3,
     36,
     10,
@@ -1503,6 +1507,27 @@ export function buildBody(THREE, k) {
     pane(glass, 5.1, 5.82, 0.1, 5.1, 5.98);
     const mine = DOORS.filter((d) => d.side === side);
     pane(mine[1].window, ...mine[1].glass, 0.09);
+    // the sun shade in the back door: a mesh on a bar that pulls up out of a roller at the top of the door
+    {
+      const [a, b] = mine[1].glass,
+        inward = (q, t) => on(q, t, -30).p.toArray(),
+        name = `sunshade-${side > 0 ? 'left' : 'right'}`;
+      HINGE[name] = { at: inward((a + b) / 2, 0.06), rolls: true, comes: true, indoors: true };
+      const g = hang(hang(sideOf(shades, side), mine[1].name), name);
+      const across = steps(a + 0.03, b - 0.03, 16);
+      mesh(
+        g,
+        across.map((q) => steps(0.06, 0.87, 8).map((t) => inward(q, t))),
+        netting,
+      );
+      pipe(
+        g,
+        trim,
+        across.map((q) => inward(q, 0.87)),
+        7,
+        24,
+      );
+    }
     // the front pane follows the curve: each column runs from the chrome at the bottom up to it
     const edge = arch
       .along(26, 0.02, 0.97, 80)

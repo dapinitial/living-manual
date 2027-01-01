@@ -3929,11 +3929,21 @@
     {
       "id": "glass",
       "name": "Windows and windshield",
-      "about": "The windshield and the windows that do not open. The glass is tinted, and darker behind the front doors. The shape and the amount of tint are estimates from photos.",
+      "about": "The windshield and the windows that do not open. The glass is tinted, and much darker behind the front doors and in the hatch. The shape and the amount of tint are estimates from photos.",
       "source": "practice",
       "also": "windscreen window side glass",
       "view": "outside",
       "zone": "shell"
+    },
+    {
+      "id": "sun-shades",
+      "name": "Sun shades in the back doors",
+      "about": "A black mesh on a bar that pulls up out of the top of each back door and covers the window from the inside. Drawn from photos the owner sent, so the size is an estimate.",
+      "source": "owner",
+      "also": "window mesh screen blind sunshade rear door roller",
+      "view": "outside",
+      "zone": "shell",
+      "opens": ["sunshade-left", "sunshade-right"]
     },
     {
       "id": "wipers",
@@ -6648,6 +6658,10 @@
           "part": "door-handles",
           "away": [0, 0, 0],
           "spread": 1.02
+        },
+        {
+          "part": "sun-shades",
+          "away": [0, 700, 0]
         },
         {
           "part": "doors",
