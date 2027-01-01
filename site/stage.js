@@ -418,7 +418,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
           g,
           s,
           s.comes && shownAnyway(s, g.userData.id) ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
-          height.higher + height.tires + height.kneel * 0.55, // the boards stand a little ahead of the middle
+          height.higher + height.tires + height.kneel * 0.23, // the boards stand by the rear door
         );
     for (const lift of lifts) lift.follow();
     ease(height, 'higher', height.to);

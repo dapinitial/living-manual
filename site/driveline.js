@@ -87,7 +87,7 @@ export function buildDriveline(THREE) {
       points.map(([r, z]) => new THREE.Vector2(r, z)),
       seg,
     ).rotateX(PI / 2); // [radius, z] turned round the shaft
-  const pipe = (g, m, pts, r, seg = 60, sides = r < 8 ? 10 : r < 16 ? 18 : 22) =>
+  const pipe = (g, m, pts, r, seg = 60, sides = r < 8 ? 10 : 16) =>
     add(
       g,
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, sides),
@@ -703,7 +703,7 @@ export function buildDriveline(THREE) {
   add(tank, extrude(round(120, 90, 30), 420, 20), plastic, 240, -92, 420);
   const kit = {
     poly,
-    ...{ part, add, S, extrude, round, hole, flat, spin, pipe, hex, disc, mat },
+    ...{ part, parts, add, S, extrude, round, hole, flat, spin, pipe, hex, disc, mat },
     m: { paint, black, bush, rubber, zinc, cast, steel, hot, plastic, hose },
   };
   buildCorners(THREE, kit, LETTERS);

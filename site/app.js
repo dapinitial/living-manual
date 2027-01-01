@@ -1064,23 +1064,42 @@ function lightsButton() {
   button.say();
   return button;
 }
-const showOpeners = () =>
-  openers.replaceChildren(
-    ...openersFor().flatMap((opener) => {
-      const [name, ids, turn] = opener,
-        button = swing(ids, name, name, turn);
-      return opener === SNOWBOARDS
-        ? [button, swing(BOARDS_OUT, 'Check them out', 'Put them back on the roof', CHECK_OUT)]
-        : [button];
-    }),
-    lightsButton(),
-    swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
-    swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
-    // taking the mats out opens the hatch too, so you can see the floor
-    ...(worn(changesOf(truck, builds, picked)).fitted.has('cargo-liner')
-      ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
-      : []),
-  );
+// what you can change in the Cabin view
+const cabinOpeners = () => [
+  ...(worn(changesOf(truck, builds, picked)).fitted.has('seat-beads')
+    ? [swing(['beads'], 'Bead seat covers', 'Bead seat covers', [2.4, 0.5, { x: 0, y: 0.6, z: 0.2, r: 4.2 }])]
+    : []),
+  swing(['heaters'], 'Show heating wires', 'Hide heating wires'),
+  swing(by(m.parts, 'door-panels').opens, 'Doors', 'Doors', [2.3, 0.3, { x: 0.4, y: 0.45, z: 0.6, r: 4 }]),
+  swing(BED, 'Make a flat bed', 'Put the back seat up', [2.7, 0.62, { x: 0, y: 0.4, z: -0.9, r: 4.6 }]),
+];
+const outsideOpeners = () => [
+  ...openersFor().flatMap((opener) => {
+    const [name, ids, turn] = opener,
+      button = swing(ids, name, name, turn);
+    if (opener[0] === 'Hood')
+      return [
+        button,
+        swing(['covers'], 'Remove engine covers', 'Put engine covers back', BAY_TURN, ['hood']),
+        swing(['covers-timing'], 'Remove timing belt covers', 'Put timing belt covers back', BELT_TURN, ['hood']),
+      ];
+    return opener === SNOWBOARDS
+      ? [
+          button,
+          swing(BOARDS_OUT, 'Check them out', 'Put them back on the roof', CHECK_OUT),
+          swing(['flip-boards'], 'Flip them', 'Flip them back', CHECK_OUT),
+        ]
+      : [button];
+  }),
+  lightsButton(),
+  swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
+  swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
+  // taking the mats out opens the hatch too, so you can see the floor
+  ...(worn(changesOf(truck, builds, picked)).fitted.has('cargo-liner')
+    ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
+    : []),
+];
+const showOpeners = () => openers.replaceChildren(...(around === 'cabin' ? cabinOpeners() : outsideOpeners()));
 let putTogether = () => {}; // the home page sets this
 // the whole truck, taken apart and put back together on the home page
 function wholeTruck() {
@@ -1107,6 +1126,8 @@ function wholeTruck() {
           SUN_SHADES,
           ['', MATS],
           ['', ['heaters']],
+          ['', BED],
+          ['', ['covers', 'covers-timing']],
           ['', ['panels']],
         ])
           world?.open(ids, false);
@@ -1188,7 +1209,7 @@ function route() {
     laidOut = '';
   }
   $('.apart')?.toggleAttribute('hidden', onDiagram ? !!b : body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
-  openers.hidden = around !== 'outside';
+  openers.hidden = around === 'home';
   showOpeners();
   if (!onDiagram) slide.value = spreads.get(page) || 0;
   world?.apart((spreads.get(page) || 0) / 100);
@@ -1303,8 +1324,11 @@ const OPENERS = [
 ];
 const EMBLEM = ['Grille emblem', ['emblem'], [0.3, 0.1, { x: 0, y: 0.24, z: 1.9, r: 6.4 }]];
 const MATS = ['mats', 'mats-cargo'];
+const BED = ['seat-back-left', 'seat-back-right', 'seat-bottoms'];
+const BAY_TURN = [0.35, 0.75, { x: 0, y: 0.5, z: 1.75, r: 4.2 }]; // down into the engine bay
+const BELT_TURN = [0.2, 0.62, { x: 0, y: 0.4, z: 1.95, r: 3.4 }]; // the front of the engine
 const SUN_SHADES = ['Sun shades', by(m.parts, 'sun-shades').opens, [1.15, 0.16]];
-const CHECK_OUT = [1.22, 0.12, { x: 0.3, y: 0.2, z: 0.3, r: 8.6 }]; // the boards leaning on the driver's door
+const CHECK_OUT = [-1.3, 0.1, { x: -0.5, y: 0.2, z: -0.15, r: 7.4 }]; // the boards leaning on the passenger's rear door
 const SNOWBOARDS = ['Snowboards', by(m.parts, 'board-carriers').opens, [0.95, 0.62]];
 const ROOF_BOX = ['Roof box', by(m.parts, 'roof-box').opens, [0.75, 0.24]];
 // only what this truck has: the emblem comes off on a truck with the winch, and the box goes on a truck that has one

@@ -409,6 +409,26 @@ export function buildEngine(THREE, k) {
     );
     add(covers, extrude(s, 12, 3), cover, 0, 0, FACE + 30);
   }
+  // and the middle one, between them and behind the crank pulley
+  add(
+    covers,
+    extrude(
+      profile([
+        [-90, 58],
+        [-62, 180],
+        [62, 180],
+        [90, 58],
+        [56, -52],
+        [-56, -52],
+      ]),
+      10,
+      3,
+    ),
+    cover,
+    0,
+    0,
+    FACE + 24,
+  );
   const damper = inLine('crank-pulley', 0, 0, 380);
   add(damper, wheel(80, 30, 34), m.black, 0, 0, FACE + 52);
   for (let i = 0; i < 4; i++) add(damper, new THREE.TorusGeometry(80, 1.6, 8, 72), m.steel, 0, 0, FACE + 42 + i * 6);

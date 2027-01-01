@@ -1,5 +1,6 @@
 // The front seats: a cushion and a back with stitched channels across the middle and raised sides, and a headrest on two posts.
 // Drawn from photos. The sizes are estimates.
+import { buildBeads } from './beads.js';
 import { skin } from './skin.js';
 
 export const AHEAD = 90; // about the middle of the seat's travel
@@ -20,12 +21,14 @@ const withChannels = (from, to, channels) =>
 const channel = (v, u, channels) =>
   Math.abs(u) > 0.59 ? 0 : Math.max(0, ...channels.map((c) => 1 - (Math.abs(v - c) / 0.022) ** 0.8));
 
-export function buildSeats(THREE, { part, add, extrude, round, m, hang }, { leather, dark, red }) {
+export function buildSeats(THREE, { part, add, extrude, round, mat, m, hang }, { leather, dark, red }) {
   const both = part('seats-front', 0, 420, 0);
   const named = (o, piece) => {
     o.userData.piece = piece;
     return o;
   };
+  const covered = [], // where the wooden bead covers go
+    beads = hang(part('seat-beads', 0, 760, 120), 'beads');
   for (const s of [-1, 1]) {
     const x = s * 372,
       half = 252,
@@ -107,6 +110,45 @@ export function buildSeats(THREE, { part, add, extrude, round, m, hang }, { leat
       ]);
     });
     named(add(back, skin(THREE, head), leather), 'headrest');
+    // the same two places for the beads, which tip with the seat
+    const over = new THREE.Group(),
+      behind = new THREE.Group();
+    over.userData = behind.userData = { id: 'seat-beads' };
+    over.position.copy(front.position);
+    behind.position.copy(back.position);
+    behind.rotation.copy(back.rotation);
+    over.add(behind);
+    (s > 0 ? hang(beads, 'driver-seat') : beads).add(over);
+    covered.push({
+      x,
+      cushion: over,
+      back: behind,
+      sit: (v, q, mid) => [
+        mid + q,
+        top(v) + side(q / half) * 30 + 9,
+        mix(478, -20, v) + 8 * Math.sin(PI * Math.min(1, v * 3)),
+      ],
+      lean: (v, q) => {
+        const close = Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.9) / 0.1) ** 2)),
+          wide = (half - 6 - 34 * ease((v - 0.45) / 0.5)) * (0.72 + 0.28 * close),
+          low = 1 - 0.55 * ease((v - 0.55) / 0.35);
+        return [q, v * TALL, 61 + side(q / wide) * 46 * low];
+      },
+    });
   }
+  // one strip across the back cushions, split where they split, so each side flips and comes out with its cushion. See cargo.js for the cushions
+  const bottoms = [
+    ['left', 337, 212],
+    ['right', -217, 332],
+  ].map(([where, x, half]) => ({
+    x,
+    half,
+    g: hang(hang(beads, 'seat-bottoms'), `seat-base-${where}`),
+    at: (v, q) => {
+      const z = mix(-312, -740, v);
+      return [x + q, 455 + (z + 526) * 0.05 - 14 * Math.max(0, (0.08 - v) / 0.08) ** 2, z];
+    },
+  }));
+  buildBeads(THREE, { add, mat }, covered, bottoms);
 }
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));

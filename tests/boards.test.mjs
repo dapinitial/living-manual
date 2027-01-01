@@ -164,10 +164,10 @@ test('the roof holds the boards or the box, never both, and the bars stay apart 
   const gear = ['snowboards', 'bar-front', 'bar-rear'],
     box = ['roof-box', 'bar-front', 'bar-rear'];
   assert.deepEqual(clashes(gear, true), ['roof-box']);
-  assert.deepEqual(clashes(box, true), ['snowboards', ...BOARDS_OUT]);
+  assert.deepEqual(clashes(box, true), ['snowboards', ...BOARDS_OUT, 'flip-boards']);
   assert.deepEqual(clashes(['bar-front', 'bar-rear'], true), []);
-  assert.deepEqual(clashes(['bar-front', 'bar-rear'], false), ['roof-box', 'snowboards', ...BOARDS_OUT]);
-  assert.deepEqual(clashes(gear, false), ['roof-box', ...BOARDS_OUT]);
+  assert.deepEqual(clashes(['bar-front', 'bar-rear'], false), ['roof-box', 'snowboards', ...BOARDS_OUT, 'flip-boards']);
+  assert.deepEqual(clashes(gear, false), ['roof-box', ...BOARDS_OUT, 'flip-boards']);
   assert.deepEqual(clashes(['hood'], false), []);
 });
 
@@ -175,9 +175,11 @@ test('the boards come down only from holders on the roof, and go back up before 
   assert.deepEqual(needs(BOARDS_OUT, true), gearOn);
   assert.deepEqual(needs(BOARDS_OUT, false), []);
   assert.deepEqual(needs(['hood'], true), []);
-  assert.deepEqual(clashes(BOARDS_OUT, true), ['roof-box', 'door-front-left']);
-  assert.deepEqual(clashes(['door-front-left', 'door-rear-left'], true), BOARDS_OUT);
-  assert.deepEqual(clashes(['door-front-left'], false), []);
+  assert.deepEqual(needs(['flip-boards'], true), [...gearOn, ...BOARDS_OUT]);
+  assert.deepEqual(clashes(BOARDS_OUT, false), ['flip-boards']);
+  assert.deepEqual(clashes(BOARDS_OUT, true), ['roof-box', 'door-rear-right']);
+  assert.deepEqual(clashes(['door-rear-right', 'door-front-right'], true), [...BOARDS_OUT, 'flip-boards']);
+  assert.deepEqual(clashes(['door-rear-right'], false), []);
 });
 
 test('checking them out opens the holders and leans both boards on the strip, tops and bindings out', () => {
@@ -185,7 +187,7 @@ test('checking them out opens the holders and leans both boards on the strip, to
   for (const id of BOARDS_OUT) swing(id, 1);
   assert.ok(boxOf(pieces('board-carriers')['front lock']).min.y > shut.max.y + 300, 'the holders are open');
   const strip = boxOf(parts.get('sno-strip')),
-    side = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(-1, 0, 0)),
+    side = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(1, 0, 0)),
     truck = ['doors', 'body-shell', 'glass', 'mirrors', 'door-handles'].map((id) => parts.get(id)).filter(Boolean);
   near(strip.max.z - strip.min.z, 406, 3, 'the strip is 16 inches long');
   const [a, b] = BOARDS.map((id) => boxOf(parts.get(id)));
@@ -195,34 +197,61 @@ test('checking them out opens the holders and leans both boards on the strip, to
       b = boxOf(parts.get(id));
     near(b.min.y, -369, 6, `${id} stands on the ground, where a stock tire touches it`);
     assert.ok(
-      every(top).every(({ n }) => n.x > 0.6),
+      every(top).every(({ n }) => n.x < -0.6),
       'the top faces out',
     );
     const { uv } = top.geometry.attributes,
       all = every(top),
       nose = all.reduce((a, x, i) => (x.p.y > all[a].p.y ? i : a), 0),
-      front = all.reduce((a, x, i) => (x.p.z > all[a].p.z ? i : a), 0);
+      front = all.reduce((a, x, i) => (x.p.z < all[a].p.z ? i : a), 0);
     assert.ok(uv.getY(nose) > 0.99, 'nose up');
-    assert.ok(uv.getX(front) < 0.1, 'the picture reads the right way: the front of the truck is on your left');
+    assert.ok(uv.getX(front) < 0.1, 'the picture reads the right way: the back of the truck is on your left');
     // straight out from the face of the strip, on the line down the middle of the board
     side.set(
-      new THREE.Vector3(strip.max.x - 40, (strip.min.y + strip.max.y) / 2, (b.min.z + b.max.z) / 2),
-      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(strip.min.x + 40, (strip.min.y + strip.max.y) / 2, (b.min.z + b.max.z) / 2),
+      new THREE.Vector3(-1, 0, 0),
     );
-    const gap = side.intersectObject(base)[0].point.x - strip.max.x;
-    side.ray.direction.set(-1, 0, 0);
+    const gap = side.intersectObject(base)[0].point.x - strip.min.x;
+    side.ray.direction.set(1, 0, 0);
     for (const { p } of every(base)) {
-      side.ray.origin.set(1400, p.y, p.z);
+      side.ray.origin.set(-1400, p.y, p.z);
       const hit = side.intersectObjects(truck, true)[0];
       if (hit)
-        assert.ok(p.x > hit.point.x + 4, `${id} touches ${hit.object.userData.part} at ${p.toArray().map(Math.round)}`);
+        assert.ok(p.x < hit.point.x - 4, `${id} touches ${hit.object.userData.part} at ${p.toArray().map(Math.round)}`);
     }
     assert.ok(gap > -8 && gap < 8, `${id} leans on the strip: ${gap.toFixed(1)}`);
   }
   for (const id of ['bindings-flow', 'bindings-spark'])
     for (const end of ['front', 'rear'])
-      assert.ok(boxOf(pieces(id)[`${end} plate`]).min.x > strip.max.x - 130, 'the bindings face you');
+      assert.ok(boxOf(pieces(id)[`${end} plate`]).max.x < strip.min.x + 130, 'the bindings face you');
   for (const id of BOARDS_OUT) swing(id, 0);
+});
+
+test('flipped, they show both bases, the right way up, and nothing goes through the truck or the ground', () => {
+  for (const id of [...BOARDS_OUT, 'flip-boards']) swing(id, 1);
+  const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(1, 0, 0)),
+    truck = ['doors', 'body-shell', 'glass', 'door-handles', 'tires'].map((id) => parts.get(id));
+  for (const id of BOARDS) {
+    const { base } = pieces(id),
+      { uv } = base.geometry.attributes,
+      all = every(base);
+    assert.ok(
+      all.every(({ n }) => n.x < -0.6),
+      'the base faces out',
+    );
+    assert.ok(uv.getY(all.reduce((a, x, i) => (x.p.y > all[a].p.y ? i : a), 0)) > 0.99, 'nose up');
+    near(boxOf(parts.get(id)).min.y, -369, 12, `${id} stands on the ground`);
+  }
+  for (const id of ['bindings-flow', 'bindings-spark'])
+    parts.get(id).traverse((o) => {
+      if (!o.isMesh) return;
+      const b = boxOf(o),
+        at = b.getCenter(new THREE.Vector3());
+      ray.ray.origin.set(-1500, at.y, at.z);
+      const hit = ray.intersectObjects(truck, true)[0];
+      if (hit) assert.ok(b.max.x < hit.point.x + 6, `${id} is ${(b.max.x - hit.point.x).toFixed()} mm into the truck`);
+    });
+  for (const id of [...BOARDS_OUT, 'flip-boards']) swing(id, 0);
 });
 
 test('a board on a taller truck still stands on the ground', () => {

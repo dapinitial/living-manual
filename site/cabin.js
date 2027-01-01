@@ -3,6 +3,7 @@
 import { badge } from './corners.js';
 import { buildConsole, buildDash } from './dash.js';
 import { buildFloor } from './floor.js';
+import { buildPedals } from './pedals.js';
 import { AHEAD, buildSeats, LEATHER } from './seats.js';
 import { walnut } from './wood.js';
 
@@ -126,34 +127,5 @@ export function buildCabin(THREE, k) {
     5,
   );
 
-  // the pedal at the far left, which pulls the cable to the rear drums
-  const brake = part('parking-brake', 200, 120, 0);
-  pipe(
-    brake,
-    m.steel,
-    [
-      [640, 470, 1150],
-      [640, 380, 1130],
-      [636, 290, 1070],
-      [630, 230, 1010],
-    ],
-    12,
-    40,
-  );
-  const pedal = add(brake, extrude(round(90, 60, 10), 14, 4), m.rubber, 628, 222, 996);
-  pedal.rotation.x = -0.6;
-  pipe(
-    brake,
-    m.black,
-    [
-      [640, 440, 1150],
-      [600, 160, 900],
-      [420, 30, 300],
-      [300, 20, -400],
-      [420, -20, -860],
-      [700, -20, -960],
-    ],
-    5,
-    90,
-  );
+  buildPedals(THREE, k);
 }

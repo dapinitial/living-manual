@@ -29,16 +29,18 @@ export function buildFloor(THREE, { part, add, mat }) {
     390,
     WELL.z[0],
     0,
-    -150,
+    -110,
+    -170,
+    -232,
     -334,
   ];
-  const rows = [...ROWS.map((z) => [z, 0]), [-344, 0.9], [-352, 1], [-600, 1], [-880, 1]];
+  const rows = [...ROWS.map((z) => [z, 0]), [-344, 0.9], [-352, 1], [-600, 1], [-780, 1], [-800, 4.6], [-880, 4.6]]; // a low step under the back seat, and the edge of the cargo floor behind it
   const at = rows.map(([z, step]) => {
     // the tunnel is wide and high by the transmission, and narrow under the console
     const big = ease((z - 850) / 100),
-      top = mix(215, 290, big),
+      top = mix(mix(215, 290, big), FLOOR, ease((-110 - z) / 120)), // and level under the back seat,
       [inner, outer] = [mix(108, 218, big), mix(132, 262, big)],
-      low = mix(FLOOR, 276, step) + 285 * Math.max(0, (z - 1080) / 270) ** 1.15;
+      low = FLOOR + 28 * step + 285 * Math.max(0, (z - 1080) / 270) ** 1.15;
     const half = [
       [0, top],
       [inner - 24, top],

@@ -3574,6 +3574,7 @@
       "also": "guard",
       "view": "bay-front",
       "zone": "engine",
+      "opens": ["covers-timing"],
       "behind": [
         "radiator",
         "fans",
@@ -3906,9 +3907,10 @@
       "name": "Engine covers",
       "about": "Black plastic covers over the engine, with a window in the middle that the intake manifold shows through.",
       "source": "bay-photos",
-      "also": "beauty cover trim",
+      "also": "beauty cover trim remove",
       "view": "bay",
-      "zone": "engine"
+      "zone": "engine",
+      "opens": ["covers"]
     },
     {
       "id": "flexplate",
@@ -4602,7 +4604,7 @@
     {
       "id": "sno-strip",
       "name": "SnoStrip",
-      "about": "A rubber strip with magnets inside, 16 inches long and 1.5 inches wide. It holds skis or two snowboards upright against the side of a parked truck. It sticks only to steel, so try it with a kitchen magnet first. Here it is on the driver's front door, with both boards leaning on it. Drawn from a photo.",
+      "about": "A rubber strip with magnets inside, 16 inches long and 1.5 inches wide. It holds skis or two snowboards upright against the side of a parked truck. It sticks only to steel, so try it with a kitchen magnet first. Here it is on the passenger's rear door, with both boards leaning on it. Drawn from a photo.",
       "source": "snostrip",
       "also": "magnetic ski snowboard rack rigstrips tailgate gear winter",
       "view": "outside",
@@ -4631,6 +4633,17 @@
       "zone": "cabin"
     },
     {
+      "id": "seat-beads",
+      "name": "Wooden bead seat covers",
+      "about": "Rows of wooden beads on cords, laid over each front seat from the cushion to the top of the back, below the headrest. On the back seat only the cushions are covered. Air moves between you and the leather. Drawn from a photo. Front seats can have side airbags in them, so make sure a cover leaves the outer side of the seat back open.",
+      "source": "owner",
+      "also": "beaded massage cover wood taxi front seat bead",
+      "view": "cabin",
+      "zone": "cabin",
+      "opens": ["beads"],
+      "puts": true
+    },
+    {
       "id": "seat-heaters",
       "name": "Front seat heaters",
       "about": "Thin heating wires inside the cushions. The layout is an estimate.",
@@ -4653,7 +4666,7 @@
     {
       "id": "seats-rear",
       "name": "Rear seats",
-      "about": "Two sections that fold on their own. The wider one is on the passenger's side, with the middle place and the armrest. The seat bottoms flip forward first, and then the backs fold flat. The bottoms also come out, the owner says.",
+      "about": "Two sections that fold on their own. The wider one is on the passenger's side, with the middle place and the armrest. The seat bottoms flip forward first, and then the backs fold flat. The bottoms also come out, the owner says, and then the whole back is flat like a bed, with about 8 inches more room. We have not measured it.",
       "source": "owner",
       "also": "back bench split folding headrests armrest",
       "view": "cabin",
@@ -4901,9 +4914,37 @@
       "zone": "cabin"
     },
     {
+      "id": "pedals",
+      "name": "Gas and brake pedals",
+      "about": "Brushed metal pads with rubber strips. The wide one is the brake and the tall one on the right is the gas. Drawn from photos. The sizes and positions are estimates.",
+      "source": "cabin-photos",
+      "also": "accelerator throttle foot pedals aluminum pads brake pedal gas pedal",
+      "view": "cabin",
+      "zone": "cabin"
+    },
+    {
+      "id": "door-panels",
+      "name": "Door panels",
+      "about": "The inside of the four doors: a band of brushed aluminum with a walnut strip and the release lever, a padded insert with a pull, the window switches, storage and a speaker. The driver has a switch for every window. Drawn from photos. The sizes and positions are estimates.",
+      "source": "cabin-photos",
+      "also": "door card trim inner door lining window switch armrest speaker wood aluminum release lever bin pocket",
+      "view": "outside",
+      "zone": "cabin",
+      "opens": ["door-front-left", "door-front-right", "door-rear-left", "door-rear-right"]
+    },
+    {
+      "id": "parking-brake-cable",
+      "name": "Parking brake cable",
+      "about": "Runs under the floor from the pedal to the small drum brakes inside the rear rotors. The route is an estimate.",
+      "source": "ssp302",
+      "also": "emergency brake e-brake handbrake cable",
+      "view": "under",
+      "zone": "inside"
+    },
+    {
       "id": "parking-brake",
-      "name": "Parking brake pedal and cable",
-      "about": "A foot pedal at the far left. It works small drum brakes inside the rear rotors, and a handle on the dash releases it.",
+      "name": "Parking brake pedal",
+      "about": "A foot pedal at the far left. It pulls a cable to small drum brakes inside the rear rotors, and a handle on the dash releases it.",
       "source": "ssp302",
       "also": "emergency brake e-brake handbrake shoes",
       "view": "cabin",
@@ -7311,6 +7352,10 @@
           "away": [0, 700, 0]
         },
         {
+          "part": "door-panels",
+          "spread": 0.45
+        },
+        {
           "part": "doors",
           "away": [0, 0, 0],
           "spread": 0.75
@@ -7389,7 +7434,13 @@
           "part": "steering-heater"
         },
         {
+          "part": "pedals"
+        },
+        {
           "part": "parking-brake"
+        },
+        {
+          "part": "parking-brake-cable"
         },
         {
           "part": "rear-climate"
@@ -7399,6 +7450,10 @@
         },
         {
           "part": "seats-front"
+        },
+        {
+          "part": "seat-beads",
+          "away": [0, 260, 0]
         },
         {
           "part": "seat-heaters"

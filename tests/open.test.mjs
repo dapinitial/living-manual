@@ -31,13 +31,17 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'armrest',
     'bar-front',
     'bar-rear',
+    'beads',
     'cargo-floor',
+    'covers',
+    'covers-timing',
     'door-front-left',
     'door-front-right',
     'door-rear-left',
     'door-rear-right',
     'driver-seat',
     'emblem',
+    'flip-boards',
     'glass',
     'heaters',
     'holder-arms',
@@ -51,6 +55,7 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     'seat-back-right',
     'seat-base-left',
     'seat-base-right',
+    'seat-bottoms',
     'shade',
     'shade-cloth',
     'show-bataleon',
@@ -73,6 +78,9 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
       assert.ok(out > 450, `${name} swings out ${out.toFixed(0)} mm`);
     } else if (name === 'emblem') assert.ok(open.min.z - shut.max.z > 50, 'the emblem comes off the front');
     else if (name.startsWith('sunshade')) assert.ok(open.max.y - shut.max.y > 250, `${name} pulls up`);
+    else if (name === 'flip-boards')
+      continue; // tests/boards.test.mjs turns them round
+    else if (name === 'beads') assert.ok(hinges.get(name).groups[0].visible, 'the beads show');
     else if (name === 'heaters') assert.ok(hinges.get(name).groups[0].visible, 'the wires show');
     else if (name === 'driver-seat') assert.ok(shut.min.z - open.min.z > 200, 'the seat tips back');
     else if (name.startsWith('bar')) assert.ok(open.min.z - shut.min.z > 300, `${name} slides forward`);
@@ -81,8 +89,8 @@ test('the hood, four doors, the liftgate, its glass and the cargo floor each ope
     else if (seats.includes(name)) assert.ok(shut.max.y - open.max.y > 60, `${name} folds down`);
     else if (name.startsWith('shade')) assert.ok(shut.min.z - open.min.z > 400, `${name} pulls back`);
     else if (name === 'sunroof') assert.ok(open.max.y - shut.max.y > 25, 'the back of the sunroof tilts up');
-    else if (name.startsWith('show')) assert.ok(open.max.x > 1100, 'the board stands beside the truck');
-    else if (name === 'snow-strip') assert.ok(shut.min.x - open.min.x > 200, 'the strip goes onto the door');
+    else if (name.startsWith('show')) assert.ok(open.min.x < -1100, 'the board stands beside the truck');
+    else if (name === 'snow-strip') assert.ok(open.max.x - shut.max.x > 200, 'the strip goes onto the door');
     else if (name === 'snowboards') assert.ok(shut.min.y - open.min.y > 300, 'the boards come down onto the bars');
     else if (name === 'roof-box') assert.ok(shut.min.y - open.min.y > 300, 'the box comes down onto the bars');
     else assert.ok(open.max.y - shut.max.y > 100, `${name} lifts`);

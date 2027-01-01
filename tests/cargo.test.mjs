@@ -45,7 +45,14 @@ test('each section folds down on its own and stays inside the truck', () => {
       up = box(board).max.y;
     swing(names, 1);
     assert.ok(box(board).max.y < up - 400, `${side} folds ${up - box(board).max.y}`);
-    assert.ok(box(parts.get('seats-rear')).min.y > 182, 'it does not go through the floor');
+    // straight up from under the truck: the floor comes first, and the seat after it. Behind z -760 the floor steps up to the hinge
+    for (const x of side === 'left' ? [200, 345, 500] : [-500, -342, -150, 0])
+      for (let z = -760; z < -70; z += 40) {
+        const up = new THREE.Raycaster(new THREE.Vector3(x, -400, z), new THREE.Vector3(0, 1, 0)),
+          [floor, seat] = ['cabin-floor', 'seats-rear'].map((id) => up.intersectObject(parts.get(id), true));
+        if (floor.length && seat.length)
+          assert.ok(seat[0].point.y > floor[0].point.y, `over the floor at x ${x}, z ${z}`);
+      }
     assert.deepEqual(box(marked('seats-rear', `seat-board-${other}`)[0]), still, 'the other section does not move');
     swing(names, 0);
     assert.ok(Math.abs(box(board).max.y - up) < 0.01);

@@ -8,6 +8,7 @@ import { buildBay } from './bay.js';
 import { buildBoards } from './boards.js';
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
+import { buildDoorPanels } from './doors.js';
 import { buildFront, lampDepth } from './front.js';
 import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
 import { wideWord } from './lettering.js';
@@ -685,6 +686,10 @@ export function buildBody(THREE, k) {
     'driver-seat': { at: [372, 150, 90], axis: 'x', angle: -0.85 }, // to reach the battery
     // the heating wires, which are inside the leather
     heaters: { at: [0, 0, 0], slide: [0, 0, 0], comes: true, indoors: true },
+    // the engine covers lift off, and so do the covers over the timing belt
+    covers: { at: [0, 0, 0], slide: [0, 260, 0], goes: true },
+    'covers-timing': { at: [0, 0, 0], slide: [0, 220, 40], goes: true },
+    beads: { at: [0, 0, 0], slide: [0, 0, 0], comes: true, indoors: true }, // the bead covers on the front seats
     emblem: { at: [0, 498, 2682], slide: [250, 10, 210] }, // off the front and to one side, so the opening shows
   };
   const hang = (g, name) => {
@@ -700,6 +705,14 @@ export function buildBody(THREE, k) {
     hinges.get(name).groups.push(pivot);
     return inner;
   };
+  // put a part that is already drawn on a hinge
+  const hangAll = (id, name) => {
+    const g = k.parts.get(id),
+      pieces = [...g.children];
+    hang(g, name).add(...pieces);
+  };
+  hangAll('engine-cover', 'covers');
+  hangAll('timing-covers', 'covers-timing');
 
   // Surfaces to draw on. Each takes two coordinates and how far to stand off the paint. A negative s is the passenger's side.
   const flip = (p, s) => (s < 0 ? [-p[0], p[1], p[2]] : p);
@@ -1248,6 +1261,8 @@ export function buildBody(THREE, k) {
     { doors: DOORS, flank, place, mesh, add, hang, sides: (id) => halves(part(id, 0, 0, 0)) },
     { paint, trim, chrome },
   );
+  const linings = halves(part('door-panels', 0, 0, 0));
+  buildDoorPanels(THREE, { ...k, flank, mesh, hung: ({ side, name }) => hang(sideOf(linings, side), name) }, DOORS);
   // the fuel door on the passenger side, just behind the back door: wider at the top front and the bottom back, with big
   // round corners. The shape is from the owner's photo. The size and place are estimates from photos of three other trucks.
   const fuelDoor = part('fuel-door', -260, 200, -100),
@@ -1849,7 +1864,7 @@ export function buildBody(THREE, k) {
     at: {
       front: resting('bar-front', 1),
       rear: resting('bar-rear', -1),
-      door: { x: flank(1)(590, 698).p.x, y: 698, z: 590 },
+      door: { x: flank(1)(-330, 698).p.x, y: 698, z: -330 },
     },
   });
   for (const h of hinges.values()) for (const g of h.groups) h.moves?.(g, 0);

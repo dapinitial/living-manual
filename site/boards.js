@@ -2,7 +2,7 @@
 // and a Lib Tech Orca Split, each with its bindings. Lengths and widths come from size charts, and the outlines and insert
 // positions are measured from pictures of the boards. The pictures on the boards are our own simple drawings of the real ones.
 // How the bindings are turned and their shape are estimates. On the roof the boards ride base up, out of the wind. They also come
-// down to lean on a SnoStrip, a magnetic strip on the driver's door, while the holders stand open.
+// down to lean on a SnoStrip, a magnetic strip on the passenger's rear door, while the holders stand open. From there they can turn round to show their bases.
 const PI = Math.PI;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 const RISE = 420; // the boards come down this far onto the bars
@@ -424,7 +424,7 @@ function lib(c, x, y, size) {
   c.restore();
 }
 
-// at: the height of the bars' top and where each one is, front and back, once they have slid apart, and a place on the driver's door
+// at: the height of the bars' top and where each one is, front and back, once they have slid apart, and a place on the passenger's rear door
 export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat, m }, { hang, skin, HINGE, at }) {
   HINGE.snowboards = { at: [0, 0, 0], slide: [0, -RISE, 0], comes: true };
   const on = (id, ...far) => hang(part(id, ...far), 'snowboards');
@@ -493,12 +493,18 @@ export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat,
   // ---- where the boards go. Each one is drawn flat around its own middle, with its top up and its nose toward +z. On the roof it
   // rides base up. Checked out, it stands on its tail and leans on the strip, with its top and its bindings facing out.
   const backs = new Map(); // the highbacks and straps, which fold down for the road
-  const LEAN = 0.27,
-    up = V(-Math.sin(LEAN), Math.cos(LEAN), 0), // toward the nose
-    out = V(Math.cos(LEAN), Math.sin(LEAN), 0), // off the top of the board
+  const standing = new Map(), // how far each board is from the roof, 0, to the strip, 1
+    turned = new Map(); // and how far it has turned round
+  const refold = (g) => {
+    for (const fold of backs.get(g) ?? []) fold((standing.get(g) ?? 0) * (1 - (turned.get(g) ?? 0)));
+  };
+  const W = -1, // the passenger's side
+    LEAN = 0.27,
+    up = V(-W * Math.sin(LEAN), Math.cos(LEAN), 0), // toward the nose
+    out = V(W * Math.cos(LEAN), Math.sin(LEAN), 0), // off the top of the board
     GROUND = -369;
   const roofTurn = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), PI),
-    leanTurn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), out, up));
+    leanTurn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, W), out, up));
   const path = (name, { long, back }, x, z) => {
     const from = V(x, BED + THICK, MIDDLE - 25 + back),
       tail = V(0, 0, 0)
@@ -507,11 +513,11 @@ export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat,
       to = V(0, GROUND - tail.y + RISE, z);
     // the base touches the strip
     const along = (strip.y + RISE - to.y) / up.y;
-    to.x = strip.x - along * up.x;
+    to.x = W * strip.x - along * up.x;
     const way = new THREE.CubicBezierCurve3(
       from,
-      from.clone().add(V(500, 620, 0)),
-      to.clone().add(V(900, 1100, 0)),
+      from.clone().add(V(W * 500, x > 0 ? 900 : 560, 0)),
+      to.clone().add(V(W * 900, 1100, 0)),
       to,
     );
     HINGE[name] = {
@@ -520,18 +526,31 @@ export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat,
         const t = soft((open - 0.2) / 0.8);
         g.position.copy(way.getPoint(t)).addScaledVector(up, (-sink / up.y) * t); // the ground is lower under a taller truck
         g.quaternion.slerpQuaternions(roofTurn, leanTurn, soft(t * 1.3));
-        for (const fold of backs.get(g) ?? []) fold(t);
+        standing.set(g, t);
+        refold(g);
       },
     };
+  };
+  // Turned round, a board rests on its folded bindings, so it stands off the strip by their height
+  const OFF = THICK + 120;
+  HINGE['flip-boards'] = {
+    at: [0, 0, 0],
+    moves: (g, open) => {
+      const t = soft(open);
+      g.rotation.z = PI * t;
+      g.position.set(0, OFF * t + 130 * Math.sin(PI * t), -10 * t);
+      turned.set(g.parent.parent, t);
+      refold(g.parent.parent);
+    },
   };
   // the strip: 16 inches of rubber with magnets inside, and eight teeth for skis
   const strip = { x: at.door.x + 38, y: at.door.y },
     SLOT = at.door.z;
-  HINGE['snow-strip'] = { at: [0, 0, 0], slide: [-260, 0, 0], comes: true };
-  const holds = hang(part('sno-strip', 700, 0, 0), 'snow-strip'),
+  HINGE['snow-strip'] = { at: [0, 0, 0], slide: [-W * 260, 0, 0], comes: true };
+  const holds = hang(part('sno-strip', W * 700, 0, 0), 'snow-strip'),
     hard = mat(0x17181a, 0, 0.7);
   const plate = (w, h, d, dx, dy, dz) =>
-    add(holds, new THREE.BoxGeometry(d, h, w), hard, at.door.x + 260 + dx + d / 2, strip.y + dy, SLOT + dz);
+    add(holds, new THREE.BoxGeometry(d, h, w), hard, W * (at.door.x + 260 + dx + d / 2), strip.y + dy, SLOT + dz);
   named(plate(406, 38, 12, 1, 0, 0), 'strip');
   for (const s of [-1, 1]) for (const dz of [64, 92, 132, 198]) plate(10, 38, 25, 13, 0, s * dz);
   plate(100, 38, 25, 13, 0, 0);
@@ -539,7 +558,7 @@ export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat,
   path('show-orca', ORCA, -158, SLOT + 155);
 
   const board = (id, show, shape, far, art, edge) => {
-    const g = hang(on(id, ...far), show),
+    const g = hang(hang(on(id, ...far), show), 'flip-boards'),
       { long } = shape;
     const list = [
       ...new Set([
@@ -637,7 +656,7 @@ export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat,
       arch(over, strap, x0, x1, high, 46, lean);
       add(over, new THREE.BoxGeometry((x1 - x0) * 0.6, 26, 7), silver, (x0 + x1) / 2, foot + 24, 49); // the buckle
     }
-    const pivot = into.parent;
+    const pivot = into.parent.parent.parent; // the board's own place, past the group that turns it round
     backs.set(pivot, [
       ...(backs.get(pivot) ?? []),
       (t) => {
@@ -649,13 +668,13 @@ export function buildBoards(THREE, { part, add, extrude, round, flat, pipe, mat,
   const white = mat(0xe9eae8, 0.05, 0.4),
     coal = mat(0x101113, 0.15, 0.45),
     grey = mat(0x55595d, 0.1, 0.6);
-  const flow = hang(on('bindings-flow', 250, 2000, 0), 'show-bataleon'),
+  const flow = hang(hang(on('bindings-flow', 250, 2000, 0), 'show-bataleon'), 'flip-boards'),
     one = { straps: [[-84, 16, 74, 8]] }; // one wide strap over the whole foot
   const looks = {
     front: { ...one, plate: white, back: white, panel: grey, strap: white },
     rear: { ...one, plate: coal, back: coal, panel: grey, strap: coal },
   };
-  const spark = hang(on('bindings-spark', -250, 2000, 0), 'show-orca'),
+  const spark = hang(hang(on('bindings-spark', -250, 2000, 0), 'show-orca'), 'flip-boards'),
     metal = mat(0x6e7378, 0.8, 0.38);
   for (const [end, way] of [
     ['front', 1],

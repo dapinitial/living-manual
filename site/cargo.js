@@ -22,13 +22,18 @@ const onSeat = (v, w) => [
   SEAT.y + v * Math.cos(SEAT.lean) + w * Math.sin(SEAT.lean),
   SEAT.z - v * Math.sin(SEAT.lean) + w * Math.cos(SEAT.lean),
 ];
+// The backs fold all the way down to level, with the carpet on them at the height of the cargo floor.
+const FOLD = [270, -855],
+  FLAT = PI / 2 + SEAT.lean;
 export const SEAT_HINGES = {
   ...Object.fromEntries(
     ['left', 'right'].flatMap((side) => [
-      [`seat-back-${side}`, { at: [0, ...onSeat(12, 40)], axis: 'x', angle: 1.82 }],
+      [`seat-back-${side}`, { at: [0, ...FOLD], axis: 'x', angle: FLAT }],
       [`seat-base-${side}`, { at: [0, 322, -300], axis: 'x', angle: 1.5 }],
     ]),
   ),
+  // the bottoms come out of the truck, which leaves room for a longer bed
+  'seat-bottoms': { at: [0, 322, -300], slide: [0, 260, 120], goes: true },
   armrest: { at: [0, ...onSeat(175, 70)], axis: 'x', angle: 1.82 },
   'ski-door': { at: [0, ...onSeat(88, 2)], axis: 'x', angle: -1.25 },
   shade: { at: [0, 830, -1125], slide: [0, 0, -470] },
@@ -112,7 +117,7 @@ export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, 
     block(back, wide - 90, 500, 96, leather, x, 286, 74, 44);
     for (const s of [-1, 1]) block(back, 70, 510, 112, leather, x + (s * (wide - 76)) / 2, 290, 78, 30);
     for (const v of [130, 210, 290, 370, 450]) block(back, wide - 130, 5, 4, seam, x, v, 123, 2, 1);
-    const base = hang(seats, `seat-base-${side}`);
+    const base = hang(hang(seats, 'seat-bottoms'), `seat-base-${side}`);
     for (const [px, pw] of side === 'left'
       ? [[x, wide]]
       : [
@@ -121,6 +126,8 @@ export function buildCargoArea(THREE, k, hang, { mesh, tail, gateEdge, windows, 
         ]) {
       const cushion = add(base, extrude(round(pw - 4, 118, 40), 446, 22, 6), leather, px, 384, -526);
       cushion.rotation.x = -0.05;
+      // the cover hangs down in front to just above the floor
+      add(base, extrude(round(pw - 10, 172, 14), 16, 5, 6), leather, px, 252, -322);
       for (const z of [-400, -490, -580])
         add(base, new THREE.BoxGeometry(pw - 130, 3, 5), seam, px, 446 + (z + 526) * 0.05, z);
     }

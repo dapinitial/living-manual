@@ -230,6 +230,15 @@
       "parts": ["board-carriers", "board-bataleon", "board-orca", "bindings-flow", "bindings-spark", "sno-strip"]
     },
     {
+      "id": "seat-beads",
+      "kind": "gear",
+      "system": "Body and interior",
+      "name": "Wooden bead seat covers",
+      "note": "One on each front seat, up to the headrest, and one strip across the back seat cushions. They lift off, so they are not counted as a change.",
+      "carried": ["seat-beads"],
+      "parts": ["seat-beads"]
+    },
+    {
       "id": "roof-box",
       "kind": "gear",
       "system": "Body and interior",
