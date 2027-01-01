@@ -12,6 +12,13 @@ const { buildDriveline } = await import('../site/driveline.js');
 const { root, parts } = buildDriveline(THREE);
 root.updateMatrixWorld(true);
 const box = (id) => new THREE.Box3().setFromObject(parts.get(id));
+const mirrorBoxes = (name) => {
+  const list = [];
+  parts.get('mirrors').traverse((o) => {
+    if (o.userData.mirror === name) list.push(new THREE.Box3().setFromObject(o));
+  });
+  return list;
+};
 const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a.toFixed(0)} is not ${b}`);
 
 test('the body is as long, wide and tall as VW says', () => {
@@ -56,7 +63,7 @@ test('the windshield, windows, mirrors, hood and wheel openings are where a phot
     near(hull.belt(z), y, 20, `the bottom of the windows at ${z}`);
   near(hull.bottom(AXLE.front), 534, 30, 'the top of the front wheel opening');
   near(hull.bottom(AXLE.rear), 518, 30, 'the top of the rear wheel opening');
-  const mirrors = box('mirrors');
+  const [mirrors] = mirrorBoxes('shell');
   near(mirrors.max.y, 963, 20, 'the top of the mirrors');
   near((mirrors.max.z + mirrors.min.z) / 2, 1100, 60, 'the mirrors, front to back');
   near(box('glass').min.z, -1240, 60, 'the back of the rear side window, with a thick pillar behind it');
@@ -76,6 +83,71 @@ test('four long grooves run along the back of the roof, between the tracks for t
     const z = (b.min.z + b.max.z) / 2;
     assert.ok(b.max.y < hull.top(z) + 12 && b.max.y > hull.top(z) - 25, 'on the roof');
   }
+});
+
+test('the hood runs down to the grille and the headlights in one smooth curve', () => {
+  const down = new THREE.Raycaster(),
+    skins = ['hood', 'body-shell'].map((id) => parts.get(id));
+  for (const x of [0, 250, 450, 600]) {
+    const heights = [];
+    for (let z = 1700; z <= 2640; z += 20) {
+      down.set(new THREE.Vector3(x + 0.5, 1100, z + 0.5), new THREE.Vector3(0, -1, 0));
+      const y = down.intersectObjects(skins, true)[0]?.point.y ?? 0;
+      if (y < 590) break; // past the front edge
+      heights.push(y);
+    }
+    assert.ok(heights.length > 30, `${x}: reaches the front`);
+    const slopes = heights.slice(1).map((y, i) => y - heights[i]);
+    for (const [i, d] of slopes.entries()) {
+      const at = `x ${x}, z ${1700 + i * 20}`;
+      assert.ok(d < 3, `${at}: the hood goes up by ${d.toFixed(1)}`);
+      assert.ok(d > -16, `${at}: the hood drops ${d.toFixed(1)} in 20 mm`);
+      if (i) assert.ok(Math.abs(d - slopes[i - 1]) < 7, `${at}: a kink of ${(d - slopes[i - 1]).toFixed(1)}`);
+    }
+  }
+});
+
+test('each mirror has a turn signal strip, a glass that faces back and a black corner piece on the window', () => {
+  const found = Object.fromEntries(['shell', 'signal', 'glass', 'corner'].map((id) => [id, mirrorBoxes(id)]));
+  for (const id of ['shell', 'signal', 'glass', 'corner']) assert.equal(found[id].length, 2, id);
+  const [shell, signal, glass, corner] = ['shell', 'signal', 'glass', 'corner'].map((id) => found[id][0]);
+  assert.ok(signal.max.y < shell.min.y + 5, 'the strip runs under the painted shell');
+  assert.ok(glass.max.z < shell.min.z + 5, 'the glass is on the back');
+  assert.ok(corner.max.y - corner.min.y > 180, 'the corner piece is tall');
+  assert.ok(corner.expandByScalar(40).intersectsBox(shell), 'and the mirror is mounted on it');
+});
+
+test('the wiper blades lie on the windshield, and come off without it', () => {
+  const b = box('wipers'),
+    g = box('glass');
+  assert.ok(b.min.z > 1150 && b.max.z < 1400 && b.max.y < 860, 'at the bottom of the windshield');
+  assert.ok(b.max.x - b.min.x > 900 && b.max.x < g.max.x, 'two blades across the glass');
+});
+
+test('the paint has no crease where the nose, the fenders and the doors meet', () => {
+  const across = new THREE.Raycaster();
+  const shade = (y, z) => {
+    across.set(new THREE.Vector3(1500, y, z), new THREE.Vector3(-1, 0, 0));
+    const hit = across.intersectObject(parts.get('body-shell'), true)[0];
+    if (!hit || hit.point.x < 800) return null; // an opening
+    const { normal } = hit.object.geometry.attributes,
+      corners = [hit.face.a, hit.face.b, hit.face.c],
+      { position } = hit.object.geometry.attributes,
+      [a, b, c] = corners.map((i) => new THREE.Vector3().fromBufferAttribute(position, i)),
+      [na, nb, nc] = corners.map((i) => new THREE.Vector3().fromBufferAttribute(normal, i));
+    const local = hit.object.worldToLocal(hit.point.clone());
+    return THREE.Triangle.getInterpolation(local, a, b, c, na, nb, nc, new THREE.Vector3()).normalize();
+  };
+  for (const y of [300, 450])
+    for (let z = 2330.3; z < 2390; z += 6) {
+      const [a, b] = [shade(y, z), shade(y, z + 6)];
+      if (a && b) assert.ok(a.angleTo(b) < 0.06, `y ${y}, z ${z}: the shading turns ${a.angleTo(b).toFixed(3)}`);
+    }
+  for (const y of [300, 450, 560])
+    for (let z = 1400.3; z < 1470; z += 6) {
+      const [a, b] = [shade(y, z), shade(y, z + 6)];
+      if (a && b) assert.ok(a.angleTo(b) < 0.06, `y ${y}, z ${z}: the shading turns ${a.angleTo(b).toFixed(3)}`);
+    }
 });
 
 test('the wheels turn inside the arches and nothing pokes through the body', () => {

@@ -205,6 +205,14 @@
       "parts": ["floor-mats", "cargo-liner", "floor-lock"]
     },
     {
+      "id": "wiper-blades",
+      "kind": "look",
+      "system": "Body and interior",
+      "name": "Rain-X Rugged XL wiper blades",
+      "note": "These are the blades the owner uses. Blades are a regular replacement, so they are not counted as a change.",
+      "on": ["wipers"]
+    },
+    {
       "id": "rear-seat-heat",
       "kind": "option",
       "system": "Body and interior",

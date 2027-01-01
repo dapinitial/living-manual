@@ -3707,6 +3707,15 @@
       "zone": "shell"
     },
     {
+      "id": "wipers",
+      "name": "Wipers",
+      "about": "Two blades on two arms. Drawn as one-piece curved blades with a clip in the middle. The lengths are estimates.",
+      "source": "practice",
+      "also": "wiper blades windshield wipers arms rain-x rainx windscreen",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
       "id": "headlights",
       "name": "Headlights",
       "about": "Two round lamps behind one clear lens that wraps around the corner. Drawn by eye from photos.",
@@ -5959,6 +5968,9 @@
           "part": "mirrors",
           "away": [0, 120, 0],
           "spread": 1.35
+        },
+        {
+          "part": "wipers"
         },
         {
           "part": "glass",

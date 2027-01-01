@@ -69,9 +69,11 @@ const NOSE_PLAN = [
   [1, 300, 15],
   [2, 560, 62],
   [3, 740, 142],
-  [4, 850, 240],
-  [5, 913, 325],
-  [6, 943, 405],
+  [4, 852, 240],
+  [5, 917, 322],
+  [5.5, 934, 363],
+  [5.75, 938.5, 384],
+  [6, 941, 405],
 ];
 const TAIL_PLAN = [
   [0, 0, 0],
@@ -79,7 +81,9 @@ const TAIL_PLAN = [
   [2, 540, 55],
   [3, 700, 155],
   [4, 805, 290],
-  [5, 885, 430],
+  [5, 888, 430],
+  [5.5, 920, 500],
+  [5.75, 930, 535],
   [6, 936, 570],
 ];
 const plan = (rows) => ({ x: column(rows, 1), back: column(rows, 2) });
@@ -87,9 +91,12 @@ const nosePlan = plan(NOSE_PLAN),
   tailPlan = plan(TAIL_PLAN);
 const sideX = curve([
   [-1422, 936],
-  [-900, 950],
+  [-1300, 942],
+  [-1000, 949],
   [1400, 952],
-  [2357, 943],
+  [2050, 949],
+  [2250, 946],
+  [2357, 941],
 ]);
 // how far the face and the tail reach at each height
 const noseAt = curve([
@@ -133,9 +140,9 @@ const belt = curve([
   [1783, 688],
   [2148, 626],
   [2340, 598],
-  [2510, 590],
-  [2600, 584],
-  [NOSE, 576],
+  [2510, 593],
+  [2600, 591],
+  [NOSE, 590],
 ]);
 const sill = curve([
   [TAIL, -30],
@@ -163,15 +170,17 @@ const bottom = (z) => {
 const ease = (s) => (s <= 3.5 ? 1 : (1 + Math.cos((PI * (s - 3.5)) / 2.5)) / 2);
 // the lean of the face fades toward the wheel, slowly enough that the corner never folds back over itself
 const atNose = (s) => {
-  const back = nosePlan.back(Math.abs(s));
-  return { x: nosePlan.x(Math.abs(s)), z: NOSE - back, nose: Math.min(1, (nosePlan.back(6) - back) / 300) };
+  const back = nosePlan.back(Math.abs(s)),
+    u = (nosePlan.back(6) - back) / 300,
+    eased = u < 0.3 ? (u * u) / 0.6 : u - 0.15; // it starts gently, so the fender shows no bend
+  return { x: nosePlan.x(Math.abs(s)), z: NOSE - back, nose: Math.min(1, eased / 0.85) };
 };
 const atTail = (s) => ({ x: tailPlan.x(Math.abs(s)), z: TAIL + tailPlan.back(Math.abs(s)), tail: ease(Math.abs(s)) });
 const atSide = (z) => ({ x: sideX(z), z });
 function lower({ x, z, nose = 0, tail = 0 }, y) {
   // the sheet metal flares out around each wheel
   const d = Math.min(Math.hypot(z - ARCH_F, y - ARCH_Y), Math.hypot(z - ARCH_R, y - ARCH_Y)),
-    flare = 13 * (1 - nose) * (1 - tail) * Math.max(0, 1 - Math.abs(d - ARCH - 14) / 90) ** 0.7;
+    flare = 11 * (1 - nose) * (1 - tail) * Math.exp(-(((d - ARCH - 6) / 84) ** 2));
   // the shoulder rolls over into the hood and the windows
   const c = Math.min(1, Math.max(0, (y - belt(z) + 95) / 95)),
     roll = 1 - Math.sqrt(1 - c * c * 0.96);
@@ -187,20 +196,21 @@ const crown = curve([
   [900, 20],
   [1370, 34],
   [1700, 68],
-  [2123, 84],
-  [2400, 62],
-  [2520, 36],
-  [2600, 16],
-  [NOSE, 6],
+  [2123, 82],
+  [2340, 72],
+  [2440, 56],
+  [2510, 34],
+  [2560, 13],
+  [2585, 0],
 ]);
 // the hood, and the ledge the cabin stands on. q runs from the middle (0) to the edge (1); the hood is raised between two creases
 function deck(station, q) {
-  const { z } = station,
-    edgeY = belt(z),
-    [x, , at] = lower(station, edgeY),
-    crease = mix(720, 390, Math.min(1, Math.max(0, (z - 1250) / 1430))),
-    raised = z > 1000 ? (12 * (1 - q ** 8)) / (1 + Math.exp((x * q - crease) / 34)) : 0;
-  return [x * q, edgeY + (crown(z) + raised) * (1 - q ** 2.6), at];
+  const edgeY = belt(station.z),
+    [x, , at] = lower(station, edgeY), // the face leans back, so the crown follows where the metal really is
+    crease = mix(720, 390, Math.min(1, Math.max(0, (at - 1250) / 1330))),
+    ahead = Math.min(1, Math.max(0, (2560 - at) / 400)),
+    raised = at > 1000 ? (12 * ahead * (1 - q ** 8)) / (1 + Math.exp((x * q - crease) / 34)) : 0;
+  return [x * q, edgeY + (crown(at) + raised) * (1 - q ** 2.6), at];
 }
 
 // The cabin: s, then half width and z at the belt line, then the same at the edge of the roof. s = 0 is the middle of the
@@ -412,6 +422,7 @@ export function buildBody(THREE, k) {
     trim = mat(0x1d1f21, 0, 0.75),
     glassMat = mat(0x14191d, 0.3, 0.12),
     lens = mat(0xaab3b8, 0.55, 0.16),
+    clear = mat(0xe2e6e7, 0.25, 0.12),
     bulb = mat(0x4d5a63, 0.5, 0.08),
     red = mat(0xa01217, 0.1, 0.2),
     pale = mat(0xd9a3a0, 0.1, 0.2),
@@ -448,11 +459,12 @@ export function buildBody(THREE, k) {
   // inside the paint], or nothing for a hole. What no cut takes goes to rest.
   const U = 6,
     V = 7;
-  const carve = (rows, marks, cuts, rest) => {
+  const carve = (rows, marks, cuts, rest, shading) => {
     const geo = skin(rows),
       { position, normal } = geo.attributes,
       flatMarks = marks.flat(),
       { array } = geo.index;
+    if (shading) normal.array.set(shading.flat(2));
     const corner = (i) => {
       const p = [position.getX(i), position.getY(i), position.getZ(i)],
         n = [normal.getX(i), normal.getY(i), normal.getZ(i)],
@@ -684,12 +696,26 @@ export function buildBody(THREE, k) {
   ];
   const under = (v) => clad(v[2]) - v[1];
   const lowerRows = lap(half.map((st, i) => ({ st, mark: tailMark[i] })));
-  carve(
-    lowerRows.map(([{ st }, side]) => {
-      const low = bottom(st.z),
-        high = belt(st.z);
-      return levels.map((v) => flip(lower(st, Math.max(low, mix(sill(st.z), high, v))), side));
+  const heights = (st) => {
+    const low = bottom(st.z),
+      high = belt(st.z);
+    return levels.map((v) => Math.max(low, mix(sill(st.z), high, v)));
+  };
+  // Which way the metal faces, from the curves themselves: the wheel openings bunch the triangles up, and shading worked out
+  // from those shows a crease. Both directions follow the belt line, so they stay on the surface.
+  const facing = lowerRows.map(([{ st }, side], i) =>
+    heights(st).map((y) => {
+      const down = belt(st.z) - y,
+        at = ([row, way], drop) => new THREE.Vector3(...flip(lower(row.st, belt(row.st.z) - Math.max(0, drop)), way));
+      const along = at(lowerRows[Math.min(i + 1, lowerRows.length - 1)], down).sub(
+          at(lowerRows[Math.max(0, i - 1)], down),
+        ),
+        up = at([{ st }, side], down - 2).sub(at([{ st }, side], down + 2));
+      return along.cross(up).normalize().toArray();
     }),
+  );
+  carve(
+    lowerRows.map(([{ st }, side]) => heights(st).map((y) => flip(lower(st, y), side))),
     lowerRows.map(([{ mark }, side]) => levels.map((v) => [mark === 99 ? 99 : mark * side, v])),
     [
       ...DOORS.flatMap((d) => [
@@ -717,6 +743,7 @@ export function buildBody(THREE, k) {
       { where: [under], to: [[shell, trim]] },
     ],
     [[shell, paint]],
+    facing,
   );
   // the liner over each wheel reaches the sheet metal, is open at the bottom and has a wall behind the tire
   for (const side of [1, -1])
@@ -952,15 +979,20 @@ export function buildBody(THREE, k) {
     }
     // the lip around each wheel
     for (const z0 of [ARCH_F, ARCH_R])
-      line(
-        shell,
-        on,
-        steps(0.03, PI - 0.03, 24).map((a) => [z0 + Math.cos(a) * (ARCH + 3), ARCH_Y + Math.sin(a) * (ARCH + 3)]),
-        paint,
-        7,
-        0,
-        80,
-      );
+      for (const [from, to, material] of [
+        [0.2, PI - 0.2, paint],
+        [-0.14, 0.2, trim],
+        [PI - 0.2, PI + 0.14, trim],
+      ])
+        line(
+          shell,
+          on,
+          steps(from, to, 24).map((a) => [z0 + Math.cos(a) * (ARCH + 3), ARCH_Y + Math.sin(a) * (ARCH + 3)]),
+          material,
+          7,
+          0,
+          material === paint ? 80 : 12,
+        );
     for (const [i, z] of [330, -590].entries()) {
       const { g } = DOORS.filter((d) => d.side === side)[i];
       place(add(g, extrude(round(150, 58, 28), 4, 1), trim), on, z, 644, 1);
@@ -1166,19 +1198,112 @@ export function buildBody(THREE, k) {
   const mirrorSides = halves(mirrors);
   for (const s of [-1, 1]) {
     const arm = hang(sideOf(mirrorSides, s), s > 0 ? 'door-front-left' : 'door-front-right');
-    const cup = add(arm, extrude(round(212, 158, 58), 104, 38), paint, s * 1007, 878, 1080);
-    cup.rotation.y = s * 0.1;
-    add(arm, extrude(round(178, 124, 40), 6, 2), glassMat, s * 1004, 878, 1025).rotation.y = s * 0.1;
-    add(arm, extrude(round(190, 22, 10), 84, 8), trim, s * 1006, 802, 1080).rotation.y = s * 0.1;
+    // The shell is drawn in level slices: how far in and out it reaches at each height, and how deep it is, all from photos.
+    // Heights run from 0 at the bottom to 1 at the top. The outside edge is where VW's width ends.
+    const LOW = 786,
+      TALL = 176,
+      OUT = 1115,
+      WIDE = 236,
+      DEEP = 128,
+      BACK = 1030;
+    const near = curve([
+        [0, 0.17],
+        [0.03, 0.1],
+        [0.1, 0.05],
+        [0.3, 0.02],
+        [0.62, 0.04],
+        [0.8, 0.09],
+        [0.91, 0.17],
+        [0.97, 0.26],
+        [1, 0.37],
+      ]),
+      far = curve([
+        [0, 0.8],
+        [0.03, 0.89],
+        [0.1, 0.95],
+        [0.3, 1],
+        [0.62, 1],
+        [0.8, 0.98],
+        [0.91, 0.93],
+        [0.97, 0.86],
+        [1, 0.75],
+      ]),
+      depth = curve([
+        [0, 0.62],
+        [0.16, 0.86],
+        [0.45, 1],
+        [0.75, 0.96],
+        [0.9, 0.83],
+        [0.97, 0.65],
+        [1, 0.45],
+      ]);
+    const reach = (t, u) => s * (OUT - WIDE + WIDE * mix(near(t), far(t), u));
+    const slice = (t, deep = 1) =>
+      steps(0, PI, 28).map((a) => [
+        reach(t, 0.5 - Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.62 * 0.5),
+        LOW + TALL * t,
+        BACK + DEEP * depth(t) * deep * Math.sin(a) ** 0.5,
+      ]);
+    const wrap = (rows, material, name) => {
+      const o = mesh(arm, rows, material);
+      o.userData.mirror = name;
+      return o;
+    };
+    // a slice squeezed to a line closes the top and the bottom
+    wrap([...steps(0, PI / 2, 30).map((a) => slice(0.165 + 0.835 * Math.sin(a))), slice(1, 0)], paint, 'shell');
+    wrap([slice(0, 0), ...steps(0, 0.03, 2).map((t) => slice(t))], trim, 'base');
+    wrap(
+      steps(0.03, 0.165, 6).map((t) => slice(t)),
+      clear,
+      'signal',
+    );
+    const face = (edge) =>
+      poly([
+        ...steps(0, PI, 40)
+          .map((a) => 0.5 - Math.cos(a) / 2)
+          .map((t) => [reach(t, edge), LOW + TALL * mix(edge, 1 - edge, t)]),
+        ...steps(PI, 0, 40)
+          .map((a) => 0.5 - Math.cos(a) / 2)
+          .map((t) => [reach(t, 1 - edge), LOW + TALL * mix(edge, 1 - edge, t)]),
+      ]);
+    add(arm, extrude(face(0.005), 6, 1), trim, 0, 0, BACK);
+    add(arm, extrude(face(0.05), 3, 1), chrome, 0, 0, BACK - 4).userData.mirror = 'glass';
+    // the black corner piece on the window, the black arm under the shell and the short painted neck above it
+    const corner = panel(
+      arm,
+      windows(s),
+      [
+        [2.73, 0.05],
+        [3.1, 0.05],
+        [2.82, 0.52],
+        [2.78, 0.52],
+      ],
+      trim,
+      9,
+      12,
+      12,
+    );
+    corner.userData.mirror = 'corner';
     pipe(
       arm,
       trim,
       [
-        [s * 858, 792, 1180],
-        [s * 925, 800, 1150],
-        [s * 990, 820, 1115],
+        [s * 850, 796, 1118],
+        [s * 905, 800, 1104],
+        [s * 975, 806, 1090],
       ],
+      17,
       20,
+    );
+    pipe(
+      arm,
+      paint,
+      [
+        [s * 846, 842, 1110],
+        [s * 880, 846, 1100],
+        [s * 930, 852, 1090],
+      ],
+      24,
       20,
     );
   }
@@ -1269,19 +1394,52 @@ export function buildBody(THREE, k) {
       80,
     );
   }
-  // wipers
-  for (const [a, b] of [
-    [1.9, 0.5],
-    [0.2, -1.2],
-  ])
-    line(
-      glass,
-      windshield,
-      steps(0, 1, 8).map((t) => [mix(a, b, t), 0.13 + 0.05 * t]),
+  // the wipers: one curved blade each, with a clip in the middle that holds it to the arm
+  const wipers = part('wipers', 0, 1160, 90);
+  for (const [a, b, pivot] of [
+    [1.92, 0.42, 1.2],
+    [0.24, -1.3, -0.5],
+  ]) {
+    const along = (u) => [mix(a, b, u), 0.13 + 0.05 * u],
+      over = (u, t, out) => windshield(along(u)[0], along(u)[1] + t, out).p.toArray();
+    mesh(
+      wipers,
+      steps(0, 1, 28).map((u) => {
+        const full = Math.min(1, 0.35 + 3.2 * Math.min(u, 1 - u)); // thinner at both ends
+        return [
+          over(u, -0.011 * full, 9),
+          over(u, -0.004 * full, 11 + 9 * full),
+          over(u, 0.004 * full, 11 + 6 * full),
+          over(u, 0.013 * full, 9),
+        ];
+      }),
       trim,
-      6,
-      12,
     );
+    // the rubber edge on the glass
+    line(
+      wipers,
+      windshield,
+      steps(0, 1, 10).map((u) => along(u)),
+      m.rubber,
+      3,
+      6,
+      40,
+    );
+    const clip = add(wipers, extrude(round(74, 24, 8), 16, 4), trim);
+    place(clip, windshield, ...along(0.5), 24);
+    pipe(
+      wipers,
+      trim,
+      [
+        windshield(pivot, 0.075, 16),
+        windshield(mix(pivot, along(0.5)[0], 0.5), 0.12, 34),
+        windshield(...along(0.5), 32),
+      ].map(({ p }) => p.toArray()),
+      7,
+      24,
+    );
+    place(add(wipers, new THREE.CylinderGeometry(15, 17, 20, 28).rotateX(PI / 2), trim), windshield, pivot, 0.075, 12);
+  }
   line(
     hatch,
     backlight,
