@@ -92,7 +92,7 @@ export function buildDriveline(THREE) {
         new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))),
         seg,
         r,
-        r < 8 ? 10 : r < 16 ? 18 : 28,
+        r < 8 ? 10 : r < 16 ? 18 : 22,
       ),
       m,
     );
@@ -697,7 +697,7 @@ export function buildDriveline(THREE) {
     ...{ part, add, S, extrude, round, hole, flat, spin, pipe, hex, disc, mat },
     m: { paint, black, bush, rubber, zinc, cast, steel, hot, plastic, hose },
   };
-  buildCorners(THREE, kit);
+  buildCorners(THREE, kit, LETTERS);
   buildEngine(THREE, kit);
   buildRear(THREE, kit);
   const { hang, hinges, lifts } = buildBody(THREE, kit);

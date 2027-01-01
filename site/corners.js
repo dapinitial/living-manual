@@ -4,6 +4,8 @@
 export const AXLE = { rear: -990, front: -990 + 2855 };
 const HALF = { front: 822.5, rear: 828.5 }; // half the track
 
+import { allTerrain } from './tires.js';
+
 // Corner parts would crowd the driveline jobs, and a wheel hides the brakes behind it.
 const SHOWN = {
   home: ['wheel', 'inside', 'engine', 'back', 'lock'],
@@ -149,10 +151,13 @@ export function badge(THREE, r, thick) {
   return new THREE.ExtrudeGeometry([letter(v), letter(w)], { depth: thick, bevelEnabled: false });
 }
 
-export function buildCorners(THREE, k) {
+export function buildCorners(THREE, k, letters) {
   const { part, add, S, extrude, hole, flat, spin, pipe, hex, disc, mat, m } = k,
     PI = Math.PI;
   const tread = mat(0x1f2021, 0, 0.92),
+    block = mat(0x34373a, 0, 0.9),
+    cut = mat(0x0b0c0c, 0, 1),
+    raised = mat(0x595d60, 0, 0.8),
     alloy = mat(0xb4b8ba, 0.75, 0.35),
     iron = mat(0x9b9d9e, 0.7, 0.4),
     caliper = mat(0x6d7174, 0.5, 0.5),
@@ -208,7 +213,7 @@ export function buildCorners(THREE, k) {
     s.absarc(0, 0, r1, a0, a1);
     s.absarc(0, 0, r0, a1, a0, true);
     s.closePath();
-    return across(extrude(s, thick, Math.min(2, thick / 4), 24));
+    return across(extrude(s, thick, Math.min(2, thick / 4), Math.min(24, Math.ceil((a1 - a0) * 13)))); // a short arc needs few facets
   };
 
   // wheels and tires
@@ -235,10 +240,22 @@ export function buildCorners(THREE, k) {
       }
     return merge(list);
   };
-  const stockTire = tire(368.85, 255, 64, 6),
-    atTire = tire(400.85, 265, 46, 11);
+  const stockTire = tire(368.85, 255, 64, 6);
   corner('tires', 420, all, (w, a) => add(w, stockTire, tread, HALF[a]));
-  corner('tires-at', 420, all, (w, a) => add(w, atTire, tread, HALF[a]));
+  const at = allTerrain(THREE, ring, letters, 400.85, 265);
+  corner('tires-at', 420, all, (w, a) => {
+    for (const [name, material, mark] of [
+      ['casing', tread],
+      ['blocks', block, 'treadBlocks'],
+      ['cuts', cut],
+      ['words', raised, 'sidewall'],
+    ]) {
+      const o = add(w, at[name], material, HALF[a]);
+      // the passenger's side is drawn as a mirror image; this turns the tire back, so its words read the right way
+      o.scale.z = w.scale.x;
+      if (mark) o.userData[mark] = true;
+    }
+  });
   const spoke = S();
   spoke.moveTo(-34, 40);
   spoke.lineTo(-24, 206);

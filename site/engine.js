@@ -139,7 +139,7 @@ export function buildEngine(THREE, k) {
       const crown = add(b, new THREE.CylinderGeometry(42.25, 42.25, 48, 48), alu, 0, y, z);
       crown.userData.crown = true;
       for (const dy of [8, 14, 20])
-        add(b, new THREE.TorusGeometry(42.3, 1.1, 6, 36).rotateX(PI / 2), m.steel, 0, y + dy, z);
+        add(b, new THREE.TorusGeometry(42.3, 1.1, 4, 36).rotateX(PI / 2), m.steel, 0, y + dy, z);
       add(b, extrude(round(26, 116, 10), 18, 3, 8), m.steel, 0, y - 78, z);
       add(b, wheel(38, 20, 26), m.steel, 0, y - 142, z);
     }
