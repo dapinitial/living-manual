@@ -23,6 +23,7 @@ export function worn(changes) {
     fitted: new Set(changes.flatMap((x) => x.change.parts || [])),
     replaced: new Set(changes.flatMap((x) => x.change.replaces || [])),
     finish: Object.assign({}, ...changes.map((x) => x.change.finish)), // stock parts the owner painted
+    fogs: changes.find((x) => x.change.fogs)?.change.fogs, // the color of the owner's fog lights
   };
 }
 

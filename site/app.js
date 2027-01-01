@@ -623,6 +623,7 @@ function setTruck(id) {
   if (!wearing.fitted.has('roof-box')) world?.open(by(m.parts, 'roof-box').opens, false); // the bars slide back together
   world?.stand(taller());
   world?.paint(paintOf(id).color);
+  world?.fogs(wearing.fogs);
 }
 function pick(keys, on) {
   picked = on ? [...new Set([...picked, ...keys])] : picked.filter((k) => !keys.includes(k));
@@ -909,6 +910,7 @@ function choosePaint(id) {
   paint = id;
   store.set(`manual-paint-${m.machine.id}`, id);
   world?.paint(paintOf(truck).color);
+  world?.fogs(worn(changesOf(truck, builds, picked)).fogs);
 }
 function palette() {
   const said = h('p', { 'aria-live': 'polite' });
@@ -991,9 +993,35 @@ function spreadTo(v) {
   spreads.set(page, v);
   world?.apart(v / 100);
 }
+// the page goes dark with the truck's lights on, and only the home page does this
+const LIGHTS_TURN = [0.62, 0.13];
+function setLights(on) {
+  world?.light(on);
+  document.body.classList.toggle('night', on);
+}
+function lightsButton() {
+  const button = h('button', {
+    type: 'button',
+    class: 'see',
+    onclick: () => {
+      const on = !world?.isLit();
+      if (on) putTogether();
+      setLights(on);
+      if (on) world?.turn(...LIGHTS_TURN);
+      button.say();
+    },
+  });
+  button.say = () => {
+    button.textContent = 'Lights';
+    button.setAttribute('aria-pressed', String(!!world?.isLit()));
+  };
+  button.say();
+  return button;
+}
 const showOpeners = () =>
   openers.replaceChildren(
     ...openersFor().map(([name, ids, turn]) => swing(ids, name, name, turn)),
+    lightsButton(),
     swing(['panels'], 'Remove underbody panels', 'Put panels back on', UNDER_TURN),
     swing(['heaters'], 'Show heating wires', 'Hide heating wires', [1.05, 0.3], DOORS),
     // taking the mats out opens the hatch too, so you can see the floor
@@ -1001,6 +1029,7 @@ const showOpeners = () =>
       ? [swing(MATS, 'Remove floor mats', 'Put floor mats back', SPARE_TURN, ['liftgate'])]
       : []),
   );
+let putTogether = () => {}; // the home page sets this
 // the whole truck, taken apart and put back together on the home page
 function wholeTruck() {
   const range = h('input', {
@@ -1038,7 +1067,16 @@ function wholeTruck() {
   };
   const move = (v) => {
     spreadTo(v);
+    if (v > 0 && world?.isLit()) {
+      setLights(false);
+      showOpeners();
+    }
     say();
+  };
+  putTogether = () => {
+    if (+range.value === 0) return;
+    range.value = 0;
+    move(0);
   };
   say();
   return h('div', { class: 'whole' }, button, range);
@@ -1056,6 +1094,7 @@ function openFor(j) {
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   page = kind ? `${kind}/${a}` : 'home';
+  if (page !== 'home') setLights(false);
   openFor(kind === 'job' && by(m.jobs, a));
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);

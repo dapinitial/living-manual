@@ -38,7 +38,7 @@ const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i /
 
 // nose turns a place into a point and the way it faces; the other tools come from the body
 export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find }, looks, { HAND, inHand }) {
-  const { paint, trim, chrome, lens, bulb, amber } = looks;
+  const { paint, trim, chrome, bulb, amber } = looks;
   const name = (o, piece) => {
     o.userData.piece = piece;
     return o;
@@ -269,8 +269,51 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
         ]);
         grid(g, pocket, loopOf(pocket, 22, 5), 24, 14);
         band(g, loopOf(pocket, 22, 5), 8, 8, trim, 'edge', true);
-        disc(g, [2.52 * side, 64], 37, 12, 8, lens, 'fog light', 0.66);
-        ring(g, [2.52 * side, 64], 38, 3, 13, chrome, 0.66);
+        // the fog light: a shallow bowl, the bulb in the middle of it, a clear lens and a chrome ring
+        const fog = [2.52 * side, 64],
+          turned = (points, out, material, piece) => {
+            const geo = new THREE.LatheGeometry(
+              points.map(([r, z]) => new THREE.Vector2(r, z)),
+              32,
+            ).rotateX(Math.PI / 2);
+            const o = name(place(add(g, geo, material), nose, ...fog, out), piece);
+            o.scale.y = 0.72;
+          };
+        turned(
+          [
+            [37, 15],
+            [33, 9],
+            [26, 5],
+            [15, 2.5],
+            [0, 2],
+          ],
+          0,
+          looks.bright,
+          'fog bowl',
+        );
+        turned(
+          [
+            [0, 13],
+            [5, 12],
+            [8, 8],
+            [8.5, 2],
+          ],
+          0,
+          looks.fogBulb,
+          'fog bulb',
+        );
+        turned(
+          [
+            [0, 20],
+            [18, 19],
+            [30, 17],
+            [37, 14],
+          ],
+          0,
+          looks.cover,
+          'fog light',
+        );
+        ring(g, fog, 38, 3.2, 13, chrome, 0.72);
         for (const s of [0.72, 2.15]) {
           disc(g, [s * side, 108], 12, 5, 4, trim, 'sensor');
           ring(g, [s * side, 108], 12, 1.4, 6, looks.wire);

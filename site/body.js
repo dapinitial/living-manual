@@ -1288,6 +1288,7 @@ export function buildBody(THREE, k) {
       bright: mat(0xe4e8ea, 0.55, 0.2),
       ball: mat(0x59666e, 0.75, 0.06),
       coral: mat(0xb8806c, 0.2, 0.15),
+      fogBulb: mat(0xd9b94a, 0.1, 0.25),
       cover: clearer(0xffffff, 0.1),
     },
     { HAND, inHand },

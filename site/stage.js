@@ -4,6 +4,8 @@ import { fits, swapsOf } from './builds.js';
 import { coversOf, hiddenCorner, liftOf, openNow, RIDE, rideRow, swingTo, zonesBehind } from './corners.js';
 import { buildDriveline } from './driveline.js';
 import { frameOf } from './frame.js';
+import { buildGround, floorSeen } from './ground.js';
+import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
 import { fresh, pose } from './pose.js';
 import * as THREE from './vendor/three/three.module.min.js';
@@ -73,6 +75,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const rim = new THREE.DirectionalLight(0xffffff, 0.5);
   rim.position.set(-5, 3, -4);
   scene.add(rim);
+  const lamps = [key, rim];
 
   if (bare) {
     scene.environmentRotation.x = Math.PI;
@@ -82,6 +85,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     const top = new THREE.DirectionalLight(0xffffff, 1.6);
     top.position.set(1.5, 4, 2);
     scene.add(top);
+    lamps.push(top);
   } // the lamps lie on the shop floor
 
   // the car, set to its real length, on its wheels, nose to +z
@@ -215,6 +219,12 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     FAR = bare ? 13 : 12;
   // the hood, doors and liftgate: 0 is shut, 1 is open. higher is how far the body is above its usual height, in millimeters
   const swings = new Map([...hinges].map(([id, h]) => [id, { ...h, open: 0, to: 0 }]));
+  // the truck's own lights: night is 0 by day and 1 with the lights on
+  const lights = buildLights(THREE, lampsOf(THREE, parts, root)),
+    day = lamps.map((l) => l.intensity),
+    night = { on: 0, to: 0 };
+  const ground = buildGround(THREE),
+    solid = new THREE.MeshBasicMaterial({ colorWrite: false });
   const height = { higher: 0, to: 0, was: 0, tires: 0, tiresTo: 0 }, // tires is how much taller the tires are than stock
     row = new THREE.Matrix4();
   // a parts diagram moves each piece to its own place, and tells follow() where to put the numbers
@@ -269,8 +279,23 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     wake();
   }
   function draw(away) {
+    drawTruck(away);
+    if (night.on < 0.01) return;
+    renderer.autoClear = false;
+    // the drawn looks leave no depth behind, so lay it down again to keep the light behind the truck behind it
+    if (style !== 'real') {
+      renderer.clearDepth();
+      scene.overrideMaterial = solid;
+      renderer.render(scene, camera);
+      scene.overrideMaterial = null;
+    }
+    renderer.render(lights.scene, camera);
+  }
+  function drawTruck(away) {
     if (style === 'real') {
-      renderer.autoClear = true;
+      renderer.autoClear = false;
+      renderer.clear();
+      renderer.render(ground.scene, camera);
       renderer.render(scene, camera);
       return;
     }
@@ -278,6 +303,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       inside = engine.visible;
     renderer.autoClear = false;
     renderer.clear();
+    renderer.render(ground.scene, camera);
     if (simple && !bare) {
       car.visible = engine.visible = false;
       renderer.render(scene, camera);
@@ -332,6 +358,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     ease(height, 'higher', height.to);
     ease(height, 'tires', height.tiresTo);
     root.position.y = (height.higher + height.tires) * 0.001;
+    ease(night, 'on', night.to);
+    scene.environmentIntensity = 1 - 0.7 * night.on;
+    for (const [i, l] of lamps.entries()) l.intensity = day[i] * (1 - 0.8 * night.on);
+    lights.set(night.on, root.position.y);
+    ground.set(floorSeen({ mode, up: now.e, open }), night.on);
     engine.visible = now.ghost > 0.02;
     if (bare && !laid.length) live.get('body').to.gone = +(to.e > 0.08); // from above, the floor would hide the work
     for (const p of live.values()) {
@@ -560,6 +591,16 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       wake();
     },
     isOpen: (ids) => ids.every((id) => swings.get(id).to === 1),
+    // the headlights, fog lights and tail lights, with the room dark around them
+    light(on) {
+      night.to = +on;
+      wake();
+    },
+    isLit: () => night.to === 1,
+    fogs: (color) => {
+      lights.fogs(color);
+      wake();
+    },
     // how much higher the body stands than usual, in millimeters
     raise(mm) {
       height.to = mm;

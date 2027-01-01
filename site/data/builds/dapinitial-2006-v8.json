@@ -278,6 +278,23 @@
       "parts": ["keyless-buttons"]
     },
     {
+      "id": "xenon",
+      "kind": "option",
+      "system": "Electrical",
+      "name": "Bi-xenon headlights",
+      "note": "Xenon (HID) headlights that move, from the owner, with Night Breaker bulbs. The exact bulb and its color still need to be confirmed.",
+      "on": ["headlights"]
+    },
+    {
+      "id": "fog-leds",
+      "kind": "look",
+      "system": "Electrical",
+      "name": "Yellow LED fog lights",
+      "note": "The owner says they have four or five modes, and one of them flashes. The drawing shows them on and steady. The brand is not recorded yet.",
+      "fogs": "#ffcf1a",
+      "on": ["grille"]
+    },
+    {
       "id": "sun-shades",
       "kind": "option",
       "system": "Body and interior",
