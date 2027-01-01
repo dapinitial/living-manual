@@ -25,6 +25,7 @@ import { emits, shineOf } from './glow.js';
 import { buildGround, floorSeen } from './ground.js';
 import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
+import { gaze, pan, SEATS, step } from './move.js';
 import { buildParty, TURN } from './party.js';
 import { fresh, pose } from './pose.js';
 import { KAF, kafAt } from './stickers.js';
@@ -33,6 +34,7 @@ import { buildSpray, LASTS as WASHED, washing } from './washers.js';
 import { buildWine, DONE } from './wine.js';
 
 const FOV = 26; // the usual lens
+const EYES = 66; // what you see from a seat
 // a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
 function studio() {
   const s = new THREE.Scene(),
@@ -84,7 +86,7 @@ const SEEN = [
 ]; // views that look at the corners or the engine
 const TURNING = ['tires', 'tires-at', 'wheels', 'center-caps', 'valve-stems', 'valve-caps', 'wheel-bolts', 'rotors'];
 const HOT = new THREE.Color(0xff4a12);
-export async function stage(canvas, manual, { name, pick, tag, calm, builds = [], style = 'line' }) {
+export async function stage(canvas, manual, { name, pick, onView = () => {}, tag, calm, builds = [], style = 'line' }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -257,7 +259,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       : { x: 0, y: 0.62, z: 0, r: 9.4, a: 0.3, e: 0.13, ghost: 0 },
     to = { ...now, r: 8.4, a: 0.72 },
     lens = { fov: FOV, to: FOV, in: 0 }, // the chase camera's view is far wider than the usual one
-    NEAR = bare ? 0.4 : 1.3,
+    NEAR = bare ? 0.25 : 1.3,
     FAR = bare ? 13 : 12;
   // the hood, doors and liftgate: 0 is shut, 1 is open. higher is how far the body is above its usual height, in millimeters
   const swings = new Map([...hinges].map(([id, h]) => [id, { ...h, open: 0, to: 0 }]));
@@ -430,12 +432,15 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     last = t;
     const e1 = calm ? 1 : 1 - Math.exp(-dt * 4.2);
     let far = 0;
-    const ease = (o, k2, v) => {
+    const ease = (o, k2, v, by = e1) => {
       const g = v - o[k2];
-      o[k2] = Math.abs(g) >= 1e-4 ? o[k2] + g * e1 : v; // what has no value yet starts where it should be
+      o[k2] = Math.abs(g) >= 1e-4 ? o[k2] + g * by : v; // what has no value yet starts where it should be
       far = Math.max(far, Math.abs(v - o[k2]));
     };
-    for (const k2 of Object.keys(now)) ease(now, k2, to[k2]);
+    // the view follows a hand closely, and drifts when the page moves it
+    const quick = calm ? 1 : 1 - Math.exp(-dt * (given ? 15 : 4.2));
+    for (const k2 of Object.keys(now)) ease(now, k2, to[k2], quick);
+    ease(sits, 'in', +!!sitting);
     ease(lens, 'fov', lens.to);
     ease(lens, 'in', +(lens.to !== FOV));
     far = Math.max(far, playKaf(t));
@@ -572,22 +577,25 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     }
     // the model sits in the part of the screen the words leave free
     const phone = w <= 760,
-      home = whole || mode === 'inside';
+      home = whole || mode === 'inside',
+      alone = noWords || !!sitting; // no words beside it
     const box2 = { side, drop };
-    ease(box2, 'side', home || phone ? 0 : 0.2);
-    ease(box2, 'drop', home ? (!phone ? 0.1 : hgt > 700 ? 0.05 : -0.01) : phone ? 0.25 : 0);
+    ease(box2, 'side', home || phone || alone ? 0 : 0.2);
+    ease(box2, 'drop', alone ? 0 : home ? (!phone ? 0.1 : hgt > 700 ? 0.05 : -0.01) : phone ? 0.25 : 0);
     side = box2.side;
     drop = box2.drop;
     camera.setViewOffset(w, hgt, -w * side, hgt * drop, w, hgt);
     const wide = Math.max(
         1,
         (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
-          (camera.aspect * (home || phone ? 1 : 0.62)),
+          (camera.aspect * (home || phone || alone ? 1 : 0.62)),
       ),
-      close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
+      close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') && !alone ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
       fitted = now.r * wide * close * (1 + open * (phone && home ? 0.5 : home ? 0.7 : 0.55)),
       r = fitted + (now.r - fitted) * lens.in, // through the chase camera you stand where it is, whatever the screen
-      lift = open * 0.14;
+      lift = open * 0.14,
+      ride = sits.in * root.position.y; // a seat goes up and down with the body
+    pixel = (2 * Math.max(r, 0.5) * Math.tan((lens.fov * Math.PI) / 360)) / hgt;
     // a narrow screen stands the camera a long way off, and nothing past its range is drawn
     const reach = Math.max(60, r + 20);
     if (camera.far !== reach || camera.fov !== lens.fov) {
@@ -597,10 +605,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     }
     camera.position.set(
       now.x + Math.sin(now.a) * Math.cos(now.e) * r,
-      now.y + Math.sin(now.e) * r,
+      now.y + ride + Math.sin(now.e) * r,
       now.z + Math.cos(now.a) * Math.cos(now.e) * r,
     );
-    camera.lookAt(now.x, now.y + lift, now.z);
+    camera.lookAt(now.x, now.y + lift + ride, now.z);
     draw(r);
     if (follow && laid.length)
       follow(
@@ -652,6 +660,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     wake();
     done?.(there && way === 'out');
   };
+  let given = null,
+    panned = false,
+    sitting = null;
+  const sits = { in: 0 };
   const go = (way, more) => {
     trip = { way, time: 0, end: way === 'out' ? AWAY : more.show ? SHOW : END, ...more };
     move();
@@ -671,6 +683,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   const look = (v, full = v === 'home') => {
     if (mode === v && whole === full) return;
     if (mode !== v) land();
+    placed();
     mode = v;
     whole = full;
     closeUp = false;
@@ -682,12 +695,44 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     to.a = s.a + Math.round((now.a - s.a) / (Math.PI * 2)) * Math.PI * 2;
     wake();
   };
+  // Moving the view by hand. given is where the page had put it, for Reset; it is empty until someone moves the view.
+  let pixel = 0.001, // meters for each pixel
+    noWords = false,
+    sliding = false; // what a plain drag does
+  // called before the view moves, so that Reset has the place it moved from
+  const byHand = (slid = false) => {
+    given ??= { ...to, fov: lens.to };
+    panned ||= slid;
+    onView();
+    wake();
+  };
+  const placed = () => {
+    given = sitting = null;
+    panned = false;
+    onView();
+  };
+  const zoom = (by) => {
+    byHand(!!sitting);
+    if (sitting) step(to, -Math.log(by) * 0.9, 0);
+    else to.r = Math.min(FAR, Math.max(NEAR, to.r * by));
+  };
+  const drag = (dx, dy, slide) => {
+    byHand(slide);
+    if (slide) pan(to, dx, dy, pixel, !!sitting);
+    else if (sitting) gaze(to, dx, dy);
+    else {
+      to.a -= dx * 0.006;
+      to.e = Math.min(1.5, Math.max(-1.5, to.e + dy * 0.005));
+    }
+  };
   // a step can ask for its own side of the machine; the next one goes back to the usual view
   let aimed = false,
     closeUp = false;
   const aim = (v) => {
     const s = VIEWS[mode];
-    if (!v && !aimed) return;
+    if (!v && !aimed && !panned) return;
+    if (panned) Object.assign(to, { x: given.x, y: given.y, z: given.z });
+    placed();
     aimed = !!v;
     const [a, e, r] = v || [s.a, s.e, s.r];
     to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2;
@@ -709,7 +754,8 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     pt = new THREE.Vector2(),
     fingers = new Map();
   let moved = 0,
-    gap = 0;
+    gap = 0,
+    mid = null;
   const hit = (e) => {
     if (now.ghost < 0.5) return null;
     pt.set((e.clientX / w) * 2 - 1, 1 - (e.clientY / hgt) * 2);
@@ -724,7 +770,11 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
   canvas.addEventListener('pointerdown', (e) => {
     land();
     fingers.set(e.pointerId, e);
-    moved = 0;
+    tag.classList.remove('on');
+    if (fingers.size === 1) moved = 0;
+    const [p, q] = [...fingers.values()];
+    gap = q ? Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY) : 0;
+    mid = q && { x: (p.clientX + q.clientX) / 2, y: (p.clientY + q.clientY) / 2 };
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -745,16 +795,18 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     if (fingers.size === 2) {
       const [p, q] = [...fingers.values()],
         g = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY);
-      if (gap) to.r = Math.min(FAR, Math.max(NEAR, (to.r * gap) / g));
+      const at = { x: (p.clientX + q.clientX) / 2, y: (p.clientY + q.clientY) / 2 };
+      if (gap) {
+        zoom(gap / g);
+        drag(at.x - mid.x, at.y - mid.y, true);
+      }
       gap = g;
-    } else {
-      to.a -= dx * 0.006;
-      to.e = Math.min(1.5, Math.max(-1.5, to.e + dy * 0.005));
-    }
-    wake();
+      mid = at;
+    } else if (dx || dy) drag(dx, dy, sliding !== (e.shiftKey || (e.buttons & 6) > 0));
   });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault()); // the right button slides the view
   const up = (e) => {
-    const tap = fingers.has(e.pointerId) && moved < 6 && e.type === 'pointerup';
+    const tap = fingers.has(e.pointerId) && moved < 6 && e.type === 'pointerup' && e.button === 0 && fingers.size === 1;
     fingers.delete(e.pointerId);
     gap = 0;
     if (tap) {
@@ -769,8 +821,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     'wheel',
     (e) => {
       e.preventDefault();
-      to.r = Math.min(FAR, Math.max(NEAR, to.r * Math.exp(e.deltaY * 0.0012)));
-      wake();
+      zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))); // a pinch on a trackpad comes as a small wheel turn with ctrl
     },
     { passive: false },
   );
@@ -823,8 +874,10 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
     arriving: () => !!(trip || leaving),
     // face a side of the truck; near moves the camera in on one spot, and the next turn moves it back out
     turn(a, e, near = null, fov = FOV) {
+      const away = closeUp || panned || sitting;
+      placed();
       lens.to = fov;
-      if (near || closeUp) {
+      if (near || away) {
         const [x, y, z] = VIEWS[mode].at;
         Object.assign(to, near || { x, y, z, r: seat().r });
       }
@@ -832,6 +885,52 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
       to.a = a + Math.round((now.a - a) / (Math.PI * 2)) * Math.PI * 2;
       to.e = e;
       wake();
+    },
+    drag,
+    zoom,
+    // walk from a seat, or slide the view
+    step(ahead, right) {
+      byHand(true);
+      if (sitting) step(to, ahead * 0.06, right * 0.06);
+      else pan(to, -right * 40, ahead * 40, pixel);
+    },
+    slides(on) {
+      sliding = on;
+    },
+    // the words beside the 3D are put away, so the truck takes the whole screen
+    alone(on) {
+      noWords = on;
+      wake();
+    },
+    sit(id) {
+      if (!mode.startsWith('outside')) look('outside', true);
+      land();
+      placed();
+      const { name: _, ...at } = SEATS[id];
+      Object.assign(to, at, { a: at.a + Math.round((now.a - at.a) / (Math.PI * 2)) * Math.PI * 2 });
+      lens.to = EYES;
+      sitting = id;
+      closeUp = true;
+      onView();
+      wake();
+    },
+    seat: () => sitting,
+    strayed: () => !!given,
+    // back to where the page had put the view
+    reset() {
+      if (!given) return;
+      const { fov, ...at } = given,
+        where = sitting;
+      Object.assign(to, at);
+      lens.to = fov;
+      placed();
+      sitting = where;
+      onView();
+      wake();
+    },
+    // out of the seat, to the usual view of the truck
+    getOut() {
+      if (sitting) this.turn(seat().a, seat().e);
     },
     style(v) {
       style = v;
@@ -934,6 +1033,7 @@ export async function stage(canvas, manual, { name, pick, tag, calm, builds = []
         if (!some) laid.push({ mesh: first, at: centerOf(first.geometry) });
       }
       if (!camera) return;
+      placed();
       const {
         aim: [a, e],
         close,

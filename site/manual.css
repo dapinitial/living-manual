@@ -1576,3 +1576,105 @@ body[data-view="home"] .ask:not(:focus-within) .try {
     padding-bottom: 2px;
   }
 }
+
+/* moving the view: along the top of the 3D, beside the words when there are any */
+.moves {
+  position: fixed;
+  z-index: 2;
+  top: 84px;
+  left: var(--edge);
+  font: 500 18px / 1 var(--cond);
+}
+.moves > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.moves [hidden],
+.moves > [hidden] {
+  display: none;
+}
+.moves .pair {
+  display: inline-flex;
+  gap: 12px;
+}
+.moves button {
+  min-height: 36px;
+  min-width: 24px;
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+}
+@media (hover: hover) {
+  .moves button:hover:enabled {
+    color: var(--hot);
+  }
+}
+.moves button[aria-pressed="true"] {
+  border-color: var(--hot);
+}
+.moves button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.moves .hint {
+  margin: 8px 0 0;
+  font: 400 16px / 1.3 var(--text);
+}
+body[data-seated] .home {
+  padding: 6px 12px;
+  margin-left: -12px;
+  background: var(--paper);
+}
+body:is([data-seated], :not([data-view="home"])) .moves {
+  padding: 4px 12px 10px;
+  margin-left: -12px;
+  background: var(--paper);
+}
+body[data-view="home"]:is([data-arriving], :not([data-ready])) .moves,
+body[data-ready="flat"] .moves {
+  display: none;
+}
+body:is([data-wordless], [data-seated]) main {
+  display: none;
+}
+@media (min-width: 761px) {
+  body:not([data-view="home"], [data-wordless]) .moves {
+    left: calc(var(--edge) + min(560px, 44vw) + 32px);
+  }
+}
+@media (max-width: 760px) {
+  /* two fingers slide and zoom, so a phone needs only the words, the seats and the way back */
+  .moves {
+    left: auto;
+    right: var(--edge);
+    top: 72px;
+  }
+  .moves .pair {
+    display: none;
+  }
+  .moves > div {
+    gap: 0 14px;
+  }
+  .moves button {
+    min-height: 44px;
+  }
+  .moves .tools button:disabled {
+    display: none;
+  }
+  body:not([data-view="home"], [data-seated]) .moves {
+    padding: 0 8px;
+    margin-right: -8px;
+  }
+  body[data-wordless] .apart {
+    top: auto;
+    bottom: 24px;
+  }
+  body[data-seated] .moves {
+    left: var(--edge);
+    top: 122px;
+  }
+  body[data-seated] .round {
+    display: none;
+  }
+}

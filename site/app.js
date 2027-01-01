@@ -24,6 +24,7 @@ import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
 import { LOOKS } from './looks.js';
 import { HEADINGS, sections, turnTo } from './menu.js';
+import { SEATS } from './move.js';
 import { buildMusic } from './music.js';
 import { both, diagramOf, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
@@ -1122,6 +1123,17 @@ function musicButton() {
   button.setAttribute('aria-pressed', String(music.isOn()));
   return Object.assign(button, { on: () => music.isOn() });
 }
+// the real song, on its own page: this site never carries a recording
+const songLink = () =>
+  h(
+    'a',
+    { class: 'see', href: SONG, target: '_blank', rel: 'noopener', onclick: () => music.isOn() && musicOff() },
+    'Play Lebanese Blonde (Apple Music)',
+  );
+function musicOff() {
+  music.stop();
+  showOpeners();
+}
 function partyButton() {
   const button = h('button', {
     type: 'button',
@@ -1303,7 +1315,7 @@ function outsideOpeners() {
       ...(has('camera-mast') ? cameraButtons() : []),
       ...(has('party-lights') ? [partyButton()] : []),
       ...(offerWine() ? [wineButton()] : []),
-      ...(world?.isWine() ? [musicButton()] : []),
+      ...(world?.isWine() ? [musicButton(), songLink()] : []),
     ],
     'Try it': [
       lightsButton(),
@@ -1432,7 +1444,14 @@ function openFor(j) {
 }
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const was = page;
   page = kind ? `${kind}/${a}` : 'home';
+  if (page !== was) {
+    // another page starts from its own view, with its words showing
+    world?.getOut();
+    world?.reset();
+    hideWords(false);
+  }
   world?.dim(false);
   if (page !== 'home') {
     setLights(false);
@@ -1495,7 +1514,9 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     input.focus();
   }
-  if (e.key === 'Escape' && !sheet.open && body.dataset.view !== 'home') {
+  if (e.key === 'Escape' && !sheet.open && world?.seat()) world.getOut();
+  else if (e.key === 'Escape' && !sheet.open && wordless) hideWords(false);
+  else if (e.key === 'Escape' && !sheet.open && body.dataset.view !== 'home') {
     input.blur();
     location.hash = '';
   }
@@ -1571,6 +1592,7 @@ const arounds = h(
         'aria-pressed': String(id === around),
         'data-id': id,
         onclick: () => {
+          world?.getOut();
           goAround(id);
           route();
         },
@@ -1654,6 +1676,110 @@ const inside = h(
 body.append(
   h('div', { class: 'round', role: 'group', 'aria-label': 'View angle' }, m.scene ? arounds : inside, openers),
 );
+// Moving the view: put the words away, slide or turn, come closer, sit inside, and go back to where the page had it
+const SONG = 'https://music.apple.com/us/album/lebanese-blonde/1874945076?i=1874945300';
+let wordless = false,
+  sliding = false;
+const tool = (name, act, more = {}) => h('button', { type: 'button', onclick: act, ...more }, name);
+function hideWords(on) {
+  wordless = on;
+  body.toggleAttribute('data-wordless', on);
+  world?.alone(on);
+  sayMoves();
+}
+function slideOn(on) {
+  sliding = on;
+  world?.slides(on);
+  sayMoves();
+}
+function sit(id) {
+  goAround('outside');
+  if (page !== 'home') {
+    location.hash = '';
+    route();
+  }
+  putTogether();
+  heading = ''; // the menu stays small, out of the view
+  showOpeners();
+  world?.sit(id);
+}
+const tools = {
+  words: tool('Hide text', () => hideWords(!wordless), { class: 'words' }),
+  turn: tool('Turn', () => slideOn(false)),
+  slide: tool('Move', () => slideOn(true), { title: 'Drag to slide the view. Shift and drag does this too.' }),
+  closer: tool('+', () => world?.zoom(0.8), { 'aria-label': 'Closer' }),
+  farther: tool('\u2212', () => world?.zoom(1.25), { 'aria-label': 'Farther' }),
+  reset: tool('Reset view', () => world?.reset()),
+  sit: tool('Sit inside', () => {
+    sit('driver');
+    seats.firstChild.focus();
+  }),
+};
+const seats = h(
+    'div',
+    { class: 'seats', role: 'group', 'aria-label': 'Where to sit', hidden: true },
+    ...Object.entries(SEATS).map(([id, s]) => tool(s.name, () => world?.sit(id), { 'data-seat': id })),
+    tool('Get out', () => {
+      world?.getOut();
+      tools.sit.focus();
+    }),
+  ),
+  hint = h('p', { class: 'hint', hidden: true });
+const moves = h(
+  'div',
+  { class: 'moves', role: 'group', 'aria-label': 'Move the view' },
+  h(
+    'div',
+    { class: 'tools' },
+    tools.words,
+    h('span', { class: 'pair', role: 'group', 'aria-label': 'What a drag does' }, tools.turn, tools.slide),
+    h('span', { class: 'pair' }, tools.farther, tools.closer),
+    tools.sit,
+    tools.reset,
+  ),
+  seats,
+  hint,
+);
+function sayMoves() {
+  const at = world?.seat() || '';
+  body.toggleAttribute('data-seated', !!at);
+  tools.words.textContent = wordless ? 'Show text' : 'Hide text';
+  tools.turn.textContent = at ? 'Look' : 'Turn';
+  tools.turn.setAttribute('aria-pressed', String(!sliding));
+  tools.slide.setAttribute('aria-pressed', String(sliding));
+  tools.reset.disabled = !world?.strayed();
+  tools.sit.hidden = tools.words.hidden = !!at;
+  seats.hidden = hint.hidden = !at;
+  for (const b of seats.children) if (b.dataset.seat) b.setAttribute('aria-pressed', String(b.dataset.seat === at));
+  hint.textContent = matchMedia('(pointer: coarse)').matches
+    ? 'Drag to look around. Pinch to move, or drag with two fingers.'
+    : 'Drag to look around. Scroll to move, or use W, A, S and D.';
+}
+if (m.scene) body.append(moves);
+sayMoves();
+// arrows turn the view, W A S D moves it, + and - come closer and go back, and 0 puts it back
+const KEYS = {
+  ArrowLeft: () => world.drag(-40, 0),
+  ArrowRight: () => world.drag(40, 0),
+  ArrowUp: () => world.drag(0, -40),
+  ArrowDown: () => world.drag(0, 40),
+  w: () => world.step(1, 0),
+  s: () => world.step(-1, 0),
+  a: () => world.step(0, -1),
+  d: () => world.step(0, 1),
+  '+': () => world.zoom(0.85),
+  '=': () => world.zoom(0.85),
+  '-': () => world.zoom(1.18),
+  0: () => world.reset(),
+};
+addEventListener('keydown', (e) => {
+  const act = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (!act || !world || !m.scene || sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  // a key that types, picks from a list or scrolls the words keeps doing that
+  if (e.target.closest?.('input, select, textarea, .panel')) return;
+  e.preventDefault();
+  act();
+});
 const slide = h('input', {
   type: 'range',
   min: 0,
@@ -1701,6 +1827,7 @@ try {
       input.value = by(m.parts, id).name;
       ask(input.value);
     },
+    onView: () => sayMoves(),
     tag: $('.tag'),
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
@@ -1709,10 +1836,10 @@ try {
     const phone = innerWidth <= 760,
       words = panel.getBoundingClientRect();
     layer.draw(points, {
-      left: phone ? 8 : words.right + 24,
-      top: phone ? 60 : 84,
+      left: phone || wordless ? 8 : words.right + 24,
+      top: phone ? (wordless ? 110 : 60) : wordless ? 130 : 84,
       right: innerWidth - 8,
-      bottom: (phone ? words.top - 44 : innerHeight - 70) - 8,
+      bottom: (phone && !wordless ? words.top - 44 : innerHeight - 70) - 8,
     });
   });
   // The truck rolls in first, whatever page this is. On the home page it shows its lights, and the controls come in after it. On
