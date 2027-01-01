@@ -97,7 +97,9 @@ test('the hood runs down to the grille and the headlights in one smooth curve', 
     const heights = [];
     for (let z = 1700; z <= 2640; z += 20) {
       down.set(new THREE.Vector3(x + 0.5, 1100, z + 0.5), new THREE.Vector3(0, -1, 0));
-      const y = down.intersectObjects(skins, true)[0]?.point.y ?? 0;
+      // the black panel under the hood shows through the gap at the front edge, and it is not part of the curve
+      const painted = down.intersectObjects(skins, true).filter((h) => h.object.userData.piece !== 'radiator panel');
+      const y = painted[0]?.point.y ?? 0;
       if (y < 590) break; // past the front edge
       heights.push(y);
     }

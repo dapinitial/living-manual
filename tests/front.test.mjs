@@ -124,6 +124,17 @@ test('the side markers and the fog lights sit in the black trim, and the paint e
   assert.equal(named('grille', 'washer').length, 2);
   for (const b of named('grille', 'washer'))
     assert.ok(b.max.y - b.min.y < 52 && b.max.y < 440, 'a small door under the headlight');
+  // under the inner lamp, a little toward the outer one, as in the owner's photo
+  const lamps = named('headlights', 'projector')
+    .map((b) => Math.abs(middle(b).x))
+    .sort((a, b) => a - b);
+  for (const b of named('grille', 'washer')) {
+    const x = Math.abs(middle(b).x);
+    assert.ok(
+      x > lamps[0] - 10 && x < (lamps[0] + lamps[3]) / 2,
+      `${x.toFixed(0)} across, lamps at ${lamps.map(Math.round)}`,
+    );
+  }
 });
 
 test('the manual describes the front the way it is drawn', () => {

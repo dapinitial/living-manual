@@ -1,6 +1,7 @@
 // engine.js: the 4.2 V8, its gearbox and what sits around it. Millimeters, same axes as driveline.js.
 // Bore, stroke, the 90 degree V, five valves per cylinder and what the timing belt drives come from VW Self-Study Program 341.
 // Every other size and position is an estimate until one is measured or photographed. The manifold is in intake.js.
+import { buildCover } from './cover.js';
 import { buildIntake } from './intake.js';
 
 const PI = Math.PI;
@@ -243,17 +244,20 @@ export function buildEngine(THREE, k) {
   // air goes in at the front corners and back along both sides to the throttle
   const air = part('air-boxes', 0, 220, 260);
   for (const side of [-1, 1]) {
-    add(air, extrude(round(190, 150, 24), 250, 10), cover, side * 370, 330, 2090);
-    add(air, extrude(round(200, 12, 5), 258, 3), m.plastic, side * 370, 352, 2090);
+    add(air, extrude(round(190, 156, 58), 250, 10), cover, side * 480, 432, 2062);
+    add(air, extrude(round(200, 12, 5), 258, 3), m.plastic, side * 480, 436, 2062);
     pipe(
       air,
       m.rubber,
       [
-        [side * 350, 374, 1968],
-        [side * 346, 392, 1900],
-        [side * 342, 448, 1800],
-        [side * 336, 452, 1620],
-        [side * 262, 440, 1486],
+        [side * 452, 462, 2120],
+        [side * 438, 468, 2062],
+        [side * 404, 484, 2016],
+        [side * 372, 490, 1984],
+        [side * 358, 492, 1880],
+        [side * 356, 490, 1760],
+        [side * 346, 478, 1600],
+        [side * 268, 444, 1478],
         [side * 120, 380, 1424],
         [0, 342, 1420],
       ],
@@ -274,8 +278,8 @@ export function buildEngine(THREE, k) {
   );
   const maf = part('air-meters', 0, 260, 300);
   for (const side of [-1, 1]) {
-    add(maf, along(37, 52), m.plastic, side * 349, 380, 1932);
-    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 349, 424, 1932);
+    add(maf, along(37, 52), m.plastic, side * 361, 491, 1910);
+    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 361, 535, 1910);
   }
   banks('exhaust-manifolds', -120, (b, side) => {
     for (const z of CYL) {
@@ -390,10 +394,10 @@ export function buildEngine(THREE, k) {
       [
         [40, 118],
         [84, 60],
-        [CX + 40, CY - 74],
-        [CX + 74, CY - 20],
-        [CX + 60, CY + 56],
-        [CX - 10, CY + 78],
+        [CX + 70, CY - 78],
+        [CX + 118, CY - 22],
+        [CX + 100, CY + 50],
+        [CX - 6, CY + 88],
         [CX - 70, CY + 44],
         [58, 176],
       ].map(([x, y]) => [x * side, y]),
@@ -566,13 +570,7 @@ export function buildEngine(THREE, k) {
   add(element, rod(26, 76), paper, 172, -76, 330);
   for (const y of [-113, -39]) add(element, rod(28, 4), m.black, 172, y, 330);
   add(filter, extrude(round(80, 46, 10), 86, 4), alu, 146, -18, 330);
-  // a black cover over each bank, with a strip of perforated metal along it; the manifold shows between them
-  banks('engine-cover', 420, (b) => {
-    add(b, extrude(round(168, 14, 6), 404, 4), cover, 12, 424, MID);
-    const strip = round(30, 300, 6);
-    for (let i = 0; i < 20; i++) for (const x of [-8, 0, 8]) hole(strip, x, -138 + i * 14.5, 2.6);
-    add(b, flat(extrude(strip, 2.4, 0.4, 5)), alu, -38, 433, MID);
-  });
+  buildCover(THREE, k, { banks, cover });
 
   // gearbox
   const flex = inLine('flexplate', 0, 0, -60);
@@ -669,9 +667,31 @@ export function buildEngine(THREE, k) {
       blade.rotateX(0.45);
     }
   }
-  const coolant = part('coolant-tank', 160, 200, 0);
-  add(coolant, extrude(round(130, 150, 34), 170, 14), tankMat, 446, 360, 1890);
-  add(coolant, rod(30, 24), m.black, 446, 446, 1890);
+  const coolant = part('coolant-tank', -160, 200, 0);
+  // The fluid tanks stand on the shelf over each strut. The coolant tank is molded in lobes and has a blue cap.
+  const blue = mat(0x2f6fb5, 0, 0.5);
+  for (const [x, z] of [-34, 34].flatMap((x) => [-46, 0, 46].map((z) => [x, z])))
+    add(coolant, extrude(round(74, 92, 26), 36, 10), tankMat, x - 496, 624, 1806 + z - 18);
+  add(coolant, rod(28, 20), blue, -496, 678, 1806);
+  add(coolant, new THREE.BoxGeometry(8, 9, 50), blue, -496, 690, 1806);
+  const steering = part('steering-tank', 160, 200, 0);
+  add(steering, extrude(round(118, 84, 22), 92, 12), mat(0xd9cf94, 0, 0.5), 512, 620, 1822);
+  add(steering, rod(24, 22), mat(0x3f8a4c, 0, 0.5), 494, 672, 1858);
+  add(steering, rod(11, 26), m.black, 548, 672, 1880);
+  const washer = part('washer-filler', -220, 200, 0);
+  pipe(
+    washer,
+    tankMat,
+    [
+      [-566, 560, 1972],
+      [-566, 596, 1966],
+      [-562, 622, 1950],
+    ],
+    21,
+    12,
+  );
+  const flip = add(washer, rod(34, 12), blue, -561, 632, 1945);
+  flip.rotation.x = 0.35;
   const battery = part('battery', 160, 200, 0);
   add(battery, extrude(round(175, 180, 8), 340, 4), m.black, 400, 30, 390);
   for (const z of [260, 520]) add(battery, rod(9, 20), m.steel, 450, 126, z);

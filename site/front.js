@@ -244,15 +244,15 @@ export function buildFront(THREE, { nose, spot, place, panel, mesh, add, carve, 
           disc(g, [s * side, 108], 12, 5, 4, trim, 'sensor');
           ring(g, [s * side, 108], 12, 1.4, 6, looks.wire);
         }
-        // the small square door the headlight washer comes out of
+        // the small painted door the headlight washer comes out of. It leans, with its bottom edge nearer the middle
         band(
           g,
           loopOf(
             at([
-              [2.7, 391],
-              [3.06, 391],
-              [3.1, 430],
+              [2.24, 393],
+              [2.62, 393],
               [2.74, 430],
+              [2.36, 430],
             ]),
             13,
             3,

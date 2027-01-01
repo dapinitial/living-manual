@@ -458,6 +458,18 @@
       "url": "https://manuals.ecoflow.com/us/product/alternator-charger-800w?lang=en_US",
       "note": ""
     },
+    "bay-photos": {
+      "name": "Photos of the engine bay on several T1 trucks with the 4.2 V8",
+      "kind": "photo",
+      "url": "",
+      "note": "Taken with the hood open, with the engine covers on and off. Not included in this manual."
+    },
+    "fuel-door-photo": {
+      "name": "The owner's photo of the fuel door",
+      "kind": "photo",
+      "url": "",
+      "note": "Not included in this manual."
+    },
     "sparephotos": {
       "name": "Photos of the spare tire well on several T1 trucks",
       "kind": "photo",
@@ -2684,6 +2696,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "heads",
         "camshafts",
@@ -2729,6 +2743,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "oil-pan",
         "oil-pan-upper"
@@ -2749,6 +2765,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "cam-covers",
         "coils",
@@ -2791,6 +2809,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "cam-covers",
         "coils",
@@ -2833,6 +2853,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "cam-covers",
         "coils",
@@ -2873,6 +2895,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "cam-covers",
         "coils",
@@ -2887,7 +2911,16 @@
       "also": "cam covers rocker head cover",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "spark-plugs",
@@ -2898,7 +2931,18 @@
       "view": "bay-top",
       "zone": "engine",
       "lift": true,
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "cam-covers", "coils"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover",
+        "cam-covers",
+        "coils"
+      ],
       "torque": "spark-plugs"
     },
     {
@@ -2909,7 +2953,16 @@
       "also": "ignition coil pack misfire",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "injectors",
@@ -2925,6 +2978,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "intake-manifold",
         "throttle",
@@ -2954,7 +3009,16 @@
       "also": "variable runner plenum intake manifold lid cover",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "manifold-lower",
@@ -2970,6 +3034,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "intake-manifold",
         "injectors"
@@ -2983,7 +3049,17 @@
       "also": "rtv gasket maker glue bond split seam",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "intake-manifold"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover",
+        "intake-manifold"
+      ]
     },
     {
       "id": "throttle",
@@ -2993,7 +3069,16 @@
       "also": "throttle valve",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "torque": "throttle"
     },
     {
@@ -3010,6 +3095,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "intake-manifold",
         "injectors",
@@ -3026,7 +3113,17 @@
       "also": "screw torx",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "injectors"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover",
+        "injectors"
+      ],
       "torque": "manifold-bolts"
     },
     {
@@ -3037,7 +3134,16 @@
       "also": "seal",
       "view": "bay-top",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "flap-shafts",
@@ -3054,6 +3160,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "intake-manifold",
         "injectors"
@@ -3068,7 +3176,16 @@
       "view": "bay-front",
       "zone": "engine",
       "lift": 1,
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "flap-flanges",
@@ -3078,7 +3195,16 @@
       "also": "intake manifold bearing pivot",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "flap-flanges-cnc",
@@ -3088,7 +3214,16 @@
       "also": "intake manifold custom billet bearing pivot",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "flap-levers",
@@ -3098,7 +3233,16 @@
       "also": "intake manifold pivot broken stuck",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "vacuum-pods",
@@ -3108,7 +3252,16 @@
       "also": "intake manifold actuator diaphragm unit",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "pod-arms",
@@ -3118,7 +3271,16 @@
       "also": "intake manifold linkage rod",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "pod-arms-alu",
@@ -3128,7 +3290,16 @@
       "also": "intake manifold custom billet linkage rod",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "vacuum-solenoids",
@@ -3138,7 +3309,16 @@
       "also": "intake manifold changeover valve pierburg n156",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "check-valve",
@@ -3148,7 +3328,16 @@
       "also": "intake manifold one way non return",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "vacuum-lines",
@@ -3158,7 +3347,16 @@
       "also": "hose tube vacuum leak",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "vacuum-elbows",
@@ -3168,13 +3366,22 @@
       "also": "hose connector bend rubber boot vacuum leak",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "air-boxes",
       "name": "Air filter boxes",
-      "about": "The engine has two intake tubes. The shape and position of the boxes are estimates.",
-      "source": "practice",
+      "about": "The engine has two intake tubes, with a filter box on each side. The size and exact position are estimates from photos.",
+      "source": "bay-photos",
       "also": "airbox intake cleaner",
       "view": "bay",
       "zone": "engine"
@@ -3196,7 +3403,16 @@
       "also": "headers",
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "catalysts",
@@ -3206,7 +3422,16 @@
       "also": "cats o2 lambda probe downpipe exhaust",
       "view": "under",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "timing-belt",
@@ -3222,6 +3447,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "timing-covers",
         "drive-belt",
@@ -3246,6 +3473,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "timing-covers",
         "drive-belt",
@@ -3270,6 +3499,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "timing-covers",
         "drive-belt",
@@ -3288,7 +3519,16 @@
       "also": "guard",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "water-pump",
@@ -3304,6 +3544,8 @@
         "air-boxes",
         "air-meters",
         "coolant-tank",
+        "steering-tank",
+        "washer-filler",
         "engine-cover",
         "timing-covers",
         "drive-belt",
@@ -3322,7 +3564,16 @@
       "also": "crank pulley harmonic balancer",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "drive-belt",
@@ -3332,7 +3583,16 @@
       "also": "serpentine accessory poly-v belt",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "alternator",
@@ -3342,7 +3602,16 @@
       "also": "charging generator",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "alternator-190",
@@ -3352,7 +3621,16 @@
       "also": "charging generator upgrade hitachi",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "alternator-pulley",
@@ -3362,7 +3640,16 @@
       "also": "ribs grooves serpentine nut",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "torque": "alternator-pulley"
     },
     {
@@ -3373,7 +3660,16 @@
       "also": "6mm allen mount",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "torque": "alternator-bolts"
     },
     {
@@ -3384,7 +3680,16 @@
       "also": "water cooled oring o-ring seal",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "ac-compressor",
@@ -3394,7 +3699,16 @@
       "also": "air conditioning ac",
       "view": "bay-front",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "oil-pan-upper",
@@ -3404,7 +3718,16 @@
       "also": "sump",
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "oil-pan",
@@ -3414,7 +3737,16 @@
       "also": "sump drain plug",
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "id": "oil-filter",
@@ -3424,12 +3756,30 @@
       "also": "oil change cooler",
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "id": "oil-drain-plug",
       "name": "Oil drain plug",
       "about": "Takes a 10 mm hex bit. Use a new plug and washer.",
@@ -3440,7 +3790,16 @@
     {
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "id": "oil-filter-cap",
       "name": "Oil filter cap",
       "about": "Takes a 36 mm socket. Fit a new O-ring each time. The position is an estimate.",
@@ -3451,7 +3810,16 @@
     {
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "id": "oil-filter-plug",
       "name": "Oil filter cap plug",
       "about": "A small plug in the middle of the cap. It takes a 5 mm hex bit and lets the oil out before you remove the cap.",
@@ -3462,7 +3830,16 @@
     {
       "view": "bay-low",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover"],
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ],
       "id": "oil-filter-element",
       "name": "Oil filter",
       "about": "A paper filter that sits inside the cap. The size is an estimate.",
@@ -3472,8 +3849,8 @@
     {
       "id": "engine-cover",
       "name": "Engine covers",
-      "about": "A black plastic cover over each bank of cylinders, with a strip of perforated metal. The intake manifold shows between them.",
-      "source": "intakephotos",
+      "about": "Black plastic covers over the engine, with a window in the middle that the intake manifold shows through.",
+      "source": "bay-photos",
       "also": "beauty cover trim",
       "view": "bay",
       "zone": "engine"
@@ -3487,7 +3864,18 @@
       "view": "under",
       "zone": "engine",
       "lift": true,
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "gearbox", "catalysts"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover",
+        "gearbox",
+        "catalysts"
+      ]
     },
     {
       "id": "gearbox",
@@ -3497,7 +3885,17 @@
       "also": "gearbox 09d aisin tr-60sn trans valve body torque converter atf",
       "view": "under",
       "zone": "engine",
-      "behind": ["radiator", "fans", "air-boxes", "air-meters", "coolant-tank", "engine-cover", "catalysts"]
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover",
+        "catalysts"
+      ]
     },
     {
       "id": "radiator",
@@ -3520,9 +3918,27 @@
     {
       "id": "coolant-tank",
       "name": "Coolant tank",
-      "about": "Check the level here when the engine is cold. The position is an estimate.",
-      "source": "practice",
+      "about": "The blue cap on the passenger side. Check the level here when the engine is cold. The size and exact position are estimates from photos.",
+      "source": "bay-photos",
       "also": "expansion overflow reservoir antifreeze",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "steering-tank",
+      "name": "Power steering fluid tank",
+      "about": "The yellow tank with the green cap on the driver side, behind the air filter box. The size and exact position are estimates from photos.",
+      "source": "bay-photos",
+      "also": "reservoir pentosin chf fluid level",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "washer-filler",
+      "name": "Washer fluid filler",
+      "about": "The blue flip-up cap on the passenger side. The size and exact position are estimates from photos.",
+      "source": "bay-photos",
+      "also": "windshield wiper fluid bottle reservoir",
       "view": "bay",
       "zone": "engine"
     },
@@ -4006,6 +4422,15 @@
       "about": "To take one out, open the small cover inside the trunk and loosen the plastic nut behind it.",
       "source": "cequent",
       "also": "rear lamp brake light bulb third brake light reflector",
+      "view": "outside",
+      "zone": "shell"
+    },
+    {
+      "id": "fuel-door",
+      "name": "Fuel door",
+      "about": "On the passenger side, behind the back door. The shape is from the owner's photo. The size and exact position are estimates.",
+      "source": "fuel-door-photo",
+      "also": "gas cap filler flap tank door petrol",
       "view": "outside",
       "zone": "shell"
     },
@@ -6221,7 +6646,7 @@
       "id": "cooling-air",
       "name": "Air intake and cooling",
       "also": "radiator fans air box maf coolant",
-      "about": "The covers, the air path and the cooling parts at the front of the engine bay.",
+      "about": "The covers, the air path, the cooling parts and the fluid tanks in the engine bay.",
       "missing": "The order follows how the parts sit in this model. It shows how things fit together, and it is not a repair procedure.",
       "aim": [0.5, 0.35],
       "items": [
@@ -6236,6 +6661,12 @@
         },
         {
           "part": "coolant-tank"
+        },
+        {
+          "part": "steering-tank"
+        },
+        {
+          "part": "washer-filler"
         },
         {
           "part": "fans"
@@ -6689,6 +7120,10 @@
         {
           "part": "taillights",
           "away": [0, 40, -380]
+        },
+        {
+          "part": "fuel-door",
+          "away": [-420, 60, 0]
         },
         {
           "part": "trailer-plug",

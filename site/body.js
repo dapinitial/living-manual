@@ -4,10 +4,12 @@
 // The hood, the doors and the liftgate are cut out of those skins, so each one opens and leaves a real hole.
 
 import { crossBar } from './bars.js';
+import { buildBay } from './bay.js';
 import { buildCargoArea, SEAT_HINGES } from './cargo.js';
 import { badge } from './corners.js';
 import { buildFront, lampDepth } from './front.js';
 import { buildHandles, HANDLE_Y, handleHole } from './handles.js';
+import { wideWord } from './lettering.js';
 import { buildLifts } from './lifts.js';
 import { buildCargo } from './mats.js';
 import { buildRoof, SUNROOF, sunroofHole } from './roof.js';
@@ -753,12 +755,6 @@ export function buildBody(THREE, k) {
       seg,
     );
   // four straight sides joined by small round corners
-  const frame = (g, on, corners, material, r, out = 3) => {
-    const c = 0.06,
-      side = (a, b) => steps(c, 1 - c, 10).map((t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)]);
-    const loop = corners.flatMap((p, i) => side(p, corners[(i + 1) % 4]));
-    return line(g, on, [...loop, loop[0]], material, r, out, 96);
-  };
   const place = (o, on, a, b, out) => {
     const { p, n } = on(a, b, out);
     o.position.copy(p);
@@ -1159,21 +1155,12 @@ export function buildBody(THREE, k) {
     ),
     trim,
   );
-  // the inner fenders, from the edge of the hood opening down past the wheel
-  for (const side of [1, -1])
-    mesh(
-      shell,
-      steps(1336, 2330, 12).map((z) => {
-        const [x, y] = hood(side)(z, HOOD + 0.01).p.toArray();
-        return [
-          [x, y - 40, z],
-          [side * 640, 530, z],
-          [side * 604, 500, z],
-          [side * 590, 60, z],
-        ];
-      }),
-      paint,
-    );
+  // a point just behind the painted face of the nose, this far across and this far below the hood line
+  const face = (x, drop) => {
+    const s = find((q) => lower(atNose(q), belt(atNose(q).z))[0], 0, 5.9, Math.abs(x));
+    return nose((Math.sign(x) || 1) * s, belt(atNose(s).z) - drop, -9).p.toArray();
+  };
+  buildBay(k, { shell, mesh, hood, noseEdge, face, NOSE, trim, paint, HOOD });
   // a wall behind the engine (the cabin floor is in floor.js), so an open panel never shows the ground through the truck
   const slab = (w, tall, deep, x, y, z) => add(shell, new THREE.BoxGeometry(w, tall, deep), trim, x, y, z);
   slab(1520, 560, 8, 0, 440, 1332);
@@ -1247,18 +1234,38 @@ export function buildBody(THREE, k) {
     { doors: DOORS, flank, place, mesh, add, hang, sides: (id) => halves(part(id, 0, 0, 0)) },
     { paint, trim, chrome },
   );
-  frame(
-    shell,
-    flank(-1),
-    [
-      [-1240, 590],
-      [-1105, 590],
-      [-1105, 715],
-      [-1240, 715],
+  // the fuel door on the passenger side, just behind the back door: wider at the top front and the bottom back, with big
+  // round corners. The shape is from the owner's photo, and its size and place are estimates.
+  const fuelDoor = part('fuel-door', -260, 200, -100),
+    FUEL = { z: -842, y: 626, r: 36 },
+    fuelCorners = [
+      [-73, 55],
+      [104, 52],
+      [72, -50],
+      [-101, -56],
     ],
+    fuelEdge = fuelCorners.flatMap((c, i) => {
+      const toward = (q) => {
+          const d = Math.hypot(q[0] - c[0], q[1] - c[1]);
+          return c.map((v, k) => mix(v, q[k], FUEL.r / d));
+        },
+        [a, b] = [toward(fuelCorners[(i + 3) % 4]), toward(fuelCorners[(i + 1) % 4])];
+      return steps(0, 1, 8).map((t) => c.map((v, k) => mix(mix(a[k], v, t), mix(v, b[k], t), t)));
+    }),
+    fuelLoop = [...fuelEdge, fuelEdge[0]];
+  mesh(
+    fuelDoor,
+    fuelLoop.map(([a, b]) => steps(0.02, 1, 4).map((t) => flank(-1)(FUEL.z + a * t, FUEL.y + b * t, 1.4).p.toArray())),
+    paint,
+  ).userData.piece = 'door';
+  line(
+    fuelDoor,
+    flank(-1),
+    fuelLoop.map(([a, b]) => [FUEL.z + a * 1.015, FUEL.y + b * 1.02]),
     trim,
-    2,
-    0.5,
+    1.9,
+    0.4,
+    90,
   );
 
   // the front: grille, lower openings, fog lights and side markers
@@ -1331,23 +1338,20 @@ export function buildBody(THREE, k) {
     { tails, gate, shell },
   );
   emblem(gate, tail, 0, 650, 72);
+  // each letter lies flat on the metal behind it, so the word follows the curve of the liftgate
   const word = (on, text, x0, y0, size) => {
-    [...text].forEach((c, i) => {
-      for (const stroke of LETTERS[c]) {
-        const points = stroke.map(([u, v]) => {
-          const x = x0 - (i * 1.32 + u) * size * 0.86;
-          return [Math.sign(x) * find((s) => tailPlan.x(s), 6, 0, Math.abs(x)), y0 + v * size];
-        });
-        for (let j = 0; j + 1 < points.length; j++) line(on, tail, [points[j], points[j + 1]], chrome, 2.6, 2, 2);
-      }
-    });
+    for (const [shape, along] of wideWord(THREE, text, size)) {
+      const x = x0 - along,
+        letter = add(on, extrude(shape, 4, 0.8, 6), chrome);
+      place(letter, tail, Math.sign(x) * find((s) => tailPlan.x(s), 6, 0, Math.abs(x)), y0 + size / 2, 2);
+    }
   };
   // the name is its own part, so a truck can wear the same seven letters in another order
   for (const [id, text] of [
     ['name-touareg', 'TOUAREG'],
     ['name-rageout', 'RAGEOUT'],
   ])
-    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 640, 474, 30);
+    word(hang(part(id, 0, 700, -640), 'liftgate'), text, 616, 474, 30);
   word(gate, 'V8', -470, 474, 30);
 
   // 2,230 mm across both mirrors
