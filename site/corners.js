@@ -256,12 +256,32 @@ export function buildCorners(THREE, k, letters) {
       if (mark) o.userData[mark] = true;
     }
   });
-  const spoke = S();
-  spoke.moveTo(-34, 40);
-  spoke.lineTo(-24, 206);
-  spoke.lineTo(24, 206);
-  spoke.lineTo(34, 40);
-  spoke.closePath();
+  // VW's five-spoke wheel, drawn from a photo: one wide face with five rounded openings cut through it
+  const wheelFace = S();
+  wheelFace.absarc(0, 0, 217, 0, PI * 2);
+  const SPOKE = 38, // half the width of a spoke
+    EDGE = 203; // how far out the openings reach
+  for (let i = 0; i < 5; i++) {
+    const mid = PI / 2 + ((i + 0.5) * PI * 2) / 5,
+      at = (along, out) => [along * Math.cos(mid) - out * Math.sin(mid), along * Math.sin(mid) + out * Math.cos(mid)];
+    const tip = SPOKE / Math.sin(PI / 5), // where the sides of two spokes would meet
+      side = (d, s) => at(tip + d * Math.cos(PI / 5), s * d * Math.sin(PI / 5)),
+      far = Math.sqrt(EDGE ** 2 - SPOKE ** 2) - SPOKE / Math.tan(PI / 5), // along a side, out to the edge
+      reach = PI / 5 - Math.asin(SPOKE / EDGE),
+      bend = 0.11;
+    const opening = new THREE.Path();
+    opening.moveTo(...side(56, -1));
+    opening.lineTo(...side(far - 34, -1));
+    opening.quadraticCurveTo(...side(far, -1), ...at(EDGE * Math.cos(reach - bend), -EDGE * Math.sin(reach - bend)));
+    for (const n of [-2, -1, 0, 1, 2, 3]) {
+      const a = ((reach - bend) * n) / 3;
+      opening.lineTo(...at(EDGE * Math.cos(a), EDGE * Math.sin(a)));
+    }
+    opening.quadraticCurveTo(...side(far, 1), ...side(far - 34, 1));
+    opening.lineTo(...side(56, 1));
+    opening.quadraticCurveTo(...at(tip, 0), ...side(56, -1));
+    wheelFace.holes.push(opening);
+  }
   const rim = merge([
     ring([
       [228, -106],
@@ -280,13 +300,13 @@ export function buildCorners(THREE, k, letters) {
       [208, -88],
       [228, -106],
     ]),
-    ...Array.from({ length: 5 }, (_, i) => across(extrude(spoke, 24, 5).rotateZ((i * PI * 2) / 5)).translate(70, 0, 0)),
+    across(extrude(wheelFace, 26, 6, 10)).translate(71, 0, 0),
     ring([
       [36, 52],
-      [84, 52],
-      [84, 80],
-      [70, 86],
-      [36, 86],
+      [56, 52],
+      [56, 83],
+      [51, 88],
+      [36, 88],
       [36, 52],
     ]),
   ]);
@@ -350,7 +370,7 @@ export function buildCorners(THREE, k, letters) {
   const five = (r, geo) =>
     merge(
       Array.from({ length: 5 }, (_, i) => {
-        const a = ((i + 0.5) * PI * 2) / 5;
+        const a = (i * PI * 2) / 5; // in line with the spokes
         return geo.clone().translate(0, Math.cos(a) * r, Math.sin(a) * r);
       }),
     );

@@ -2146,9 +2146,9 @@
     {
       "id": "wheels",
       "name": "Wheels",
-      "about": "18 inch wheels, held on by five bolts each. The spoke design is not a VW design.",
+      "about": "18 inch VW wheels with five wide spokes, held on by five bolts each. The shape follows a photo, and the sizes of the spokes and openings are estimates.",
       "source": "automoli",
-      "also": "rims alloy",
+      "also": "rims alloy five spoke",
       "view": "wheel",
       "zone": "wheel"
     },
