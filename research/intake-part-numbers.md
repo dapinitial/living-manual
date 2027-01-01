@@ -1,6 +1,6 @@
 # Part numbers for the 4.2 V8 intake
 
-Status: unconfirmed. Nothing here is in the manual yet. Each number needs a second source, and a person approves it.
+Status: one number has two sources that agree. The rest have one. Each needs a second source, and a person approves it before it counts as confirmed.
 
 Source: VW Parts Giant, 2006 Touareg, read on 2026-12-31. It labels these rows "4.2L" and never gives an engine code (AXQ or BHX).
 
@@ -40,9 +40,28 @@ The manifold is unsettled: a Wolf Auto Parts listing for the 2006 V8, seen only 
 
 Trucks without the cold climate package use other air cleaners and air pipes.
 
-## Not found for the 4.2
+## Two sources agree
 
-Manifold bolts, throttle body seal, O-rings, vacuum hoses and change-over valves. The drawing on the manifold page is for the 3.2 V6.
+The manifold gasket, 077 129 717 Q, two needed. The catalog above and the owners' parts list in the [ClubTouareg intake thread](https://www.clubtouareg.com/threads/2006-vw-touareg-4-2-v8-variable-air-intake-upgrade.299873/) give the same number. The thread pages were saved by the owner of this truck, who is in the thread.
+
+## From the thread only
+
+| Part                              | Count | Number        | Size                                    |
+| --------------------------------- | ----- | ------------- | --------------------------------------- |
+| Throttle body gasket              | 1     | 077 133 073 K |                                         |
+| Manifold bolt                     | 14    | N 106 953 01  | M6 x 35                                 |
+| Fuel injector O-ring              | 16    | WHT 005 422 B | 7.52 x 3.51 mm                          |
+| Hose clamp, evaporative emissions | 5     | N 104 180 01  | 25.6 x 7 x 0.6                          |
+| Vacuum pod                        | 2     | 077 198 327 A | discontinued                            |
+| Solenoid valve                    | 2     | 077 906 283   | later ones may have a letter at the end |
+| Flap shaft seal                   | 2     | no VW number  | 15 x 21 x 5 mm, FKM                     |
+| O-ring around each flange         | 2     | not known     | not confirmed                           |
+
+Parts under the manifold, from the same thread: valley pan gasket 077 103 197 D, two oil check valves 059 103 175 F, six M6 x 30 cover bolts N 101 174 05, one O-ring N 908 514 01 (14 x 1.78 mm), one clamp N 102 019 01.
+
+## Still missing
+
+The size of the O-ring around each flange, the vacuum hose sizes, and whether the manifold bolts can be used again. The catalog's manifold drawing is for the 3.2 V6.
 
 [OEMWolf](https://oemwolf.com/volkswagen/usa/touareg/2006/engine/intake_system_and_fuel_rail.html) lists bolts, O-rings and a vacuum hose for the 2006 Touareg, but does not say which engine they fit.
 

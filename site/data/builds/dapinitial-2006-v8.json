@@ -62,7 +62,7 @@
         "paid": 700,
         "quoted": 4400
       },
-      "note": "The two halves of the manifold were split to replace the flaps, then put back together with a new seal. New vacuum pods, solenoids, vacuum lines, gaskets and plastic rings, with CNC aluminum flanges for the flap shafts and aluminum arms for the vacuum pods. The manifold is painted blue with high-temperature paint.",
+      "note": "The two halves of the manifold were split to replace the flaps, then put back together with a new seal. New vacuum pods, solenoids, vacuum lines, gaskets and plastic rings, with CNC aluminum flanges for the flap shafts and aluminum arms for the vacuum pods. The flanges came from the forum member who has them made, and the arms came from eBay. The manifold is painted blue with high-temperature paint.",
       "parts": ["flap-flanges-cnc", "pod-arms-alu"],
       "replaces": ["flap-flanges", "pod-arms"],
       "finish": {
