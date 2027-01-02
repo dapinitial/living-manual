@@ -524,6 +524,24 @@
       "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/suspension/stabilizer-bar-components",
       "note": "A parts catalog. It gives names, part numbers and places, and no torque values."
     },
+    "fluidchart": {
+      "name": "VW, 2006 Fluid Capacity Chart, updated July 2013 (PDF, page 1)",
+      "kind": "factory",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2013/MC-10125739-9999.pdf",
+      "note": "Published by Volkswagen of America and filed with NHTSA. It names engine code AXQ."
+    },
+    "wsmcopy": {
+      "name": "Copy of VW's workshop manual, 2006 Touareg V8 (AXQ)",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/maintenance/fluids/brake_fluid/component_information/specifications/",
+      "note": "The link opens the brake fluid page. The gear oils are on other pages of the same copy."
+    },
+    "blau": {
+      "name": "Blauparts, Touareg differential oil guides",
+      "kind": "shop",
+      "url": "https://www.blauparts.com/blog/how-to-change-vw-touareg-front-differential-fluid.html",
+      "note": "Seen only in search results."
+    },
     "vwbook": {
       "name": "VW, 2006 Touareg Quick Reference Specification Book, August 2006",
       "kind": "factory",
@@ -736,6 +754,58 @@
     }
   },
   "torque": [
+    {
+      "id": "atf-drain",
+      "name": "Transmission pan drain plug, 09D",
+      "also": "atf gearbox automatic fluid change",
+      "values": [
+        {
+          "nm": 28,
+          "written": "28 Nm, page 42",
+          "source": "vwbook"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "transfer-plug",
+      "name": "Transfer case oil plug",
+      "also": "fluid drain fill change",
+      "values": [
+        {
+          "nm": 20,
+          "written": "20 Nm, page 42",
+          "source": "vwbook"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "coolant-drain",
+      "name": "Coolant drain plug, 4.2 V8",
+      "also": "antifreeze radiator engine",
+      "values": [
+        {
+          "nm": 10,
+          "written": "10 Nm, page 24",
+          "source": "vwbook"
+        }
+      ],
+      "note": "The book lists it with the 4.2 V8 oil system."
+    },
+    {
+      "id": "diff-plugs",
+      "name": "Differential drain and fill plugs, front and rear",
+      "also": "diff final drive gear oil fluid change 8 mm hex",
+      "values": [
+        {
+          "nm": 35.3,
+          "written": "26 ft-lbs",
+          "source": "blau"
+        }
+      ],
+      "note": "Both plugs take an 8 mm hex bit. Make sure the fill plug comes out before you drain the oil."
+    },
     {
       "id": "clamp",
       "name": "Carrier clamp bolts, 5 mm Allen",
@@ -1458,6 +1528,308 @@
       "stage": "another quarter turn"
     }
   ],
+  "fluids": [
+    {
+      "id": "engine-oil",
+      "name": "Engine oil",
+      "also": "motor oil capacity amount quarts liters 5w40 5w-40 sump fill",
+      "amounts": [
+        {
+          "text": "7.5 liters (7.9 quarts) with a new filter",
+          "source": "fluidchart"
+        },
+        {
+          "text": "7.6 liters (8 quarts) with a new filter",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "5W-40 that meets VW 502 00. VW allows 5W-30 or 0W-40 if you cannot get it.",
+          "source": "fluidchart"
+        }
+      ],
+      "note": "VW's tip so you do not overfill it: add half a liter less than the full amount, warm the engine up, turn it off and wait 3 minutes. Then check the dipstick and fill to the top mark.",
+      "torque": ["oil-drain", "oil-cap", "oil-cap-drain"]
+    },
+    {
+      "id": "coolant",
+      "name": "Coolant",
+      "also": "antifreeze anti-freeze radiator capacity amount quarts liters g12 pink purple water",
+      "amounts": [
+        {
+          "text": "9 liters (9.5 quarts)",
+          "source": "fluidchart"
+        },
+        {
+          "text": "9 liters (9.5 quarts)",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "VW G 012 A8F A4 (G12+, purple), mixed half and half with water. Never less than 40% or more than 60% coolant.",
+          "source": "fluidchart"
+        }
+      ],
+      "note": "Do not mix the green G11 with the pink G12. VW says G12+ can go in with either one, but not with both.",
+      "torque": ["coolant-drain"]
+    },
+    {
+      "id": "transmission",
+      "name": "Automatic transmission fluid",
+      "also": "atf gearbox 09d capacity amount quarts liters trans",
+      "amounts": [
+        {
+          "text": "9 liters (9.5 quarts) when it is completely empty",
+          "source": "fluidchart"
+        },
+        {
+          "text": "9 liters (9.5 quarts) when it is completely empty",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "VW G 055 025 A2",
+          "source": "vwbook"
+        }
+      ],
+      "note": "A fluid change takes less, because some stays inside. VW sets the final level by temperature, through the check plug in the pan.",
+      "missing": "How much a normal fluid change takes.",
+      "torque": ["atf-drain", "atf-check"]
+    },
+    {
+      "id": "transfer-case",
+      "name": "Transfer case fluid",
+      "also": "oil capacity amount quarts liters center differential low range",
+      "amounts": [
+        {
+          "text": "0.85 liters (0.9 quarts)",
+          "source": "fluidchart"
+        },
+        {
+          "text": "0.85 liters (0.9 quarts)",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "VW G 052 162 A2",
+          "source": "vwbook"
+        }
+      ],
+      "torque": ["transfer-plug"]
+    },
+    {
+      "id": "front-diff",
+      "name": "Front differential oil",
+      "also": "fluid gear final drive diff capacity amount quarts liters 75w90 75w-90 0aa",
+      "amounts": [
+        {
+          "text": "1 liter (1.1 quarts)",
+          "source": "fluidchart"
+        },
+        {
+          "text": "1 liter (1.1 quarts)",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "75W-90 synthetic gear oil, VW G 052 145 A2",
+          "source": "wsmcopy"
+        },
+        {
+          "text": "VW G 052 145 S2",
+          "source": "blau"
+        }
+      ],
+      "note": "The two numbers differ only in the last letters. Ask the parts counter which one is current.",
+      "torque": ["diff-plugs"]
+    },
+    {
+      "id": "rear-diff-locker",
+      "name": "Rear differential oil, with the rear locker",
+      "also": "fluid gear final drive diff locking capacity amount quarts liters 0ab 0ac",
+      "amounts": [
+        {
+          "text": "1.6 liters (1.7 quarts)",
+          "source": "fluidchart"
+        },
+        {
+          "text": "1.6 liters (1.7 quarts)",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "VW G 052 196 A2",
+          "source": "clubdiff"
+        },
+        {
+          "text": "VW G 052 196 A2",
+          "source": "blau"
+        }
+      ],
+      "note": "A copy of VW's workshop manual gives G 052 145 A2 for every rear differential and does not mention the locker. Check with a dealer before you fill a locking one.",
+      "torque": ["diff-plugs"]
+    },
+    {
+      "id": "rear-diff",
+      "name": "Rear differential oil, without the rear locker",
+      "also": "fluid gear final drive diff open capacity amount quarts liters 75w90 75w-90 0ab 0ac",
+      "amounts": [
+        {
+          "text": "1.25 liters (1.3 quarts)",
+          "source": "fluidchart"
+        },
+        {
+          "text": "1.25 liters (1.3 quarts)",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "75W-90 synthetic gear oil, VW G 052 145 A2",
+          "source": "wsmcopy"
+        },
+        {
+          "text": "VW G 052 145 S2",
+          "source": "clubdiff"
+        },
+        {
+          "text": "VW G 052 145 S2",
+          "source": "blau"
+        }
+      ],
+      "torque": ["diff-plugs"]
+    },
+    {
+      "id": "brake-fluid",
+      "name": "Brake fluid",
+      "also": "dot 4 dot4 brakes hydraulic bleed capacity amount",
+      "amounts": [],
+      "use": [
+        {
+          "text": "DOT 4 that meets VW 501 14, for 2006 and later. Trucks up to 2005 use regular DOT 4.",
+          "source": "wsmcopy"
+        }
+      ],
+      "missing": "How much the system holds."
+    },
+    {
+      "id": "power-steering",
+      "name": "Power steering fluid",
+      "also": "hydraulic oil pump rack capacity amount chf",
+      "amounts": [],
+      "use": [
+        {
+          "text": "VW hydraulic oil G 002 000. Do not use automatic transmission fluid.",
+          "source": "fluidchart"
+        }
+      ],
+      "missing": "How much the system holds. VW's own chart leaves it blank."
+    },
+    {
+      "id": "refrigerant",
+      "name": "A/C refrigerant",
+      "also": "air conditioning ac freon r134a r-134a gas charge capacity amount",
+      "amounts": [
+        {
+          "text": "700 to 750 g (24.7 to 26.5 oz) with two-zone climate control",
+          "source": "fluidchart"
+        },
+        {
+          "text": "700 to 750 g (24.7 to 26.5 oz) with two-zone climate control",
+          "source": "vwbook"
+        },
+        {
+          "text": "1,050 to 1,100 g (37 to 38.8 oz) with four-zone climate control",
+          "source": "fluidchart"
+        },
+        {
+          "text": "1,050 to 1,100 g (37 to 38.8 oz) with four-zone climate control",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "R-134a",
+          "source": "fluidchart"
+        },
+        {
+          "text": "R-134a",
+          "source": "vwbook"
+        }
+      ],
+      "note": "VW says only trained technicians with recovery equipment should open this system."
+    },
+    {
+      "id": "compressor-oil",
+      "name": "A/C compressor oil",
+      "also": "air conditioning ac pag refrigerant capacity amount denso",
+      "amounts": [
+        {
+          "text": "200 cc (6.7 fl oz) with two-zone climate control",
+          "source": "fluidchart"
+        },
+        {
+          "text": "200 cc (6.7 fl oz) with two-zone climate control",
+          "source": "vwbook"
+        },
+        {
+          "text": "300 cc (10 fl oz) with four-zone climate control",
+          "source": "fluidchart"
+        },
+        {
+          "text": "300 cc (10 fl oz) with four-zone climate control",
+          "source": "vwbook"
+        }
+      ],
+      "use": [
+        {
+          "text": "PAG oil, VW G 052 300 A2, for the Denso compressor",
+          "source": "fluidchart"
+        }
+      ]
+    },
+    {
+      "id": "washer",
+      "name": "Windshield washer fluid",
+      "also": "wiper window glass tank headlight capacity amount quarts liters",
+      "amounts": [
+        {
+          "text": "6 liters (6.3 quarts)",
+          "source": "fluidchart"
+        }
+      ],
+      "use": [
+        {
+          "text": "Washer concentrate, VW ZVW 177 901, 903, 904 or 906",
+          "source": "fluidchart"
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "also": "gas gasoline petrol tank size octane premium capacity amount gallons liters",
+      "amounts": [
+        {
+          "text": "100 liters (26.4 gallons)",
+          "source": "tougperf"
+        }
+      ],
+      "use": [
+        {
+          "text": "Unleaded, 98 RON. VW allows 95 RON in exceptional cases, with less power.",
+          "source": "vwbook"
+        }
+      ],
+      "note": "US pumps use a different scale, so the number on the pump is lower. Go by the label inside your fuel door."
+    }
+  ],
   "facts": [
     {
       "id": "rest",
@@ -1675,40 +2047,10 @@
       "source": "ssp302"
     },
     {
-      "name": "Rear differential oil with the rear locker",
-      "value": "VW G 052 196 A2",
-      "also": "locking gear fluid lube part number",
-      "source": "clubdiff"
-    },
-    {
-      "name": "Rear differential oil without the rear locker",
-      "value": "VW G 052 145 S2",
-      "also": "open gear fluid lube part number",
-      "source": "clubdiff"
-    },
-    {
-      "name": "How much oil the locking rear differential holds",
-      "value": "1.6 liters (1.7 quarts)",
-      "also": "capacity gear fluid quantity fill until it runs out",
-      "source": "vwbook"
-    },
-    {
-      "name": "Fuel tank size",
-      "value": "100 liters (26.4 gallons)",
-      "also": "gas petrol capacity",
-      "source": "tougperf"
-    },
-    {
       "name": "Rear brake rotor size",
       "value": "330 x 28 mm",
       "also": "disc discs brakes diameter",
       "source": "ssp302"
-    },
-    {
-      "name": "Engine oil amount, 4.2 V8 (AXQ)",
-      "value": "7.6 liters (8 quarts) with a new filter",
-      "also": "capacity motor how much",
-      "source": "vwbook"
     },
     {
       "name": "Oil drain plug and washer, 4.2 V8 (AXQ)",
@@ -2141,36 +2483,6 @@
       "also": "spare wheel temporary folded collapsible inflate psi vredestein",
       "source": "tirerack-spare",
       "note": "For the Vredestein Space Master in general, not confirmed for the Touareg. Go by the label on your own spare."
-    },
-    {
-      "name": "How much oil the rear differential holds without the locker",
-      "value": "1.25 liters (1.3 quarts)",
-      "also": "open gear capacity fluid",
-      "source": "vwbook"
-    },
-    {
-      "name": "How much oil the front differential holds",
-      "value": "1.0 liter (1.1 quarts)",
-      "also": "final drive gear capacity fluid",
-      "source": "vwbook"
-    },
-    {
-      "name": "How much fluid the transfer case holds",
-      "value": "0.85 liters (0.9 quarts) of VW G 052 162 A2",
-      "also": "capacity oil type part number",
-      "source": "vwbook"
-    },
-    {
-      "name": "How much fluid a dry transmission holds",
-      "value": "9.0 liters (9.5 quarts) of VW G 055 025 A2. A fluid change takes less.",
-      "also": "atf capacity automatic 09d gearbox",
-      "source": "vwbook"
-    },
-    {
-      "name": "How much coolant the V8 holds",
-      "value": "9.0 liters (9.5 quarts)",
-      "also": "antifreeze capacity cooling system g12",
-      "source": "vwbook"
     },
     {
       "name": "Spark plug part number, 4.2 V8 (AXQ or BHX)",
@@ -5792,6 +6104,28 @@
       "name": "Center support bearing, JXB carrier",
       "also": "centre carrier bearing driveshaft propshaft cardan thump knock clunk vibration jxb support 7l cayenne 955 957",
       "line": "A common upgrade. The driveshaft stays in the truck",
+      "needs": {
+        "time": [
+          {
+            "text": "About 1 hour with the JXB brace, 1.5 to 2 without it",
+            "source": "eurowise"
+          }
+        ],
+        "parts": [
+          {
+            "name": "JXB carrier",
+            "count": "1",
+            "number": "95501A0-S (Street) or 95501A0-T (Track)",
+            "source": "jxb"
+          },
+          {
+            "name": "JXB brace",
+            "count": "1",
+            "source": "eurowise",
+            "maybe": "Optional. Without it, you have to lower the front of the driveshaft"
+          }
+        ]
+      },
       "tools": ["jack", "ratchet", "blade", "cutter", "allen", "torque-small", "torque-big"],
       "warn": "These steps follow the manufacturer's video and use its optional brace. The 3D shapes are based on its pictures and have not been measured on a truck yet.",
       "ways": [
@@ -5957,6 +6291,46 @@
       "view": "motor",
       "also": "stepper servo shift actuator v253 low range stuck flashing 4wd 4xmotion light fault center differential lock 0ad341601a 0ad341601b 0ad341601c 0ad341601e 95562460100 95562460101 02039 02033 02042 vag com vagcom vcds coding code programming xtra level jack mode air suspension without a jack no jack",
       "line": "The motor that shifts between high and low range",
+      "needs": {
+        "time": [
+          {
+            "text": "20 minutes on dapinitial's 2006 V8, including cleanup",
+            "source": "owner"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Transfer case motor",
+            "count": "1",
+            "number": "0AD341601C or E",
+            "source": "ecs"
+          },
+          {
+            "name": "Motor seal ring",
+            "count": "1",
+            "source": "vw34",
+            "open": true,
+            "maybe": "Only if yours is worn or missing"
+          },
+          {
+            "name": "Brake cleaner and rags",
+            "count": "1",
+            "source": "vw34"
+          },
+          {
+            "name": "Dielectric grease",
+            "count": "1",
+            "source": "shopcopy",
+            "maybe": "Optional, for the connectors"
+          }
+        ],
+        "fluids": [
+          {
+            "id": "transfer-case",
+            "text": "Only if the level is low. You may lose a few drops"
+          }
+        ]
+      },
       "tools": ["ratchet-38", "torque-mid"],
       "warn": "The alignment comes from the VW workshop manual. The other steps and the torque values come from a third-party copy. The socket sizes were confirmed on dapinitial's 2006 V8.",
       "ways": [
@@ -6112,6 +6486,20 @@
       "name": "Center support bearing, hose fix",
       "also": "jimi fix zip tie heater hose carrier bearing driveshaft cheap pinch",
       "line": "A cheap temporary fix that owners disagree about",
+      "needs": {
+        "parts": [
+          {
+            "name": "5/8 inch heater hose, cut into eight 1 inch pieces",
+            "count": "8 inches",
+            "source": "rennlist"
+          },
+          {
+            "name": "Zip ties",
+            "count": "1 pack",
+            "source": "rennlist"
+          }
+        ]
+      },
       "tools": ["jack", "ratchet", "blade", "torque-small", "torque-big"],
       "warn": "This is an owner's fix, not a factory repair. It will not fix a noisy bearing.",
       "ways": [
@@ -6205,6 +6593,41 @@
       "view": "front",
       "also": "uca wishbone bushing clunk knock squeak front end suspension poly polyurethane ball joint air strut removal eurowise",
       "line": "The strut comes out with the arm attached",
+      "needs": {
+        "parts": [
+          {
+            "name": "Front upper control arms, or new bushings for yours",
+            "count": "2",
+            "source": "ewguide",
+            "open": true
+          },
+          {
+            "name": "New upper control arm bolts and nuts",
+            "count": "4",
+            "source": "clubarm",
+            "open": true,
+            "maybe": "Drawn as two on each side. Count yours first"
+          },
+          {
+            "name": "New upper strut bolts",
+            "count": "6",
+            "source": "ewguide",
+            "open": true
+          },
+          {
+            "name": "New lower strut bolts and nuts",
+            "count": "2",
+            "source": "vwbook",
+            "open": true
+          },
+          {
+            "name": "New upper ball joint nuts",
+            "count": "2",
+            "source": "vwbook",
+            "open": true
+          }
+        ]
+      },
       "tools": ["jack", "sockets-arm", "separator", "torque-big"],
       "warn": "Removal follows Eurowise's guide for the Cayenne and Touareg with air suspension. The guide ends once the strut is out, so the steps after that are the same steps in reverse. No owner has confirmed this job in the manual yet.",
       "ways": [
@@ -6374,6 +6797,17 @@
       "view": "back",
       "also": "trailer receiver towing package towbar rear bumper removal fascia tail light parking sensor",
       "line": "The bumper cover comes off, and the hitch replaces the beam behind it",
+      "needs": {
+        "parts": [
+          {
+            "name": "Tow hitch",
+            "count": "1",
+            "number": "Cequent 75950",
+            "source": "cequent",
+            "maybe": "This is the one the steps follow. It reuses the eight factory bolts"
+          }
+        ]
+      },
       "tools": ["torx", "sockets-hitch", "torque-big"],
       "warn": "These steps come from the instructions for one aftermarket hitch, Cequent 75950, and other hitches can differ. If your truck has the factory tow package, you only need this job to take the bumper cover off. No owner has confirmed it in the manual yet.",
       "ways": [
@@ -6487,6 +6921,47 @@
       "view": "bay-low",
       "also": "motor engine oil service drain plug 5w40 5w-40 lube maintenance interval",
       "line": "About 8 quarts, with the filter under the front of the engine",
+      "needs": {
+        "time": [
+          {
+            "text": "About an hour",
+            "source": "ecar"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Oil filter with its seal",
+            "count": "1",
+            "number": "077115562",
+            "source": "classicfilter"
+          },
+          {
+            "name": "Drain plug",
+            "count": "1",
+            "number": "028103059A",
+            "source": "partscopy"
+          },
+          {
+            "name": "Drain plug washer",
+            "count": "1",
+            "number": "WHT000406",
+            "source": "partscopy"
+          },
+          {
+            "name": "Filter cap plug with its sealing ring",
+            "count": "1",
+            "number": "WHT000897A or 021115434",
+            "source": "partscopy",
+            "maybe": "Or just its O-ring, N90405402"
+          }
+        ],
+        "fluids": [
+          {
+            "id": "engine-oil",
+            "text": "8 quarts of 5W-40 that meets VW 502 00"
+          }
+        ]
+      },
       "tools": ["jack", "torx", "oil-tools", "drain-pan", "torque-small", "torque-mid"],
       "warn": "These steps are for the 2004 to 2006 V8 with engine code AXQ. The later V8 (BAR) uses different torque values. No owner has confirmed this job in the manual yet.",
       "ways": [
@@ -6593,6 +7068,46 @@
       "view": "bay-front",
       "also": "charging battery light not charging generator voltage hitachi 190a water cooled serpentine belt engine pull removal pulley ribs",
       "line": "The engine stays in the truck",
+      "needs": {
+        "time": [
+          {
+            "text": "4 hours for dapinitial and a friend, including cleanup",
+            "source": "owner"
+          },
+          {
+            "text": "2 hours for one owner and 13.5 for another",
+            "source": "clubalt"
+          }
+        ],
+        "parts": [
+          {
+            "name": "190 amp alternator",
+            "count": "1",
+            "number": "077903023C",
+            "source": "partscopy",
+            "maybe": "Check the label on yours first"
+          },
+          {
+            "name": "Coolant pipe O-rings",
+            "count": "3",
+            "source": "clubalt",
+            "open": true
+          },
+          {
+            "name": "Ribbed belt",
+            "count": "1",
+            "number": "077903137AB",
+            "source": "partscopy",
+            "maybe": "Only if yours is worn. This length is for the stock pulleys"
+          }
+        ],
+        "fluids": [
+          {
+            "id": "coolant",
+            "text": "Enough to replace what you drain. The whole system holds 9.5 quarts"
+          }
+        ]
+      },
       "tools": [
         "jack",
         "breaker",
@@ -6733,6 +7248,70 @@
       "view": "manifold",
       "also": "intake manifold rebuild variable intake stuck flaps seized flapper broken vacuum arm pod actuator linkage swirl flap carbon buildup loss of power",
       "line": "Free the flaps, or rebuild the whole manifold",
+      "needs": {
+        "parts": [
+          {
+            "name": "Intake manifold gaskets",
+            "count": "2",
+            "number": "077129717Q",
+            "source": "partscopy"
+          },
+          {
+            "name": "Throttle body gasket",
+            "count": "1",
+            "number": "077133073K",
+            "source": "partscopy"
+          },
+          {
+            "name": "Fuel injector O-rings",
+            "count": "16",
+            "number": "035906149A",
+            "source": "partscopy"
+          },
+          {
+            "name": "Flap shaft seals, 15 x 21 x 5 mm, FKM",
+            "count": "2",
+            "source": "clubintake"
+          },
+          {
+            "name": "Flap flange O-rings",
+            "count": "2",
+            "source": "clubintake",
+            "open": true
+          },
+          {
+            "name": "Vacuum hose set with the check valve",
+            "count": "1",
+            "number": "077133331D",
+            "source": "partscopy"
+          },
+          {
+            "name": "Gasket maker, The Right Stuff, gray one minute",
+            "count": "1",
+            "source": "clubintake"
+          },
+          {
+            "name": "Intake solenoid valves",
+            "count": "2",
+            "number": "077906283",
+            "source": "partscopy",
+            "maybe": "Only if yours fail the resistance test"
+          },
+          {
+            "name": "Vacuum pod repair kit",
+            "count": "2",
+            "number": "077198327A",
+            "source": "partscopy",
+            "maybe": "Only if yours leak. Owners say it is discontinued"
+          },
+          {
+            "name": "High-temperature paint",
+            "count": "1",
+            "source": "clubintake",
+            "maybe": "Optional"
+          }
+        ]
+      },
       "tools": ["ratchet-38", "allen", "blade", "puller", "torque-small"],
       "warn": "From dapinitial's own rebuild and other owners' posts. The torque values for the manifold and throttle body come from VW's 2006 book. Steps marked General shop practice are ours and need an owner to check them.",
       "ways": [
@@ -6936,6 +7515,23 @@
       "view": "outside-hatch",
       "also": "gas struts shocks lift supports liftgate tailgate falls wont stay up rear window glass",
       "line": "Four struts hidden in the roof hold up the hatch and its glass",
+      "needs": {
+        "parts": [
+          {
+            "name": "Hatch struts",
+            "count": "2",
+            "number": "7L6827550A, D, K or N",
+            "source": "struts-rear",
+            "maybe": "Check yours against the build date"
+          },
+          {
+            "name": "Hatch glass struts",
+            "count": "2",
+            "number": "7L6845587A",
+            "source": "struts-glass"
+          }
+        ]
+      },
       "tools": ["torx", "flat-driver"],
       "warn": "From a video of the job on a 2006 truck without a power hatch. If yours has a power hatch, these steps may not match. No owner has confirmed them in the manual yet. The clips and screws are not drawn, so the steps describe them in words.",
       "ways": [
@@ -7033,6 +7629,16 @@
       "view": "outside",
       "also": "gas struts shocks lift supports bonnet falls wont stay up",
       "line": "Two struts, one on each side, held by clips",
+      "needs": {
+        "parts": [
+          {
+            "name": "Hood struts",
+            "count": "2",
+            "number": "7L6823359A or 7L6823359B",
+            "source": "struts-hood"
+          }
+        ]
+      },
       "tools": ["flat-driver"],
       "warn": "From a video of the job on a 2008 truck. No owner has confirmed it on a 2006 in the manual yet.",
       "ways": [
@@ -8370,6 +8976,14 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2027-01-01",
+      "name": "How much oil the 4.2 V8 (AXQ) holds",
+      "hash": "fluids",
+      "was": "7.6 liters (8 quarts), from VW's 2006 book alone.",
+      "now": "VW's 2006 fluid chart says 7.5 liters (7.9 quarts). The fluids page shows both.",
+      "source": "fluidchart"
+    },
     {
       "date": "2027-01-01",
       "name": "Side of the engine the oil filter is on",

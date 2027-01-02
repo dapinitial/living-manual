@@ -50,7 +50,7 @@ test('the back of the truck is found by the names people use', () => {
   ])
     assert.equal(first(q, 'parts'), id, q);
   assert.equal(first('rear bumper', 'jobs'), 'hitch');
-  assert.ok(find(m, 'rear differential oil').facts.length);
+  assert.ok(find(m, 'rear differential oil').fluids.length); // fluids have their own list now
   assert.ok(find(m, 'jack mode').facts.some((f) => f.source === 'ssp302'));
 });
 

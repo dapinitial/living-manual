@@ -36,11 +36,16 @@ You are responsible for what you submit. Check every value before you open the p
 1. Add the source to `sources` with a name, a `kind` and a link. The kinds are `factory`, `maker`, `shop`, `forum`, `copy`, `owner`, `photo`, `practice`, `reference` and `notes`.
 2. Add the value with that source. If a value is already there and yours is different, keep both.
 
+## Add or correct a fluid
+
+Fluids live only in `fluids` in the vehicle file, so an amount is never written twice. Each entry in `amounts` and `use` names its source. If something is not known, leave it out and say so in `missing`.
+
 ## Add a job
 
 1. List its tools, including a `pinch` option and a `never` warning for any new tool.
 2. Write the steps. Each step names its source. `takes` removes parts, `brings` shows a new part, and `fits` installs it.
-3. Every bolt that comes off must go back on by the last step. A test checks this.
+3. Fill in `needs`: the parts with their count and number, the fluids, and the time if someone has timed it. Set `open` on a part whose number we still need. Never guess one.
+4. Every bolt that comes off must go back on by the last step. A test checks this.
 
 ## Add a 3D part
 

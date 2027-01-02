@@ -28,6 +28,15 @@ export function needed(m, builds) {
       items: m.parts.filter((p) => fastener(p) && !valued(p)).map((p) => page('find', p)),
     },
     {
+      id: 'numbers',
+      name: 'Part numbers and fluid amounts to find',
+      about: 'We need the number or the amount, and the page or person it came from.',
+      items: [
+        ...m.jobs.filter((j) => j.needs.parts.some((p) => p.open)).map((j) => page('job', j)),
+        ...m.fluids.filter((f) => f.missing).map((f) => ({ name: f.name, hash: 'fluids' })),
+      ],
+    },
+    {
       id: 'confirm',
       name: 'Jobs no owner has confirmed',
       about: 'If you have done one of these, tell us what matched and what did not.',

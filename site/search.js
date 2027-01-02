@@ -13,6 +13,8 @@ const KIND = {
   jobs: 'jobs',
   part: 'parts',
   parts: 'parts',
+  fluid: 'fluids',
+  fluids: 'fluids',
 };
 const words = (s) =>
   s
@@ -51,7 +53,7 @@ export function find(manual, query) {
   const terms = said.filter((w) => !NOISE.has(w) && !KIND[w]).map(stem);
   const kinds = said.filter((w) => KIND[w]);
   const out = { count: 0 };
-  for (const kind of ['torque', 'jobs', 'tools', 'parts', 'facts']) {
+  for (const kind of ['torque', 'jobs', 'tools', 'parts', 'facts', 'fluids']) {
     if (!terms.length) out[kind] = only === kind ? [...manual[kind]] : [];
     else
       out[kind] = manual[kind]

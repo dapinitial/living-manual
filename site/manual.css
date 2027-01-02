@@ -1678,3 +1678,129 @@ body:is([data-wordless], [data-seated]) main {
     display: none;
   }
 }
+
+/* the fluids card, and what a job needs */
+.panel .fluid h2 {
+  margin: 0;
+  font: 600 20px / 1.1 var(--cond);
+  color: var(--soft);
+}
+.fluid p,
+.buy p,
+.took p {
+  color: var(--ink);
+}
+.fluid .soft,
+.fluid .src,
+.buy .src,
+.took .src {
+  color: var(--soft);
+}
+.fluid .soft {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.fluid b,
+.buy b {
+  display: inline;
+  font: 600 1em / 1.3 var(--text);
+}
+.fluid .much {
+  font: 600 28px / 1.1 var(--cond);
+  margin: 2px 0 4px;
+}
+.fluid .much small {
+  display: block;
+  font: 400 15px / 1.3 var(--text);
+  color: var(--soft);
+}
+.fluid .much.none {
+  color: var(--hot);
+}
+.fluid summary {
+  width: max-content;
+  padding: 4px 0;
+  font-size: 15px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.plugs,
+.buy {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.buy li {
+  display: grid;
+  grid-template-columns: minmax(28px, max-content) 1fr;
+  gap: 0 12px;
+  padding: 10px 0;
+  border-top: 1.5px solid var(--line);
+}
+.buy .count {
+  font: 600 22px / 1.2 var(--cond);
+}
+.plain {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border: 1.5px solid var(--ink);
+  font: 600 19px / 1.2 var(--cond);
+}
+.plain:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 760px) {
+  .tabs {
+    gap: 16px;
+  }
+}
+
+@media print {
+  html body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  html body[data-view] > :not(main),
+  html body[data-view] main > :not(.panel),
+  html body[data-view] .panel :is(.print, .help, details) {
+    display: none;
+  }
+  html body[data-view] main,
+  html body[data-view] main .panel {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    opacity: 1;
+  }
+  .panel .fluids {
+    columns: 2;
+    column-gap: 24px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  .panel .fluid {
+    break-inside: avoid;
+    padding: 6px 0;
+  }
+  .panel .fluid h2 {
+    font-size: 13px;
+  }
+  .panel .fluid .much {
+    font-size: 16px;
+    margin: 1px 0;
+  }
+  .panel .fluid .much small,
+  .panel .fluid .soft {
+    font-size: 10px;
+  }
+}

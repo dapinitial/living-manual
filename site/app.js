@@ -26,6 +26,7 @@ import { LOOKS } from './looks.js';
 import { HEADINGS, sections, turnTo } from './menu.js';
 import { SEATS } from './move.js';
 import { buildMusic } from './music.js';
+import { merged, shopping } from './needs.js';
 import { both, diagramOf, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
 
@@ -243,6 +244,129 @@ const factRow = (f) =>
     source(f.source, f.page ? `Page ${f.page}` : ''),
   );
 
+// one fluid: how much, which kind, its plugs, and who says so
+const fluidRow = (f) => {
+  const much = merged(f.amounts),
+    apart = new Set(much.map((a) => a.sources.join())).size > 1; // the sources do not agree, so each amount says whose it is
+  const plug = (t) =>
+    h(
+      'li',
+      {},
+      h(
+        'b',
+        {},
+        numbers(t, 'nm', m.sources)
+          .map((nm) => `${both(nm).nm} Nm (${both(nm).lb} lb ft)`)
+          .join(' or '),
+      ),
+      ` ${t.name}`,
+      standing(t, m.sources) === 'checked' ? '' : '. Not checked against the factory manual',
+    );
+  return h(
+    'article',
+    { class: 'row fluid' },
+    h('h2', {}, f.name),
+    much.map((a) =>
+      h(
+        'p',
+        { class: 'much' },
+        a.text,
+        apart ? h('small', {}, a.sources.map((id) => m.sources[id].name).join('. ')) : null,
+      ),
+    ),
+    much.length ? null : h('p', { class: 'much none' }, 'Amount not found yet'),
+    h(
+      'p',
+      {},
+      h('b', {}, 'Use '),
+      merged(f.use)
+        .map((u) => u.text)
+        .join(', or '),
+    ),
+    f.torque
+      ? h(
+          'ul',
+          { class: 'plugs' },
+          f.torque.map((id) => plug(by(m.torque, id))),
+        )
+      : null,
+    f.note ? h('p', { class: 'soft' }, f.note) : null,
+    f.missing && much.length ? h('p', { class: 'soft' }, `Not found yet: ${f.missing}`) : null,
+    h(
+      'details',
+      {},
+      h('summary', {}, 'Sources'),
+      [...new Set([...f.amounts, ...f.use].map((x) => x.source))].map((id) => source(id)),
+    ),
+  );
+};
+const fluidsPage = () =>
+  plainPage(
+    h('h1', {}, 'Fluids'),
+    h(
+      'p',
+      { class: 'soft' },
+      `How much, which kind, and how tight the plugs go, for the ${m.machine.year} ${m.machine.name} ${m.machine.engine}. VW changes its part numbers over time, so ask for the current one.`,
+    ),
+    h('button', { type: 'button', class: 'plain print', onclick: () => print() }, 'Print this page'),
+    h('div', { class: 'fluids' }, m.fluids.map(fluidRow)),
+  );
+
+// what to buy for a job, and how long it takes
+function needsList(j) {
+  const said = h('p', { class: 'src', role: 'status' });
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(shopping(m, j));
+      said.textContent = 'Copied.';
+    } catch {
+      said.textContent = 'Your browser blocked the copy.';
+    }
+  };
+  const line = (count, name, more, from) =>
+    h(
+      'li',
+      {},
+      h('span', { class: 'count' }, count),
+      h(
+        'div',
+        {},
+        h('b', {}, name),
+        more.filter(Boolean).map((x) => h('p', {}, x)),
+        from,
+      ),
+    );
+  return [
+    h('h2', {}, 'Time'),
+    ...(j.needs.time || [{ text: 'No one has timed this job for the manual yet.' }]).map((t) =>
+      h('div', { class: 'took' }, h('p', {}, t.text), t.source ? source(t.source) : null),
+    ),
+    h('h2', {}, 'Parts'),
+    h(
+      'ul',
+      { class: 'buy' },
+      j.needs.parts.map((p) =>
+        line(p.count, p.name, [p.number || (p.open && 'Part number not found yet'), p.maybe], source(p.source)),
+      ),
+    ),
+    j.needs.fluids
+      ? [
+          h('h2', {}, 'Fluids'),
+          h(
+            'ul',
+            { class: 'buy' },
+            j.needs.fluids.map((f) =>
+              line('', by(m.fluids, f.id).name, [f.text], h('a', { href: '#fluids' }, 'See all the fluids')),
+            ),
+          ),
+        ]
+      : '',
+    h('button', { type: 'button', class: 'plain', onclick: copy }, 'Copy the shopping list'),
+    said,
+    h('h2', {}, 'Tools'),
+  ].flat();
+}
+
 // every page ends with a way to correct it
 function fill(...kids) {
   panel.replaceChildren(...kids);
@@ -304,6 +428,7 @@ function results(q) {
   // the best kind of answer first: a number when one was asked for, otherwise the job
   const wantsNumber = /torque|spec|tight|nm\b|bolt|plug/i.test(q);
   if (!wantsNumber) add('Jobs', r.jobs, jobRow);
+  add('Fluids', r.fluids, fluidRow);
   const words = q.toLowerCase().split(/\s+/);
   const drawn = m.diagrams.filter(
     (d) =>
@@ -450,8 +575,8 @@ function job(stock, n) {
   if (n != null) tab = 'steps';
   else if (tab === 'steps') tab = 'tools';
   const names = {
+      tools: 'What you need',
       ...(j.ways ? { ways: 'Which fix?' } : {}),
-      tools: 'Tools',
       steps: 'Steps',
       torque: 'Torque',
       watch: 'Videos',
@@ -503,6 +628,7 @@ function job(stock, n) {
       };
     say();
     view.append(
+      ...needsList(j),
       count,
       h(
         'div',
@@ -1462,6 +1588,7 @@ function route() {
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
   else if (kind === 'apart') assemblies();
+  else if (kind === 'fluids') fluidsPage();
   else if (kind === 'needed') neededPage();
   else if (kind === 'corrections') correctionsPage();
   else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
@@ -1479,6 +1606,7 @@ function route() {
       h(
         'div',
         { class: 'more' },
+        h('a', { href: '#fluids' }, 'Fluids and amounts'),
         h('a', { href: `#build/${truck}` }, 'See what is on it'),
         h('a', { href: '#apart' }, 'One assembly at a time'),
         h('a', { href: '#needed' }, 'What we still need'),

@@ -34,6 +34,7 @@ test('the list of what is needed comes from the data', () => {
 test('every correction says what it was, what it is now, and how we know', () => {
   assert.ok(m.corrections.length);
   const pages = new Set([
+    'fluids',
     ...m.jobs.map((j) => `job/${j.id}`),
     ...m.diagrams.map((d) => `diagram/${d.id}`),
     ...m.parts.map((p) => `find/${p.name}`),
