@@ -42,7 +42,7 @@ export function buildRear(THREE, k) {
         [s * 545, 60, -1290],
       ],
       29,
-      80,
+      40,
     );
     for (const [x, y, z] of [
       [540, 80, -700],

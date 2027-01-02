@@ -1837,6 +1837,118 @@
       "note": "The tube's O-ring is 034115427B, 12 x 2 mm."
     },
     {
+      "name": "Valve cover gasket set, 4.2 V8 (AXQ)",
+      "value": "Two, 077198025A, one for each cover",
+      "also": "rocker cam cover gasket leak oil seal",
+      "source": "partscopy",
+      "note": "Each set has the cover gasket, the plug well seals, the bolt seals and the half-round plug. The catalog does not sell the cover gasket by itself. OEMWolf lists it for a 2006 Touareg and does not name the engine."
+    },
+    {
+      "name": "Valve covers, 4.2 V8 (AXQ)",
+      "value": "077103472L on the passenger side, 077103471P on the driver side",
+      "also": "cam rocker cover",
+      "source": "partscopy",
+      "note": "Each comes with its gasket. The sides are read from the catalog drawing."
+    },
+    {
+      "name": "Valve cover bolts, 4.2 V8 (AXQ)",
+      "value": "24 for both covers. Up to chassis 7L-6-080 000: four 077103831B and twenty 077103831C. After that: four 077103831D and twenty 077103831E.",
+      "also": "cam rocker cover screws vin",
+      "source": "partscopy",
+      "note": "Compare the last six digits of your VIN with 080 000. The bolts come with their guide sleeves. The bolt seals are 077103487B."
+    },
+    {
+      "name": "Oil filler cap, 4.2 V8 (AXQ)",
+      "value": "06C103485N, with seal 036115111B",
+      "also": "engine oil fill lid neck",
+      "source": "partscopy",
+      "note": "The neck under it is 7L6115303."
+    },
+    {
+      "name": "Head gaskets, 4.2 V8 (AXQ)",
+      "value": "077103383BN or 077103383BS on the passenger side. 077103383BP or 077103383BT on the driver side.",
+      "also": "cylinder head gasket set",
+      "source": "partscopy",
+      "note": "The catalog gives two numbers for each side and does not say how they differ. The sides are read from its drawing. The gasket set for a cylinder head is 077198012E."
+    },
+    {
+      "name": "Cylinder head bolts, 4.2 V8 (AXQ)",
+      "value": "20, number 077103385D",
+      "also": "head bolt",
+      "source": "partscopy",
+      "note": "The count is for both heads."
+    },
+    {
+      "name": "Camshaft oil seals, 4.2 V8 (AXQ)",
+      "value": "Four, 026103085D",
+      "also": "cam seal leak shaft",
+      "source": "partscopy",
+      "note": "The catalog drawing shows two on each head."
+    },
+    {
+      "name": "Ignition coils, 4.2 V8 (AXQ)",
+      "value": "Eight. 077905115M up to chassis 7L-6-040 000. 077905115S has no chassis limit.",
+      "also": "coil pack misfire vin",
+      "source": "partscopy",
+      "note": "Compare the last six digits of your VIN with 040 000. OEMWolf says 077905115S was replaced by 077905115AA, in the USA in July 2009."
+    },
+    {
+      "name": "Coil plates and seals, 4.2 V8 (AXQ)",
+      "value": "Eight plates, 077905390, and eight seals, 058905261A",
+      "also": "ignition coil adapter holder gasket",
+      "source": "partscopy",
+      "note": "A plate and a seal go under each coil."
+    },
+    {
+      "name": "Camshaft position sensors, 4.2 V8 (AXQ)",
+      "value": "Two, 058905161B",
+      "also": "cam sensor hall sender",
+      "source": "partscopy",
+      "note": "Each is held by two M6 x 20 bolts, N90537502. The catalog drawing puts one at the front of the passenger side head and one at the back of the driver side head. The manual does not show them in 3D yet."
+    },
+    {
+      "name": "Engine covers, 4.2 V8 (AXQ or BHX)",
+      "value": "Center 7L6103925A, passenger side 7L6103505A, driver side 7L6103505",
+      "also": "beauty cover trim clip rattle mount",
+      "source": "partscopy",
+      "note": "They push on, with eight mounts 07C103226, six ball studs 7L6109321 and six clips 7L6103733. The sides are read from the catalog drawing. OEMWolf lists the center cover for 2003 to 2007."
+    },
+    {
+      "name": "Alternator, 4.2 V8 (AXQ)",
+      "value": "A 190 amp, water-cooled Hitachi, 077903023C",
+      "also": "generator charging amps output oem",
+      "source": "partscopy",
+      "note": "The catalog calls it version 3. OEMWolf says it was replaced by 059903018 together with pulley 07C903119C. Check the label on yours before you order, because it may have been changed."
+    },
+    {
+      "name": "Alternator pulley and regulator, 4.2 V8 (AXQ)",
+      "value": "Pulley 07C903119C. Voltage regulator 077903803C.",
+      "also": "generator charging serpentine spacer",
+      "source": "partscopy",
+      "note": "For the 190 amp Hitachi, version 3. If it needs a spacer ring, that is 079903237, 5.2 mm. The protective cap is 059903193D. OEMWolf lists the pulley and the regulator for a 2006 Touareg and does not name the engine."
+    },
+    {
+      "name": "Oil level sensor, 8-cylinder",
+      "value": "1J0907660B, with seal 038103196",
+      "also": "oil level sender",
+      "source": "partscopy",
+      "note": "The catalog page is for the 8-cylinder Touareg and does not name AXQ."
+    },
+    {
+      "name": "Oil pressure switch, 8-cylinder",
+      "value": "06A919081J or 06A919081D, 1.2 to 1.6 bar",
+      "also": "oil pressure sensor sender warning light",
+      "source": "partscopy",
+      "note": "The catalog page is for the 8-cylinder Touareg and does not name AXQ. It does not say how the two numbers differ."
+    },
+    {
+      "name": "Coolant temperature sensor, 8-cylinder",
+      "value": "06A919501A or 06A919501",
+      "also": "coolant temp sender ect",
+      "source": "partscopy",
+      "note": "The O-ring is N90316801, 19.6 x 3.65, and the clip is 032121142. The catalog page is for the 8-cylinder Touareg and does not name AXQ. Its drawing shows a second sensor that has no number."
+    },
+    {
       "name": "Crankcase breather valve (PCV), 4.2 V8 (AXQ)",
       "value": "077103245B",
       "also": "pcv valve crankcase vent pressure control oil leak rough idle part number",
@@ -2064,7 +2176,8 @@
       "name": "Spark plug part number, 4.2 V8 (AXQ or BHX)",
       "value": "101 905 615 A, gap 1.1 mm at most",
       "also": "ngk ignition",
-      "source": "vwbook"
+      "source": "vwbook",
+      "note": "The parts catalog lists the same Bosch plug for AXQ, and NGK 101905616."
     }
   ],
   "tools": [
@@ -3265,9 +3378,28 @@
     {
       "id": "cam-covers",
       "name": "Valve covers",
-      "about": "Thin magnesium covers on rubber gaskets.",
+      "about": "Thin magnesium covers on rubber gaskets. 24 bolts hold the pair. The oil filler is on the driver side one.",
       "source": "ssp341",
-      "also": "cam covers rocker head cover",
+      "also": "cam covers rocker head cover oil leak gasket filler cap 077198025A",
+      "view": "bay-top",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
+    },
+    {
+      "id": "coil-plates",
+      "name": "Coil plates and seals",
+      "about": "One plate for each coil, with two screws and a rubber seal under it. The sizes are estimates.",
+      "source": "partscopy",
+      "also": "ignition coil holder adapter gasket 077905390 058905261A",
       "view": "bay-top",
       "zone": "engine",
       "behind": [
@@ -3307,9 +3439,9 @@
     {
       "id": "coils",
       "name": "Ignition coils",
-      "about": "One on top of each spark plug.",
-      "source": "practice",
-      "also": "ignition coil pack misfire",
+      "about": "One on top of each spark plug, held by a plate that screws to the valve cover.",
+      "source": "partscopy",
+      "also": "ignition coil pack misfire 077905115S 077905115M",
       "view": "bay-top",
       "zone": "engine",
       "behind": [
@@ -4002,9 +4134,9 @@
     {
       "id": "alternator",
       "name": "Stock alternator",
-      "about": "On the passenger side. VW mounted it high on the Touareg so the truck can cross water 500 mm deep. The exact position is an estimate.",
+      "about": "On the passenger side. VW mounted it high on the Touareg so the truck can cross water 500 mm deep. The exact position is an estimate. The parts catalog lists a 190 amp Hitachi for engine AXQ.",
       "source": "ssp341",
-      "also": "charging generator",
+      "also": "charging generator hitachi 077903023C",
       "view": "bay-front",
       "zone": "engine",
       "behind": [
@@ -4230,6 +4362,44 @@
       "source": "ecar",
       "also": "oil change housing cover",
       "torque": "oil-cap"
+    },
+    {
+      "id": "oil-pressure-switch",
+      "name": "Oil pressure switch",
+      "about": "It screws into the oil filter housing. The exact position is an estimate.",
+      "source": "partscopy",
+      "also": "oil pressure sensor sender 06A919081",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
+    },
+    {
+      "id": "oil-level-sensor",
+      "name": "Oil level sensor",
+      "about": "It goes up into the oil pan from below, with a seal around it. The exact position is an estimate.",
+      "source": "partscopy",
+      "also": "oil level sender 1J0907660B",
+      "view": "bay-low",
+      "zone": "engine",
+      "behind": [
+        "radiator",
+        "fans",
+        "air-boxes",
+        "air-meters",
+        "coolant-tank",
+        "steering-tank",
+        "washer-filler",
+        "engine-cover"
+      ]
     },
     {
       "view": "bay-low",
@@ -7354,6 +7524,7 @@
         {
           "part": "coils"
         },
+        { "part": "coil-plates" },
         {
           "part": "spark-plugs"
         },
@@ -7407,7 +7578,9 @@
           "part": "oil-filter",
           "away": [-380, 0, 140]
         },
+        { "part": "oil-pressure-switch", "away": [-380, 90, -60] },
         { "part": "oil-cooler", "away": [-240, 120, 140] },
+        { "part": "oil-level-sensor", "away": [-120, -400, 0] },
         {
           "part": "oil-pan"
         },

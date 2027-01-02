@@ -108,19 +108,10 @@ export function buildCover(THREE, k, { banks, cover }) {
         1.8,
         1,
       );
-    // the oil filler cap comes through the driver's side
+    // the opening for the oil filler cap, which belongs to the valve cover under it
     if (side > 0) {
-      const [p, q] = [at(4, 0.4), at(5, 0.4)];
-      const cap = add(
-        g,
-        new THREE.CylinderGeometry(32, 36, 18, 26),
-        cover,
-        mix(p[0], q[0], 0.42),
-        mix(p[1], q[1], 0.42),
-        p[2],
-      );
-      cap.rotation.z = -1.15;
-      cap.userData.piece = 'oil cap';
+      const ring = add(g, new THREE.TorusGeometry(40, 3.5, 6, 28).rotateX(PI / 2), cover, 268, 421, 209);
+      ring.rotation.z = -1.15;
     }
   });
   const across = [-1, -0.8, -0.5, -0.2, 0.2, 0.5, 0.8, 1];

@@ -135,25 +135,25 @@ export function buildEngine(THREE, k) {
     }
   }
   add(crank, along(24, 70), m.steel, 0, 0, LONG + 20);
-  banks('pistons', 330, (b, side) => {
+  banks('pistons', 90, (b, side) => {
     for (const [i, z] of CYL.entries()) {
       const y = 175 + [16, -14, -22, 20][side > 0 ? i : 3 - i];
       const crown = add(b, new THREE.CylinderGeometry(42.25, 42.25, 48, 48), alu, 0, y, z);
       crown.userData.crown = true;
       for (const dy of [8, 14, 20])
-        add(b, new THREE.TorusGeometry(42.3, 1.1, 4, 28).rotateX(PI / 2), m.steel, 0, y + dy, z);
+        add(b, new THREE.TorusGeometry(42.3, 1.1, 4, 20).rotateX(PI / 2), m.steel, 0, y + dy, z);
       add(b, extrude(round(26, 116, 10), 18, 3, 8), m.steel, 0, y - 78, z);
       add(b, wheel(38, 20, 26, 16), m.steel, 0, y - 142, z); // inside the block, so it needs few sides
     }
   });
 
   // heads: three inlet valves and two exhaust valves for each cylinder
-  banks('head-gaskets', 60, (b) => {
+  banks('head-gaskets', 120, (b) => {
     const s = round(134, 396, 8);
     for (const z of CYL) hole(s, 0, z - MID, 43.5);
     add(b, flat(extrude(s, 2.4, 0.4)), m.steel, 0, 233, MID);
   });
-  banks('heads', 130, (b) => {
+  banks('heads', 170, (b) => {
     add(b, extrude(round(132, 92, 8), 392, 4), alu, 0, 281, MID);
     add(b, new THREE.BoxGeometry(10, 90, 366), alu, -69.5, 292, MID); // the flat face the intake manifold bolts to
     for (const z of CYL) {
@@ -166,7 +166,7 @@ export function buildEngine(THREE, k) {
   const EX = [36, 346],
     IN = [-36, 346];
   // a short chain joins each pair: at the back on the passenger side, at the front on the driver side
-  banks('camshafts', 300, (b, side) => {
+  banks('camshafts', 215, (b, side) => {
     const end = side < 0 ? 12 : 388;
     for (const [[x, y], lobes, first] of [
       [EX, 2, true],
@@ -190,39 +190,88 @@ export function buildEngine(THREE, k) {
     );
     add(b, chain, m.black, 0, 0, end).userData.piece = 'camshaft chain';
   });
-  banks('cam-covers', 210, (b) => {
+  // The pieces and how they stack follow the parts catalog drawings for engine AXQ. The sizes are estimates.
+  const named = (mesh, piece) => {
+    mesh.userData.piece = piece;
+    return mesh;
+  };
+  banks('cam-covers', 280, (b, side) => {
     const s = profile([
       [-70, 330],
       [70, 330],
       [70, 366],
       [54, 386],
-      [22, 388],
-      [16, 374],
-      [-16, 374],
-      [-22, 388],
+      [30, 388],
+      [26, 374],
+      [-26, 374],
+      [-30, 388],
       [-54, 386],
       [-70, 366],
     ]);
     add(b, extrude(s, 402, 4), magnesium, 0, 0, MID);
-    for (const x of [-38, 38])
-      for (let i = 0; i < 6; i++) add(b, new THREE.BoxGeometry(28, 5, 5), magnesium, x, 389, 60 + i * 56);
+    for (const z of [20, 110, 200, 290, 380]) add(b, new THREE.BoxGeometry(56, 13, 40), magnesium, 0, 380, z); // between the coils
+    for (const x of [-46, 46])
+      for (let i = 0; i < 6; i++) add(b, new THREE.BoxGeometry(14, 5, 5), magnesium, x, 388, 60 + i * 56);
+    // 24 bolts for the pair: five down each long edge, and two in the middle
+    for (const x of [-74, 74])
+      for (let i = 0; i < 5; i++) {
+        add(b, rod(9, 9), magnesium, x, 335, 22 + i * 89);
+        named(add(b, extrude(hex(10), 7, 0, 4).rotateX(PI / 2), m.zinc, x, 343, 22 + i * 89), 'cover bolt');
+      }
+    for (const z of [110, 290])
+      named(add(b, extrude(hex(10), 7, 0, 4).rotateX(PI / 2), m.zinc, 0, 390, z), 'cover bolt');
+    if (side < 0) return;
+    // the oil filler: a neck that leans in from the front of this cover to the opening in the engine cover
+    const level = new THREE.Group();
+    level.userData = { id: 'cam-covers' };
+    level.rotation.z = PI / 4;
+    b.add(level);
+    named(
+      pipe(
+        level,
+        cover,
+        [
+          [240, 302, 246],
+          [244, 340, 238],
+          [254, 400, 215],
+          [272, 424, 209],
+        ],
+        24,
+        12,
+      ),
+      'filler neck',
+    );
+    const oil = named(add(level, new THREE.CylinderGeometry(32, 36, 18, 26), cover, 271, 423, 209), 'oil cap');
+    oil.rotation.z = -1.15;
   });
-  banks('spark-plugs', 330, (b) => {
+  banks('spark-plugs', 450, (b) => {
     for (const z of CYL) {
       add(b, rod(6, 34), m.steel, 0, 262, z);
       add(b, extrude(hex(16), 10, 1).rotateX(PI / 2), m.zinc, 0, 282, z);
       add(b, rod(5.5, 34), tankMat, 0, 302, z);
     }
   });
-  banks('coils', 420, (b) => {
+  // each coil sits in a plate that two screws hold to the valve cover, with a seal under the plate
+  banks('coil-plates', 410, (b) => {
     for (const z of CYL) {
-      add(b, rod(10, 74), m.rubber, 0, 346, z);
-      add(b, extrude(round(34, 26, 5), 46, 3), cover, 0, 392, z);
-      add(b, extrude(round(20, 14, 3), 18, 2), m.plastic, 0, 396, z + 32);
+      const s = round(44, 44, 5);
+      hole(s, 0, 0, 12);
+      named(add(b, flat(extrude(s, 2, 0, 3)), m.rubber, 0, 377, z), 'seal');
+      const p = round(48, 46, 6);
+      hole(p, 0, 0, 12);
+      named(add(b, flat(extrude(p, 4, 0, 4)), cover, 0, 381, z), 'plate');
+      for (const d of [-1, 1]) add(b, new THREE.CylinderGeometry(4, 4, 4, 8), m.zinc, d * 18, 385, z + d * 16);
+    }
+  });
+  banks('coils', 520, (b) => {
+    for (const z of CYL) {
+      add(b, new THREE.CylinderGeometry(10, 9, 62, 14), m.rubber, 0, 338, z);
+      add(b, new THREE.CylinderGeometry(11.5, 11.5, 22, 14), cover, 0, 378, z);
+      named(add(b, extrude(round(30, 15, 5), 40, 2), cover, 0, 397, z), 'coil');
+      add(b, extrude(round(20, 13, 3), 16, 2), m.plastic, 0, 397, z + 28);
     }
   });
 
-  // fuel, air and exhaust. The rail is one steel loop: along both banks, and across the front above the vacuum units
   banks('injectors', 200, (b, side) => {
     const even = side < 0 ? -18 : 0; // the two banks are 18 mm apart, and the lines that cross have to meet
     pipe(
@@ -564,6 +613,13 @@ export function buildEngine(THREE, k) {
   add(plug, rod(16, 2), m.steel, 60, -205, 60); // the sealing washer
   add(plug, rod(7, 22), m.zinc, 60, -196, 60);
   add(plug, extrude(hex(10), 1, 0).rotateX(PI / 2), m.black, 60, -215, 60);
+  // the oil level sensor goes up into the pan from below
+  const level = inLine('oil-level-sensor', 0, -180, 0);
+  add(level, rod(30, 7), m.black, -36, -207, 58);
+  add(level, rod(20, 7), m.black, -36, -213, 58);
+  add(level, new THREE.BoxGeometry(18, 12, 26), m.plastic, -36, -210, 94);
+  for (const a of [0, 2, 4])
+    add(level, new THREE.CylinderGeometry(4, 4, 4, 8), m.zinc, -36 + Math.cos(a) * 25, -212, 58 + Math.sin(a) * 25);
   // The filter hangs under the alternator on the passenger's side, and its housing carries the oil cooler against the block.
   // The catalog drawing gives the side and the order. The exact place and every size are estimates.
   const FX = -176,
@@ -582,7 +638,7 @@ export function buildEngine(THREE, k) {
     [14, 20],
     [0, 20],
   ].map(([r, y]) => new THREE.Vector2(r, y));
-  add(filter, new THREE.LatheGeometry(shell.reverse(), 40), alu, FX, -102, FZ);
+  add(filter, new THREE.LatheGeometry(shell.reverse(), 32), alu, FX, -102, FZ);
   for (let i = 0; i < 4; i++) {
     const thread = add(filter, new THREE.TorusGeometry(34.3, 0.9, 5, 40), alu, FX, -122 + i * 3, FZ);
     thread.rotation.x = PI / 2;
@@ -610,6 +666,11 @@ export function buildEngine(THREE, k) {
   add(small, rod(4, 16), m.zinc, FX, -178, FZ);
   add(small, extrude(hex(5), 1, 0).rotateX(PI / 2), m.black, FX, -190, FZ);
   const element = inLine('oil-filter-element', 0, -85, 0);
+  // the switch that reads oil pressure screws into the housing
+  const press = inLine('oil-pressure-switch', -200, -60, 0);
+  add(press, along(8, 14), m.zinc, FX - 8, -92, FZ - 42);
+  add(press, extrude(hex(24), 9, 0), m.zinc, FX - 8, -92, FZ - 53);
+  add(press, along(9, 24), m.black, FX - 8, -92, FZ - 69);
   add(element, rod(26, 72), paper, FX, -126, FZ);
   for (const y of [-161, -91]) add(element, rod(28, 4), m.black, FX, y, FZ);
   buildCover(THREE, k, { banks, cover });
