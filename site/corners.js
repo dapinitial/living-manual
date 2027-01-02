@@ -136,8 +136,9 @@ const arm = (inner, outer) => ({ inner, outer });
 const strut = (top, foot, share) => ({ top, foot, share });
 export const RIDE = {
   ...Object.fromEntries(
-    'tires tires-at wheels center-caps valve-stems valve-caps wheel-bolts rotors calipers caliper-bolts pads pads-ebc knuckles rear-knuckles'
-      .split(' ')
+    `tires tires-at wheels center-caps valve-stems valve-caps wheel-bolts rotors rotor-screws calipers caliper-bolts pads pads-ebc
+      pad-pins pad-pin-bolts pad-springs wear-sensors brake-brackets knuckles rear-knuckles`
+      .split(/\s+/)
       .map((id) => [id, WHEEL]),
   ),
   'brake-hoses': arm(575, 785),
@@ -282,7 +283,7 @@ export function buildCorners(THREE, k, letters) {
         w.position.z = AXLE[axle];
         w.scale.x = side;
         g.add(w);
-        g.userData.wings.push({ g: w, x: side * spread });
+        g.userData.wings.push({ g: w, x: side * spread, z: w.position.z, side: axle }); // a job can take one axle apart
         draw(w, axle);
       }
     return g;
@@ -445,7 +446,7 @@ export function buildCorners(THREE, k, letters) {
   valve('valve-caps', 980, (v) => {
     add(v, rod(5.6, 15), satin, 0, 29, 0);
     // the badge sits on the flat end of the cap
-    add(v, new THREE.TorusGeometry(5, 0.4, 8, 32).rotateX(PI / 2), billet, 0, 36.6, 0);
+    add(v, new THREE.TorusGeometry(5, 0.4, 4, 20).rotateX(PI / 2), billet, 0, 36.6, 0);
     add(v, badge(THREE, 4.8, 0.5).rotateX(-PI / 2), billet, 0, 36.4, 0).userData.badge = true;
     const ribs = Array.from({ length: 12 }, (_, i) =>
       new THREE.BoxGeometry(1.4, 12, 1.4).translate(5.7, 28, 0).rotateY((i * PI) / 6),
@@ -469,9 +470,9 @@ export function buildCorners(THREE, k, letters) {
 
   // brakes: the rotor bolts up against the hub, 50 mm outside the middle of the wheel
   const face = (a) => HALF[a] + 50;
-  // VW Self-Study Program 302, V8: 350 x 32 mm and six pistons in front, 330 x 28 mm and four pistons at the back
+  // Front code 1LF: 350 x 34 mm and six pistons. Rear code 1KF: 330 x 28 mm and four pistons. VW's workshop manual, in a copy.
   const BRAKE = {
-    front: { r: 175, thick: 32, pistons: [-0.36, 0, 0.36] },
+    front: { r: 175, thick: 34, pistons: [-0.36, 0, 0.36] },
     rear: { r: 165, thick: 28, pistons: [-0.26, 0.26] },
   };
   const rotorOf = ({ r, thick }) => {
@@ -508,15 +509,50 @@ export function buildCorners(THREE, k, letters) {
   };
   const rotors = { front: rotorOf(BRAKE.front), rear: rotorOf(BRAKE.rear) };
   corner('rotors', 140, all, (w, a) => add(w, rotors[a], iron, face(a)));
+  const along = (r, len, seg = 24) => rod(r, len, seg).rotateZ(PI / 2);
+  const eye = new THREE.TorusGeometry(8.5, 2.5, 5, 14).rotateY(PI / 2);
+  // a flat strap from one point to another
+  const limbOf = (w, from, to) => {
+    const a = new THREE.Vector3(...from),
+      b = new THREE.Vector3(...to),
+      o = add(
+        w,
+        new THREE.BoxGeometry(3, 18, a.distanceTo(b) + 4),
+        m.steel,
+        ...a.clone().add(b).multiplyScalar(0.5).toArray(),
+      );
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), b.clone().sub(a).normalize());
+  };
   // the calipers sit ahead of the axle, at all four wheels
   const brembo = caliperTools(k, { across, rod, caliper });
   corner('calipers', 260, all, (w, a) => brembo.body(w, face(a) - 50, BRAKE[a]));
   corner('caliper-bolts', -90, all, (w, a) => brembo.bolts(w, face(a) - 50));
+  corner('pad-pins', 330, all, (w, a) => brembo.pin(w, face(a) - 50, BRAKE[a]));
+  corner('pad-pin-bolts', -120, front, (w, a) => brembo.pinBolt(w, face(a) - 50, BRAKE[a]));
+  corner('pad-springs', 230, all, (w, a) => brembo.spring(w, face(a) - 50, BRAKE[a]));
+  corner('wear-sensors', -60, all, (w, a) => brembo.sensor(w, face(a) - 50, BRAKE[a]));
+  // a small screw holds the rotor on the hub while the wheel is off, between two of the wheel bolts
+  const screw = merge([along(10, 4).translate(1, 0, 0), along(6, 16, 16).translate(-8, 0, 0)]);
+  const SCREW = [Math.cos(PI / 5) * 65, Math.sin(PI / 5) * 65];
+  corner('rotor-screws', 420, all, (w, a) => {
+    add(w, screw, m.zinc, face(a), ...SCREW);
+    add(w, across(extrude(hex(8), 0.6, 0.1)), m.black, face(a) + 2.6, ...SCREW); // the recess for the bit
+  });
+  // a bent strap on the knuckle carries the brake line and the wires
+  corner('brake-brackets', -70, front, (w, a) => {
+    const x = face(a) - 164;
+    limbOf(w, [x + 28, 100, 18], [x + 4, 106, 96]);
+    limbOf(w, [x + 4, 106, 96], [x, 112, 188]);
+    add(w, new THREE.TorusGeometry(9, 2, 5, 14, PI * 1.5).rotateY(0.5), m.steel, x, 114, 192);
+    add(w, along(4, 14, 12), m.zinc, x + 31, 100, 18); // M8 x 14
+    add(w, across(extrude(hex(12), 7, 1)), m.zinc, x + 16, 100, 18);
+  });
   const pads = (w, a, friction) => {
     const x = face(a) - 50;
     for (const s of [-1, 1]) {
       add(w, arc(108, BRAKE[a].r - 1, PI - 0.38, PI + 0.38, 11), friction, x + s * (BRAKE[a].thick / 2 + 6));
       add(w, arc(106, BRAKE[a].r + 3, PI - 0.4, PI + 0.4, 5), m.steel, x + s * (BRAKE[a].thick / 2 + 14.5));
+      add(w, eye, m.steel, x + s * (BRAKE[a].thick / 2 + 14.5), 0, BRAKE[a].r + 9); // the pin goes through here
     }
   };
   corner('pads', 200, all, (w, a) => pads(w, a, lining));
@@ -533,7 +569,7 @@ export function buildCorners(THREE, k, letters) {
         [x - 210, 215, 205],
       ],
       r,
-      40,
+      20,
     );
     for (const [px, py, pz] of [
       [x, 60, 150],

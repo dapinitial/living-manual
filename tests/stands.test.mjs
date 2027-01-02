@@ -17,7 +17,7 @@ const job = (id) => m.jobs.find((j) => j.id === id),
 
 test('a job that says to raise the front on stands shows it, until the step that lowers the truck', () => {
   const told = m.jobs.filter((j) => j.steps.some((s) => /chock the rear wheels/i.test(s.text)));
-  assert.deepEqual(told.map((j) => j.id).sort(), ['alternator', 'oil-change', 'upper-arms']);
+  assert.deepEqual(told.map((j) => j.id).sort(), ['alternator', 'front-brakes', 'oil-change', 'upper-arms']);
   for (const { id, steps } of told) {
     const up = steps.findIndex((s) => /chock the rear wheels/i.test(s.text)),
       down = steps.findIndex((s, i) => i > up && /lower the truck/i.test(s.text));

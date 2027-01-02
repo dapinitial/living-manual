@@ -793,6 +793,36 @@
       "kind": "photo",
       "url": "",
       "note": "Two square side views, one from inside and one from above, sent by the owner. Not included in this manual."
+    },
+    "brakespecs": {
+      "name": "Copy of VW's workshop manual, 2006 Touareg V8 (AXQ), brake specifications",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/brakes_and_traction_control/disc_brake_system/brake_caliper/component_information/specifications/17_inch_caliper/page_5559/",
+      "note": "A copy on another site, not the original page."
+    },
+    "brakecaliper": {
+      "name": "Copy of VW's workshop manual, 2006 Touareg V8 (AXQ), brake caliper removal and replacement",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/brakes_and_traction_control/disc_brake_system/brake_caliper/component_information/service_and_repair/removal_and_replacement/page_5578/",
+      "note": "A copy on another site, not the original page. The page for front code 1LF. The next page is for rear code 1KF."
+    },
+    "brakepads": {
+      "name": "Copy of VW's workshop manual, 2008 Touareg 2 V6 (BHK), brake pads",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg_2/v6-3.6l_(bhk)/brakes_and_traction_control/disc_brake_system/brake_pad/component_information/service_and_repair/front_brakes/",
+      "note": "A copy on another site, not the original page. It is for the 2008 truck, which used the same brake codes, 1LF in front and 1KF at the back."
+    },
+    "brakecat": {
+      "name": "Parts catalog, Touareg front brakes, code 1LF",
+      "kind": "shop",
+      "url": "https://webautocats.com/",
+      "note": "The owner opened the page and sent the drawing and the table."
+    },
+    "cayennebrakes": {
+      "name": "Rennlist, Cayenne 955 and 957 front rotors and pads, first post",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/diy-cayenne-955-957/451429-955-957-cayenne-diy-front-rotors-and-pads.html",
+      "note": "Porsche Cayenne 955 and 957, which share this platform. The torque list names no manual."
     }
   },
   "torque": [
@@ -1330,16 +1360,21 @@
     },
     {
       "id": "caliper-front",
-      "name": "Front brake caliper bolts, 17 inch Brembo",
+      "name": "Front brake caliper bolts, Brembo",
       "also": "brakes knuckle bracket",
       "values": [
         {
           "nm": 270,
           "written": "270 Nm, page 49",
           "source": "vwbook"
+        },
+        {
+          "nm": 270,
+          "written": "270 Nm, for code 1LF",
+          "source": "brakecaliper"
         }
       ],
-      "note": "Use new bolts. This is for the caliper VW calls 1LC. Check which one you have."
+      "note": "Use new bolts. The VW book gives this for code 1LC, and the workshop manual gives the same value for 1LC, 1LE and 1LF."
     },
     {
       "id": "caliper-rear",
@@ -1350,10 +1385,87 @@
           "nm": 150,
           "written": "150 Nm, then 90 degrees more, page 50",
           "source": "vwbook"
+        },
+        {
+          "nm": 180,
+          "written": "180 Nm, with no extra turn, for code 1KF",
+          "source": "brakecaliper"
         }
       ],
-      "note": "Use new bolts. This is for the caliper VW calls 1KF. Check which one you have.",
+      "note": "Use new bolts. Two VW documents disagree for this caliper, code 1KF. VW's 2006 book says 150 Nm and then a quarter turn. A copy of the workshop manual says 180 Nm. Use one or the other, and never add a quarter turn to 180 Nm. Ask a dealer which one is current.",
       "stage": "another quarter turn"
+    },
+    {
+      "id": "pad-pin-bolt",
+      "name": "Front brake pad pin bolt, Brembo",
+      "also": "brakes pads retaining pin tension strut",
+      "values": [
+        {
+          "nm": 30,
+          "written": "30 Nm, page 49",
+          "source": "vwbook"
+        },
+        {
+          "nm": 30,
+          "written": "30 Nm, for code 1LF",
+          "source": "brakepads"
+        }
+      ],
+      "note": "One on each side, M8 x 16. It locks itself, so the catalog sells it new."
+    },
+    {
+      "id": "brake-bracket-bolt",
+      "name": "Front brake line bracket bolt",
+      "also": "brakes hose wire bracket knuckle wheel bearing housing",
+      "values": [
+        {
+          "nm": 9,
+          "written": "9 Nm, page 49",
+          "source": "vwbook"
+        },
+        {
+          "nm": 9,
+          "written": "9 Nm, for code 1LF",
+          "source": "brakecaliper"
+        }
+      ],
+      "note": "One on each side, M8 x 14, with a triple square head."
+    },
+    {
+      "id": "brake-line",
+      "name": "Brake line to caliper, front and rear",
+      "also": "brakes hose pipe fitting bleed",
+      "values": [
+        {
+          "nm": 14,
+          "written": "14 Nm in front, page 49",
+          "source": "vwbook"
+        },
+        {
+          "nm": 14,
+          "written": "14 Nm at the back, page 50",
+          "source": "vwbook"
+        },
+        {
+          "nm": 14,
+          "written": "14 Nm, for codes 1LF and 1KF",
+          "source": "brakecaliper"
+        }
+      ],
+      "note": "Pads and rotors do not need this line opened. If you open it, you have to bleed the brakes."
+    },
+    {
+      "id": "rotor-screw",
+      "name": "Small screw that holds the rotor to the hub",
+      "also": "brakes disc countersunk retaining set screw",
+      "values": [
+        {
+          "nm": 14,
+          "written": "14 Nm, for a Cayenne",
+          "source": "cayennebrakes"
+        }
+      ],
+      "note": "We found no VW value. One on each rotor, M12 x 1.5 x 16."
     },
     {
       "id": "rear-strut-upper",
@@ -2179,9 +2291,10 @@
     },
     {
       "name": "Front brake rotor size",
-      "value": "350 x 32 mm in VW's guide. Catalogs list 308 or 330 mm",
-      "also": "disc discs brakes diameter 350 308 330 brembo",
-      "source": "ssp302"
+      "value": "350 x 34 mm for brake code 1LF, as on dapinitial's 2006 V8. 330 x 32 mm for codes 1LC and 1LE",
+      "also": "disc discs brakes diameter 350 308 330 brembo 1lf 1lc 1le 34 32",
+      "source": "brakespecs",
+      "note": "Measure yours before you order. VW's training guide 302 says 350 x 32 mm."
     },
     {
       "name": "How to turn off the air suspension",
@@ -2297,6 +2410,27 @@
       "value": "330 x 28 mm",
       "also": "disc discs brakes diameter",
       "source": "ssp302"
+    },
+    {
+      "name": "When front brakes are worn out",
+      "value": "Rotor: 32 mm thick. Pad: 2 mm, not counting its metal back",
+      "also": "minimum thickness wear limit disc pads 1lf brakes worn",
+      "source": "brakespecs",
+      "note": "For code 1LF. New, the rotor is 34 mm thick and the pad is 10 mm."
+    },
+    {
+      "name": "When rear brakes are worn out",
+      "value": "Rotor: 26 mm thick. Pad: 2 mm, not counting its metal back",
+      "also": "minimum thickness wear limit disc pads 1kf brakes worn",
+      "source": "brakespecs",
+      "note": "For code 1KF. New, the rotor is 28 mm thick and the pad is 11 mm."
+    },
+    {
+      "name": "Front brake part numbers, code 1LF",
+      "value": "Pads 7L0698151G or 7L0698151J. Rotors 7L8615301 and 7L8615302. Pin and spring set 7L0698269A. Pin bolt 7L0615141. Caliper bolt N90685403. Wear sensor 7L0907637. Rotor screw N91028202",
+      "also": "brakes disc pads 7l8615301 7l8615302 7l0698269a 7l0615141 n90685403 7l0907637 n91028202 7l0698151g 7l0698151j",
+      "source": "brakecat",
+      "note": "For 350 x 34 mm rotors. Parts for 330 mm rotors are different."
     },
     {
       "name": "Oil drain plug and washer, 4.2 V8 (AXQ)",
@@ -3023,6 +3157,88 @@
       "pinch": "A bent pick works too.",
       "never": "Never pry the clip all the way off. It can fly away.",
       "line": "Lifts the clips on the strut ends"
+    },
+    {
+      "id": "breaker-brake",
+      "name": "Long breaker bar with a 19 mm socket, and a socket for the caliper bolts",
+      "also": "1/2 drive lug wheel bolt caliper socket",
+      "photo": "ratchet",
+      "line": "The caliper bolts are tightened to 270 Nm, so they need a long handle",
+      "use": [
+        "Push the socket all the way onto the bolt head.",
+        "Pull slowly toward you with a straight back.",
+        "Have the truck on stands before you pull hard on it."
+      ],
+      "pinch": "A long ratchet can work on the wheel bolts, but not on the caliper bolts.",
+      "never": "Never pull hard on a truck that is only on a jack."
+    },
+    {
+      "id": "torque-xl",
+      "name": "Torque wrench that reaches 270 Nm",
+      "also": "torque wrench 1/2 3/4 drive high range 300 nm 200 lb ft",
+      "photo": "torque",
+      "range": [60, 300],
+      "line": "For the front caliper bolts. Many 1/2 inch wrenches stop at 200 Nm",
+      "use": [
+        "Set it to the torque value.",
+        "Start every bolt by hand, then snug them.",
+        "Pull slowly and stop at the first click."
+      ],
+      "pinch": "Many parts stores lend one. Ask for a wrench that reads to at least 200 lb ft.",
+      "never": "Never guess these bolts. They hold the brake caliper on."
+    },
+    {
+      "id": "brake-bits",
+      "name": "Triple square, hex and Torx bit sockets",
+      "also": "xzn spline bit rotor screw bracket bolt t47 t50",
+      "photo": "bits",
+      "line": "For the brake line bracket and the small rotor screw",
+      "use": [
+        "Clean the dirt out of the bolt head first.",
+        "Try the bits by hand and use the one that fits with no play.",
+        "Push the bit in all the way before you turn it."
+      ],
+      "pinch": "There is none. A bit that almost fits will round out the bolt.",
+      "never": "Never use a Torx bit in a triple square head."
+    },
+    {
+      "id": "piston-tool",
+      "name": "Brake piston tool",
+      "also": "spreader caliper press compressor t10145",
+      "line": "Pushes the pistons back so new pads fit",
+      "use": [
+        "Take some fluid out of the reservoir first.",
+        "Press the pistons back slowly and evenly.",
+        "Watch the reservoir while you do it."
+      ],
+      "pinch": "An old pad and a large clamp, if you go slowly and keep the pistons straight.",
+      "never": "Never pry against the rotor if you will use it again."
+    },
+    {
+      "id": "syringe",
+      "name": "Large syringe or fluid pump, and a bottle",
+      "also": "turkey baster brake fluid reservoir extractor",
+      "line": "Takes some brake fluid out of the reservoir",
+      "use": [
+        "Clean around the cap before you open it.",
+        "Take out a little at a time.",
+        "Keep the old fluid in a marked bottle and recycle it."
+      ],
+      "pinch": "A clean turkey baster that will never go back in the kitchen.",
+      "never": "Never let brake fluid drip on paint. It strips it. Rinse a spill with water right away."
+    },
+    {
+      "id": "rotor-gauge",
+      "name": "Micrometer or brake rotor gauge",
+      "also": "caliper measure thickness rotor disc pad",
+      "line": "Measures how thick the rotor is",
+      "use": [
+        "Measure in the middle of the worn surface, not at the lip on the edge.",
+        "Measure in several places around the rotor.",
+        "Go by the smallest number."
+      ],
+      "pinch": "A parts store or brake shop can measure a rotor for you.",
+      "never": "Never measure over the lip at the edge. The rotor will seem thicker than it is."
     }
   ],
   "parts": [
@@ -3327,8 +3543,8 @@
     {
       "id": "rotors",
       "name": "Brake rotors",
-      "about": "Vented discs. VW gives 350 x 32 mm in front and 330 x 28 mm at the back for the V8. Catalogs disagree on the front size, so measure yours before you order.",
-      "source": "ssp302",
+      "about": "Vented discs. In front they are 350 x 34 mm for brake code 1LF, which this model shows, and 330 x 32 mm for codes 1LC and 1LE. At the back they are 330 x 28 mm. Measure yours before you order.",
+      "source": "brakespecs",
       "also": "discs brakes",
       "view": "brake",
       "zone": "inside"
@@ -3345,8 +3561,8 @@
     {
       "id": "caliper-bolts",
       "name": "Brake caliper bolts",
-      "about": "Two hold each caliper to the knuckle. The front and rear bolts have different torque values, and VW says to use new ones. The size drawn is an estimate.",
-      "source": "caliper-photos",
+      "about": "Two hold each caliper to the knuckle. In front they are M16 x 1.5 x 48, and at the back they are M14 x 1.5 x 40. VW says to use new ones. The heads are drawn by eye.",
+      "source": "brakecat",
       "also": "brake caliper mounting bolts bracket knuckle",
       "view": "brake",
       "zone": "inside"
@@ -3370,6 +3586,65 @@
       "view": "brake",
       "zone": "inside",
       "lift": true
+    },
+    {
+      "id": "pad-pins",
+      "name": "Brake pad pins",
+      "about": "One goes across the middle of each caliper, through both pads, and holds down the spring. In front a bolt holds it, and at the back a clip does. VW calls the front one a tension strut. The size is an estimate.",
+      "source": "brakepads",
+      "also": "brakes retaining pin tension strut slider",
+      "view": "brake",
+      "zone": "inside",
+      "lift": 0.5
+    },
+    {
+      "id": "pad-pin-bolts",
+      "name": "Front brake pad pin bolts",
+      "about": "One on each side, M8 x 16, on the inner side of the front caliper. It stops the pad pin from sliding out.",
+      "source": "brakecat",
+      "also": "brakes retaining pin bolt",
+      "view": "brake",
+      "zone": "inside",
+      "lift": 0.5
+    },
+    {
+      "id": "pad-springs",
+      "name": "Brake pad springs",
+      "about": "A flat plate with a rod at each end. It presses on the pads so they do not rattle. Drawn from VW's pictures, and the size is an estimate.",
+      "source": "brakepads",
+      "also": "brakes anti-rattle clip retaining spring hardware rattle noise",
+      "view": "brake",
+      "zone": "inside",
+      "lift": 0.5
+    },
+    {
+      "id": "wear-sensors",
+      "name": "Brake pad wear sensors",
+      "about": "A wire from the outer pad of each caliper. When the pad is thin, the dash tells you. The plug unclips at the knuckle in front. The route is drawn by eye.",
+      "source": "brakepads",
+      "also": "brakes warning light pad wear indicator wire",
+      "view": "brake",
+      "zone": "inside",
+      "lift": 0.5
+    },
+    {
+      "id": "rotor-screws",
+      "name": "Rotor screws",
+      "about": "One small screw holds each rotor on the hub while the wheel is off, M12 x 1.5 x 16. The wheel bolts do the real work.",
+      "source": "brakecat",
+      "also": "brakes disc set screw countersunk",
+      "view": "brake",
+      "zone": "inside",
+      "lift": 0.5
+    },
+    {
+      "id": "brake-brackets",
+      "name": "Front brake line brackets",
+      "about": "A bent strap on each front knuckle that carries the brake line and the wires. One M8 x 14 bolt holds it. The shape is simplified.",
+      "source": "brakecat",
+      "also": "brakes hose bracket abs speed sensor wire",
+      "view": "brake",
+      "zone": "inside"
     },
     {
       "id": "brake-hoses",
@@ -5467,7 +5742,16 @@
       "view": "outside-back",
       "zone": "shell",
       "opens": ["cameras"],
-      "close": [2.5, 0.14, { "x": 0.1, "y": 0.72, "z": -0.5, "r": 10.5 }]
+      "close": [
+        2.5,
+        0.14,
+        {
+          "x": 0.1,
+          "y": 0.72,
+          "z": -0.5,
+          "r": 10.5
+        }
+      ]
     },
     {
       "id": "camera-360",
@@ -5478,7 +5762,16 @@
       "view": "outside-back",
       "zone": "shell",
       "opens": ["cameras"],
-      "close": [2.75, 0.1, { "x": 0.32, "y": 2.05, "z": -2.19, "r": 1.4 }]
+      "close": [
+        2.75,
+        0.1,
+        {
+          "x": 0.32,
+          "y": 2.05,
+          "z": -2.19,
+          "r": 1.4
+        }
+      ]
     },
     {
       "id": "camera-wheel",
@@ -5489,7 +5782,16 @@
       "view": "outside",
       "zone": "shell",
       "opens": ["cameras"],
-      "close": [0.95, 0.12, { "x": 1, "y": 0.2, "z": 1.45, "r": 1.7 }]
+      "close": [
+        0.95,
+        0.12,
+        {
+          "x": 1,
+          "y": 0.2,
+          "z": 1.45,
+          "r": 1.7
+        }
+      ]
     },
     {
       "id": "camera-dash",
@@ -5500,7 +5802,16 @@
       "view": "cabin",
       "zone": "cabin",
       "opens": ["cameras"],
-      "close": [3.35, 0.3, { "x": -0.2, "y": 0.9, "z": 1, "r": 1.35 }]
+      "close": [
+        3.35,
+        0.3,
+        {
+          "x": -0.2,
+          "y": 0.9,
+          "z": 1,
+          "r": 1.35
+        }
+      ]
     },
     {
       "id": "tow-eyes",
@@ -5511,7 +5822,16 @@
       "view": "outside",
       "zone": "shell",
       "opens": ["tow-eyes"],
-      "close": [-0.42, 0.06, { "x": -0.25, "y": 0.15, "z": 2.2, "r": 4 }]
+      "close": [
+        -0.42,
+        0.06,
+        {
+          "x": -0.25,
+          "y": 0.15,
+          "z": 2.2,
+          "r": 4
+        }
+      ]
     },
     {
       "id": "spare-well",
@@ -5820,7 +6140,16 @@
       "view": "outside",
       "zone": "shell",
       "opens": ["washers"],
-      "close": [0.5, 0.1, { "x": 0.25, "y": 0.42, "z": 2.3, "r": 2.9 }]
+      "close": [
+        0.5,
+        0.1,
+        {
+          "x": 0.25,
+          "y": 0.42,
+          "z": 2.3,
+          "r": 2.9
+        }
+      ]
     },
     {
       "id": "grille-emblem",
@@ -6284,7 +6613,16 @@
       "also": "rest button residual heat climatronic heater air conditioning ac a/c temperature knob front hvac warm",
       "view": "cabin",
       "zone": "cabin",
-      "close": [2.95, 0.44, { "x": -0.02, "y": 0.62, "z": 0.88, "r": 1.25 }]
+      "close": [
+        2.95,
+        0.44,
+        {
+          "x": -0.02,
+          "y": 0.62,
+          "z": 0.88,
+          "r": 1.25
+        }
+      ]
     },
     {
       "id": "glove-box",
@@ -6295,7 +6633,16 @@
       "view": "cabin",
       "zone": "cabin",
       "opens": ["glove-box"],
-      "close": [2.86, 0.3, { "x": -0.39, "y": 0.6, "z": 0.95, "r": 1.5 }]
+      "close": [
+        2.86,
+        0.3,
+        {
+          "x": -0.39,
+          "y": 0.6,
+          "z": 0.95,
+          "r": 1.5
+        }
+      ]
     },
     {
       "id": "cup-bottle",
@@ -6305,7 +6652,16 @@
       "also": "grim readers reading hearts club skull glow in the dark nalgene 32 oz 32oz 48 oz 48oz narrow mouth water bottle cup holder cupholder drink",
       "view": "cabin",
       "zone": "cabin",
-      "close": [-1.62, 0.6, { "x": -0.05, "y": 0.6, "z": 0.4, "r": 1.3 }]
+      "close": [
+        -1.62,
+        0.6,
+        {
+          "x": -0.05,
+          "y": 0.6,
+          "z": 0.4,
+          "r": 1.3
+        }
+      ]
     },
     {
       "id": "wine-bottle",
@@ -6326,7 +6682,16 @@
       "view": "cabin",
       "zone": "cabin",
       "opens": ["seat-drawer"],
-      "close": [-0.95, 0.62, { "x": -0.4, "y": 0.22, "z": 0.72, "r": 1.9 }]
+      "close": [
+        -0.95,
+        0.62,
+        {
+          "x": -0.4,
+          "y": 0.22,
+          "z": 0.72,
+          "r": 1.9
+        }
+      ]
     },
     {
       "id": "air-hose",
@@ -6337,7 +6702,16 @@
       "view": "cabin",
       "zone": "cabin",
       "opens": ["seat-drawer"],
-      "close": [-0.95, 0.62, { "x": -0.4, "y": 0.22, "z": 0.72, "r": 1.9 }]
+      "close": [
+        -0.95,
+        0.62,
+        {
+          "x": -0.4,
+          "y": 0.22,
+          "z": 0.72,
+          "r": 1.9
+        }
+      ]
     },
     {
       "id": "radio",
@@ -7048,6 +7422,285 @@
           "by": "Joshua Vallem"
         }
       ]
+    },
+    {
+      "id": "front-brakes",
+      "name": "Front brake pads and rotors",
+      "view": "brake",
+      "also": "brakes brake pads rotors discs disc squeal squealing brakes grinding vibration shudder pad wear light warning brembo caliper 1lf front brakes",
+      "line": "Pads come out the front of the caliper. Rotors need the caliper off",
+      "needs": {
+        "parts": [
+          {
+            "name": "Front brake pads for 350 mm rotors",
+            "count": "1 set",
+            "source": "brakecat",
+            "number": "7L0698151G or 7L0698151J",
+            "maybe": "Tell the parts counter you have 350 mm rotors. The catalog lists both numbers"
+          },
+          {
+            "name": "Pad pin and spring set",
+            "count": "1 set",
+            "number": "7L0698269A",
+            "source": "brakecat"
+          },
+          {
+            "name": "Pad pin bolts",
+            "count": "2",
+            "number": "7L0615141",
+            "source": "brakecat"
+          },
+          {
+            "name": "Pad wear sensors",
+            "count": "2",
+            "number": "7L0907637",
+            "source": "brakecat",
+            "maybe": "You can use the old ones again if they come out undamaged"
+          },
+          {
+            "name": "Front rotors, 350 x 34 mm",
+            "count": "2",
+            "number": "7L8615301 and 7L8615302",
+            "source": "brakecat",
+            "maybe": "Only if yours are worn. Always replace both"
+          },
+          {
+            "name": "Front caliper bolts",
+            "count": "4",
+            "number": "N90685403",
+            "source": "brakecat",
+            "maybe": "Only if the calipers come off for new rotors"
+          },
+          {
+            "name": "Rotor screws",
+            "count": "2",
+            "number": "N91028202",
+            "source": "brakecat",
+            "maybe": "Only if yours are damaged"
+          },
+          {
+            "name": "Strong wire to hang the calipers",
+            "count": "2 pieces",
+            "source": "practice",
+            "maybe": "Only if the calipers come off for new rotors"
+          }
+        ],
+        "fluids": [
+          {
+            "id": "brake-fluid",
+            "text": "A little, to top up the reservoir"
+          }
+        ]
+      },
+      "tools": [
+        "jack",
+        "breaker-brake",
+        "ratchet",
+        "flat-driver",
+        "syringe",
+        "piston-tool",
+        "rotor-gauge",
+        "brake-bits",
+        "torque-small",
+        "torque-mid",
+        "torque-big",
+        "torque-xl"
+      ],
+      "warn": "This is for the 18 inch Brembo front brakes, code 1LF, with 350 mm rotors. The steps follow copies of VW's workshop manual. No owner has confirmed this job in the manual yet.",
+      "ways": [],
+      "steps": [
+        {
+          "title": "Check which brakes you have",
+          "text": "Measure across the front rotor through the wheel. This job is for 350 mm. Trucks with 330 mm front rotors use different parts. Do one side at a time, so the other side is there to look at.",
+          "source": "brakespecs",
+          "shows": ["rotors"],
+          "side": "front"
+        },
+        {
+          "title": "Raise and support the truck",
+          "raised": "front",
+          "view": "outside",
+          "aim": [-0.95, 0.1, 8.2],
+          "text": "Loosen the wheel bolts a little while the tires are still on the ground. With air suspension, lower the truck all the way and turn on jack mode. Set the parking brake, chock the rear wheels, and put stands under the lifting points behind the front wheels.",
+          "source": "practice",
+          "danger": true,
+          "tools": ["jack", "breaker-brake"]
+        },
+        {
+          "title": "Take the front wheels off",
+          "text": "Remove the wheel bolts and both front wheels.",
+          "source": "practice",
+          "takes": ["wheel-bolts", "wheels", "tires", "center-caps", "valve-stems", "valve-caps"],
+          "side": "front",
+          "tools": ["breaker-brake"]
+        },
+        {
+          "title": "Take some brake fluid out",
+          "text": "Take a little fluid out of the reservoir under the hood. Pressing the pistons back pushes fluid up into it, and a full one will overflow. Brake fluid strips paint, so rinse any drips with water.",
+          "source": "brakepads",
+          "shows": ["calipers"],
+          "side": "front",
+          "tools": ["syringe"]
+        },
+        {
+          "title": "Unplug the wear sensor",
+          "text": "Unplug the pad wear sensor near the knuckle. Lift off the rubber cap on the caliper's inner bleeder, which also holds the wire, and free the wire.",
+          "source": "brakepads",
+          "shows": ["wear-sensors"],
+          "side": "front"
+        },
+        {
+          "title": "Remove the pin bolt",
+          "text": "Remove the bolt at the inner end of the pad pin. A Cayenne guide uses a 13 mm socket. If it is stuck, the same guide turns it a little tighter first, and then loosens it.",
+          "source": "brakepads",
+          "takes": ["pad-pin-bolts"],
+          "side": "front",
+          "tools": ["ratchet"]
+        },
+        {
+          "title": "Pull the pin and the spring",
+          "text": "Press the spring toward the rotor to take the load off the pin, and slide the pin out. Then free the sensor wire from the tab on the spring, and take the spring out.",
+          "source": "brakepads",
+          "takes": ["pad-pins", "pad-springs"],
+          "side": "front",
+          "tools": ["flat-driver"]
+        },
+        {
+          "title": "Remove the pads",
+          "text": "If you will use the pads again, mark where each one goes. Press both pads back from the rotor and slide them out. Pull the sensor out of the old pad carefully. You can use it again if it is not damaged.",
+          "source": "brakepads",
+          "takes": ["pads", "wear-sensors"],
+          "side": "front",
+          "tools": ["piston-tool"]
+        },
+        {
+          "title": "Measure the rotor",
+          "text": "Replace both front rotors if either one is 32 mm thick or less. New ones are 34 mm. Pads are worn out at 2 mm, not counting the metal back. If your rotors are good, skip ahead to the step that presses the pistons back.",
+          "source": "brakespecs",
+          "shows": ["rotors"],
+          "side": "front",
+          "tools": ["rotor-gauge"]
+        },
+        {
+          "title": "Unbolt the brake line bracket",
+          "text": "For new rotors only. Remove the one bolt that holds the brake line bracket to the knuckle, so the caliper can move with its hose still connected. It has a triple square head.",
+          "source": "brakecaliper",
+          "takes": ["brake-brackets"],
+          "side": "front",
+          "tools": ["brake-bits"]
+        },
+        {
+          "title": "Take the caliper off and hang it",
+          "text": "Remove the two bolts behind the caliper and lift it off. Hang it from the suspension with strong wire. Leave the brake line connected, and do not press the brake pedal. We have not confirmed the socket size, so try one on the bolt before you start.",
+          "source": "practice",
+          "danger": true,
+          "takes": ["caliper-bolts", "calipers"],
+          "shows": ["brake-hoses"],
+          "side": "front",
+          "tools": ["breaker-brake"]
+        },
+        {
+          "title": "Remove the rotor",
+          "text": "Take out the small screw and pull the rotor off the hub. The catalog calls it a hex screw, but Cayenne owners report a Torx T50 or T47. Clean the screw and use the bit that fits tightly.",
+          "source": "cayennebrakes",
+          "takes": ["rotor-screws", "rotors"],
+          "side": "front",
+          "tools": ["brake-bits"]
+        },
+        {
+          "title": "Fit the new rotor",
+          "text": "Clean the rust off the face of the hub, and clean the oil off the new rotor with brake cleaner. Put the rotor on and fit the small screw. The 14 Nm comes from a Cayenne owner. We found no VW value.",
+          "source": "cayennebrakes",
+          "fits": ["rotors", "rotor-screws"],
+          "side": "front",
+          "torque": ["rotor-screw"],
+          "tools": ["brake-bits", "torque-small"]
+        },
+        {
+          "title": "Put the caliper back with new bolts",
+          "text": "Start both new bolts by hand, then tighten them to 270 Nm. Many torque wrenches do not go that high, so check yours first.",
+          "source": "brakecaliper",
+          "danger": true,
+          "fits": ["calipers", "caliper-bolts"],
+          "side": "front",
+          "torque": ["caliper-front"],
+          "tools": ["torque-xl"]
+        },
+        {
+          "title": "Bolt the brake line bracket back on",
+          "text": "Check that the hose is not twisted and does not touch anything. Tighten the bolt to 9 Nm.",
+          "source": "brakecaliper",
+          "fits": ["brake-brackets"],
+          "shows": ["brake-hoses"],
+          "side": "front",
+          "torque": ["brake-bracket-bolt"],
+          "tools": ["brake-bits", "torque-small"]
+        },
+        {
+          "title": "Press the pistons back",
+          "text": "Clean the caliper with brake cleaner. Do not blow the dust out with air, because it is bad for your lungs. Press the pistons back slowly, and watch that the reservoir does not overflow.",
+          "source": "brakepads",
+          "shows": ["calipers"],
+          "side": "front",
+          "tools": ["piston-tool"]
+        },
+        {
+          "title": "Fit the pads and the sensor",
+          "text": "Push the sensor into the new pad. Slide both pads into the caliper, with the lining against the rotor.",
+          "source": "brakepads",
+          "fits": ["pads", "wear-sensors"],
+          "side": "front"
+        },
+        {
+          "title": "Fit the spring, the pin and its bolt",
+          "text": "Put the spring in and run the sensor wire under its tab. Press the spring down and push the pin in until it stops. Set the flat sides of the pin in the caliper so it cannot twist, then tighten the bolt to 30 Nm.",
+          "source": "brakepads",
+          "fits": ["pad-springs", "pad-pins", "pad-pin-bolts"],
+          "side": "front",
+          "torque": ["pad-pin-bolt"],
+          "tools": ["ratchet", "torque-mid"]
+        },
+        {
+          "title": "Plug the sensor in",
+          "text": "Plug the sensor in at the knuckle, and hold its wire with the rubber cap on the bleeder. Then do the same steps on the other side.",
+          "source": "brakepads",
+          "shows": ["wear-sensors"],
+          "side": "front"
+        },
+        {
+          "title": "Wheels on",
+          "raised": "no",
+          "text": "Start every wheel bolt by hand, then lower the truck and tighten them to 160 Nm in a star pattern.",
+          "source": "vwbook",
+          "fits": ["wheel-bolts", "wheels", "tires", "center-caps", "valve-stems", "valve-caps"],
+          "side": "front",
+          "torque": ["wheel-bolts"],
+          "tools": ["jack", "torque-big"]
+        },
+        {
+          "title": "Press the brake pedal before you drive",
+          "text": "Press the brake pedal firmly several times with the truck standing still, until it feels hard. The first press can go to the floor. Then check the brake fluid and top it up. Try the brakes at walking speed before you go on the road.",
+          "source": "brakepads",
+          "danger": true,
+          "shows": ["calipers"],
+          "side": "front"
+        }
+      ],
+      "checks": [
+        {
+          "text": "The VW book prints 270 Nm and 30 Nm for front code 1LC. A copy of VW's workshop manual prints the same values for 1LF, the brakes in this job.",
+          "source": "brakecaliper"
+        },
+        {
+          "text": "The pad steps come from the 2008 manual, which covers the same front brake code. We did not find them in the 2006 copy.",
+          "source": "brakepads"
+        },
+        {
+          "text": "We found no VW torque for the small rotor screw, and no socket size for the caliper bolts.",
+          "source": "brakecat"
+        }
+      ],
+      "videos": []
     },
     {
       "id": "upper-arms",
@@ -8329,7 +8982,12 @@
       "missing": "Not drawn yet: the secondary air valves and the vacuum tanks, because we do not know where they sit on the truck.",
       "source": "intakephotos",
       "items": [
-        { "part": "purge-valve", "count": 1, "away": [0, 330, -120], "spread": 0 },
+        {
+          "part": "purge-valve",
+          "count": 1,
+          "away": [0, 330, -120],
+          "spread": 0
+        },
         {
           "part": "vacuum-lines",
           "count": 1,
@@ -8606,7 +9264,9 @@
         {
           "part": "timing-sprockets"
         },
-        { "part": "timing-plates" }
+        {
+          "part": "timing-plates"
+        }
       ],
       "job": "alternator",
       "bolts": "some"
@@ -8622,7 +9282,9 @@
         {
           "part": "coils"
         },
-        { "part": "coil-plates" },
+        {
+          "part": "coil-plates"
+        },
         {
           "part": "spark-plugs"
         },
@@ -8676,9 +9338,18 @@
           "part": "oil-filter",
           "away": [-380, 0, 140]
         },
-        { "part": "oil-pressure-switch", "away": [-380, 90, -60] },
-        { "part": "oil-cooler", "away": [-240, 120, 140] },
-        { "part": "oil-level-sensor", "away": [-120, -400, 0] },
+        {
+          "part": "oil-pressure-switch",
+          "away": [-380, 90, -60]
+        },
+        {
+          "part": "oil-cooler",
+          "away": [-240, 120, 140]
+        },
+        {
+          "part": "oil-level-sensor",
+          "away": [-120, -400, 0]
+        },
         {
           "part": "oil-pan"
         },
@@ -8708,11 +9379,26 @@
         {
           "part": "engine-cover"
         },
-        { "part": "air-pipes", "count": 3 },
-        { "part": "air-meters", "count": 2 },
-        { "part": "air-box-covers", "count": 2 },
-        { "part": "air-filters", "count": 2 },
-        { "part": "air-boxes", "count": 2 },
+        {
+          "part": "air-pipes",
+          "count": 3
+        },
+        {
+          "part": "air-meters",
+          "count": 2
+        },
+        {
+          "part": "air-box-covers",
+          "count": 2
+        },
+        {
+          "part": "air-filters",
+          "count": 2
+        },
+        {
+          "part": "air-boxes",
+          "count": 2
+        },
         {
           "part": "coolant-tank"
         },
@@ -8832,6 +9518,22 @@
           "spread": 1.3
         },
         {
+          "part": "pad-pin-bolts",
+          "spread": 1.6
+        },
+        {
+          "part": "pad-pins",
+          "spread": 1.7
+        },
+        {
+          "part": "wear-sensors",
+          "spread": 4.5
+        },
+        {
+          "part": "pad-springs",
+          "spread": 1.5
+        },
+        {
           "part": "pads",
           "or": "pads-ebc",
           "spread": 1.2
@@ -8842,8 +9544,16 @@
           "spread": 3.333
         },
         {
+          "part": "brake-brackets",
+          "spread": 5
+        },
+        {
+          "part": "rotor-screws",
+          "spread": 0.33
+        },
+        {
           "part": "rotors",
-          "spread": 0.0
+          "spread": 0
         }
       ],
       "close": {
@@ -9208,9 +9918,18 @@
           "part": "headlight-washers",
           "away": [0, -60, 620]
         },
-        { "part": "camera-mast", "away": [0, 0, -420] },
-        { "part": "camera-360", "away": [0, 260, -420] },
-        { "part": "camera-wheel", "away": [420, 0, 0] },
+        {
+          "part": "camera-mast",
+          "away": [0, 0, -420]
+        },
+        {
+          "part": "camera-360",
+          "away": [0, 260, -420]
+        },
+        {
+          "part": "camera-wheel",
+          "away": [420, 0, 0]
+        },
         {
           "part": "tow-eyes"
         },
@@ -9313,8 +10032,14 @@
           "part": "wine-bottle",
           "away": [-200, 330, -420]
         },
-        { "part": "camera-dash", "away": [0, 360, -420] },
-        { "part": "cup-bottle", "away": [-60, 420, 0] },
+        {
+          "part": "camera-dash",
+          "away": [0, 360, -420]
+        },
+        {
+          "part": "cup-bottle",
+          "away": [-60, 420, 0]
+        },
         {
           "part": "climate-front",
           "away": [0, 200, -420]
@@ -9327,7 +10052,10 @@
           "part": "seat-drawer",
           "away": [-420, 0, 120]
         },
-        { "part": "air-hose", "away": [-420, 160, 120] },
+        {
+          "part": "air-hose",
+          "away": [-420, 160, 120]
+        },
         {
           "part": "radio",
           "or": "radio-alpine"
@@ -9386,7 +10114,10 @@
           "part": "party-lights",
           "away": [0, 620, 0]
         },
-        { "part": "blanket", "away": [0, 30, -900] },
+        {
+          "part": "blanket",
+          "away": [0, 30, -900]
+        },
         {
           "part": "outlet-115",
           "away": [-380, 120, 0]
@@ -9468,6 +10199,30 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2027-01-02",
+      "name": "Rear brake caliper bolts",
+      "hash": "find/Brake caliper bolts",
+      "was": "150 Nm and then a quarter turn, from VW's 2006 book alone.",
+      "now": "A copy of VW's workshop manual says 180 Nm for the same caliper. Both are shown, and we do not know which is current.",
+      "source": "brakecaliper"
+    },
+    {
+      "date": "2027-01-02",
+      "name": "Front brake rotor size",
+      "hash": "find/Brake rotors",
+      "was": "350 x 32 mm, from VW's training guide.",
+      "now": "350 x 34 mm for brake code 1LF, from the specifications in VW's workshop manual and a parts catalog.",
+      "source": "brakespecs"
+    },
+    {
+      "date": "2027-01-02",
+      "name": "What holds the brake pads",
+      "hash": "diagram/wheel-brakes",
+      "was": "Two fixed pins, drawn as part of the caliper.",
+      "now": "One pin across the middle and a spring with two rods, as VW's pictures show. They come off in the front brake job.",
+      "source": "brakepads"
+    },
     {
       "date": "2027-01-01",
       "name": "How the truck was raised for the alternator",

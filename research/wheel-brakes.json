@@ -1,0 +1,1016 @@
+{
+  "diagram": "wheel-brakes",
+  "vehicle": "2006 T1 (7L), 4.2 V8, air suspension, 350 mm front rotors (code 1LF), foot parking brake",
+  "sources": {
+    "vw-book": {
+      "name": "VW, 2006 Touareg Quick Reference Specification Book, August 2006",
+      "kind": "factory",
+      "url": "",
+      "read": "picture",
+      "covers": "2006 Touareg. Front caliper codes 1LC and 1LE, and rear code 1KF, for the 3.2 and the 4.2. It covers only the 17 inch Brembo brakes and the 16 inch FN 3 brakes."
+    },
+    "ssp302": {
+      "name": "VW Self-Study Program 302, Touareg chassis and four-wheel drive",
+      "kind": "factory",
+      "url": "https://www.volkspage.net/technik/ssp/ssp/SSP_302.PDF",
+      "read": "page",
+      "covers": "The Touareg when it came out. The rotor sizes here are the ones already in this manual; the document was not opened again for this file."
+    },
+    "vpg-front": {
+      "name": "VW Parts Giant, 2006 Touareg, Front Brakes",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/brakes/front-brakes.html",
+      "read": "page",
+      "covers": "2006 Touareg, in two versions by rotor size. Engine and option code are not stated. The drawings were not looked at."
+    },
+    "vpg-rear": {
+      "name": "VW Parts Giant, 2006 Touareg, Rear Brakes",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/brakes/rear-brakes",
+      "read": "page",
+      "covers": "2006 Touareg, 330 x 28 mm rear rotors only. Engine not stated. The drawing was not looked at."
+    },
+    "vpg-park": {
+      "name": "VW Parts Giant, 2006 Touareg, Parking Brake",
+      "kind": "shop",
+      "url": "https://www.vwpartsgiant.com/parts-list/2006-volkswagen-touareg/brakes/parking-brake",
+      "read": "page",
+      "covers": "2006 Touareg. No drawing of the shoes."
+    },
+    "cayenne-diy": {
+      "name": "Rennlist, Cayenne 955 and 957 front rotors and pads, first post",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/diy-cayenne-955-957/451429-955-957-cayenne-diy-front-rotors-and-pads.html",
+      "read": "page",
+      "covers": "Porsche Cayenne 955 and 957, not the Touareg. The torque list is credited to another member and names no manual."
+    },
+    "cayenne-pads": {
+      "name": "Rennlist, Cayenne front brake pads thread, page 3",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-955-957-2003-2010/244680-front-brake-pads-diy-instructions-3.html",
+      "read": "page",
+      "covers": "Porsche Cayenne 955 and 957. The writer says the values come from the Bentley manual."
+    },
+    "cayenne-rear": {
+      "name": "Rennlist, Cayenne 955 and 957 front rotors and pads, page 3",
+      "kind": "forum",
+      "url": "https://rennlist.com/forums/cayenne-diy/451429-955-957-cayenne-diy-front-rotors-and-pads-3.html",
+      "read": "page",
+      "covers": "Porsche Cayenne 955 and 957, including a 2004 Turbo with 18 inch brakes."
+    },
+    "shop-search": {
+      "name": "ECS Tuning, Touareg front caliper hardware",
+      "kind": "shop",
+      "url": "https://www.ecstuning.com/Volkswagen-Touareg_1--V6/Braking/Caliper/Front/Hardware/",
+      "read": "search",
+      "covers": "Listed for the V6, 2004 to 2006. Seen only in search results, because the site refuses automated reading."
+    },
+    "owner": {
+      "name": "The owner of this truck",
+      "kind": "owner",
+      "url": "",
+      "read": "person",
+      "covers": "One 2006 V8. The owner says the front rotors are 350 mm."
+    },
+    "cat-front": {
+      "name": "Webautocats parts catalog, 615-054, front disc brake, code 1LF",
+      "kind": "shop",
+      "url": "https://webautocats.com/",
+      "read": "picture",
+      "covers": "T1 Touareg. Opened by the owner, who sent the drawing and the table. Only for code 1LF, 350 x 34 mm rotors."
+    },
+    "cat-rear": {
+      "name": "Webautocats parts catalog, 615-070, rear disc brake, code 1KF",
+      "kind": "shop",
+      "url": "https://webautocats.com/",
+      "read": "person",
+      "covers": "T1 Touareg. Opened by the owner, who sent the table without the drawing. Only for code 1KF, 330 x 28 mm rotors."
+    },
+    "cat-park": {
+      "name": "Webautocats parts catalog, 609-030, foot parking brake, rear",
+      "kind": "shop",
+      "url": "https://webautocats.com/",
+      "read": "picture",
+      "covers": "T1 Touareg. Opened by the owner, who sent the drawing and the table. Rows here are for code 1KF."
+    },
+    "cat-lines": {
+      "name": "Webautocats parts catalog, 611-020 and 611-030, brake pipes and hoses",
+      "kind": "shop",
+      "url": "https://webautocats.com/",
+      "read": "picture",
+      "covers": "T1 Touareg. Opened by the owner, who sent the drawings and the tables. Codes 1LF and 1KF."
+    },
+    "cat-rear-drawing": {
+      "name": "PartSouq parts catalog, rear disc brake with 330 x 28 mm rotors",
+      "kind": "shop",
+      "url": "https://partsouq.com/",
+      "read": "picture",
+      "covers": "A screenshot from the owner, who found the page by its catalog number. The year and option code are not in the picture, but its numbers and parts match the 1KF table. Only the first rows of its table show."
+    },
+    "wsm-specs": {
+      "name": "Copy of VW's workshop manual, 2006 Touareg V8 (AXQ), brake specifications",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/brakes_and_traction_control/disc_brake_system/brake_caliper/component_information/specifications/17_inch_caliper/page_5559/",
+      "read": "picture",
+      "covers": "2006 Touareg V8 (AXQ), codes 1LF and 1KF"
+    },
+    "wsm-caliper": {
+      "name": "Copy of VW's workshop manual, 2006 Touareg V8 (AXQ), brake caliper removal and replacement",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/brakes_and_traction_control/disc_brake_system/brake_caliper/component_information/service_and_repair/removal_and_replacement/page_5578/",
+      "read": "picture",
+      "covers": "2006 Touareg V8 (AXQ), codes 1LC, 1LE, 1LF and 1KF"
+    },
+    "wsm-pads": {
+      "name": "Copy of VW's workshop manual, 2008 Touareg 2 V6 (BHK), brake pads",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg_2/v6-3.6l_(bhk)/brakes_and_traction_control/disc_brake_system/brake_pad/component_information/service_and_repair/front_brakes/",
+      "read": "picture",
+      "covers": "2008 Touareg 2 V6, codes 1LF and 1KF. The same brake codes as this truck, from a newer manual"
+    },
+    "wsm-park": {
+      "name": "Copy of VW's workshop manual, 2004 Touareg V8 (BHX), parking brake adjustment",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(bhx)/brakes_and_traction_control/parking_brake_system/parking_brake_shoe/component_information/adjustments/",
+      "read": "picture",
+      "covers": "2004 Touareg V8 (BHX)"
+    },
+    "wsm-shoes": {
+      "name": "Copy of VW's workshop manual, 2006 Touareg V8 (AXQ), parking brake shoes",
+      "kind": "copy",
+      "url": "https://workshop-manuals.com/volkswagen/touareg/v8-4.2l_(axq)/brakes_and_traction_control/parking_brake_system/parking_brake_shoe/component_information/service_and_repair/fn_44/page_5826/",
+      "read": "picture",
+      "covers": "2006 Touareg V8 (AXQ), code 1KF"
+    }
+  },
+  "joints": [
+    {
+      "name": "Center cap to wheel",
+      "holds": ["center-caps", "wheels"],
+      "status": "not-found",
+      "open": "It should be a push fit with no bolt. Nothing was found that says so."
+    },
+    {
+      "name": "Valve cap to valve stem",
+      "holds": ["valve-caps", "valve-stems"],
+      "status": "not-found",
+      "open": "No source gives a size. Hand tight is normal practice."
+    },
+    {
+      "name": "Tire pressure sensor and metal valve",
+      "holds": ["valve-stems", "wheels"],
+      "missing": ["tire pressure sensor"],
+      "found": {
+        "torque": [
+          {
+            "value": "4 Nm, sensor to the metal valve",
+            "source": "vw-book",
+            "where": "page 47"
+          },
+          {
+            "value": "7 Nm, nut to the metal valve",
+            "source": "vw-book",
+            "where": "page 47"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Whether this truck has the sensors, and the sizes"
+    },
+    {
+      "name": "Tire on the wheel",
+      "holds": ["tires", "wheels"],
+      "status": "not-found",
+      "open": "No bolts. A tire shop fits it."
+    },
+    {
+      "name": "Wheel to hub",
+      "holds": ["wheel-bolts", "wheels", "rotors"],
+      "missing": ["hub"],
+      "found": {
+        "torque": [
+          {
+            "value": "160 Nm",
+            "source": "vw-book",
+            "where": "page 47"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread, length and socket size. A Cayenne guide uses a 19 mm socket."
+    },
+    {
+      "name": "Front caliper to wheel bearing housing",
+      "holds": ["caliper-bolts", "calipers", "knuckles"],
+      "found": {
+        "size": [
+          {
+            "value": "M16 x 1.5 x 48, hex head",
+            "source": "cat-front",
+            "where": "drawing number 18"
+          },
+          {
+            "value": "M16 x 1.5",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ],
+        "torque": [
+          {
+            "value": "270 Nm",
+            "source": "vw-book",
+            "where": "page 49, Brembo 17 inch, 1LC",
+            "inferred": true,
+            "because": "The catalog lists the same bolt for 1LC and 1LF, and the VW book gives this value for 1LC."
+          },
+          {
+            "value": "270 Nm",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          },
+          {
+            "value": "270 Nm, though the writer calls it the screw holding the rotor",
+            "source": "cayenne-pads",
+            "where": "post 35"
+          },
+          {
+            "value": "270 Nm",
+            "source": "wsm-caliper",
+            "where": "page 5578, heading 18 inch (1LF), table"
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use new bolts",
+            "source": "vw-book",
+            "where": "page 49"
+          },
+          {
+            "value": "Use new bolts",
+            "source": "wsm-caliper",
+            "where": "page 5578, heading 18 inch (1LF), table"
+          }
+        ],
+        "count": [
+          {
+            "value": "2 on each side, 4 in all",
+            "source": "cat-front",
+            "where": "drawing number 18"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 906 854 03, or the earlier N 906 854 02",
+            "source": "cat-front",
+            "where": "drawing number 18"
+          }
+        ]
+      },
+      "status": "ready"
+    },
+    {
+      "name": "Rear caliper to wheel bearing housing",
+      "holds": ["caliper-bolts", "calipers", "rear-knuckles"],
+      "found": {
+        "size": [
+          {
+            "value": "M14 x 1.5 x 40, triple square socket head",
+            "source": "cat-rear",
+            "where": "number 17"
+          },
+          {
+            "value": "M14 x 1.5",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ],
+        "torque": [
+          {
+            "value": "150 Nm, then 90 degrees more",
+            "source": "vw-book",
+            "where": "page 50, Brembo, 1KF"
+          },
+          {
+            "value": "180 Nm",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings, Porsche"
+          },
+          {
+            "value": "180 Nm",
+            "source": "wsm-caliper",
+            "where": "page 5579, heading 17 inch (1KF), table"
+          }
+        ],
+        "singleUse": [
+          {
+            "value": "Use new bolts",
+            "source": "vw-book",
+            "where": "page 50"
+          },
+          {
+            "value": "Use new bolts",
+            "source": "wsm-caliper",
+            "where": "page 5579, heading 17 inch (1KF), table"
+          }
+        ],
+        "count": [
+          {
+            "value": "2 on each side, 4 in all",
+            "source": "cat-rear",
+            "where": "number 17"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 556 02, or the earlier N 105 556 01",
+            "source": "cat-rear",
+            "where": "number 17"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Which torque is right. The VW book says 150 Nm and then 90 degrees more. The copy of the VW workshop manual says 180 Nm. The same page names a 16 mm triple square socket, VW tool T10198."
+    },
+    {
+      "name": "Front brake pads, retaining pin and its bolt",
+      "holds": ["pads", "calipers", "pad-pin-bolts", "pad-pins", "pad-springs", "wear-sensors"],
+      "found": {
+        "torque": [
+          {
+            "value": "30 Nm, hex bolt to pad retaining pin",
+            "source": "vw-book",
+            "where": "page 49, Brembo 17 inch, 1LC",
+            "inferred": true,
+            "because": "The catalog lists the same bolt for 1LC and 1LF, and the VW book gives this value for 1LC."
+          },
+          {
+            "value": "30 Nm",
+            "source": "cayenne-pads",
+            "where": "post 35"
+          },
+          {
+            "value": "30 Nm",
+            "source": "wsm-pads",
+            "where": "heading 18 inch (1LF), picture 1056012, table"
+          }
+        ],
+        "size": [
+          {
+            "value": "M8 x 16, hex head with a shoulder, self-locking",
+            "source": "cat-front",
+            "where": "drawing number 5"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 on each side, 2 in all",
+            "source": "cat-front",
+            "where": "drawing number 5"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "7L0 615 141, bolt",
+            "source": "cat-front",
+            "where": "drawing number 5"
+          },
+          {
+            "value": "7L0 698 269 A, set with the pin and spring",
+            "source": "cat-front",
+            "where": "drawing number 14"
+          },
+          {
+            "value": "7L0-698-269-A, mounting kit, 350 x 34 rotors",
+            "source": "vpg-front",
+            "where": "drawing 2, number 8"
+          }
+        ]
+      },
+      "status": "ready"
+    },
+    {
+      "name": "Rear brake pads and their retaining pin",
+      "holds": ["pads", "calipers", "pad-pins", "pad-springs", "wear-sensors"],
+      "found": {
+        "count": [
+          {
+            "value": "1 pin and 1 clip on each side",
+            "source": "cat-rear-drawing",
+            "where": "drawing numbers 5 and 10"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "7L0 615 265, spring clip through the end of the pin, 2 in all",
+            "source": "cat-rear-drawing",
+            "where": "drawing number 5"
+          },
+          {
+            "value": "7L0 615 265, 2 in all",
+            "source": "cat-rear",
+            "where": "number 5"
+          },
+          {
+            "value": "7L0 698 269, set with the pin, clip and pad spring",
+            "source": "cat-rear",
+            "where": "number 10"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Nothing to tighten: a spring clip holds the pin, not a bolt as in front. Check that on the truck."
+    },
+    {
+      "name": "Front brake line to caliper",
+      "holds": ["brake-hoses", "calipers"],
+      "missing": ["front connector pipe"],
+      "found": {
+        "torque": [
+          {
+            "value": "14 Nm",
+            "source": "vw-book",
+            "where": "page 49, Brembo 17 inch, 1LC",
+            "inferred": true,
+            "because": "The book prints 14 Nm for 1LC and for the rear 1KF. It has no line for 1LF."
+          },
+          {
+            "value": "14 Nm",
+            "source": "wsm-caliper",
+            "where": "page 5578, heading 18 inch (1LF), table"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "7L0 611 701 C, brake hose, 515 mm, 1 on each side",
+            "source": "cat-lines",
+            "where": "611-020, number 1"
+          },
+          {
+            "value": "7P6-611-701, brake hose",
+            "source": "vpg-front",
+            "where": "drawing 2, number 14"
+          },
+          {
+            "value": "7L0 615 701 A, connecting pipe across the caliper",
+            "source": "cat-front",
+            "where": "drawing number 6"
+          },
+          {
+            "value": "7L0 614 161 and 162, later with the letter B, pipe from hose to caliper",
+            "source": "cat-front",
+            "where": "drawing number 9"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread and wrench size"
+    },
+    {
+      "name": "Rear brake line to caliper",
+      "holds": ["brake-hoses", "calipers"],
+      "missing": ["rear connector pipe"],
+      "found": {
+        "torque": [
+          {
+            "value": "14 Nm",
+            "source": "vw-book",
+            "where": "page 50, Brembo, 1KF"
+          },
+          {
+            "value": "14 Nm",
+            "source": "wsm-caliper",
+            "where": "page 5579, heading 17 inch (1KF), table"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "7L0 611 776 A, brake hose, 1 on each side",
+            "source": "cat-lines",
+            "where": "611-030, number 1"
+          },
+          {
+            "value": "7P0-611-776, brake hose",
+            "source": "vpg-rear",
+            "where": "drawing number 12"
+          },
+          {
+            "value": "7L0 615 701 B, connecting pipe",
+            "source": "cat-rear",
+            "where": "number 2"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Thread and wrench size"
+    },
+    {
+      "name": "Front brake line bracket to wheel bearing housing",
+      "holds": ["brake-hoses", "knuckles", "brake-brackets"],
+      "found": {
+        "torque": [
+          {
+            "value": "9 Nm",
+            "source": "vw-book",
+            "where": "page 49, Brembo 17 inch, 1LC",
+            "inferred": true,
+            "because": "The book says only bolt for bracket on wheel bearing housing, for 1LC. This is the one bracket bolt in the drawing."
+          },
+          {
+            "value": "9 Nm",
+            "source": "wsm-caliper",
+            "where": "page 5578, heading 18 inch (1LF), table"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 903 086 07, or the earlier N 903 086 05, bolt",
+            "source": "cat-front",
+            "where": "drawing number 19"
+          },
+          {
+            "value": "7L0 614 513 A and 514 A, brake hose brackets",
+            "source": "cat-front",
+            "where": "rows with no number"
+          },
+          {
+            "value": "7L0 971 003 A and 004 A, speed sensor brackets",
+            "source": "cat-front",
+            "where": "drawing number 11"
+          }
+        ],
+        "size": [
+          {
+            "value": "M8 x 14, triple square socket head",
+            "source": "cat-front",
+            "where": "drawing number 19"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 on each side, 2 in all",
+            "source": "cat-front",
+            "where": "drawing number 19"
+          }
+        ]
+      },
+      "status": "ready"
+    },
+    {
+      "name": "Rotor to hub, small screw",
+      "holds": ["rotors", "rotor-screws"],
+      "missing": ["hub"],
+      "found": {
+        "size": [
+          {
+            "value": "M12 x 1.5 x 16",
+            "source": "cat-front",
+            "where": "drawing number 21"
+          },
+          {
+            "value": "M12 x 1.5 x 16",
+            "source": "cat-rear",
+            "where": "number 18"
+          },
+          {
+            "value": "M12 x 1.5",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ],
+        "torque": [
+          {
+            "value": "14 Nm, front and rear",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 on each front rotor",
+            "source": "cat-front",
+            "where": "drawing number 21"
+          },
+          {
+            "value": "1 on each rear rotor",
+            "source": "cat-rear",
+            "where": "number 18"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 910 282 02, or the earlier N 910 282 01",
+            "source": "cat-front",
+            "where": "drawing number 21"
+          },
+          {
+            "value": "N 910 282 02, or the earlier N 910 282 01",
+            "source": "cat-rear",
+            "where": "number 18"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "A VW torque, and the bit. The catalog calls it a hex socket head, and Cayenne owners report Torx T50 or T47."
+    },
+    {
+      "name": "Rear rotor access plug for the parking brake adjuster",
+      "holds": ["rotors"],
+      "missing": ["rotor plug", "parking brake adjuster"],
+      "found": {
+        "torque": [
+          {
+            "value": "14 Nm",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ],
+        "size": [
+          {
+            "value": "M12 x 1.5",
+            "source": "cat-rear",
+            "where": "number 19"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 on each rear rotor",
+            "source": "cat-rear",
+            "where": "number 19"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 910 380 02, or the earlier N 910 380 01, sealing plug",
+            "source": "cat-rear",
+            "where": "number 19"
+          },
+          {
+            "value": "7L0 609 201, adjusting screw with nut, 1 on each side",
+            "source": "cat-park",
+            "where": "drawing number 3"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "How to back the shoes off and adjust them. One owner says a 5 mm triple square fits the plug and that the adjuster is behind it."
+    },
+    {
+      "name": "Parking brake shoes",
+      "holds": ["parking-brake-cable", "rotors"],
+      "missing": ["parking brake shoes"],
+      "found": {
+        "partNumber": [
+          {
+            "value": "7L0 698 525, set of shoes, 210 x 30 mm",
+            "source": "cat-park",
+            "where": "drawing number 8"
+          },
+          {
+            "value": "7L0 698 545 A, set of springs and pins",
+            "source": "cat-park",
+            "where": "drawing number 10"
+          },
+          {
+            "value": "7L0 609 585, expander lock",
+            "source": "cat-park",
+            "where": "drawing number 6"
+          },
+          {
+            "value": "7L0 609 721 A, cable",
+            "source": "cat-park",
+            "where": "drawing number 11"
+          },
+          {
+            "value": "7L0-698-525, shoes",
+            "source": "vpg-park",
+            "where": "row with no drawing number"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "A page for this exact truck on how to adjust them. The steps in tips come from the 2004 V8 manual."
+    },
+    {
+      "name": "Front cover plate to wheel bearing housing",
+      "holds": ["knuckles"],
+      "missing": ["front cover plate"],
+      "found": {
+        "size": [
+          {
+            "value": "M8 x 12, hex head",
+            "source": "cat-front",
+            "where": "drawing number 20"
+          },
+          {
+            "value": "M8 x 12",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ],
+        "count": [
+          {
+            "value": "3 on each side, 6 in all",
+            "source": "cat-front",
+            "where": "drawing number 20"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 010 237 14, or the earlier N 010 237 6",
+            "source": "cat-front",
+            "where": "drawing number 20"
+          },
+          {
+            "value": "7L0 615 311 B, plate",
+            "source": "cat-front",
+            "where": "drawing number 8"
+          }
+        ],
+        "torque": [
+          {
+            "value": "20 Nm",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "A VW torque"
+    },
+    {
+      "name": "Rear back plate, larger bolts",
+      "holds": ["rear-knuckles"],
+      "missing": ["parking brake back plate"],
+      "found": {
+        "size": [
+          {
+            "value": "M8 x 16",
+            "source": "cat-park",
+            "where": "drawing number 14"
+          }
+        ],
+        "count": [
+          {
+            "value": "2 on each side, 4 in all",
+            "source": "cat-park",
+            "where": "drawing number 14"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 105 724 03 or N 014 739 10, bolt",
+            "source": "cat-park",
+            "where": "drawing number 14"
+          },
+          {
+            "value": "7L0 609 451 B and 452 B, plates",
+            "source": "cat-park",
+            "where": "drawing number 1"
+          }
+        ],
+        "torque": [
+          {
+            "value": "20 Nm",
+            "source": "cayenne-diy",
+            "where": "post 1, torque settings",
+            "inferred": true,
+            "because": "The Cayenne list puts these two sizes under the rear caliper. The catalog drawing shows the same sizes holding the back plate."
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "A VW torque"
+    },
+    {
+      "name": "Rear back plate, smaller bolts",
+      "holds": ["rear-knuckles"],
+      "missing": ["parking brake back plate"],
+      "found": {
+        "size": [
+          {
+            "value": "M6 x 12, 12 mm wrench on the older bolt",
+            "source": "cat-park",
+            "where": "drawing number 15"
+          }
+        ],
+        "count": [
+          {
+            "value": "2 on each side, 4 in all",
+            "source": "cat-park",
+            "where": "drawing number 15"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 909 768 02, or the earlier N 909 768 01",
+            "source": "cat-park",
+            "where": "drawing number 15"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Torque"
+    },
+    {
+      "name": "Rear brake line bracket to wheel bearing housing",
+      "holds": ["brake-hoses", "rear-knuckles"],
+      "missing": ["rear brake line bracket"],
+      "found": {
+        "size": [
+          {
+            "value": "M6 x 12, hex head with a collar",
+            "source": "cat-rear",
+            "where": "number 16"
+          }
+        ],
+        "count": [
+          {
+            "value": "1 on each side, 2 in all",
+            "source": "cat-rear",
+            "where": "number 16"
+          }
+        ],
+        "partNumber": [
+          {
+            "value": "N 101 563 05, bolt",
+            "source": "cat-rear",
+            "where": "number 16"
+          },
+          {
+            "value": "7L0 614 843 A and 844 A, brackets",
+            "source": "cat-rear",
+            "where": "number 9"
+          },
+          {
+            "value": "Number 16 is drawn at the bracket, number 9",
+            "source": "cat-rear-drawing",
+            "where": "drawing numbers 9 and 16"
+          }
+        ]
+      },
+      "status": "needs-person",
+      "open": "Torque"
+    }
+  ],
+  "unmatched": [
+    {
+      "name": "Front rotors for this truck",
+      "partNumber": "7L8 615 301 and 302, earlier 7L6 615 301 and 302 with E or K",
+      "size": "350 x 34 mm",
+      "count": "1 on each side",
+      "source": "cat-front",
+      "where": "drawing number 7",
+      "why": "A part, not a fastener. VW Parts Giant gives the same numbers and size. VW program 302 says 32 mm thick."
+    },
+    {
+      "name": "Front pads, stock",
+      "partNumber": "7L0 698 151 G or J, earlier and later numbers not stated",
+      "size": "",
+      "count": "1 set",
+      "source": "cat-front",
+      "where": "number 13",
+      "why": "A part, not a fastener. This truck has EBC pads."
+    },
+    {
+      "name": "Protective plate bolts, rear caliper",
+      "partNumber": "N 104 056 04",
+      "size": "M6 x 14",
+      "count": "4",
+      "source": "cat-rear",
+      "where": "row with no number",
+      "why": "Two for each plate, 7L0 615 703. Neither row has a number, and the drawing does not show them."
+    },
+    {
+      "name": "Brake line distributor bolt",
+      "partNumber": "N 905 330 05",
+      "size": "M6 x 20",
+      "count": "1",
+      "source": "cat-lines",
+      "where": "611-020 number 26, 611-030 number 25",
+      "why": "The distributor is not in this manual. It stays on for a brake job."
+    },
+    {
+      "name": "Caliper bolt sold for the front",
+      "partNumber": "WHT004571",
+      "size": "M14 x 1.5 x 115",
+      "count": "",
+      "source": "shop-search",
+      "where": "search result",
+      "why": "Rejected. The catalog page for 1LF shows M16 x 1.5 x 48."
+    },
+    {
+      "name": "Rear rotor",
+      "partNumber": "7L8-615-601-G",
+      "size": "330 x 28 mm",
+      "count": "",
+      "source": "vpg-rear",
+      "where": "drawing number 8",
+      "why": "A part, not a fastener. The size agrees with the VW book, page 48."
+    },
+    {
+      "name": "Front wear sensor",
+      "partNumber": "7L0-907-637",
+      "size": "",
+      "count": "",
+      "source": "vpg-front",
+      "where": "numbers 8 and 9",
+      "why": "Clips into the pads, with no bolt."
+    },
+    {
+      "name": "Rear wear sensor",
+      "partNumber": "7L0-907-637-C",
+      "size": "",
+      "count": "",
+      "source": "vpg-rear",
+      "where": "drawing number 11",
+      "why": "Clips into the pads, with no bolt."
+    },
+    {
+      "name": "Rotor screw at 270 Nm",
+      "partNumber": "",
+      "size": "",
+      "count": "",
+      "source": "cayenne-pads",
+      "where": "post 35",
+      "why": "Rejected as a rotor value. VW gives 270 Nm for the front caliper bolts."
+    },
+    {
+      "name": "M6 x 12 bolt at the rear, 8 Nm",
+      "partNumber": "",
+      "size": "M6 x 12",
+      "count": "",
+      "source": "cayenne-diy",
+      "where": "post 1, torque settings",
+      "why": "Two rear joints use an M6 x 12 bolt, the brake line bracket and the back plate. The post does not say which one it means."
+    }
+  ],
+  "tips": [
+    {
+      "text": "Turn the pin bolt a little tighter first to break it loose, then take it out. Leave it in a couple of turns and tap it to start the pin.",
+      "source": "cayenne-diy",
+      "where": "post 1"
+    },
+    {
+      "text": "The wear sensors usually break when they come out of old pads, so have new ones ready.",
+      "source": "cayenne-pads",
+      "where": "posts 33 and 35"
+    },
+    {
+      "text": "The rear caliper bolts have little room around them. Move the lines and wires aside carefully.",
+      "source": "cayenne-rear",
+      "where": "post 33"
+    },
+    {
+      "text": "Check the bit size before you start. Owners bought the wrong triple square bit more than once.",
+      "source": "cayenne-rear",
+      "where": "posts 44 and 45"
+    },
+    {
+      "text": "Press the brake pedal several times before you move the truck, then check the fluid level.",
+      "source": "cayenne-diy",
+      "where": "post 1"
+    },
+    {
+      "text": "Worn out, front 1LF: rotor 32 mm thick (34 mm new), pad 2 mm without its back plate (10 mm new).",
+      "source": "wsm-specs",
+      "where": "page 5559, table for 1LF"
+    },
+    {
+      "text": "Worn out, rear 1KF: rotor 26 mm thick (28 mm new), pad 2 mm without its back plate (11 mm new). The drum inside is 210 mm new and 211 mm worn out.",
+      "source": "wsm-specs",
+      "where": "table for 1KF, and the parking brake drum page 5787"
+    },
+    {
+      "text": "Take some brake fluid out of the reservoir before you press the pistons back, or it can overflow.",
+      "source": "wsm-pads",
+      "where": "1LF, removing and installing"
+    },
+    {
+      "text": "Seat the flat sides of the front pin in the caliper so the pin cannot twist, then tighten its bolt.",
+      "source": "wsm-pads",
+      "where": "1LF, installing"
+    },
+    {
+      "text": "Press the brake pedal firmly several times before you move the truck, then check the fluid level.",
+      "source": "wsm-pads",
+      "where": "1LF and 1KF, installing"
+    },
+    {
+      "text": "Rear caliper: a cotter pin locks the pad pin. Hang the caliper by a wire so its weight is not on the hose.",
+      "source": "wsm-shoes",
+      "where": "1KF, removing"
+    },
+    {
+      "text": "To adjust the parking brake, release the pedal, take out the plug in the rotor, turn the adjuster until the rotor stops, then back it off 6 teeth. Do both sides.",
+      "source": "wsm-park",
+      "where": "page 1, pictures N46-0383 and N46-0384"
+    }
+  ],
+  "videos": [],
+  "ask": [
+    "VW manual or dealer: are the rear caliper bolts, code 1KF, 150 Nm and then 90 degrees more, or 180 Nm? Two VW documents disagree.",
+    "VW manual: what is the torque for the small rotor screw?",
+    "On the truck: what fits the small rotor screw? The catalog calls it a hex socket, and Cayenne owners report Torx T50 or T47.",
+    "Videos: we found none to confirm for a 2004 to 2010 Touareg with Brembo brakes. Searches covered the Touareg, the Cayenne and the parking brake adjuster. Send a link if you know a good one."
+  ]
+}

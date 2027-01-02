@@ -29,7 +29,7 @@ test('jobs only name parts, tools and torques that exist, and every tool has its
         assert.ok(parts.has(p), `${j.id}: ${p}`);
       assert.ok([undefined, 'front', 'no'].includes(s.raised), `${j.id}: raised ${s.raised}`);
       assert.ok([undefined, 'passenger', 'driver', 'straight'].includes(s.steer), `${j.id}: steer ${s.steer}`);
-      assert.ok([undefined, 'passenger', 'driver'].includes(s.side), `${j.id}: side ${s.side}`);
+      assert.ok([undefined, 'passenger', 'driver', 'front', 'rear'].includes(s.side), `${j.id}: side ${s.side}`);
       for (const t of s.torque || []) assert.ok(torque.has(t), t);
       for (const t of s.tools || []) assert.ok(j.tools.includes(t), `${t} is used but not laid out`);
     }

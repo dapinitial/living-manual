@@ -15,8 +15,10 @@ export function pose(steps, i) {
   for (const id of added) at(id).gone = 1;
   steps.slice(0, i + 1).forEach((s, n) => {
     const now = n === i ? 1 : 0;
-    // a part with a piece on each side can come off one side alone
-    if (s.side) for (const id of [...(s.takes || []), ...(s.fits || [])]) at(id).side = SIDES[s.side];
+    // a part with a piece on each side, or at each axle, can come off one of them alone
+    if (s.side)
+      for (const id of [...(s.takes || []), ...(s.fits || []), ...(s.shows || [])])
+        at(id).side = SIDES[s.side] ?? s.side;
     for (const id of s.takes || []) Object.assign(at(id), { gone: now ? 0 : 1, out: now, hot: now });
     for (const id of s.brings || []) Object.assign(at(id), { gone: 0, out: 1, hot: now });
     for (const id of s.fits || []) Object.assign(at(id), { gone: 0, out: 0, hot: now });

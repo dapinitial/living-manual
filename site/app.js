@@ -694,7 +694,7 @@ function job(stock, n) {
   else if (tab === 'steps') tab = 'tools';
   const names = {
       tools: 'What you need',
-      ...(j.ways ? { ways: 'Which fix?' } : {}),
+      ...(j.ways?.length ? { ways: 'Which fix?' } : {}),
       steps: 'Steps',
       torque: 'Torque',
       watch: 'Videos',
@@ -720,7 +720,7 @@ function job(stock, n) {
     h('p', { class: 'warn' }, j.warn),
     tabs,
   );
-  if (tab === 'ways' && !j.ways) tab = 'tools';
+  if (tab === 'ways' && !j.ways?.length) tab = 'tools';
   const still = () => (m.scene ? world?.pose(j.steps, -1, j.keeps) : world?.job([], []));
   if (tab === 'ways') {
     view.append(

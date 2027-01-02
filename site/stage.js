@@ -92,9 +92,31 @@ const SEEN = [
   'well',
   'cargo',
 ]; // views that look at the corners or the engine
-const TURNING = ['tires', 'tires-at', 'wheels', 'center-caps', 'valve-stems', 'valve-caps', 'wheel-bolts', 'rotors'];
+const TURNING = [
+  'tires',
+  'tires-at',
+  'wheels',
+  'center-caps',
+  'valve-stems',
+  'valve-caps',
+  'wheel-bolts',
+  'rotors',
+  'rotor-screws',
+];
 // what turns with the front wheels
-const STEERS = [...TURNING, 'knuckles', 'calipers', 'caliper-bolts', 'pads', 'pads-ebc'];
+const STEERS = [
+  ...TURNING,
+  'knuckles',
+  'calipers',
+  'caliper-bolts',
+  'pads',
+  'pads-ebc',
+  'pad-pins',
+  'pad-pin-bolts',
+  'pad-springs',
+  'wear-sensors',
+  'brake-brackets',
+];
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(
   canvas,
@@ -175,8 +197,10 @@ export async function stage(
       scene.add(lamp);
       glows.push({ id, o, lamp, spill });
     });
-  // parts a job takes off one side alone: each side fades and glows by itself
-  const sided = new Set(manual.jobs.flatMap((j) => j.steps.flatMap((s) => (s.side ? s.takes || [] : []))));
+  // parts a job handles on one side or one axle alone: each side fades and glows by itself
+  const sided = new Set(
+    manual.jobs.flatMap((j) => j.steps.flatMap((s) => (s.side ? [...(s.takes || []), ...(s.shows || [])] : []))),
+  );
   for (const [id, g] of parts) {
     // each part owns its materials, so one can glow or fade alone
     const own = new Map();
@@ -642,7 +666,7 @@ export async function stage(
         wing.g.position.x = wing.x * across + o.x * mine;
         wing.g.position.y = (wing.y || 0) * across + o.y * mine + (wing.g.userData.drop || 0);
         if (wing.side) {
-          wing.g.position.z = o.z * mine;
+          wing.g.position.z = (wing.z || 0) + o.z * mine;
           wing.g.visible = p.side !== wing.side || p.gone < 0.98;
         }
         const higher = (wing.ahead ? stand.front : stand.rear) - (ride?.at.bumps?.[wing.wheel] ?? 0) * 1000,
