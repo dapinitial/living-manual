@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { POPULAR, room, TRAYS } from '../site/homepage.js';
+import { POPULAR, room, TRAYS, trail } from '../site/homepage.js';
 import { HEADINGS } from '../site/menu.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
@@ -32,4 +32,17 @@ test('the truck sits in the middle of the space the words leave', () => {
     phone.far > room({ left: 0, right: 0, top: 50, bottom: 150 }, 400, 700).far - 1e-9,
     'less space, farther back',
   );
+});
+
+test('the back button returns to the page before, and with none before it goes home', () => {
+  let t = trail([], 'home', 'repairs');
+  assert.deepEqual(t, [], 'nothing but home is behind the list');
+  t = trail(t, 'repairs', 'job/alternator');
+  assert.deepEqual(t, ['repairs']);
+  t = trail(t, 'job/alternator', 'fluids');
+  assert.deepEqual(t, ['repairs', 'job/alternator']);
+  t = trail(t, 'fluids', 'job/alternator');
+  assert.deepEqual(t, ['repairs'], 'going back does not add a page');
+  assert.deepEqual(trail(t, 'job/alternator', 'home'), []);
+  assert.deepEqual(trail([], 'find/alt', 'find/alternator'), [], 'each letter typed is not a page');
 });

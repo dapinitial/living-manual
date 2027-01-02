@@ -18,3 +18,11 @@ export function room({ left, right, top, bottom }, w, h) {
     far: Math.max((0.74 * h) / down, ((w <= 760 ? 1.1 : 1.35) * h) / across),
   };
 }
+
+// The pages behind this one, for the back button. was is the page being left and now is the page being opened.
+export function trail(behind, was, now) {
+  if (now === 'home') return [];
+  if (now === behind.at(-1)) return behind.slice(0, -1);
+  const typing = was.startsWith('find/') && now.startsWith('find/'); // a search changes with every letter
+  return was === 'home' || was === now || typing ? behind : [...behind, was];
+}

@@ -22,7 +22,7 @@ import { callouts } from './callouts.js';
 import { chaseView } from './cameras.js';
 import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
-import { POPULAR, TRAYS } from './homepage.js';
+import { POPULAR, TRAYS, trail } from './homepage.js';
 import { LOOKS } from './looks.js';
 import { HEADINGS, sections, turnTo } from './menu.js';
 import { SEATS } from './move.js';
@@ -1709,6 +1709,8 @@ function openFor(j) {
   if (next.length) world?.open(next, true);
   jobOpens = next;
 }
+let here = 'home', // this page, as it is written in the address
+  behind = []; // the pages the back button goes through
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
   closeCard();
@@ -1717,6 +1719,9 @@ function route() {
   const exploring = kind === 'explore',
     left = body.hasAttribute('data-explore') && !exploring;
   page = kind && !exploring ? `${kind}/${a}` : 'home';
+  const now = [kind, a].filter(Boolean).join('/') || 'home';
+  behind = trail(behind, here, now);
+  here = now;
   body.toggleAttribute('data-explore', exploring);
   menu.close();
   if (!exploring) trayOpen = '';
@@ -1815,7 +1820,13 @@ const goHome = (e) => {
   if (location.hash.length > 1) location.hash = '';
   else route();
 };
-for (const a of document.querySelectorAll('.home, .back')) a.addEventListener('click', goHome);
+$('.home').addEventListener('click', goHome);
+$('header .back').addEventListener('click', (e) => {
+  if (!behind.length) return goHome(e);
+  e.preventDefault();
+  input.blur();
+  location.hash = behind.at(-1).split('/').map(encodeURIComponent).join('/');
+});
 // The home page: search and repairs first, and everything else behind Explore.
 const menu = h('dialog', { class: 'menu', 'aria-label': 'Menu' });
 const tray = h('div', { class: 'tray', role: 'group', hidden: true });

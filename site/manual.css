@@ -365,6 +365,15 @@ body[data-ready] .loader {
     opacity 0.2s,
     visibility 0s 0.2s;
 }
+/* the home page is the loader alone until the truck is built, and then the words come in with it */
+header,
+main {
+  transition: opacity 0.35s 0.2s; /* after the loader has gone */
+}
+body[data-view="home"]:not([data-ready]) :is(header, main) {
+  opacity: 0;
+  visibility: hidden;
+}
 /* the controls come in once the truck has stopped */
 .round,
 .units,
@@ -437,11 +446,15 @@ header > * {
   font: 500 20px / 1.1 var(--cond);
 }
 .back {
-  margin: 0 auto 0 22px;
-  padding: 10px 0;
-  font: 500 18px / 1 var(--cond);
-  white-space: nowrap;
-  text-underline-offset: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 14px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  font: 500 22px / 1 var(--cond);
+  text-decoration: none;
 }
 .back:hover {
   color: var(--hot);
@@ -1054,6 +1067,18 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
   padding: 8px 12px;
   margin: 0 -12px -8px;
 }
+/* where there is less room it stacks, so it stays beside the words and off them */
+@media (min-width: 761px) and (max-width: 1320px) {
+  body:not([data-view="home"]) .apart {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: min(300px, calc(56vw - 2 * var(--edge) - 24px));
+  }
+  body:not([data-view="home"]) .apart .slider {
+    width: auto;
+  }
+}
 @media (max-width: 760px) {
   body:not([data-view="home"]) .panel {
     padding-bottom: 0;
@@ -1445,23 +1470,6 @@ a.row:hover b {
     width: 100%;
     max-width: none;
     font-size: 16px;
-  }
-}
-/* on a phone the way back takes the place of the name */
-@media (max-width: 760px) {
-  body:not([data-view="home"]) .home {
-    display: none;
-  }
-  .back {
-    margin-left: -8px;
-    padding: 14px 8px;
-    background: var(--paper);
-  }
-}
-/* between a phone and a laptop there is room for the name or its model line, and the way back */
-@media (min-width: 761px) and (max-width: 1000px) {
-  body:not([data-view="home"]) .what {
-    display: none;
   }
 }
 /* the menu beside the truck: a row that says what to show, then headings with one list open at a time */
