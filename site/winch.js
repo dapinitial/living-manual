@@ -336,8 +336,8 @@ export function buildWinch(THREE, k, letters) {
       [
         [x, base + 214, z0 - 72],
         [x + 60, base + 236, z0 - 120],
-        [x + 280, base + 230, z0 - 200],
-        [x + 420, base + 160, z0 - 330],
+        [x + 280, base + 230, z0 - 180],
+        [x + 420, base + 160, z0 - 258],
       ],
       6,
       40,

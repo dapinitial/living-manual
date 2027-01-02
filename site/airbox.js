@@ -7,7 +7,7 @@ const SPLIT = 486, // where the two halves meet
   DEEP = 172,
   LOW = 226,
   TOP = 528,
-  BARREL = { x: 414, y: 462, r: 60 };
+  BARREL = { x: 440, y: 462, r: 48 };
 
 export function buildAirbox(THREE, k, { rod, along, profile }) {
   const { part, add, extrude, round, pipe, mat, m } = k;
@@ -103,9 +103,9 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
       [SPLIT, LOW],
       [SPLIT, TOP],
       [BARREL.x, BARREL.y + BARREL.r],
-      [BARREL.x - 42, BARREL.y + 42],
+      [BARREL.x - 34, BARREL.y + 34],
       [BARREL.x - BARREL.r, BARREL.y],
-      [BARREL.x - 44, BARREL.y - 44],
+      [BARREL.x - 35, BARREL.y - 35],
       [BARREL.x + 22, LOW + 90],
       [SPLIT - 30, LOW + 8],
     ].reverse();
@@ -120,8 +120,8 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
         w,
         new THREE.BoxGeometry(12, 12, 10),
         black,
-        side * BARREL.x + Math.cos(a) * 56,
-        BARREL.y + Math.sin(a) * 56,
+        side * BARREL.x + Math.cos(a) * 44,
+        BARREL.y + Math.sin(a) * 44,
         Z + DEEP / 2 + 15,
       );
     }
@@ -132,7 +132,7 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
   pair('air-meters', 260, 120, 0, (w, side) => {
     const z = Z - DEEP / 2 - 64;
     add(w, along(37, 46), m.plastic, side * BARREL.x, BARREL.y + 8, z);
-    add(w, extrude(round(106, 30, 12), 8, 2), black, side * BARREL.x, BARREL.y + 8, z + 21); // the two ears it is screwed on by
+    add(w, extrude(round(94, 30, 12), 8, 2), black, side * BARREL.x, BARREL.y + 8, z + 21); // the two ears it is screwed on by
     add(w, extrude(round(26, 34, 4), 30, 3), black, side * BARREL.x, BARREL.y + 52, z);
   });
 
@@ -144,12 +144,12 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
       [
         [side * BARREL.x, BARREL.y + 8, start],
         [side * (BARREL.x - 2), BARREL.y + 14, start - 50],
-        [side * 404, 512, 1770],
-        [side * 372, 540, 1640],
-        [side * 300, 530, 1510],
-        [side * 200, 492, 1436],
-        [side * 96, 452, 1414],
-        [0, 430, 1414],
+        [side * 424, 512, 1800],
+        [side * 374, 540, 1715],
+        [side * 300, 530, 1620],
+        [side * 200, 492, 1554],
+        [side * 96, 452, 1534],
+        [0, 430, 1534],
       ],
       32,
       40,
@@ -165,9 +165,9 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
     pipes,
     m.rubber,
     [
-      [0, 430, 1394],
-      [0, 427, 1434],
-      [0, 421, 1472],
+      [0, 430, 1514],
+      [0, 427, 1554],
+      [0, 421, 1592],
     ],
     47,
     12,

@@ -45,16 +45,31 @@ test('whatever hides behind the boxes also waits for the new pieces', () => {
     for (const id of ['air-box-covers', 'air-filters', 'air-pipes']) assert.ok(p.behind.includes(id), `${p.id}: ${id}`);
 });
 
-test('the fans sit close in front of the engine, and the radiator touches nothing around it', () => {
+// The owner says the front of the engine lines up with the front of the air boxes, with two to three inches from there to the
+// radiator. Photos of other trucks show the same. The electric fans stand in that space.
+test('the front of the engine is level with the air boxes, and two to three inches behind the radiator', () => {
   const box = (id) => new THREE.Box3().setFromObject(parts.get(id));
-  const gap = box('fans').min.z - box('crank-pulley').max.z;
-  assert.ok(gap > 40 && gap < 100, `${gap.toFixed()} mm from the belt to the fans`);
+  const level = box('timing-covers').max.z - box('air-box-covers').max.z;
+  assert.ok(Math.abs(level) < 25, `${level.toFixed()} mm from the front of the boxes`);
   // the radiator without its hoses, against every piece of its neighbors
   const core = new THREE.Box3();
   parts.get('radiator').traverse((o) => {
     if (o.isMesh && o.geometry.type !== 'TubeGeometry') core.union(new THREE.Box3().setFromObject(o));
   });
-  for (const id of ['air-box-covers', 'air-boxes', 'subframe-front', 'sway-bar', 'steering-rack', 'front-diff', 'fans'])
+  const gap = core.min.z - box('crank-pulley').max.z;
+  assert.ok(gap >= 50 && gap <= 76, `${gap.toFixed()} mm from the engine to the radiator`);
+  for (const id of ['crank-pulley', 'drive-belt', 'alternator-pulley', 'ac-compressor', 'timing-covers'])
+    assert.ok(box(id).max.z < box('fans').min.z - 10, `${id} clears the fans`);
+  for (const id of [
+    'air-box-covers',
+    'air-boxes',
+    'subframe-front',
+    'sway-bar',
+    'steering-rack',
+    'front-diff',
+    'fans',
+    'winch',
+  ])
     parts.get(id)?.traverse((o) => {
       if (o.isMesh) assert.ok(!core.intersectsBox(new THREE.Box3().setFromObject(o)), `${id} runs into the radiator`);
     });

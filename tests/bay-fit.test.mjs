@@ -19,7 +19,7 @@ const boxOf = (id) => new THREE.Box3().setFromObject(parts.get(id), true);
 test('the engine cover comes up close under the closed hood and never touches it', () => {
   const gaps = [];
   for (const x of [-220, -190, 190, 220])
-    for (const z of [1560, 1700, 1850]) {
+    for (const z of [1680, 1820, 1970]) {
       const cover = top(['engine-cover', 'intake-manifold'], x, z),
         hood = top(['hood'], x, z);
       if (cover) gaps.push(hood - cover);
@@ -30,7 +30,7 @@ test('the engine cover comes up close under the closed hood and never touches it
 });
 
 test('the intake runners fill the window in the cover', () => {
-  for (const z of [1660, 1760, 1860]) {
+  for (const z of [1780, 1880, 1980]) {
     const edge = top(['engine-cover'], 190, z),
       runners = top(['intake-manifold'], 0, z);
     assert.ok(edge - runners < 45, `${(edge - runners).toFixed()} mm down at ${z}`);
@@ -42,7 +42,7 @@ test('the gearbox still meets the transfer case, and the air and exhaust pipes s
     tc = boxOf('transfer');
   assert.ok(tc.max.z >= box.min.z - 1, 'they touch');
   const throttle = boxOf('throttle'),
-    air = top(['air-pipes'], 0, 1440);
+    air = top(['air-pipes'], 0, 1560);
   assert.ok(air > throttle.min.y && air < throttle.max.y + 40, `duct ${air}, throttle ${throttle.max.y}`);
   const exhaust = boxOf('exhaust-manifolds'),
     cats = boxOf('catalysts');

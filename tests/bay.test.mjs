@@ -84,12 +84,21 @@ test('the hood closes over the engine cover, the air boxes and the strut towers'
     'steering-tank',
     'washer-filler',
   ]) {
-    const b = box(id);
-    for (const x of [b.min.x, 0, b.max.x])
-      for (const z of [b.min.z, b.max.z]) {
-        const hit = under(x, z, lid);
-        if (hit) assert.ok(hit.point.y - 30 > b.max.y, `${id} at x ${x.toFixed(0)}, z ${z.toFixed(0)}`);
+    // the highest point in each 40 mm square, so a part may follow the slope of the hood
+    const high = new Map(),
+      p = new THREE.Vector3();
+    parts.get(id).traverse((o) => {
+      const at = o.geometry?.attributes.position;
+      for (let i = 0; i < (at?.count ?? 0); i++) {
+        p.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
+        const key = `${Math.round(p.x / 40)},${Math.round(p.z / 40)}`;
+        if (p.y > (high.get(key)?.y ?? -Infinity)) high.set(key, p.clone());
       }
+    });
+    for (const { x, y, z } of high.values()) {
+      const hit = under(x, z, lid);
+      if (hit) assert.ok(hit.point.y - 30 > y, `${id} at x ${x.toFixed(0)}, z ${z.toFixed(0)}`);
+    }
   }
 });
 

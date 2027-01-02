@@ -68,7 +68,7 @@ test('the panels tuck up under the engine, and the shield is not the lowest thin
   const up = (x, z) => new THREE.Raycaster(new THREE.Vector3(x, -128, z), new THREE.Vector3(0, 1, 0));
   for (const id of ['oil-pan', 'oil-drain-plug', 'gearbox', 'front-diff'])
     assert.ok(box(id).min.y > -128, `${id} is above the plastic`);
-  assert.ok(up(60, 1640).intersectObject(parts.get('oil-drain-plug'), true).length);
+  assert.ok(up(100, 1772).intersectObject(parts.get('oil-drain-plug'), true).length);
 });
 
 test('the center shield has square recesses on its ears and notches in its front edge, as in the photo', () => {

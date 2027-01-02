@@ -16,7 +16,7 @@ export function buildBay(k, { shell, mesh, hood, noseEdge, face, NOSE, trim, pai
     // from the edge of the hood opening down to a shelf over the wheel, then down beside the engine
     mesh(
       shell,
-      [1336, 1450, 1579, 1580, ...steps(1690, 1750, 6), 1850, 1950, 2026].map((z) => {
+      [1336, 1450, 1649, 1650, ...steps(1690, 1750, 6), 1850, 1950, 2026].map((z) => {
         const [x, y] = hood(side)(z, HOOD + 0.01).p.toArray(),
           high = shelf(z);
         return [
@@ -26,7 +26,7 @@ export function buildBay(k, { shell, mesh, hood, noseEdge, face, NOSE, trim, pai
             [622, high],
             [406, high - 4],
             [394, high - 18],
-            [z < 1580 ? 340 : 384, 90],
+            [z < 1650 ? 340 : 384, 90],
           ].map(([a, b]) => [side * a, b, z]),
         ];
       }),
@@ -71,7 +71,7 @@ export function buildBay(k, { shell, mesh, hood, noseEdge, face, NOSE, trim, pai
       shell,
       [110, 345].map((x) => [
         [side * x, 330, 1338],
-        [side * x, 285, 1512],
+        [side * x, 285, 1632],
       ]),
       trim,
     );

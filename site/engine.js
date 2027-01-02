@@ -43,7 +43,8 @@ export function buildEngine(THREE, k) {
     fins = mat(0x5a5f63, 0.6, 0.6),
     tankMat = mat(0xd9d6c6, 0, 0.5);
   // the engine and gearbox share one line, which drops toward the back
-  const REAR = 1565,
+  // The front of the engine is level with the front of the air boxes: the owner says so, and photos of other trucks show it.
+  const REAR = 1685,
     HEIGHT = 165,
     TILT = 0.12,
     LONG = 420;
@@ -376,15 +377,15 @@ export function buildEngine(THREE, k) {
   const cats = part('catalysts', 0, -170, 0);
   const run = (pts) => pipe(cats, m.hot, pts, 27, 56);
   run([
-    [-222, 165, 1494],
-    [-250, 70, 1420],
+    [-222, 165, 1614],
+    [-250, 70, 1530],
     [-264, -34, 1229],
     [-296, -42, 1000],
     [-292, -48, 840],
   ]);
   run([
-    [222, 165, 1494],
-    [250, 60, 1420],
+    [222, 165, 1614],
+    [250, 60, 1530],
     [216, -36, 1290],
     [236, -40, 1200],
     [240, -42, 1000],
@@ -396,9 +397,9 @@ export function buildEngine(THREE, k) {
     [-196, -54, 400],
   ]);
   for (const [x, y, z, a] of [
-    [-250, 34, 1425, 0.5],
+    [-252, 46, 1495, 0.5],
     [-282, -38, 1110, 0],
-    [250, 24, 1425, 0.5],
+    [246, 40, 1495, 0.5],
     [240, -38, 1110, 0],
   ]) {
     const c = add(
@@ -568,20 +569,21 @@ export function buildEngine(THREE, k) {
   );
   for (let i = 0; i < 7; i++)
     for (const s of [-1, 1]) add(upper, extrude(hex(10), 7, 1).rotateX(PI / 2), m.zinc, s * 118, -140, 20 + i * 60);
+  // The lower pan is small: the steering rack passes behind it, the front differential beside it and the axle ahead of it.
   const pan = inLine('oil-pan', 0, -280, 0);
-  add(pan, extrude(round(200, 70, 22), 96, 10), m.black, 10, -170, 58); // short, so the steering rack passes ahead of it
+  add(pan, extrude(round(150, 70, 22), 96, 10), m.black, 57, -164, 62);
   const plug = inLine('oil-drain-plug', 0, -130, 0);
-  add(plug, rod(12, 10), m.zinc, 60, -210, 60);
-  add(plug, rod(16, 2), m.steel, 60, -205, 60); // the sealing washer
-  add(plug, rod(7, 22), m.zinc, 60, -196, 60);
-  add(plug, extrude(hex(10), 1, 0).rotateX(PI / 2), m.black, 60, -215, 60);
+  add(plug, rod(12, 10), m.zinc, 100, -204, 68);
+  add(plug, rod(16, 2), m.steel, 100, -199, 68); // the sealing washer
+  add(plug, rod(7, 22), m.zinc, 100, -190, 68);
+  add(plug, extrude(hex(10), 1, 0).rotateX(PI / 2), m.black, 100, -209, 68);
   // the oil level sensor goes up into the pan from below
   const level = inLine('oil-level-sensor', 0, -180, 0);
-  add(level, rod(30, 7), m.black, -36, -207, 58);
-  add(level, rod(20, 7), m.black, -36, -213, 58);
-  add(level, new THREE.BoxGeometry(18, 12, 26), m.plastic, -36, -210, 94);
+  add(level, rod(30, 7), m.black, 18, -201, 76);
+  add(level, rod(20, 7), m.black, 18, -207, 76);
+  add(level, new THREE.BoxGeometry(26, 12, 18), m.plastic, 52, -204, 76);
   for (const a of [0, 2, 4])
-    add(level, new THREE.CylinderGeometry(4, 4, 4, 8), m.zinc, -36 + Math.cos(a) * 25, -212, 58 + Math.sin(a) * 25);
+    add(level, new THREE.CylinderGeometry(4, 4, 4, 8), m.zinc, 18 + Math.cos(a) * 25, -206, 76 + Math.sin(a) * 25);
   // The filter hangs under the alternator on the passenger's side, and its housing carries the oil cooler against the block.
   // The catalog drawing gives the side and the order. The exact place and every size are estimates.
   const FX = -176,
@@ -649,11 +651,11 @@ export function buildEngine(THREE, k) {
     box,
     spin(
       [
-        [0, -584],
-        [84, -584],
-        [90, -560],
-        [104, -440],
-        [128, -400],
+        [0, -704],
+        [84, -704],
+        [90, -680],
+        [104, -540],
+        [128, -500],
         [134, -160],
         [150, -120],
         [186, -34],
@@ -667,11 +669,11 @@ export function buildEngine(THREE, k) {
   );
   for (let i = 0; i < 12; i++) {
     const a = (i * PI) / 6;
-    add(box, new THREE.BoxGeometry(7, 16, 250), alu, Math.cos(a) * 134, Math.sin(a) * 134, -280).rotation.z =
+    add(box, new THREE.BoxGeometry(7, 16, 340), alu, Math.cos(a) * 134, Math.sin(a) * 134, -330).rotation.z =
       a - PI / 2;
     add(box, extrude(hex(16), 10, 1), m.zinc, Math.cos(a + 0.2) * 178, Math.sin(a + 0.2) * 178, -40);
   }
-  add(box, extrude(round(230, 52, 14), 300, 6), m.black, 0, -142, -280);
+  add(box, extrude(round(230, 52, 14), 390, 6), m.black, 0, -142, -330);
   pipe(
     box,
     m.steel,
@@ -687,17 +689,18 @@ export function buildEngine(THREE, k) {
 
   // the rest of the engine bay, and two things under the seats
   const radiator = part('radiator', 0, 0, 260);
-  add(radiator, extrude(round(700, 430, 8), 34, 3), fins, 0, 210, 2215);
-  for (let i = 0; i < 26; i++) add(radiator, new THREE.BoxGeometry(690, 2.5, 38), alu, 0, 12 + i * 16, 2215);
-  for (const s of [-1, 1]) add(radiator, extrude(round(48, 440, 12), 58, 5), m.plastic, s * 366, 210, 2215);
+  const CORE = 2293; // two to three inches in front of the engine, as the owner measured
+  add(radiator, extrude(round(700, 430, 8), 34, 3), fins, 0, 210, CORE);
+  for (let i = 0; i < 26; i++) add(radiator, new THREE.BoxGeometry(690, 2.5, 38), alu, 0, 12 + i * 16, CORE);
+  for (const s of [-1, 1]) add(radiator, extrude(round(48, 440, 12), 58, 5), m.plastic, s * 366, 210, CORE);
   pipe(
     radiator,
     m.hose,
     [
-      [-330, 360, 2195],
-      [-250, 372, 2150],
-      [-130, 306, 2112],
-      [-60, 270, 2060],
+      [-330, 360, CORE - 20],
+      [-250, 372, 2252],
+      [-130, 306, 2222],
+      [-60, 270, 2180],
     ],
     19,
     50,
@@ -706,18 +709,18 @@ export function buildEngine(THREE, k) {
     radiator,
     m.hose,
     [
-      [330, 60, 2195],
-      [260, 56, 2160],
-      [140, 100, 2100],
-      [70, 190, 2040],
+      [330, 60, CORE - 20],
+      [260, 56, 2252],
+      [140, 100, 2212],
+      [70, 190, 2160],
     ],
     19,
     50,
   );
   const fans = part('fans', 0, 0, 130);
   for (const s of [-1, 1]) {
-    add(fans, new THREE.TorusGeometry(166, 9, 8, 56), m.plastic, s * 176, 210, 2167);
-    add(fans, along(42, 40), m.plastic, s * 176, 210, 2163);
+    add(fans, new THREE.TorusGeometry(166, 9, 8, 56), m.plastic, s * 176, 210, CORE - 61);
+    add(fans, along(42, 40), m.plastic, s * 176, 210, CORE - 61);
     for (let i = 0; i < 7; i++) {
       const a = (i * PI * 2) / 7;
       const blade = add(
@@ -726,7 +729,7 @@ export function buildEngine(THREE, k) {
         m.black,
         s * 176 + Math.cos(a) * 100,
         210 + Math.sin(a) * 100,
-        2167,
+        CORE - 61,
       );
       blade.rotation.set(0, 0, a);
       blade.rotateX(0.45);
