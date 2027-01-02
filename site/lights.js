@@ -94,9 +94,9 @@ export function buildLights(THREE, lamps) {
           // in the dark, light only ever adds. By day there is no room above a pale page, so it is laid over it in its own color
           ${kind === 'low' ? 'shade = mix(shade, vec3(0.3, 0.52, 1.0), (1.0 - dark) * (1.0 - clamp(bright, 0.0, 1.0)) * 0.7);' : ''}
           float much = bright * on * power * mine, cover = min(0.92, much * ${kind === 'flare' ? '1.0' : KINDS[kind].beam ? '4.5' : '2.6'}) * (1.0 - dark);
-          gl_FragColor = vec4(mix(shade, shade * much, dark), 1.0);
-          #include <colorspace_fragment>
-          gl_FragColor = vec4(gl_FragColor.rgb * mix(cover, 1.0, dark), cover);
+          // each is worked out by itself, so where there is no light nothing shows while the room goes dark
+          vec3 laid = linearToOutputTexel(vec4(shade, 1.0)).rgb * cover, added = linearToOutputTexel(vec4(shade * much, 1.0)).rgb;
+          gl_FragColor = vec4(mix(laid, added, dark), cover);
         }`,
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,

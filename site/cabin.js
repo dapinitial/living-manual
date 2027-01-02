@@ -88,7 +88,7 @@ export function buildCabin(THREE, k) {
 
   const wheel = part('steering-wheel', 0, 220, -260);
   const held = new THREE.Group();
-  held.userData = { id: 'steering-wheel' };
+  held.userData = { id: 'steering-wheel', steers: true };
   held.position.set(372, 800, 690);
   held.rotation.x = 0.42;
   wheel.add(held);
@@ -111,7 +111,7 @@ export function buildCabin(THREE, k) {
   // a thin wire wound around the rim, under the leather
   const warmWheel = hang(part('steering-heater', 0, 220, -260), 'heaters');
   const wound = new THREE.Group();
-  wound.userData = { id: 'steering-heater' };
+  wound.userData = { id: 'steering-heater', steers: true };
   wound.position.copy(held.position);
   wound.rotation.copy(held.rotation);
   warmWheel.add(wound);

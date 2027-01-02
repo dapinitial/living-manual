@@ -37,3 +37,25 @@ test('sliding in, it is thrown ahead; driving off, behind; and the air is clear 
     assert.ok(p.fling[1] > 0, 'upward');
   }
 });
+
+test('tires that scrape while you drive throw dust from where they are, and it is over soon after', async () => {
+  const { buildDust } = await import('../site/dust.js');
+  const THREE = await import('../site/vendor/three/three.module.min.js');
+  const dust = buildDust(THREE),
+    seen = () => dust.scene.children.filter((o) => o.visible);
+  assert.equal(seen().length, 0);
+  dust.kick([[20, 5]], 1, 0);
+  dust.drift(0.1, 0, 800);
+  const live = seen();
+  assert.ok(live.length > 0);
+  for (const o of live) {
+    const { position, times } = o.geometry.attributes,
+      born = [...Array(times.count).keys()].filter((i) => times.getX(i) >= 0);
+    assert.ok(born.length > 0);
+    for (const i of born) assert.ok(Math.hypot(position.getX(i) - 20, position.getZ(i) - 5) < 0.5);
+  }
+  assert.ok(dust.drift(0.1, 0, 800), 'still in the air');
+  assert.ok(!dust.drift(5, 0, 800), 'settled');
+  dust.set('', 0, 0, 800);
+  assert.equal(seen().length, 0);
+});

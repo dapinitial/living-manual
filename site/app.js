@@ -21,6 +21,8 @@ import {
 import { callouts } from './callouts.js';
 import { chaseView } from './cameras.js';
 import { BOARDS_OUT } from './corners.js';
+import { VIEWS as RIDES } from './drive.js';
+import { KEYS as DRIVE_KEYS, HOLDS, holds } from './driving.js';
 import { needed, reportLink } from './help.js';
 import { POPULAR, TRAYS, trail } from './homepage.js';
 import { LOOKS } from './looks.js';
@@ -1578,6 +1580,7 @@ function outsideOpeners() {
       ...(world?.isWine() ? [musicButton(), songLink()] : []),
     ],
     'Try it': [
+      once('Drive it', () => driveIt()),
       lightsButton(),
       washersButton(),
       swing(['tow-eyes'], 'Tow eyes, front and back', 'Tow eyes, front and back', TOW_TURN),
@@ -1725,7 +1728,10 @@ function route() {
   here = now;
   body.toggleAttribute('data-explore', exploring);
   menu.close();
-  if (!exploring) trayOpen = '';
+  if (!exploring) {
+    trayOpen = '';
+    world?.park();
+  }
   if (left) leaveExplore();
   if (page !== was) {
     // another page starts from its own view, with its words showing
@@ -1808,7 +1814,8 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     input.focus();
   }
-  if (e.key === 'Escape' && !sheet.open && world?.seat()) world.getOut();
+  if (e.key === 'Escape' && !sheet.open && !menu.open && world?.driving()) parkIt();
+  else if (e.key === 'Escape' && !sheet.open && world?.seat()) world.getOut();
   else if (e.key === 'Escape' && !sheet.open && wordless) hideWords(false);
   else if (e.key === 'Escape' && !sheet.open && body.dataset.view !== 'home') {
     input.blur();
@@ -1839,6 +1846,7 @@ const bar = h(
   Object.keys(TRAYS).map((name) =>
     h('button', { type: 'button', 'aria-expanded': 'false', onclick: () => openTray(name) }, name),
   ),
+  h('button', { type: 'button', class: 'drive-it', onclick: () => driveIt() }, 'Drive'),
 );
 function openTray(name) {
   trayOpen = trayOpen === name ? '' : name;
@@ -1851,7 +1859,8 @@ function openTray(name) {
   makeRoom();
 }
 function fillTray() {
-  for (const b of bar.children) b.setAttribute('aria-expanded', String(b.textContent === trayOpen));
+  for (const b of bar.querySelectorAll('[aria-expanded]'))
+    b.setAttribute('aria-expanded', String(b.textContent === trayOpen));
   tray.hidden = !trayOpen;
   if (!trayOpen) return tray.replaceChildren();
   const had = tray.contains(document.activeElement) ? document.activeElement.textContent : null,
@@ -2168,11 +2177,154 @@ const tools = {
     sayAll(...panel.querySelectorAll('button'));
     sayMoves();
   }),
+  drive: tool('Drive it', () => driveIt()),
   sit: tool('Sit inside', () => {
     sit('driver');
     seats.firstChild.focus();
   }),
 };
+// Driving: the truck in a yard full of things to knock over. Keys on a computer, and buttons to hold on a phone.
+const wheel = holds(),
+  steer = () => world?.steer(wheel.input());
+const VIEW_BUTTONS = RIDES.map(({ id, name }) =>
+  h('button', { type: 'button', 'data-ride': id, onclick: () => world?.drive(id) }, name),
+);
+const driveLights = h(
+    'button',
+    {
+      type: 'button',
+      onclick: () => {
+        setLights(!world?.isLit());
+        sayDriving();
+      },
+    },
+    'Lights',
+  ),
+  speed = h('b', {}, '0'),
+  score = h('span', { class: 'score' }),
+  cockpit = h(
+    'div',
+    { class: 'cockpit', role: 'group', 'aria-label': 'Driving', tabIndex: -1, hidden: true },
+    h('p', { class: 'speed' }, speed, ' mph', score),
+    h('div', { class: 'views', role: 'group', 'aria-label': 'Where to watch from' }, VIEW_BUTTONS),
+    h(
+      'div',
+      { class: 'extras' },
+      driveLights,
+      h('button', { type: 'button', onclick: () => world?.setUpYard() }, 'Reset the yard'),
+      h('button', { type: 'button', class: 'park', onclick: () => parkIt() }, 'Park it'),
+    ),
+    h(
+      'p',
+      { class: 'keys' },
+      'W A S D or the arrows to drive. Space is the hand brake. Drag to look around. C changes the view, L turns the lights on or off, and R resets the yard.',
+    ),
+  ),
+  pads = h(
+    'div',
+    { class: 'pads', hidden: true },
+    ['left', 'right'].map((hand) =>
+      h(
+        'div',
+        {},
+        HOLDS.filter((p) => p.hand === hand).map(({ what, name, sign }) => {
+          const let_go = (e) => {
+            wheel.up(e.pointerId);
+            steer();
+          };
+          return h(
+            'button',
+            {
+              type: 'button',
+              'data-hold': what,
+              'aria-label': name,
+              onpointerdown: (e) => {
+                e.preventDefault();
+                e.currentTarget.setPointerCapture(e.pointerId);
+                wheel.down(what, e.pointerId);
+                steer();
+              },
+              onpointerup: let_go,
+              onpointercancel: let_go,
+              onlostpointercapture: let_go,
+              oncontextmenu: (e) => e.preventDefault(),
+            },
+            sign,
+          );
+        }),
+      ),
+    ),
+  );
+body.append(cockpit, pads);
+// a click on a button would leave the space bar pressing it again, so the keys go back to the truck
+cockpit.addEventListener('click', (e) => {
+  if (e.detail && !cockpit.hidden) cockpit.focus({ preventScroll: true });
+});
+function driveIt() {
+  if (!world) return;
+  closeCard();
+  trayOpen = '';
+  goAround('outside');
+  if (page !== 'home') {
+    location.hash = '#explore';
+    route();
+  }
+  if (world.isParty()) setParty(false);
+  putTogether();
+  showOpeners();
+  world.drive('behind');
+  cockpit.focus({ preventScroll: true });
+}
+function parkIt() {
+  const back = cockpit.contains(document.activeElement);
+  world?.park();
+  setLights(false);
+  showOpeners();
+  makeRoom();
+  if (back) (innerWidth <= 760 ? $('.drive-it', bar) : tools.drive).focus();
+}
+function sayDriving() {
+  const at = world?.driving() ?? '',
+    was = !cockpit.hidden;
+  body.toggleAttribute('data-driving', !!at);
+  cockpit.hidden = pads.hidden = !at;
+  if (was && !at) wheel.clear();
+  for (const b of VIEW_BUTTONS) b.setAttribute('aria-pressed', String(b.dataset.ride === at));
+  driveLights.setAttribute('aria-pressed', String(!!world?.isLit()));
+}
+function sayDrive({ speed: v, down }) {
+  const fast = String(Math.round(Math.abs(v) * 2.237)),
+    words = down ? `${down} knocked over` : '';
+  if (speed.textContent !== fast) speed.textContent = fast;
+  if (score.textContent !== words) score.textContent = words;
+}
+const nextView = () => {
+  const i = RIDES.findIndex((v) => v.id === world.driving());
+  world.drive(RIDES[(i + 1) % RIDES.length].id);
+};
+addEventListener('keydown', (e) => {
+  if (!world?.driving() || menu.open || sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  // the space bar still presses a button you reached with the Tab key
+  if (e.code === 'Space' && e.target.closest?.('button')) return;
+  const extra = { KeyC: nextView, KeyL: () => driveLights.click(), KeyR: () => world.setUpYard() }[e.code],
+    what = DRIVE_KEYS[e.code];
+  if (!extra && !what) return;
+  e.preventDefault();
+  if (extra) return e.repeat || extra();
+  wheel.down(what, e.code);
+  steer();
+});
+addEventListener('keyup', (e) => {
+  if (!DRIVE_KEYS[e.code]) return;
+  wheel.up(e.code);
+  steer();
+});
+const letGo = () => {
+  wheel.clear();
+  steer();
+};
+addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', letGo);
 const seats = h(
     'div',
     { class: 'seats', role: 'group', 'aria-label': 'Where to sit', hidden: true },
@@ -2193,6 +2345,7 @@ const moves = h(
     h('span', { class: 'pair', role: 'group', 'aria-label': 'What a drag does' }, tools.turn, tools.slide),
     h('span', { class: 'pair' }, tools.farther, tools.closer),
     tools.sit,
+    tools.drive,
     tools.reset,
     tools.back,
   ),
@@ -2201,6 +2354,7 @@ const moves = h(
 );
 function sayMoves() {
   const at = world?.seat() || '';
+  sayDriving();
   body.toggleAttribute('data-seated', !!at);
   tools.words.textContent = wordless ? 'Show text' : 'Hide text';
   tools.turn.textContent = at ? 'Look' : 'Turn';
@@ -2211,7 +2365,7 @@ function sayMoves() {
   tools.back.classList.add('back');
   tools.back.hidden = !off;
   tools.back.textContent = `Put ${off} ${off === 1 ? 'part' : 'parts'} back`;
-  tools.sit.hidden = tools.words.hidden = !!at;
+  tools.sit.hidden = tools.drive.hidden = tools.words.hidden = !!at;
   seats.hidden = hint.hidden = !at;
   for (const b of seats.children) if (b.dataset.seat) b.setAttribute('aria-pressed', String(b.dataset.seat === at));
   hint.textContent = matchMedia('(pointer: coarse)').matches
@@ -2299,6 +2453,7 @@ const KEYS = {
   0: () => world.reset(),
 };
 addEventListener('keydown', (e) => {
+  if (world?.driving()) return;
   const act = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!act || !world || !m.scene || sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
   // a key that types, picks from a list or scrolls the words keeps doing that
@@ -2373,6 +2528,7 @@ try {
       askAbout(on.id);
     },
     onView: () => sayMoves(),
+    onDrive: (now) => sayDrive(now),
     tag: $('.tag'),
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
   });

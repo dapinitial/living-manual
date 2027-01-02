@@ -122,17 +122,70 @@ export function buildDust(THREE) {
     points.frustumCulled = false;
     points.visible = false;
     scene.add(points);
-    return { points, time };
+    return { points, time, geo };
   };
   const clouds = Object.fromEntries(
     Object.entries(thrown).map(([way, { grit, haze }]) => [way, [cloud(haze, true), cloud(grit, false)]]),
   );
+  // The dust of a truck you drive yourself. There is room for so many pieces, and the newest take the place of the oldest.
+  const blank = (count) =>
+      Array.from({ length: count }, () => ({
+        from: [0, 0, 0],
+        fling: [0, 0, 0],
+        born: -99,
+        life: 1,
+        size: 0,
+        seed: 0,
+      })),
+    roll = dice(23),
+    loose = [
+      { ...cloud(blank(260), true), haze: true, room: 260, next: 0 },
+      { ...cloud(blank(420), false), haze: false, room: 420, next: 0 },
+    ];
+  let clock = 0,
+    over = 0; // when the last piece has settled
   return {
     scene,
+    // dust off the tires at these spots, [x, z]: much is how hard they scrape, and way is where they throw it
+    kick(spots, much, way) {
+      for (const c of loose) {
+        const { position, fling, times } = c.geo.attributes;
+        for (const [x, z] of spots)
+          for (let i = 0; i < (c.haze ? 1 : 2); i++) {
+            if (roll() > much * (c.haze ? 0.55 : 0.8)) continue;
+            const to = way + (roll() - 0.5) * 1.5,
+              fast = (c.haze ? 0.5 + 1.1 * roll() : 1 + 3.4 * roll()) * (0.4 + 0.6 * much),
+              life = c.haze ? 0.8 + 0.9 * roll() : 0.45 + 0.9 * roll();
+            position.setXYZ(c.next, x + (roll() - 0.5) * 0.2, GROUND + 0.03, z + (roll() - 0.5) * 0.2);
+            fling.setXYZ(
+              c.next,
+              Math.sin(to) * fast,
+              c.haze ? 0.12 + 0.3 * roll() : 0.4 + 2.1 * roll() ** 2,
+              Math.cos(to) * fast,
+            );
+            times.setXYZW(c.next, clock, life, c.haze ? 0.34 + 0.5 * roll() : 0.014 + 0.03 * roll() ** 3, roll());
+            c.next = (c.next + 1) % c.room;
+            over = Math.max(over, clock + life);
+          }
+        for (const a of [position, fling, times]) a.needsUpdate = true;
+      }
+    },
+    // time goes by; true while any of it is in the air
+    drift(dt, dark, pixels) {
+      clock += dt;
+      tall.value = pixels;
+      night.value = dark;
+      for (const c of loose) {
+        c.time.value = clock;
+        c.points.visible = clock < over;
+      }
+      return clock < over;
+    },
     // way is in or out; anything else clears the air
     set(way, time, dark, pixels) {
       tall.value = pixels;
       night.value = dark;
+      for (const c of loose) c.points.visible = false;
       for (const [name, list] of Object.entries(clouds))
         for (const c of list) {
           c.points.visible = name === way;
