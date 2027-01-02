@@ -2,8 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TIRE } from '../site/arrive.js';
+import { RIDE, rideOn } from '../site/corners.js';
 import { bump, drive, lensFor, parked, rest, TOP, VIEWS } from '../site/drive.js';
 import { LOCK } from '../site/stands.js';
+
+const THREE = await import('../site/vendor/three/three.module.min.js');
 
 const go = (at, input, seconds, each) => {
   for (let i = 0; i < seconds * 60; i++) {
@@ -132,4 +135,30 @@ test('a moment of no time at all changes nothing', () => {
     was = structuredClone(at);
   drive(at, { gas: 1, steer: 1, brake: false }, 0);
   assert.deepEqual(at, was);
+});
+
+test('a raised truck keeps its wheels round their own middle as they roll', () => {
+  const row = new THREE.Matrix4(),
+    middle = new THREE.Vector3();
+  for (const higher of [-60, 0, 75])
+    for (let turn = 0; turn < 7; turn += 0.5) {
+      const wheel = new THREE.Object3D();
+      wheel.rotation.x = turn;
+      wheel.updateMatrix();
+      middle.setFromMatrixPosition(rideOn(wheel.matrix, row, RIDE.wheels, higher));
+      assert.ok(Math.abs(middle.y + higher) < 1e-6 && Math.abs(middle.z) < 1e-6, `${higher} up, turned ${turn}`);
+    }
+});
+
+test('at any speed the five spokes are seen to roll forward, and never to stand still or run backward', () => {
+  const at = parked(),
+    spoke = (Math.PI * 2) / 5;
+  let last = 0;
+  for (let i = 0; i < 60 * 12; i++) {
+    drive(at, { gas: 1, steer: 0, brake: false }, 1 / 60);
+    const by = at.turns[0] - last;
+    last = at.turns[0];
+    assert.ok(by > 0 && by < spoke * 0.3, `${by} in one picture at ${at.speed}`);
+  }
+  assert.ok(at.speed > 15, 'it got up to speed');
 });

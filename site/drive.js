@@ -20,6 +20,14 @@ const SPRINGS = {
   roll: { most: 0.038, pace: 7, shock: 0.38 },
   heave: { most: -0.018, pace: 7.5, shock: 0.45 },
 };
+// How fast a wheel is drawn turning, in radians a second. It is true up to EVEN. Past that it is drawn slower than it goes, and
+// never over MOST, because five spokes that turn too far between two pictures seem to stutter and then run backward.
+const EVEN = 12,
+  MOST = 20;
+const seen = (v) => {
+  const over = Math.abs(v) - EVEN;
+  return over <= 0 ? v : Math.sign(v) * (EVEN + (MOST - EVEN) * (1 - Math.exp(-over / (MOST - EVEN))));
+};
 const held = (v, low, high) => Math.min(high, Math.max(low, v)),
   toward = (v, to, by) => (v < to ? Math.min(to, v + by) : Math.max(to, v - by));
 
@@ -52,7 +60,7 @@ export const parked = () => ({
   roll: 0,
   heave: 0,
   rock: { pitch: 0, roll: 0, heave: 0 },
-  turns: [0, 0, 0, 0], // how far each wheel has turned
+  turns: [0, 0, 0, 0], // how far each wheel is drawn to have turned
 });
 const EASY = { pull: 1, top: Number.POSITIVE_INFINITY, slope: 0, slip: [0, 0, 0, 0] }; // firm, flat ground
 export const rest = (at) =>
@@ -104,7 +112,7 @@ function step(at, { gas, steer, brake }, dt, road) {
   at.z += back * cos + (at.speed * cos - at.slide * sin) * dt;
   at.turn += (at.speed * dt) / TIRE;
   // a wheel with nothing to hold on to spins while you are on the gas
-  for (let i = 0; i < 4; i++) at.turns[i] += (at.speed / TIRE + gas * road.slip[i]) * dt;
+  for (let i = 0; i < 4; i++) at.turns[i] += seen(at.speed / TIRE + gas * road.slip[i]) * dt;
 
   const dive = held(-push / 9, -1, 1),
     lean = held(rate * at.speed * 0.11, -1, 1),

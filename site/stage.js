@@ -11,7 +11,7 @@ import {
   needs,
   openNow,
   RIDE,
-  rideRow,
+  rideOn,
   stance,
   swingTo,
   toShut,
@@ -652,10 +652,9 @@ export async function stage(
           continue;
         }
         wing.was = higher || angle;
-        const [kx, ky, c] = rideRow(p.ride, higher);
         wing.g.matrixAutoUpdate = false;
         wing.g.updateMatrix();
-        wing.g.matrix.multiply(row.set(1, 0, 0, 0, kx, 1 + ky, 0, c, 0, 0, 1, 0, 0, 0, 0, 1));
+        rideOn(wing.g.matrix, row, p.ride, higher);
         if (angle && STEERS.includes(p.g.userData.id))
           wing.g.matrix.premultiply(steered(THREE, row, Math.sign(wing.g.scale.x), wing.g.position.z, angle));
         else if (angle && p.g.userData.id.startsWith('tie-rod'))

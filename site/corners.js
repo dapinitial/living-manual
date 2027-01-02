@@ -169,6 +169,13 @@ export function rideRow({ wheel, inner, outer, top, foot, share }, higher) {
   const k = (higher * share) / (top - foot);
   return [0, k, -k * top];
 }
+// Move a part, placed by matrix, to where it is when the body is this much higher than usual. row is a matrix to work with.
+export function rideOn(matrix, row, ride, higher) {
+  // a wheel goes straight down however far it has turned, so this comes after its turning and not before it
+  if (ride.wheel) return matrix.premultiply(row.makeTranslation(0, -higher, 0));
+  const [kx, ky, c] = rideRow(ride, higher);
+  return matrix.multiply(row.set(1, 0, 0, 0, kx, 1 + ky, 0, c, 0, 0, 1, 0, 0, 0, 0, 1));
+}
 
 // With the hood open, the front drops to its lowest level, low, so the engine is easier to reach. Jack mode holds it where it is.
 export function kneelOf({ hood, higher, low, jack = false, was = 0 }) {
