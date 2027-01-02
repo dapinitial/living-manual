@@ -6329,6 +6329,17 @@
       "close": [-0.95, 0.62, { "x": -0.4, "y": 0.22, "z": 0.72, "r": 1.9 }]
     },
     {
+      "id": "air-hose",
+      "name": "Air hose for the tires, with a gauge",
+      "about": "It fills a tire from the truck's own air suspension, so you can air back up after a trail without a separate compressor. dapinitial keeps it in the drawer under the front passenger seat, right where it hooks up. Other owners found theirs in a bag under the rear seat. We still need a photo of the hookup and the steps to use it. Drawn as an ordinary hose, by eye.",
+      "source": "owner",
+      "also": "air hose onboard on-board air compressor inflate inflator tires tyre pump up airing back up hookup connection seat",
+      "view": "cabin",
+      "zone": "cabin",
+      "opens": ["seat-drawer"],
+      "close": [-0.95, 0.62, { "x": -0.4, "y": 0.22, "z": 0.72, "r": 1.9 }]
+    },
+    {
       "id": "radio",
       "name": "Factory radio",
       "about": "In the middle of the dashboard, under the vents. Drawn from photos, and the size is an estimate.",
@@ -7619,10 +7630,10 @@
         {
           "title": "Raise the front and turn the wheels",
           "raised": "front",
-          "steer": "passenger",
+          "steer": "driver",
           "view": "outside",
-          "text": "With air suspension, lower the truck all the way and turn on jack mode first. Set the parking brake, chock the rear wheels, raise the front and set it on stands. Turn the front wheels for more room to reach in.",
-          "source": "owner",
+          "text": "With air suspension, lower the truck all the way and turn on jack mode first. Set the parking brake, chock the rear wheels, raise the front and set it on stands. Turn the front wheels toward the driver side for more room to reach in. dapinitial remembers doing this job at Xtra level, without a jack. Our advice is to use stands, because air suspension can lose height while you are underneath.",
+          "source": "practice",
           "danger": true,
           "tools": ["jack"],
           "aim": [-0.95, 0.1, 8.2]
@@ -9316,6 +9327,7 @@
           "part": "seat-drawer",
           "away": [-420, 0, 120]
         },
+        { "part": "air-hose", "away": [-420, 160, 120] },
         {
           "part": "radio",
           "or": "radio-alpine"
@@ -9456,6 +9468,14 @@
     }
   ],
   "corrections": [
+    {
+      "date": "2027-01-01",
+      "name": "How the truck was raised for the alternator",
+      "hash": "job/alternator",
+      "was": "The step to put the front on stands was marked as the owner's own record.",
+      "now": "The owner remembers doing it at Xtra level, without a jack. Stands are our advice, and the step says so.",
+      "source": "owner"
+    },
     {
       "date": "2027-01-01",
       "name": "How much oil the 4.2 V8 (AXQ) holds",

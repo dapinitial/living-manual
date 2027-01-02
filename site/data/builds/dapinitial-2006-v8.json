@@ -329,6 +329,14 @@
       "parts": ["wine-bottle", "blanket"]
     },
     {
+      "id": "air-hose",
+      "kind": "option",
+      "system": "Body and interior",
+      "name": "Air hose for the tires, run by the air suspension",
+      "note": "The owner confirmed the truck has it. It is kept in the drawer under the front passenger seat, where it hooks up.",
+      "parts": ["air-hose"]
+    },
+    {
       "id": "outlet-115",
       "kind": "option",
       "system": "Body and interior",

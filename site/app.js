@@ -222,8 +222,10 @@ function partActions(p) {
   if (seat) list.push(h('button', { type: 'button', class: 'see', onclick: () => sit(seat) }, 'Get in'));
   return list.length ? h('div', { class: 'acts' }, list) : null;
 }
+// what else has to open for you to see it: the drawer is behind the door
+const WITH = { 'seat-drawer': ['doors-off'] };
 // a button that opens or shuts part of the body; turn faces the camera to it
-function swing(ids, open, shut = open, turn = null, also = []) {
+function swing(ids, open, shut = open, turn = null, also = ids.flatMap((id) => WITH[id] || [])) {
   const button = h('button', {
     type: 'button',
     class: 'see',
@@ -1509,13 +1511,11 @@ const cabinOpeners = () => ({
   Open: [
     gloveBox(),
     ...(offerWine() ? [wineButton()] : []),
-    swing(
-      ['seat-drawer'],
-      'Drawer under the seat',
-      'Drawer under the seat',
-      [-0.95, 0.62, { x: -0.4, y: 0.22, z: 0.72, r: 1.9 }],
-      ['doors-off'],
-    ),
+    swing(['seat-drawer'], 'Drawer under the seat', 'Drawer under the seat', [
+      -0.95,
+      0.62,
+      { x: -0.4, y: 0.22, z: 0.72, r: 1.9 },
+    ]),
     swing(by(m.parts, 'door-panels').opens, 'Doors', 'Doors', [2.3, 0.3, { x: 0.4, y: 0.45, z: 0.6, r: 4 }]),
     swing(BED, 'Make a flat bed', 'Put the back seat up', [2.7, 0.62, { x: 0, y: 0.4, z: -0.9, r: 4.6 }]),
   ],

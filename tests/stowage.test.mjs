@@ -118,3 +118,22 @@ test('search finds them, each one opens, and only the bottle is the owner’s', 
   );
   for (const id of ['glove-box', 'seat-drawer']) assert.ok(!build.changes.some((c) => c.parts?.includes(id)), id);
 });
+
+test('the tire hose is coiled in the drawer, slides out with it, and is the owner’s', () => {
+  swing('seat-drawer', 0);
+  const shut = boxOf(parts.get('air-hose')),
+    tray = boxOf(pieces('seat-drawer', 'tray')[0]);
+  assert.ok(shut.min.x > tray.min.x && shut.max.x < tray.max.x, 'between the sides');
+  assert.ok(shut.min.z > tray.min.z && shut.max.z < tray.max.z, 'between the front and the back');
+  assert.ok(shut.min.y >= tray.max.y - 1 && shut.max.y < 222, 'on the floor of the drawer and under its rim');
+  swing('seat-drawer', 1);
+  assert.ok(boxOf(parts.get('air-hose')).max.z - shut.max.z > 250, 'it comes out with the drawer');
+  swing('seat-drawer', 0);
+  for (const q of ['air hose', 'inflate tires', 'onboard air'])
+    assert.ok(
+      find(m, q).parts.some((p) => p.id === 'air-hose'),
+      q,
+    );
+  assert.deepEqual(m.parts.find((p) => p.id === 'air-hose').opens, ['seat-drawer']);
+  assert.equal(build.changes.find((c) => c.parts?.includes('air-hose')).kind, 'option');
+});

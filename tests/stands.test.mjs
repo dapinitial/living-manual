@@ -30,7 +30,10 @@ test('the front wheels are turned from the step that says so, and straight again
   const { steps } = job('alternator'),
     turn = steps.findIndex((s) => /turn the front wheels/i.test(s.text));
   assert.equal(setup(steps, turn - 1).steer, 0);
-  assert.notEqual(setup(steps, turn).steer, 0);
+  assert.equal(setup(steps, turn).steer, 1, 'to the driver side, as the owner turned them');
+  // the owner did it at Xtra level, so the stands are our advice and never credited to them
+  assert.notEqual(steps[turn].source, 'owner');
+  assert.match(steps[turn].text, /Xtra level/);
   assert.notEqual(setup(steps, turn + 3).steer, 0);
   assert.equal(setup(steps, steps.length - 1).steer, 0);
   assert.equal(setup(steps, -1).steer, 0);

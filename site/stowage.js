@@ -183,7 +183,7 @@ export function buildGloveBox(THREE, { part, add, mat, m, hang }, { lower, dark,
 
 // The carpeted box under the front passenger seat, and the drawer in it. x is the middle of the seat.
 export const DRAWER = { x: -392, wide: 300, low: 158, high: 236, front: 466 };
-export function buildDrawer(THREE, { part, add, mat, extrude, round, hang }, { dark }, ahead) {
+export function buildDrawer(THREE, { part, add, mat, extrude, round, hang, pipe }, { dark }, ahead) {
   const holder = new THREE.Group();
   holder.userData = { id: 'seat-drawer' };
   holder.position.z = ahead;
@@ -212,6 +212,33 @@ export function buildDrawer(THREE, { part, add, mat, extrude, round, hang }, { d
   named(add(g, extrude(panel, 10, 2, 5), grey, x, (low + high) / 2, front + 2), 'front');
   box(66, 42, 3, black, x + (a + b) / 2, (low + high) / 2 - 1, front - 6);
   box(66, 8, 9, grey, x + (a + b) / 2, (low + high) / 2 + 15, front);
+
+  // the hose that fills a tire from the truck's own air, coiled in the drawer with its gauge in the middle
+  const inside = new THREE.Group();
+  inside.userData = { id: 'air-hose' };
+  inside.position.z = ahead;
+  part('air-hose', -160, 130, 420).add(inside);
+  const held = hang(inside, 'seat-drawer'),
+    floor = low + 9,
+    middle = front - 150,
+    turns = steps(0, 1, 30).map((t) => {
+      const r = 102 - 16 * t,
+        angle = t * 2.6 * 2 * Math.PI;
+      return [x + Math.cos(angle) * r, floor + 6 + 22 * t, middle + Math.sin(angle) * r];
+    });
+  pipe(held, black, turns, 5, 90, 6);
+  const gauge = add(held, new THREE.CylinderGeometry(27, 27, 20, 24), black, x, floor + 11, middle);
+  named(gauge, 'gauge');
+  add(held, new THREE.CylinderGeometry(23, 23, 1, 24), mat(0xe9ebe8, 0, 0.5), x, floor + 21.5, middle);
+  add(held, new THREE.BoxGeometry(2, 1, 20), mat(0xb3261e, 0, 0.5), x + 4, floor + 22.5, middle - 5).rotation.y = -0.5;
+  add(
+    held,
+    new THREE.CylinderGeometry(6, 6, 46, 10).rotateX(Math.PI / 2),
+    mat(0xb9975b, 0.7, 0.35),
+    x,
+    floor + 9,
+    middle + 48,
+  );
 }
 
 // how bright each height of the glowing bottle is, from its bottom to its neck: the middle is brightest
