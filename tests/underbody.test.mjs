@@ -150,3 +150,14 @@ test('the pipes, the gearbox and the crossmember do not run through each other',
   });
   assert.equal(inside, 0);
 });
+
+test('the front panel stays behind the bumper, and does not show through it from the front', () => {
+  const list = ['under-front', 'body-shell'].map((id) => parts.get(id)),
+    ahead = new THREE.Vector3(0, 0, -1);
+  for (let x = -660; x <= 660; x += 10)
+    for (let y = 8; y <= 30; y += 2) {
+      const bumper = new THREE.Raycaster(new THREE.Vector3(x, y, 3200), ahead).intersectObject(list[1], true)[0],
+        panel = new THREE.Raycaster(new THREE.Vector3(x, y, 3200), ahead).intersectObject(list[0], true)[0];
+      if (bumper && panel && panel.point.z > 2450) assert.ok(panel.point.z < bumper.point.z - 1, `${x}, ${y}`);
+    }
+});

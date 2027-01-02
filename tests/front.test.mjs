@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { paintEdge } from '../site/body.js';
 import { hiddenCorner } from '../site/corners.js';
+import { tintFog } from '../site/front.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
 const THREE = await import('../site/vendor/three/three.module.min.js');
@@ -210,14 +211,25 @@ test('the mesh behind a fog light does not show through its bowl', () => {
   const bowls = piecesOf('grille', 'fog bowl'),
     rest = piecesOf('grille', 'mesh', 'mesh backing');
   assert.equal(bowls.length, 2);
-  for (const bowl of bowls)
-    for (const lean of [-0.5, 0, 0.5])
-      for (let i = 0; i < 24; i++)
-        for (const r of [0, 12, 22, 31]) {
-          const p = bowl.localToWorld(new THREE.Vector3(Math.cos(i / 3.82) * r, Math.sin(i / 3.82) * r, 8)),
-            way = new THREE.Vector3(lean, 0, -1).normalize().transformDirection(bowl.matrixWorld);
-          assert.equal(firstSeen([bowl, ...rest], p, way), 'fog bowl', `${r} mm out, ${lean}`);
-        }
+  for (const bowl of bowls) {
+    const at = bowl.geometry.attributes.position,
+      { array } = bowl.geometry.index,
+      v = (i) => bowl.localToWorld(new THREE.Vector3().fromBufferAttribute(at, i)),
+      // the way the lamp faces, which is turned out a little toward its side
+      side = Math.sign(new THREE.Box3().setFromObject(bowl).getCenter(new THREE.Vector3()).x);
+    for (let i = 0; i < array.length; i += 3) {
+      const p = v(array[i])
+        .add(v(array[i + 1]))
+        .add(v(array[i + 2]))
+        .divideScalar(3);
+      for (const lean of [0, 0.5, 1])
+        assert.equal(
+          firstSeen([bowl, ...rest], p, new THREE.Vector3(-side * lean, 0, -1).normalize()),
+          'fog bowl',
+          `${lean}`,
+        );
+    }
+  }
 });
 
 test('two slots sit side by side low in the black trim, between the fog lights', () => {
@@ -227,4 +239,43 @@ test('two slots sit side by side low in the black trim, between the fog lights',
   assert.equal(slots.length, 2);
   assert.ok(Math.abs(slots[0].x + slots[1].x) < 2 && Math.abs(slots[0].x) > 60);
   for (const c of slots) assert.ok(c.y > 30 && c.y < 100, `${c.y}`);
+});
+
+test('the fog light sits in its opening: it follows the bumper and stands out no more than the edge around it', () => {
+  const flat = [];
+  for (const o of piecesOf('grille', 'mesh backing')) {
+    const at = o.geometry.attributes.position,
+      order = o.geometry.index?.array ?? Array.from({ length: at.count }, (_, i) => i),
+      v = (i) => o.localToWorld(new THREE.Vector3().fromBufferAttribute(at, i));
+    for (let i = 0; i < order.length; i += 3)
+      flat.push(new THREE.Triangle(v(order[i]), v(order[i + 1]), v(order[i + 2])));
+  }
+  const near = new THREE.Vector3();
+  for (const o of piecesOf('grille', 'fog bowl', 'fog bulb', 'fog light', 'fog ring')) {
+    const at = o.geometry.attributes.position;
+    let most = 0;
+    for (let i = 0; i < at.count; i += 3) {
+      const p = o.localToWorld(new THREE.Vector3().fromBufferAttribute(at, i));
+      most = Math.max(most, Math.min(...flat.map((t) => t.closestPointToPoint(p, near).distanceTo(p))));
+    }
+    assert.ok(most < 11, `${o.userData.piece} stands ${most.toFixed(1)} mm out`);
+  }
+  assert.equal(piecesOf('grille', 'fog ring').length, 2);
+});
+
+test('the fog light lenses have a material of their own, so yellow lamps can tint them and a stock truck stays clear', () => {
+  const [a, b] = piecesOf('grille', 'fog light');
+  assert.equal(a.material, b.material);
+  parts.get('headlights').traverse((o) => assert.notEqual(o.material, a.material));
+  tintFog(a.material, '#ffcf1a');
+  assert.equal(a.material.color.getHexString(), 'ffcf1a');
+  assert.ok(a.material.opacity > 0.3 && a.material.opacity < 0.8, 'the bulb still shows');
+  tintFog(a.material, null);
+  assert.equal(a.material.color.getHexString(), 'ffffff');
+  const staged = a.material.clone();
+  Object.assign(staged.userData, { own: staged.color.clone(), solid: staged.opacity });
+  tintFog(staged, '#ffcf1a');
+  assert.equal(staged.userData.own.getHexString(), 'ffcf1a', 'the stage puts this color back on every frame');
+  assert.equal(staged.userData.solid, staged.opacity);
+  assert.ok(a.material.opacity < 0.2);
 });

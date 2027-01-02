@@ -1355,6 +1355,7 @@ export function buildBody(THREE, k) {
       coral: mat(0xb8806c, 0.2, 0.15),
       fogBulb: mat(0xd9b94a, 0.1, 0.25),
       cover: clearer(0xffffff, 0.1),
+      fogLens: clearer(0xffffff, 0.1),
     },
     { HAND, inHand },
   );

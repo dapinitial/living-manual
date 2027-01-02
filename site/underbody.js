@@ -71,7 +71,7 @@ export function buildUnderbody(THREE, k, hang) {
   // z, height, half width and how much of the bumper's curve it follows. It is wide behind the bumper and covers the
   // front ends of the subframe's rails, then narrows to pass between them, and its back edge laps over the center shield.
   const rows = [
-    [2652, 12, 640, 1],
+    [2642, 12, 628, 1],
     [2600, -16, 640, 1],
     [2480, -58, 630, 0.7],
     [2340, -94, 600, 0.2],

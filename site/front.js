@@ -36,6 +36,16 @@ export function lampDepth(s, y) {
 const mix = (a, b, t) => a + (b - a) * t;
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
 
+// Lenses are clear on a stock truck, and take the color of the owner's lamps.
+export const tintFog = (lens, color) => {
+  const data = lens.userData;
+  lens.color.set(color || '#ffffff');
+  lens.opacity = color ? 0.55 : 0.1;
+  // the stage goes back to these on every frame
+  data.own?.copy(lens.color);
+  if ('solid' in data) data.solid = lens.opacity;
+};
+
 // nose turns a place into a point and the way it faces; the other tools come from the body
 export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find }, looks, { HAND, inHand }) {
   const { paint, trim, chrome, bulb, amber } = looks;
@@ -116,8 +126,8 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
     return [edge(hits[0], Math.max(lo, hits[0] - step)), edge(hits.at(-1), Math.min(hi, hits.at(-1) + step))];
   };
   // Black mesh: two sets of thin slanted strips over a dark backing. Both stop at the middle of the edge around the opening,
-  // and the strips are lower than that edge, so it covers their ends.
-  const grid = (g, corners, loop, pitch, across = 24) => {
+  // and the strips are lower than that edge, so it covers their ends. They also stop at a hole, such as the one for a lamp.
+  const grid = (g, corners, loop, pitch, across = 24, hole = []) => {
     const backing = [0.001, 0.004, 0.01, 0.02, 0.035, ...steps(0.05, 0.95, across), 0.965, 0.98, 0.99, 0.996, 0.999]
       .map((u) => [u, within(loop, (v) => spot(corners, u, v), 0, 1)])
       .filter(([, part]) => part)
@@ -139,17 +149,27 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
         if (to - from < 0.02) continue;
         const part = within(loop, (v) => spot(corners, u(v), v), from, to);
         if (!part || part[1] - part[0] < 0.02) continue;
-        const cuts = steps(...part, 2).map((v) => nose(...spot(corners, u(v), v), way > 0 ? 4 : 3));
-        for (let j = 0; j < 2; j++) {
-          const [a, b] = [cuts[j], cuts[j + 1]],
-            side = b.p.clone().sub(a.p).cross(a.n).normalize().multiplyScalar(1.5);
-          const [q, r, t, w] = [
-            a.p.clone().add(side),
-            b.p.clone().add(side),
-            b.p.clone().sub(side),
-            a.p.clone().sub(side),
-          ];
-          for (const c of [q, r, t, q, t, w]) p.push(...c.toArray());
+        const gap = hole.length ? within(hole, (v) => spot(corners, u(v), v), ...part) : null,
+          runs = gap
+            ? [
+                [part[0], gap[0]],
+                [gap[1], part[1]],
+              ]
+            : [part];
+        for (const run of runs) {
+          if (run[1] - run[0] < 0.02) continue;
+          const cuts = steps(...run, 2).map((v) => nose(...spot(corners, u(v), v), way > 0 ? 4 : 3));
+          for (let j = 0; j < 2; j++) {
+            const [a, b] = [cuts[j], cuts[j + 1]],
+              side = b.p.clone().sub(a.p).cross(a.n).normalize().multiplyScalar(1.5);
+            const [q, r, t, w] = [
+              a.p.clone().add(side),
+              b.p.clone().add(side),
+              b.p.clone().sub(side),
+              a.p.clone().sub(side),
+            ];
+            for (const c of [q, r, t, q, t, w]) p.push(...c.toArray());
+          }
         }
       }
     const geo = new THREE.BufferGeometry();
@@ -286,59 +306,61 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
         name(mesh(g, ends, amber), 'side marker');
         const pocket = at([
           [1.6, 34],
-          [2.95, 40],
-          [3, 92],
+          [2.95, 32],
+          [3, 98],
           [1.45, 78],
         ]);
-        grid(g, pocket, loopOf(pocket, 22, 5), 24, 14);
+        // The fog light: a shallow bowl, the bulb in the middle of it, a clear lens and a chrome ring. It follows the curve of
+        // the bumper and stands no higher than the edge around the opening, and the mesh is cut away behind it.
+        const fog = [2.52 * side, 63],
+          perMm = 0.1 / long([fog[0] - 0.05, fog[1]], [fog[0] + 0.05, fog[1]]),
+          turn = steps(0, 2 * Math.PI, 28),
+          around = (r) => turn.map((t) => [fog[0] + Math.cos(t) * r * perMm, fog[1] + Math.sin(t) * r * 0.72]),
+          turned = (points, material, piece) =>
+            name(
+              mesh(
+                g,
+                points.map(([r, out]) => around(r).map((at) => point(at, out).toArray())),
+                material,
+              ),
+              piece,
+            );
+        grid(g, pocket, loopOf(pocket, 22, 5), 24, 14, around(34));
         band(g, loopOf(pocket, 22, 5), 8, 8, trim, 'edge', true);
-        // the fog light: a shallow bowl, the bulb in the middle of it, a clear lens and a chrome ring. It stands in front of the
-        // mesh, which is 4 mm out, and a wall around the bowl goes back to it
-        const fog = [2.52 * side, 64],
-          turned = (points, out, material, piece) => {
-            const geo = new THREE.LatheGeometry(
-              points.map(([r, z]) => new THREE.Vector2(r, z)),
-              32,
-            ).rotateX(Math.PI / 2);
-            const o = name(place(add(g, geo, material), nose, ...fog, out + 5), piece);
-            o.scale.y = 0.72;
-          };
-        turned(
-          [
-            [38, -6],
-            [37, 15],
-            [33, 9],
-            [26, 5],
-            [15, 2.5],
-            [0, 2],
-          ],
-          0,
-          looks.bright,
-          'fog bowl',
+        const bowl = [
+          [31, 7],
+          [28, 5],
+          [22, 3],
+          [13, 2],
+          [0.1, 1.6],
+        ];
+        turned(bowl, looks.bright, 'fog bowl');
+        const wall = [
+          [34, 0],
+          [32, 7],
+        ];
+        turned(wall, trim, 'fog wall'); // black, like the trim the ends of the mesh meet
+        const bulbShape = [
+          [0.1, 8],
+          [5, 7.4],
+          [8, 5],
+          [8.5, 1.5],
+        ];
+        turned(bulbShape, looks.fogBulb, 'fog bulb');
+        const lensShape = [
+          [0.1, 10.4],
+          [16, 9.8],
+          [26, 8.4],
+          [31, 6.5],
+        ];
+        turned(lensShape, looks.fogLens, 'fog light');
+        const rim = new THREE.CatmullRomCurve3(
+          around(32)
+            .slice(1)
+            .map((at) => point(at, 6)),
+          true,
         );
-        turned(
-          [
-            [0, 13],
-            [5, 12],
-            [8, 8],
-            [8.5, 2],
-          ],
-          0,
-          looks.fogBulb,
-          'fog bulb',
-        );
-        turned(
-          [
-            [0, 20],
-            [18, 19],
-            [30, 17],
-            [37, 14],
-          ],
-          0,
-          looks.cover,
-          'fog light',
-        );
-        ring(g, fog, 38, 3.2, 18, chrome, 0.72);
+        name(add(g, new THREE.TubeGeometry(rim, 28, 3, 6, true), chrome), 'fog ring');
         for (const s of [0.72, 2.15]) {
           disc(g, [s * side, 108], 12, 5, 4, trim, 'sensor');
           ring(g, [s * side, 108], 12, 1.4, 6, looks.wire);

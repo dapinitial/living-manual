@@ -22,6 +22,7 @@ import { drive, lensFor, parked, VIEWS as RIDES, scrape, rest as still } from '.
 import { buildDriveline } from './driveline.js';
 import { buildDust } from './dust.js';
 import { frameOf } from './frame.js';
+import { tintFog } from './front.js';
 import { emits, shineOf } from './glow.js';
 import { buildGround, floorSeen, GROUND } from './ground.js';
 import { room } from './homepage.js';
@@ -1398,6 +1399,7 @@ export async function stage(
     isWine: () => party.to === 1 && party.poured !== null,
     fogs: (color) => {
       lights.fogs(color);
+      parts.get('grille').traverse((o) => o.userData.piece === 'fog light' && tintFog(o.material, color));
       wake();
     },
     // jack mode: the air suspension is off, so the truck stays at the height it has
