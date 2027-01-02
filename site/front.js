@@ -172,12 +172,12 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
   const washerDoor = (side) =>
     loopOf(
       [
-        [2.24, 393],
-        [2.62, 393],
-        [2.74, 430],
-        [2.36, 430],
+        [2.2, 388],
+        [2.64, 388],
+        [2.78, 434],
+        [2.34, 434],
       ].map(([s, y]) => [s * side, y]),
-      13,
+      18,
       3,
     );
 
@@ -236,6 +236,15 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
 
       for (const side of [1, -1]) {
         const at = (corners) => corners.map(([s, y]) => [s * side, y]);
+        // one of two slots low in the black trim
+        const slot = at([
+          [0.26, 46],
+          [1.0, 46],
+          [1.03, 76],
+          [0.24, 76],
+        ]);
+        grid(g, slot, loopOf(slot, 10, 5), 24, 12);
+        band(g, loopOf(slot, 10, 5), 6, 5, trim, 'edge', true);
         const upper = at([
             [1.72, 252],
             [4.3, 256],
@@ -283,18 +292,20 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
         ]);
         grid(g, pocket, loopOf(pocket, 22, 5), 24, 14);
         band(g, loopOf(pocket, 22, 5), 8, 8, trim, 'edge', true);
-        // the fog light: a shallow bowl, the bulb in the middle of it, a clear lens and a chrome ring
+        // the fog light: a shallow bowl, the bulb in the middle of it, a clear lens and a chrome ring. It stands in front of the
+        // mesh, which is 4 mm out, and a wall around the bowl goes back to it
         const fog = [2.52 * side, 64],
           turned = (points, out, material, piece) => {
             const geo = new THREE.LatheGeometry(
               points.map(([r, z]) => new THREE.Vector2(r, z)),
               32,
             ).rotateX(Math.PI / 2);
-            const o = name(place(add(g, geo, material), nose, ...fog, out), piece);
+            const o = name(place(add(g, geo, material), nose, ...fog, out + 5), piece);
             o.scale.y = 0.72;
           };
         turned(
           [
+            [38, -6],
             [37, 15],
             [33, 9],
             [26, 5],
@@ -327,7 +338,7 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
           looks.cover,
           'fog light',
         );
-        ring(g, fog, 38, 3.2, 13, chrome, 0.72);
+        ring(g, fog, 38, 3.2, 18, chrome, 0.72);
         for (const s of [0.72, 2.15]) {
           disc(g, [s * side, 108], 12, 5, 4, trim, 'sensor');
           ring(g, [s * side, 108], 12, 1.4, 6, looks.wire);

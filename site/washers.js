@@ -27,20 +27,22 @@ const PLACE = [2.49, 411], // where the small painted cover is, on the front of 
     [3.34, 528],
   ];
 
-export function buildWashers(THREE, { part, add, hang, mesh, mat, m }, { nose, paint, door }) {
+export function buildWashers(THREE, { part, add, hang, mesh, mat, m }, { nose, place, paint, door }) {
   const g = hang(part('headlight-washers', 0, -60, 520), 'washers'),
     dark = mat(0x0b0c0d, 0, 1);
   dark.side = THREE.DoubleSide;
   for (const side of [1, -1]) {
     const { p } = nose(PLACE[0] * side, PLACE[1], 0),
-      on = (geo, material, y, z) => {
-        const o = add(g, geo, material, p.x, p.y + y, p.z + z);
+      on = (geo, material) => {
+        const o = add(g, geo, material);
         Object.assign(o.userData, { piece: 'nozzle', side });
         return o;
-      };
-    on(new THREE.CylinderGeometry(9, 9, 96, 20).rotateX(PI / 2), m.steel, 0, -58);
-    on(new THREE.BoxGeometry(44, 15, 24), mat(0x17191a, 0.1, 0.5), 2, -14);
-    for (const x of [-12, 12]) on(new THREE.SphereGeometry(4, 10, 8), m.steel, 9, -10).position.x += x;
+      },
+      // turned to face the way the lid does, and behind it. The bumper curves here, so a straight block would come through the lid
+      behind = (geo, material) => place(on(geo, material), nose, PLACE[0] * side, PLACE[1], 0);
+    on(new THREE.CylinderGeometry(8, 8, 84, 20).rotateX(PI / 2), m.steel).position.set(p.x, p.y, p.z - 66);
+    behind(new THREE.BoxGeometry(36, 14, 18).translate(0, 0, -17), mat(0x17191a, 0.1, 0.5));
+    for (const x of [-10, 10]) behind(new THREE.SphereGeometry(4, 10, 8).translate(x, 8, -16), m.steel);
     // the cover rides on the front of it: the piece of the bumper inside the outline, with a rim behind its edge
     const line = door(side),
       middle = [0, 1].map((k) => line.slice(1).reduce((n, at) => n + at[k], 0) / (line.length - 1)),

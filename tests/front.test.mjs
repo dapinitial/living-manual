@@ -148,7 +148,7 @@ test('the black mesh ends under the edge of each opening, and nothing black show
     shell = parts.get('body-shell'),
     bands = [];
   grille.traverse((o) => ['edge', 'chrome surround'].includes(o.userData.piece) && bands.push(o));
-  assert.equal(bands.length, 7);
+  assert.equal(bands.length, 9);
   const ray = new THREE.Raycaster();
   let over = 0,
     outside = 0;
@@ -173,4 +173,58 @@ test('the black mesh ends under the edge of each opening, and nothing black show
     }
   }
   assert.deepEqual([over, outside], [0, 0]);
+});
+
+// the first of these pieces that a line of sight meets, looking along way at a point
+const firstSeen = (list, point, way) => {
+  const from = point.clone().addScaledVector(way, -300);
+  return new THREE.Raycaster(from, way).intersectObjects(list, false)[0]?.object.userData.piece;
+};
+const piecesOf = (id, ...names) => {
+  const out = [];
+  parts.get(id).traverse((o) => names.includes(o.userData.piece) && out.push(o));
+  return out;
+};
+
+test('the nozzle stays behind the painted lid, so nothing black shows in front of it', () => {
+  const lids = piecesOf('headlight-washers', 'cover'),
+    ahead = new THREE.Vector3(0, 0, -1);
+  for (const o of piecesOf('headlight-washers', 'nozzle')) {
+    const at = o.geometry.attributes.position;
+    for (let i = 0; i < at.count; i++) {
+      const p = o.localToWorld(new THREE.Vector3().fromBufferAttribute(at, i));
+      assert.equal(firstSeen([...lids, o], p, ahead), 'cover', `${p.toArray().map(Math.round)}`);
+    }
+  }
+});
+
+test('the washer lid leans and has round corners, and is wider than it is high', () => {
+  for (const o of piecesOf('headlight-washers', 'cover')) {
+    const b = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+    assert.ok(b.y > 42 && b.y < 52, `${b.y} high`);
+    assert.ok(Math.hypot(b.x, b.z) > b.y * 1.3, 'wider than it is high');
+  }
+});
+
+test('the mesh behind a fog light does not show through its bowl', () => {
+  const bowls = piecesOf('grille', 'fog bowl'),
+    rest = piecesOf('grille', 'mesh', 'mesh backing');
+  assert.equal(bowls.length, 2);
+  for (const bowl of bowls)
+    for (const lean of [-0.5, 0, 0.5])
+      for (let i = 0; i < 24; i++)
+        for (const r of [0, 12, 22, 31]) {
+          const p = bowl.localToWorld(new THREE.Vector3(Math.cos(i / 3.82) * r, Math.sin(i / 3.82) * r, 8)),
+            way = new THREE.Vector3(lean, 0, -1).normalize().transformDirection(bowl.matrixWorld);
+          assert.equal(firstSeen([bowl, ...rest], p, way), 'fog bowl', `${r} mm out, ${lean}`);
+        }
+});
+
+test('two slots sit side by side low in the black trim, between the fog lights', () => {
+  const slots = named('grille', 'mesh')
+    .map(middle)
+    .filter((c) => c.y < 100 && Math.abs(c.x) < 300);
+  assert.equal(slots.length, 2);
+  assert.ok(Math.abs(slots[0].x + slots[1].x) < 2 && Math.abs(slots[0].x) > 60);
+  for (const c of slots) assert.ok(c.y > 30 && c.y < 100, `${c.y}`);
 });
