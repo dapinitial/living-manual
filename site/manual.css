@@ -456,6 +456,10 @@ header > * {
   font: 500 22px / 1 var(--cond);
   text-decoration: none;
 }
+.back svg {
+  width: 24px;
+  height: 24px;
+}
 .back:hover {
   color: var(--hot);
 }

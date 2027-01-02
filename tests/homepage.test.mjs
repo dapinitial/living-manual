@@ -46,3 +46,15 @@ test('the back button returns to the page before, and with none before it goes h
   assert.deepEqual(trail(t, 'job/alternator', 'home'), []);
   assert.deepEqual(trail([], 'find/alt', 'find/alternator'), [], 'each letter typed is not a page');
 });
+
+test('the back arrow is drawn in the middle of its button, with thin round lines, and does not depend on a font', () => {
+  const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'),
+    link = html.match(/<a class="back".*?<\/a>/s)[0];
+  assert.doesNotMatch(link, /[←‹<]\s*<\/span>/);
+  assert.match(link, /class="sr">Back</);
+  assert.match(link, /stroke-linecap="round" stroke-linejoin="round"/);
+  const [, size] = link.match(/viewBox="0 0 (\d+) \1"/),
+    [, tip, mid, end] = link.match(/M([\d.]+) ([\d.]+)H([\d.]+)/).map(Number);
+  assert.equal(mid, size / 2, 'level with the middle');
+  assert.equal(tip + end, +size, 'the same room on both sides');
+});
