@@ -110,7 +110,17 @@ const size = (t) => {
   const { round, tall } = KINDS[t.kind],
     stands = Math.abs(up(t)),
     lies = Math.sqrt(Math.max(0, 1 - stands * stands));
+  // a log is as thick as it is round, all along its length: coreOf says where along it
+  if (t.kind === 'log') return { flat: round, half: round };
   return { flat: round * stands + ((tall / 2 + round) / 2) * lies, half: (tall / 2) * stands + round * lies };
+};
+// The spot inside a thing to measure a hit from: its middle, or for a log the nearest spot to p on the line down its length.
+const coreOf = (t, p) => {
+  if (t.kind !== 'log') return t;
+  const { round, tall } = KINDS.log,
+    [a, b, c] = turned(t.q, [0, 1, 0]),
+    along = held((p.x - t.x) * a + (p.y - t.y) * b + (p.z - t.z) * c, round - tall / 2, tall / 2 - round);
+  return { x: t.x + a * along, y: t.y + b * along, z: t.z + c * along };
 };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -162,7 +172,11 @@ function land(t) {
 
 // two things in the same place push each other apart, sideways or up and down, whichever is the shorter way out
 function shove(a, b) {
-  const [dx, dy, dz] = [b.x - a.x, b.y - a.y, b.z - a.z];
+  if (Math.abs(b.x - a.x) > 3 || Math.abs(b.z - a.z) > 3) return;
+  const q0 = coreOf(b, a),
+    p0 = coreOf(a, q0),
+    b0 = coreOf(b, p0),
+    [dx, dy, dz] = [b0.x - p0.x, b0.y - p0.y, b0.z - p0.z];
   if (Math.abs(dx) > 1.5 || Math.abs(dz) > 1.5 || Math.abs(dy) > 1.5) return;
   const [p, q] = [size(a), size(b)],
     flat = Math.hypot(dx, dz),
@@ -174,11 +188,11 @@ function shove(a, b) {
     deep = Math.min(side, high);
   // where they touch
   const at = stacked
-    ? [a.x + held(dx / 2, -p.flat, p.flat), a.y + n[1] * p.half, a.z + held(dz / 2, -p.flat, p.flat)]
+    ? [p0.x + held(dx / 2, -p.flat, p.flat), p0.y + n[1] * p.half, p0.z + held(dz / 2, -p.flat, p.flat)]
     : [
-        a.x + n[0] * p.flat,
-        (Math.max(a.y - p.half, b.y - q.half) + Math.min(a.y + p.half, b.y + q.half)) / 2,
-        a.z + n[2] * p.flat,
+        p0.x + n[0] * p.flat,
+        (Math.max(p0.y - p.half, b0.y - q.half) + Math.min(p0.y + p.half, b0.y + q.half)) / 2,
+        p0.z + n[2] * p.flat,
       ];
   const [ra, rb] = [a, b].map((t) => [at[0] - t.x, at[1] - t.y, at[2] - t.z]),
     [va, vb] = [moving(a, ra), moving(b, rb)],
@@ -291,20 +305,41 @@ export function tumble(things, dt) {
   }
 }
 
+// the spot inside a thing that is nearest to the truck, or deepest in it
+function nearTruck(at, t) {
+  if (t.kind !== 'log') return t;
+  const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)],
+    { tall } = KINDS.log;
+  let best = null;
+  for (let i = -4; i <= 4; i++) {
+    const [a, b, d] = turned(t.q, [0, (i / 8) * tall, 0]),
+      core = coreOf(t, { x: t.x + a, y: t.y + b, z: t.z + d }),
+      [gx, gz] = [core.x - at.x, core.z - at.z],
+      x = Math.abs(gx * c - gz * s) - TRUCK.half,
+      along = gx * s + gz * c,
+      z = Math.max(TRUCK.back - along, along - TRUCK.front),
+      far = Math.hypot(Math.max(x, 0), Math.max(z, 0)) + Math.min(0, Math.max(x, z));
+    // of spots as near as each other, the one closest to the middle of the log
+    if (!best || far < best.far - 1e-6 || (far < best.far + 1e-6 && Math.abs(i) < best.i))
+      best = { core, far, i: Math.abs(i) };
+  }
+  return best.core;
+}
 // The truck hits what is in its way: the thing is thrown the way the truck goes, and the truck feels it. Returns how hard.
 export function meet(at, things) {
   let most = 0;
   const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)],
     base = at.y ?? 0; // the truck can stand on a hill
   for (const t of things) {
-    const [gx, gz] = [t.x - at.x, t.z - at.z];
-    if (Math.abs(gx) > 4 || Math.abs(gz) > 4) continue;
+    if (Math.abs(t.x - at.x) > 5 || Math.abs(t.z - at.z) > 5) continue;
+    const core = nearTruck(at, t),
+      [gx, gz] = [core.x - at.x, core.z - at.z];
     const { flat, half } = size(t),
       x = gx * c - gz * s,
       z = gx * s + gz * c,
       [nx, nz] = [held(x, -TRUCK.half, TRUCK.half), held(z, TRUCK.back, TRUCK.front)],
       top = z > TRUCK.hoodEnds ? TRUCK.hood : TRUCK.roof;
-    if (t.y - base + half < TRUCK.low || t.y - base - half > top) continue;
+    if (core.y - base + half < TRUCK.low || core.y - base - half > top) continue;
     let out = [x - nx, z - nz],
       far = Math.hypot(...out),
       deep = flat - far;
@@ -321,7 +356,7 @@ export function meet(at, things) {
       far = 1;
       deep = flat + ways[0][0];
     }
-    const over = top - (t.y - base - half);
+    const over = top - (core.y - base - half);
     wake(t);
     t.busy = 0;
     if (over < deep && over < 0.35) {
@@ -339,7 +374,11 @@ export function meet(at, things) {
     t.x += n[0] * deep;
     t.z += n[2] * deep;
     const mine = speedAt(at, nx, nz),
-      r = [-n[0] * flat, held(base + 0.6, t.y - half, t.y + half) - t.y, -n[2] * flat],
+      r = [
+        core.x - t.x - n[0] * flat,
+        held(base + 0.6, core.y - half, core.y + half) - t.y,
+        core.z - t.z - n[2] * flat,
+      ],
       his = moving(t, r),
       close = (mine.x - his[0]) * n[0] + (mine.z - his[2]) * n[2];
     if (close <= 0) continue;

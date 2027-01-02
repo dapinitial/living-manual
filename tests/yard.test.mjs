@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { drive, parked } from '../site/drive.js';
-import { beam, buildYard, KINDS, layOut, meet, TRUCK, tumble, upright } from '../site/yard.js';
+import { beam, buildYard, hookUp, KINDS, layOut, meet, TRUCK, tow, tumble, upright } from '../site/yard.js';
 
 const THREE = await import('../site/vendor/three/three.module.min.js');
 const run = (things, seconds, truck, input) => {
@@ -152,4 +152,33 @@ test('the headlights light what is in front of the truck, and not what is behind
   assert.equal(beam(at, { x: 12, z: 3 }), 0);
   at.yaw = Math.PI;
   assert.ok(beam(at, { x: 0, z: -8 }) > 0.5, 'it turns with the truck');
+});
+
+test('a log on the strap knocks things aside along its whole length, and misses what is past its ends', () => {
+  const dragged = (kind, side) => {
+    const log = alone('log', 0, -1.5),
+      thing = Object.assign(alone(kind, side, 1), { id: 999 }),
+      truck = Object.assign(parked(), { z: 5 }),
+      things = [log, thing],
+      strap = hookUp(truck, [log]);
+    for (let i = 0; i < 240; i++) {
+      drive(truck, { gas: 0.5, steer: 0, brake: false }, 1 / 60);
+      tow(truck, strap, things, 1 / 60);
+      tumble(things, 1 / 60);
+    }
+    assert.ok(log.z > 5, 'the log came along');
+    return Math.hypot(thing.x - side, thing.z - 1);
+  };
+  for (const kind of ['cone', 'box', 'barrel', 'tire']) {
+    for (const side of [-1.2, -0.6, 0, 0.6, 1.2])
+      assert.ok(dragged(kind, side) > 0.15, `${kind} ${side} m from the middle stayed where it was`);
+    assert.equal(dragged(kind, 1.9), 0, `${kind} past the end of the log`);
+  }
+});
+
+test('the truck hits the end of a log as well as its middle', () => {
+  const log = alone('log', TRUCK.half + 1.1, 6),
+    truck = parked();
+  run([log], 2, truck, { gas: 0.5 });
+  assert.ok(Math.hypot(log.x - TRUCK.half - 1.1, log.z - 6) > 0.1, 'its end was in the way');
 });
