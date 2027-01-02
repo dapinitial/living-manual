@@ -29,3 +29,9 @@ export function holds() {
     input: () => ({ gas: held('go') - held('back'), steer: held('left') - held('right'), brake: !!held('brake') }),
   };
 }
+// one line for when the truck is hung up, naming the button that helps
+export const helpFor = ({ wants, mud }) =>
+  ({
+    raise: 'The bottom is scraping. Raise it.',
+    lock: mud ? 'The wheels are spinning in the mud. Lock the diffs.' : 'A wheel is up in the air. Lock the diffs.',
+  })[wants] ?? '';

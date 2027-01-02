@@ -52,17 +52,19 @@ export const parked = () => ({
   roll: 0,
   heave: 0,
   rock: { pitch: 0, roll: 0, heave: 0 },
+  turns: [0, 0, 0, 0], // how far each wheel has turned
 });
+const EASY = { pull: 1, top: Number.POSITIVE_INFINITY, slope: 0, slip: [0, 0, 0, 0] }; // firm, flat ground
 export const rest = (at) =>
   !at.speed && !at.slide && Object.keys(SPRINGS).every((k) => at[k] === 0 && at.rock[k] === 0);
 
-// gas from -1 to 1, steer from -1 (right) to 1 (left), and the hand brake
-export function drive(at, input, dt) {
+// gas from -1 to 1, steer from -1 (right) to 1 (left), and the hand brake. road is what the ground does, from trail.js.
+export function drive(at, input, dt, road = EASY) {
   if (!(dt > 0)) return; // the first picture after a rest can come at the very moment it was asked for
   const n = Math.max(1, Math.ceil(dt / STEP - 1e-6));
-  for (let i = 0; i < n; i++) step(at, input, dt / n);
+  for (let i = 0; i < n; i++) step(at, input, dt / n, road);
 }
-function step(at, { gas, steer, brake }, dt) {
+function step(at, { gas, steer, brake }, dt, road) {
   const fast = Math.abs(at.speed),
     was = at.speed;
   // at speed the wheels turn only as far as the tires can hold
@@ -73,6 +75,13 @@ function step(at, { gas, steer, brake }, dt) {
     at.speed += gas * PULL * Math.max(0, 1 - fast / limit) * dt;
   } else at.speed = toward(at.speed, 0, (gas ? BRAKES * Math.abs(gas) : DRAG + fast * 0.05) * dt);
   if (brake) at.speed = toward(at.speed, 0, HAND * dt);
+  // a climb takes some of it back, but the truck never rolls away by itself
+  if (road.slope && at.speed) {
+    const by = -9.8 * road.slope * 0.45 * dt;
+    at.speed = gas || Math.sign(at.speed + by) === Math.sign(at.speed) ? at.speed + by : 0;
+  }
+  if (Math.abs(at.speed) > road.top)
+    at.speed = toward(at.speed, Math.sign(at.speed) * road.top, (road.bite ?? 14) * dt);
   const push = (at.speed - was) / dt;
 
   const hold = (brake ? 1.7 : 1) * GRIP,
@@ -94,6 +103,8 @@ function step(at, { gas, steer, brake }, dt) {
   at.x += back * sin + (at.speed * sin + at.slide * cos) * dt;
   at.z += back * cos + (at.speed * cos - at.slide * sin) * dt;
   at.turn += (at.speed * dt) / TIRE;
+  // a wheel with nothing to hold on to spins while you are on the gas
+  for (let i = 0; i < 4; i++) at.turns[i] += (at.speed / TIRE + gas * road.slip[i]) * dt;
 
   const dive = held(-push / 9, -1, 1),
     lean = held(rate * at.speed * 0.11, -1, 1),

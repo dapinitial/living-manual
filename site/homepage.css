@@ -313,6 +313,90 @@ body[data-front][data-driving] header .home {
   background: var(--ink);
   color: var(--lift);
 }
+.cockpit .aid {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.cockpit .can {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.cockpit .tell {
+  padding: 9px 14px;
+  background: var(--ink);
+  color: var(--lift);
+  font: 500 17px / 1.25 var(--text);
+  text-align: center;
+}
+.cockpit .tell:empty {
+  display: none;
+}
+.cockpit [data-wanted] {
+  border-color: var(--hot, #d9480f);
+  background: var(--hot, #d9480f);
+  color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cockpit [data-wanted] {
+    animation: wanted 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes wanted {
+  to {
+    transform: translateY(-4px);
+  }
+}
+/* the wheels from above: filled when it grips, open in the air, orange when it spins */
+.gauge {
+  position: relative;
+  vertical-align: middle;
+  display: inline-grid;
+  grid-template-columns: 8px 8px;
+  gap: 12px 16px;
+  margin-right: 16px;
+}
+.gauge i {
+  height: 17px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+}
+.gauge i.air {
+  background: none;
+}
+.gauge i.spins {
+  border-color: #d9480f;
+  background: #d9480f;
+}
+.gauge u {
+  position: absolute;
+  background: var(--ink);
+  opacity: 0.25;
+}
+.gauge u:nth-of-type(1) {
+  top: 9px;
+  bottom: 9px;
+  left: 15px;
+  width: 2px;
+}
+.gauge u:nth-of-type(2) {
+  bottom: 8px;
+  left: 10px;
+  width: 12px;
+  height: 2px;
+}
+.gauge[data-locked] u {
+  opacity: 1;
+}
+.gauge[data-locked] u:nth-of-type(1) {
+  left: 14px;
+  width: 4px;
+}
+.gauge[data-locked] u:nth-of-type(2) {
+  height: 4px;
+}
 .cockpit .keys {
   grid-column: 1 / -1;
   justify-self: center;
@@ -528,5 +612,60 @@ body[data-front][data-driving] header .home {
   .cockpit button {
     min-height: 44px;
     padding: 0 10px;
+  }
+}
+
+/* on a phone the three choices sit over the pedals, under your thumbs */
+@media (max-width: 760px), (max-height: 500px) {
+  .cockpit .aid {
+    position: fixed;
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(102px + env(safe-area-inset-bottom));
+    left: calc(12px + env(safe-area-inset-left));
+    align-items: stretch;
+  }
+  .cockpit .can {
+    gap: 6px;
+  }
+  .cockpit .can button {
+    flex: 1;
+  }
+  .cockpit .tell {
+    font-size: 16px;
+  }
+}
+@media (min-width: 561px) and (max-height: 500px) {
+  .cockpit .aid {
+    right: calc(226px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: calc(156px + env(safe-area-inset-left));
+  }
+  .cockpit .can button {
+    padding: 0 4px;
+    white-space: normal;
+  }
+}
+
+.sheet .info {
+  max-width: 62ch;
+  padding: 26px 28px 30px;
+}
+.sheet .info > h2 {
+  margin: 0 48px 12px 0;
+}
+.sheet .info > h3 {
+  margin: 26px 0 8px;
+}
+.sheet .info .src {
+  margin: 4px 0 14px;
+}
+
+@media (max-width: 359px) {
+  .pads button {
+    min-width: 50px;
+  }
+  .cockpit .can button {
+    padding: 0 3px;
+    font-size: 16px;
   }
 }

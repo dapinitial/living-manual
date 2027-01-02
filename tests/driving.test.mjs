@@ -1,7 +1,7 @@
 // What the driver holds down, from keys and from the buttons on a phone.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HOLDS, holds, KEYS } from '../site/driving.js';
+import { HOLDS, helpFor, holds, KEYS } from '../site/driving.js';
 
 test('the arrows and W A S D do the same things', () => {
   for (const [a, b] of [
@@ -44,4 +44,11 @@ test('leaving the page lets go of everything, so the truck never drives on by it
 
 test('a phone has a button for everything the keys do', () => {
   assert.deepEqual(new Set(HOLDS.map((p) => p.what)), new Set(Object.values(KEYS)));
+});
+
+test('when the truck is hung up it says which button to press, and otherwise it says nothing', () => {
+  assert.equal(helpFor({ wants: '' }), '');
+  assert.match(helpFor({ wants: 'raise' }), /raise it/i);
+  assert.match(helpFor({ wants: 'lock', mud: true }), /mud.*lock the diffs/i);
+  assert.match(helpFor({ wants: 'lock', mud: false }), /air.*lock the diffs/i);
 });

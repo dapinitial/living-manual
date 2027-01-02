@@ -1,5 +1,6 @@
 // The shop floor under the truck: a grid with lines every half meter, and a soft shadow where the truck stands.
 import { marks } from './arrive.js';
+import { groundAt } from './trail.js';
 
 export const CELL = 0.5; // meters
 export const GROUND = -0.369; // the bottom of the tires, in meters
@@ -68,6 +69,7 @@ export function buildGround(THREE) {
   scene.add(trail.strip);
   return {
     scene,
+    uniforms,
     mark: trail.mark,
     // the floor goes along with the truck while you drive; null puts it back
     follow(at, lamp = 0) {
@@ -116,7 +118,6 @@ function buildTrail(THREE, { seen, night }) {
           gl_FragColor = vec4(vec3(0.045), d * smoothstep(1.0, 0.72, abs(a)) * tread * mix(0.42, 0.7, night) * seen); }`,
       transparent: true,
       depthWrite: false,
-      depthTest: false,
       toneMapped: false,
       side: THREE.DoubleSide,
     }),
@@ -146,7 +147,7 @@ function buildTrail(THREE, { seen, night }) {
           from = was.edge ?? [was.x - side[0], was.z - side[1], was.x + side[0], was.z + side[1]],
           edge = [x - side[0], z - side[1], x + side[0], z + side[1]];
         for (const [k, [px, pz]] of [from.slice(0, 2), from.slice(2), edge.slice(0, 2), edge.slice(2)].entries()) {
-          place.setXYZ(next * 4 + k, px, GROUND, pz);
+          place.setXYZ(next * 4 + k, px, GROUND + groundAt(px, pz) + 0.02, pz);
           dark.setX(next * 4 + k, k < 2 ? was.much : much);
         }
         next = (next + 1) % ROOM;

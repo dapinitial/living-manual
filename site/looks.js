@@ -12,8 +12,8 @@ export function drawn(THREE, renderer) {
   const vertexShader =
     'out vec3 n; out float d; out vec2 u; void main() { u = uv; n = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.0); d = -p.z; gl_Position = projectionMatrix * p; }';
   const fragmentShader = `precision highp float; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 n; in float d; in vec2 u;
-    uniform vec3 color; uniform float alpha, id, mapped, hot, mid, blur; uniform sampler2D skin;
-    void main() { if (alpha < 0.02) discard; vec3 m = normalize(n); if (!gl_FrontFacing) m = -m;
+    uniform vec3 color; uniform float alpha, id, mapped, hot, mid, blur, hole; uniform sampler2D skin;
+    void main() { if (hole > 0.5) { a = vec4(0.0); b = vec4(0.0); return; } if (alpha < 0.02) discard; vec3 m = normalize(n); if (!gl_FrontFacing) m = -m;
       vec4 print = mapped > 0.5 ? texture(skin, u, blur) : vec4(color, 1.0); if (print.a < 0.5) discard;
       vec3 c = print.rgb; a = vec4(pow(c, vec3(1.0 / 2.2)), alpha); b = vec4(m.xy, id + hot * 0.4, d - mid); }`;
   // depth is kept from the middle of the model, not from the camera: half floats are fine there and coarse far away, which drew bands on curves
@@ -31,6 +31,7 @@ export function drawn(THREE, renderer) {
       blending: THREE.NoBlending,
       uniforms: {
         mid,
+        hole: { value: o.userData.hole ? 1 : 0 }, // ground, which hides what is behind it and draws nothing
         color: { value: s.color },
         alpha: { value: 1 },
         hot: { value: 0 },

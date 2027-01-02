@@ -2,6 +2,7 @@
 // can fly, tumble and land. Meters, kilograms and seconds; y is up from the ground. The weights and places are made up for fun.
 import { bump, speedAt } from './drive.js';
 import { GROUND } from './ground.js';
+import { groundAt, spotOf, TRAIL } from './trail.js';
 
 // round is how far it reaches from its middle and tall is its height
 export const KINDS = {
@@ -9,6 +10,7 @@ export const KINDS = {
   box: { round: 0.3, tall: 0.6, weight: 7 },
   barrel: { round: 0.3, tall: 0.88, weight: 45 },
   tire: { round: 0.38, tall: 0.25, weight: 22 },
+  log: { round: 0.24, tall: 2.6, weight: 320 },
 };
 // the outside of the truck, over the ground
 export const TRUCK = { half: 0.97, front: 2.82, back: -2.05, low: 0.2, hood: 1.19, roof: 1.7, hoodEnds: 1.3 };
@@ -61,6 +63,15 @@ export function layOut() {
   ]) {
     let under = [];
     for (let level = 0; level < 4; level++) under = [put('tire', x, z, level, under)];
+  }
+  // logs lie on their sides, ready for the strap
+  for (const [x, z] of [
+    [0, -7],
+    [7.5, TRAIL.from - 5],
+  ]) {
+    const t = list[put('log', x, z)];
+    t.y = KINDS.log.round;
+    t.q = [0, 0, Math.SQRT1_2, Math.SQRT1_2];
   }
   return list;
 }
@@ -126,7 +137,7 @@ function land(t) {
   let deep = 0;
   for (const corner of HULL[t.kind]) {
     const r = turned(t.q, corner),
-      under = -(t.y + r[1]);
+      under = groundAt(t.x + r[0], t.z + r[2]) - t.y - r[1];
     if (under <= 0) continue;
     deep = Math.max(deep, under);
     const v = moving(t, r);
@@ -152,7 +163,7 @@ function land(t) {
 // two things in the same place push each other apart, sideways or up and down, whichever is the shorter way out
 function shove(a, b) {
   const [dx, dy, dz] = [b.x - a.x, b.y - a.y, b.z - a.z];
-  if (Math.abs(dx) > 1.3 || Math.abs(dz) > 1.3 || Math.abs(dy) > 1.3) return;
+  if (Math.abs(dx) > 1.5 || Math.abs(dz) > 1.5 || Math.abs(dy) > 1.5) return;
   const [p, q] = [size(a), size(b)],
     flat = Math.hypot(dx, dz),
     side = p.flat + q.flat - flat,
@@ -268,7 +279,8 @@ export function tumble(things, dt) {
         t.w[k] *= ease;
         if (touching && k !== 1) t.v[k] *= Math.exp(-(0.3 + t.busy * 0.2) * h);
       }
-      t.calm = touching && pace(t) < 0.22 ? t.calm + h : 0;
+      // on rough ground a thing never lies quite still, so after a while less will do
+      t.calm = touching && pace(t) < 0.22 + Math.max(0, t.busy - 3) * 0.08 ? t.calm + h : 0;
       if (t.calm > 0.35) {
         t.asleep = true;
         t.on = [...new Set(t.under)];
@@ -282,7 +294,8 @@ export function tumble(things, dt) {
 // The truck hits what is in its way: the thing is thrown the way the truck goes, and the truck feels it. Returns how hard.
 export function meet(at, things) {
   let most = 0;
-  const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)];
+  const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)],
+    base = at.y ?? 0; // the truck can stand on a hill
   for (const t of things) {
     const [gx, gz] = [t.x - at.x, t.z - at.z];
     if (Math.abs(gx) > 4 || Math.abs(gz) > 4) continue;
@@ -291,7 +304,7 @@ export function meet(at, things) {
       z = gx * s + gz * c,
       [nx, nz] = [held(x, -TRUCK.half, TRUCK.half), held(z, TRUCK.back, TRUCK.front)],
       top = z > TRUCK.hoodEnds ? TRUCK.hood : TRUCK.roof;
-    if (t.y + half < TRUCK.low || t.y - half > top) continue;
+    if (t.y - base + half < TRUCK.low || t.y - base - half > top) continue;
     let out = [x - nx, z - nz],
       far = Math.hypot(...out),
       deep = flat - far;
@@ -308,7 +321,7 @@ export function meet(at, things) {
       far = 1;
       deep = flat + ways[0][0];
     }
-    const over = top - (t.y - half);
+    const over = top - (t.y - base - half);
     wake(t);
     t.busy = 0;
     if (over < deep && over < 0.35) {
@@ -326,7 +339,7 @@ export function meet(at, things) {
     t.x += n[0] * deep;
     t.z += n[2] * deep;
     const mine = speedAt(at, nx, nz),
-      r = [-n[0] * flat, held(0.6, t.y - half, t.y + half) - t.y, -n[2] * flat],
+      r = [-n[0] * flat, held(base + 0.6, t.y - half, t.y + half) - t.y, -n[2] * flat],
       his = moving(t, r),
       close = (mine.x - his[0]) * n[0] + (mine.z - his[2]) * n[2];
     if (close <= 0) continue;
@@ -336,6 +349,51 @@ export function meet(at, things) {
     most = Math.max(most, close);
   }
   return most;
+}
+
+// The strap goes from the hitch or the front tow point to the nearest thing that end can reach. Null when nothing is close.
+const ENDS = { back: [0, TRUCK.back], front: [0, TRUCK.front] },
+  REACH = 7.5;
+export function hookUp(at, things) {
+  let best = null;
+  const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)];
+  for (const t of things) {
+    const ahead = (t.x - at.x) * s + (t.z - at.z) * c;
+    for (const [end, [x, z]] of Object.entries(ENDS)) {
+      if (end === 'back' ? ahead > z : ahead < z) continue; // only what lies past that end
+      const [px, pz] = spotOf(at, x, z),
+        far = Math.hypot(t.x - px, t.z - pz);
+      if (far < REACH && (!best || far < best.far)) best = { end, id: t.id, far };
+    }
+  }
+  return best && { end: best.end, id: best.id, long: Math.max(3.4, best.far + 0.3), tight: 0 };
+}
+// where both ends of the strap are, as [x, y, z]
+export function strapEnds(at, strap, things) {
+  const t = things.find((i) => i.id === strap.id),
+    [x, z] = ENDS[strap.end],
+    [px, pz] = spotOf(at, x, z);
+  return { t, from: [px, (at.y ?? 0) + 0.46 - z * Math.sin(at.tilt?.pitch ?? 0), pz], to: [t.x, t.y, t.z] };
+}
+// Once the slack is out the thing comes along, and the truck feels its weight.
+export function tow(at, strap, things, dt) {
+  if (!(dt > 0)) return;
+  const { t, from, to } = strapEnds(at, strap, things),
+    line = from.map((v, i) => v - to[i]),
+    far = Math.hypot(...line),
+    over = far - strap.long;
+  strap.tight = held(1 + over / 0.5, 0, 1);
+  if (over <= 0) return;
+  const n = line.map((v) => v / far),
+    mine = speedAt(at, ...ENDS[strap.end]),
+    apart = (mine.x - t.v[0]) * n[0] + (mine.z - t.v[2]) * n[2] + over * 5; // and it takes up what it has stretched
+  if (apart <= 0) return;
+  wake(t);
+  t.busy = 0;
+  const { weight } = KINDS[t.kind],
+    j = (apart / (1 / weight + 1 / 2400)) * Math.min(1, dt * 22);
+  push(t, [n[0] * 0.1, 0, n[2] * 0.1], [n[0] * j, Math.min(n[1] * j, weight * 0.05), n[2] * j]);
+  bump(at, { x: -n[0] * j, z: -n[2] * j });
 }
 
 // how much of the headlights falls on a spot, from 0 to 1
@@ -388,6 +446,12 @@ export function buildYard(THREE) {
       ],
     ],
   };
+  const bark = paint(0x6b4a31, 0.95),
+    wood = paint(0xc79a66, 0.8);
+  SHAPES.log = [
+    [tube(0.24, 0.24, 2.56, 0, 18), bark],
+    [tube(0.215, 0.215, 2.6, 0, 18), wood],
+  ];
   for (const [, mat] of SHAPES.tire) mat.side = THREE.DoubleSide;
   const bodies = things.map((t) => {
     const g = new THREE.Group();
@@ -411,7 +475,6 @@ export function buildYard(THREE) {
         'varying vec2 at; uniform float night; void main() { gl_FragColor = vec4(vec3(0.05), 0.5 * smoothstep(1.0, 0.25, length(at)) * (1.0 - night * 0.5)); }',
       transparent: true,
       depthWrite: false,
-      depthTest: false,
       toneMapped: false,
     }),
     things.length,
@@ -425,13 +488,74 @@ export function buildYard(THREE) {
       bodies[i].position.set(t.x, t.y, t.z);
       bodies[i].quaternion.set(...t.q);
       const { flat, half } = size(t),
-        high = Math.max(0, t.y - half),
+        under = groundAt(t.x, t.z),
+        high = Math.max(0, t.y - half - under),
         wide = (flat * 1.45) / (1 + high * 0.8);
-      shadows.setMatrixAt(i, m.makeScale(wide, 1, wide).setPosition(t.x, GROUND + 0.002, t.z));
+      shadows.setMatrixAt(i, m.makeScale(wide, 1, wide).setPosition(t.x, GROUND + under + 0.02, t.z));
     }
     shadows.instanceMatrix.needsUpdate = true;
   };
   place();
+  // the strap: a flat yellow ribbon that hangs while there is slack in it
+  const LINKS = 18,
+    ribbon = new THREE.PlaneGeometry(1, 1, 1, LINKS),
+    strapped = new THREE.Mesh(ribbon, paint(0xd9b21f, 0.85));
+  strapped.material.side = THREE.DoubleSide;
+  strapped.frustumCulled = strapped.visible = false;
+  group.add(strapped);
+  const lay = (at, strap) => {
+    strapped.visible = !!strap;
+    if (!strap) return;
+    const { from, to } = strapEnds(at, strap, things),
+      [dx, dz] = [to[0] - from[0], to[2] - from[2]],
+      far = Math.hypot(dx, dz) || 1,
+      wide = [(-dz / far) * 0.045, (dx / far) * 0.045],
+      sag = (1 - strap.tight) * 0.9 + 0.02;
+    for (let i = 0; i <= LINKS; i++) {
+      const k = i / LINKS,
+        [x, z] = [from[0] + dx * k, from[2] + dz * k],
+        y = Math.max(groundAt(x, z) + 0.03, from[1] + (to[1] - from[1]) * k - sag * 4 * k * (1 - k));
+      ribbon.attributes.position.setXYZ(i * 2, x - wide[0], y, z - wide[1]);
+      ribbon.attributes.position.setXYZ(i * 2 + 1, x + wide[0], y, z + wide[1]);
+    }
+    ribbon.attributes.position.needsUpdate = true;
+    ribbon.computeVertexNormals();
+  };
+  // sparks, when the bottom of the truck drags over rock
+  const ROOM = 90,
+    flying = Array.from({ length: ROOM }, () => ({ p: [0, -9, 0], v: [0, 0, 0], left: 0 })),
+    hot = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ROOM * 3, 3)),
+    sparks = new THREE.Points(
+      hot,
+      new THREE.PointsMaterial({ color: 0xff9a2e, size: 0.035, transparent: true, toneMapped: false }),
+    );
+  sparks.frustumCulled = sparks.visible = false;
+  group.add(sparks);
+  let next = 0;
+  const burn = (dt, at, road) => {
+    if (road?.scrape && Math.abs(at.speed) > 0.1)
+      for (let i = 0; i < Math.ceil(dt * 120); i++) {
+        const [x, z] = road.spot,
+          a = Math.random() * Math.PI * 2,
+          fast = 0.6 + Math.random() * 2.6;
+        flying[next] = {
+          p: [x + Math.random() * 0.5 - 0.25, groundAt(x, z) + 0.03, z],
+          v: [Math.sin(a) * fast, 0.5 + Math.random() * 1.6, Math.cos(a) * fast],
+          left: 0.25 + Math.random() * 0.45,
+        };
+        next = (next + 1) % ROOM;
+      }
+    for (const [i, s] of flying.entries()) {
+      if (s.left > 0) {
+        s.left -= dt;
+        s.v[1] -= 9.8 * dt;
+        s.p = s.p.map((v, k) => v + s.v[k] * dt);
+      }
+      hot.attributes.position.setXYZ(i, s.p[0], s.left > 0 ? s.p[1] : -9, s.p[2]);
+    }
+    hot.attributes.position.needsUpdate = true;
+    sparks.visible = flying.some((s) => s.left > 0);
+  };
   return {
     group,
     shadows,
@@ -446,12 +570,16 @@ export function buildYard(THREE) {
         Object.assign(things[i], t);
       }
       place();
+      strapped.visible = false;
     },
     // returns how hard the truck hit something, or 0
-    step(at, dt) {
+    step(at, dt, strap = null, road = null) {
       const hit = meet(at, things);
+      if (strap) tow(at, strap, things, dt);
       tumble(things, dt);
       place();
+      lay(at, strap);
+      burn(dt, at, road);
       return hit;
     },
     // the headlights on what is in front of them, and how dark the rest is
@@ -462,12 +590,12 @@ export function buildYard(THREE) {
         for (const o of bodies[i].children) o.material.emissiveIntensity = much;
       }
     },
-    still: () => things.every((t) => t.asleep),
+    still: () => !sparks.visible && things.every((t) => t.asleep),
     // how many have been knocked over or moved off their pile
     down: () => {
       const was = layOut();
-      return things.filter((t, i) => !upright(t) || Math.hypot(t.x - was[i].x, t.y - was[i].y, t.z - was[i].z) > 0.25)
-        .length;
+      const moved = (t, i) => Math.hypot(t.x - was[i].x, t.y - was[i].y, t.z - was[i].z) > 0.25;
+      return things.filter((t, i) => t.kind !== 'log' && (!upright(t) || moved(t, i))).length;
     },
   };
 }

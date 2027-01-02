@@ -2,6 +2,7 @@
 // haze that spreads and thins. Every piece is set up once with the moment it starts, and the graphics card works out where it is.
 import { AWAY, AXLES, BRAKE, departing, SHOW, STOP, sliding } from './arrive.js';
 import { GROUND } from './ground.js';
+import { groundAt } from './trail.js';
 
 // the same numbers every time, so the same moment always looks the same
 function dice(seed) {
@@ -156,7 +157,7 @@ export function buildDust(THREE) {
             const to = way + (roll() - 0.5) * 1.5,
               fast = (c.haze ? 0.5 + 1.1 * roll() : 1 + 3.4 * roll()) * (0.4 + 0.6 * much),
               life = c.haze ? 0.8 + 0.9 * roll() : 0.45 + 0.9 * roll();
-            position.setXYZ(c.next, x + (roll() - 0.5) * 0.2, GROUND + 0.03, z + (roll() - 0.5) * 0.2);
+            position.setXYZ(c.next, x + (roll() - 0.5) * 0.2, GROUND + groundAt(x, z) + 0.03, z + (roll() - 0.5) * 0.2);
             fling.setXYZ(
               c.next,
               Math.sin(to) * fast,

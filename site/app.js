@@ -22,7 +22,7 @@ import { callouts } from './callouts.js';
 import { chaseView } from './cameras.js';
 import { BOARDS_OUT } from './corners.js';
 import { VIEWS as RIDES } from './drive.js';
-import { KEYS as DRIVE_KEYS, HOLDS, holds } from './driving.js';
+import { KEYS as DRIVE_KEYS, HOLDS, helpFor, holds } from './driving.js';
 import { needed, reportLink } from './help.js';
 import { POPULAR, TRAYS, trail } from './homepage.js';
 import { LOOKS } from './looks.js';
@@ -2200,24 +2200,39 @@ const driveLights = h(
     },
     'Lights',
   ),
+  raiseIt = h('button', { type: 'button', onclick: () => setRaised(!raised) }, 'Raise it'),
+  lockIt = h('button', { type: 'button', onclick: () => setLocked(!locked) }, 'Lock the diffs'),
+  hookIt = h('button', { type: 'button', onclick: () => hookStrap() }, 'Hook the strap'),
+  tell = h('p', { class: 'tell', role: 'status' }),
+  // the four wheels from above, front at the top, and the two locks
+  gauge = h('span', { class: 'gauge', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('u'), h('u')),
+  toTrail = h('button', { type: 'button', onclick: () => goTo(!onTrail) }, 'Trail'),
   speed = h('b', {}, '0'),
   score = h('span', { class: 'score' }),
   cockpit = h(
     'div',
     { class: 'cockpit', role: 'group', 'aria-label': 'Driving', tabIndex: -1, hidden: true },
-    h('p', { class: 'speed' }, speed, ' mph', score),
+    h(
+      'div',
+      { class: 'aid' },
+      tell,
+      h('div', { class: 'can', role: 'group', 'aria-label': 'What the truck can do' }, raiseIt, lockIt, hookIt),
+    ),
+    h('p', { class: 'speed' }, gauge, speed, ' mph', score),
     h('div', { class: 'views', role: 'group', 'aria-label': 'Where to watch from' }, VIEW_BUTTONS),
     h(
       'div',
       { class: 'extras' },
       driveLights,
-      h('button', { type: 'button', onclick: () => world?.setUpYard() }, 'Reset the yard'),
-      h('button', { type: 'button', class: 'park', onclick: () => parkIt() }, 'Park it'),
+      toTrail,
+      h('button', { type: 'button', onclick: () => resetYard() }, 'Reset'),
+      h('button', { type: 'button', onclick: () => driveInfo() }, 'Info'),
+      h('button', { type: 'button', class: 'park', onclick: () => parkIt() }, 'Park'),
     ),
     h(
       'p',
       { class: 'keys' },
-      'W A S D or the arrows to drive. Space is the hand brake. Drag to look around. C changes the view, L turns the lights on or off, and R resets the yard.',
+      'W A S D or the arrows to drive. Space is the hand brake. 1 raises it, 2 locks the diffs, and 3 hooks the strap.',
     ),
   ),
   pads = h(
@@ -2260,6 +2275,109 @@ body.append(cockpit, pads);
 cockpit.addEventListener('click', (e) => {
   if (e.detail && !cockpit.hidden) cockpit.focus({ preventScroll: true });
 });
+// The three choices. Each is one press, and the same press takes it back.
+let raised = false,
+  locked = false,
+  hooked = false,
+  onTrail = false,
+  was = null, // the ride height to go back to after driving
+  said = { words: '', until: 0 };
+function setRaised(on) {
+  raised = on;
+  say('', 0);
+  if (on) was ??= level;
+  setLevel(on ? 'xtra' : (was ?? level));
+  raiseIt.textContent = on ? 'Lower it' : 'Raise it';
+  raiseIt.setAttribute('aria-pressed', String(on));
+}
+function setLocked(on) {
+  locked = on;
+  say('', 0);
+  world?.lock(on);
+  lockIt.textContent = on ? 'Unlock the diffs' : 'Lock the diffs';
+  lockIt.setAttribute('aria-pressed', String(on));
+}
+function sayHooked(on) {
+  hooked = on;
+  hookIt.textContent = on ? 'Unhook the strap' : 'Hook the strap';
+  hookIt.setAttribute('aria-pressed', String(on));
+}
+function say(words, seconds) {
+  said = { words, until: performance.now() + seconds * 1000 };
+  if (tell.textContent !== words) tell.textContent = words;
+}
+function hookStrap() {
+  const had = hooked;
+  sayHooked(!!world?.hook());
+  if (!had)
+    say(
+      hooked ? 'Hooked up. Drive away and it comes along.' : 'Nothing close enough. Park near a log and try again.',
+      4,
+    );
+}
+function goTo(trail) {
+  world?.goTo(trail);
+  sayHooked(false);
+  say(trail ? 'Bumps, mud, a hill and a ridge of rock. Drive straight on.' : '', 5);
+}
+function resetYard() {
+  world?.setUpYard();
+  sayHooked(false);
+}
+const DRIVE_FACTS = [
+  'Ground clearance with air suspension',
+  'Fastest speed at Xtra level',
+  'Low range gear ratio',
+  'How to shift into low range',
+  'Water depth the V8 is built for',
+];
+function driveInfo() {
+  letGo();
+  const part = (id) => by(m.parts, id),
+    about = (title, words, id) =>
+      h('div', { class: 'row' }, h('b', {}, title), h('p', {}, words), id ? source(part(id).source) : null);
+  sheet.replaceChildren(
+    h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => sheet.close() }, '×'),
+    h(
+      'div',
+      { class: 'info' },
+      h('h2', {}, 'What the truck can do'),
+      about(
+        'Raise it',
+        `The air suspension lifts the body to its highest level, called Xtra: ${by(m.levels, 'xtra').mm} mm of clearance on stock tires, up from ${usual.mm} mm.`,
+      ),
+      source(by(m.levels, 'xtra').source),
+      about(
+        'Lock the diffs',
+        `Normally a wheel with no grip spins and the others get little power. The center lock makes the front and back axles turn together. The rear lock makes both back wheels turn together, and not every Touareg has one. ${part('lock-motor').about}`,
+        'lock-motor',
+      ),
+      about(
+        'Hook the strap',
+        'Pick up the slack gently and pull in a straight line. Real straps store a lot of energy: use only points made for towing, and keep everyone well away.',
+        'recovery-kit',
+      ),
+      h('h3', {}, 'From the manual'),
+      DRIVE_FACTS.map((name) => m.facts.find((f) => f.name === name)).flatMap((f) => [
+        factRow({ ...f, level: null }),
+        source(f.source),
+      ]),
+      h('h3', {}, 'Keys'),
+      h(
+        'p',
+        {},
+        'W A S D or the arrows drive. Space is the hand brake. 1 raises or lowers it, 2 locks the diffs, 3 hooks the strap. C changes the view, L turns on the lights, T goes to the trail and back, R resets the yard, and Esc parks.',
+      ),
+      h(
+        'p',
+        { class: 'src' },
+        'The trail, the speed and the grip here are made up for fun. They are not facts about the truck.',
+      ),
+    ),
+  );
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
 function driveIt() {
   if (!world) return;
   closeCard();
@@ -2273,11 +2391,17 @@ function driveIt() {
   putTogether();
   showOpeners();
   world.drive('behind');
+  setLocked(false);
+  sayHooked(false);
+  setRaised(false);
+  say('', 0);
   cockpit.focus({ preventScroll: true });
 }
 function parkIt() {
   const back = cockpit.contains(document.activeElement);
   world?.park();
+  setRaised(false);
+  was = null;
   setLights(false);
   showOpeners();
   makeRoom();
@@ -2292,11 +2416,28 @@ function sayDriving() {
   for (const b of VIEW_BUTTONS) b.setAttribute('aria-pressed', String(b.dataset.ride === at));
   driveLights.setAttribute('aria-pressed', String(!!world?.isLit()));
 }
-function sayDrive({ speed: v, down }) {
+function sayDrive(now) {
+  const { speed: v, down } = now;
   const fast = String(Math.round(Math.abs(v) * 2.237)),
     words = down ? `${down} knocked over` : '';
   if (speed.textContent !== fast) speed.textContent = fast;
   if (score.textContent !== words) score.textContent = words;
+  const help = raised && now.wants === 'raise' ? '' : helpFor(now); // it is already on its way up
+  if (help) say(help, 1.5);
+  else if (said.words && performance.now() > said.until) say('', 0);
+  raiseIt.toggleAttribute(
+    'data-wanted',
+    (!raised && now.wants === 'raise') || (said.words === helpFor({ wants: 'raise' }) && !raised),
+  );
+  lockIt.toggleAttribute('data-wanted', !locked && / diffs/.test(said.words));
+  for (const [i, state] of now.wheels.entries())
+    if (gauge.children[i].className !== state) gauge.children[i].className = state;
+  gauge.toggleAttribute('data-locked', now.locked);
+  if (hooked !== now.hooked) sayHooked(now.hooked);
+  if (onTrail !== now.onTrail) {
+    onTrail = now.onTrail;
+    toTrail.textContent = onTrail ? 'Yard' : 'Trail';
+  }
 }
 const nextView = () => {
   const i = RIDES.findIndex((v) => v.id === world.driving());
@@ -2306,7 +2447,15 @@ addEventListener('keydown', (e) => {
   if (!world?.driving() || menu.open || sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
   // the space bar still presses a button you reached with the Tab key
   if (e.code === 'Space' && e.target.closest?.('button')) return;
-  const extra = { KeyC: nextView, KeyL: () => driveLights.click(), KeyR: () => world.setUpYard() }[e.code],
+  const extra = {
+      KeyC: nextView,
+      KeyL: () => driveLights.click(),
+      KeyR: resetYard,
+      KeyT: () => goTo(!onTrail),
+      Digit1: () => setRaised(!raised),
+      Digit2: () => setLocked(!locked),
+      Digit3: hookStrap,
+    }[e.code],
     what = DRIVE_KEYS[e.code];
   if (!extra && !what) return;
   e.preventDefault();

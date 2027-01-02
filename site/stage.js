@@ -23,7 +23,7 @@ import { buildDriveline } from './driveline.js';
 import { buildDust } from './dust.js';
 import { frameOf } from './frame.js';
 import { emits, shineOf } from './glow.js';
-import { buildGround, floorSeen } from './ground.js';
+import { buildGround, floorSeen, GROUND } from './ground.js';
 import { room } from './homepage.js';
 import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
@@ -34,10 +34,11 @@ import { buildStands, DROOP, jackedUp, LIFT, LOCK, rodSlide, steered } from './s
 import { KAF, kafAt } from './stickers.js';
 import { faded, moved as movedTo, tierOf } from './tiers.js';
 import { touched } from './touch.js';
+import { buildTrail, groundAt, road, START, settle, spotOf, surfaceAt, WHEELS } from './trail.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { buildSpray, LASTS as WASHED, washing } from './washers.js';
 import { buildWine, DONE } from './wine.js';
-import { buildYard } from './yard.js';
+import { buildYard, hookUp } from './yard.js';
 
 const NOWHERE = { x: 0, y: 0, z: 0 };
 const FOV = 26; // the usual lens
@@ -200,8 +201,11 @@ export async function stage(
     }
     // which axle each side of a suspension part belongs to
     if (RIDE[id])
-      for (const wing of g.userData.wings || [])
-        wing.ahead = new THREE.Box3().setFromObject(wing.g).getCenter(new THREE.Vector3()).z > 0;
+      for (const wing of g.userData.wings || []) {
+        const { x, z } = new THREE.Box3().setFromObject(wing.g).getCenter(new THREE.Vector3());
+        wing.ahead = z > 0;
+        wing.wheel = (wing.ahead ? 0 : 2) + (x > 0 ? 0 : 1); // in the order of WHEELS
+      }
     live.set(id, {
       g,
       mats: [...own.values()],
@@ -303,10 +307,12 @@ export async function stage(
   const turning = TURNING.flatMap((id) => parts.get(id).userData.wings.map((w) => w.g));
   for (const g of turning) g.rotation.order = 'YXZ';
   const put = (at) => {
-    engine.position.set(at.x, at.heave, at.z);
-    engine.rotation.set(at.pitch, at.yaw, at.roll);
+    const { pitch, roll: over } = at.tilt ?? { pitch: 0, roll: 0 };
+    engine.position.set(at.x, at.heave + (at.y ?? 0), at.z);
+    engine.rotation.set(at.pitch + pitch, at.yaw, at.roll + over);
     for (const g of turning) {
-      g.rotation.set(at.turn, g.position.z > 0 ? at.steer : 0, 0);
+      const wheel = (g.position.z > 0 ? 0 : 2) + (g.scale.x > 0 ? 0 : 1);
+      g.rotation.set(ride ? at.turns[wheel] : at.turn, g.position.z > 0 ? at.steer : 0, 0);
       // the body leans and crouches, and the wheels stay on the floor
       g.userData.drop = g.position.z * Math.sin(at.pitch) - 820 * g.scale.x * Math.sin(at.roll) - at.heave * 1000;
     }
@@ -334,7 +340,9 @@ export async function stage(
   });
   const ground = buildGround(THREE),
     solid = new THREE.MeshBasicMaterial({ colorWrite: false });
-  ground.scene.add(yard.shadows);
+  const dirt = buildTrail(THREE, ground.uniforms);
+  ground.scene.add(dirt.mesh, yard.shadows);
+  shop.add(dirt.hole);
   const height = {
       higher: 0,
       to: 0,
@@ -600,6 +608,7 @@ export async function stage(
     ball.set(party.on, party.time, root.position.y, renderer.domElement.height, party.poured !== null);
     lights.set(night.on, root.position.y, engine, { dark: night.dark, flare: night.flare });
     ground.set(ride ? 1 : floorSeen({ mode, up: now.e, open }), night.dark);
+    dirt.show(!!ride, style);
     if (ride) yard.light(ride.at, night.on, night.dark);
     engine.visible = now.ghost > 0.02;
     // from above, this piece of floor would hide the work, and the whole truck has a floor of its own
@@ -636,7 +645,7 @@ export async function stage(
           wing.g.position.z = o.z * mine;
           wing.g.visible = p.side !== wing.side || p.gone < 0.98;
         }
-        const higher = wing.ahead ? stand.front : stand.rear,
+        const higher = (wing.ahead ? stand.front : stand.rear) - (ride?.at.bumps?.[wing.wheel] ?? 0) * 1000,
           angle = wing.ahead ? height.steer * LOCK : 0;
         if (!p.ride || (!higher && !angle && !wing.was)) {
           wing.g.matrixAutoUpdate = true; // straight ahead, it is where its position and its turning put it
@@ -739,6 +748,9 @@ export async function stage(
       now.y + carried + Math.sin(now.e) * r,
       now.z + Math.cos(now.a) * Math.cos(now.e) * r,
     );
+    // the view never goes down into a hill
+    if (ride)
+      camera.position.y = Math.max(camera.position.y, GROUND + groundAt(camera.position.x, camera.position.z) + 0.45);
     camera.lookAt(now.x, now.y + lift + carried, now.z);
     if (ride && !ride.view.r) onBoard();
     draw(r);
@@ -757,8 +769,13 @@ export async function stage(
   const roll = (dt) => {
     const { at, input, look: eyes, view } = ride,
       busy = input.gas || input.steer || input.brake;
-    drive(at, input, dt);
-    const hit = yard.step(at, dt);
+    const way = road(at, {
+      clear: (manual.levels.find((l) => l.usual).mm + height.higher + height.tires) / 1000,
+      locked: ride.locked,
+    });
+    drive(at, input, dt, way);
+    const hit = yard.step(at, dt, ride.strap, way);
+    settle(at, dt);
     put({ ...at, steer: 0 }); // the front wheels are steered the way a job steers them, with everything joined to them
     height.steer = height.steerTo = at.steer / LOCK;
     turnInside(at.steer);
@@ -768,9 +785,19 @@ export async function stage(
       [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)],
       spots = [AXLES[1], AXLES[0]].flatMap((z) =>
         [-0.82, 0.82].map((x) => [at.x + x * c + z * s, at.z - x * s + z * c]),
-      );
+      ),
+      under = spots.map(([x, z]) => surfaceAt(x, z)),
+      rut = under.includes('mud') ? 0.9 : under.includes('dirt') ? 0.4 : 0;
     // a hard start spins the back wheels alone in the picture
-    ground.mark(spots.slice(0, at.slide ? 4 : 2), much);
+    ground.mark(spots.slice(0, at.slide || rut ? 4 : 2), Math.max(much, rut));
+    // a wheel that spins throws the dirt behind it, and so does driving fast over it
+    for (const [i, [x, z]] of WHEELS.entries()) {
+      const spot = spotOf(at, x, z),
+        spin = at.air[i] ? 0 : Math.abs(way.slip[i] * input.gas) / 16,
+        fast = surfaceAt(...spot) === 'dirt' && i > 1 ? Math.min(0.5, Math.abs(at.speed) / 16) : 0,
+        fling = Math.max(spin, fast);
+      if (fling) dust.kick([spot], fling * Math.min(1, dt * 40), at.yaw + ((input.gas || at.speed) < 0 ? 0 : Math.PI));
+    }
     if (much) dust.kick(spots, much * Math.min(1, dt * 40), at.yaw + (at.speed > 0 ? Math.PI : 0));
     const airborne = dust.drift(dt, night.dark, renderer.domElement.height);
     // looking around is for as long as you hold it: driving on, the view comes back to the front
@@ -785,26 +812,59 @@ export async function stage(
     ride.yaw += turn;
     if (view.r) {
       const a = ride.yaw + Math.PI + eyes.a,
-        e = Math.min(1.45, Math.max(0.03, view.e + eyes.e));
-      Object.assign(now, { x: at.x, y: view.up + at.heave, z: at.z, a, e, r: view.r * ride.near, ghost: 1 });
+        load = +(ride.strap?.end === 'back');
+      // with something on the strap behind, the view backs up to take it in
+      ride.load += (load - ride.load) * (calm ? 1 : 1 - Math.exp(-dt * 2.5));
+      if (Math.abs(load - ride.load) < 1e-3) ride.load = load;
+      const e = Math.min(1.45, Math.max(0.03, view.e + eyes.e + ride.load * 0.3));
+      Object.assign(now, {
+        x: at.x,
+        y: view.up + at.heave + at.y,
+        z: at.z,
+        a,
+        e,
+        r: view.r * ride.near * (1 + ride.load * 0.95),
+        ghost: 1,
+      });
       // back a little more the faster it goes
-      now.x += Math.sin(at.yaw) * 0.5;
-      now.z += Math.cos(at.yaw) * 0.5;
+      const ahead = 0.5 - ride.load * 3.2;
+      now.x += Math.sin(at.yaw) * ahead;
+      now.z += Math.cos(at.yaw) * ahead;
       if (!calm) now.r *= 1 + Math.abs(at.speed) * 0.008;
     } else Object.assign(now, { x: at.x, y: 0, z: at.z, a: at.yaw + Math.PI, e: 0.1, r: 1 });
     Object.assign(to, now);
-    onDrive({ speed: at.speed, down: yard.down(), hit });
-    return busy || airborne || !still(at) || !yard.still() || Math.abs(turn) > 1e-5 || !!at.steer;
+    onDrive({
+      speed: at.speed,
+      down: yard.down(),
+      hit,
+      wants: way.wants,
+      mud: way.mud > 1,
+      wheels: at.air.map((a, i) => (way.slip[i] && input.gas ? 'spins' : a ? 'air' : '')),
+      locked: ride.locked,
+      hooked: !!ride.strap,
+      onTrail: at.z > START.z - 6,
+    });
+    return (
+      busy ||
+      airborne ||
+      ride.load % 1 ||
+      !at.calm ||
+      !still(at) ||
+      !yard.still() ||
+      Math.abs(turn) > 1e-5 ||
+      !!at.steer
+    );
   };
   // from a place on the truck, which moves and leans with it
   const onBoard = () => {
     const { at, view, look: eyes } = ride,
       a = at.yaw + Math.PI + view.a + eyes.a,
-      e = Math.min(1.3, Math.max(-1.2, view.e + eyes.e)) + at.pitch;
+      e = Math.min(1.3, Math.max(-1.2, view.e + eyes.e)) + at.pitch + at.tilt.pitch * Math.cos(eyes.a);
     camera.position.copy(root.localToWorld(anchor.set(view.x * 1000, view.y * 1000, view.z * 1000)));
     camera.lookAt(
       anchor.set(-Math.sin(a) * Math.cos(e), -Math.sin(e), -Math.cos(a) * Math.cos(e)).add(camera.position),
     );
+    camera.rotateZ(-at.tilt.roll * Math.cos(view.a + eyes.a)); // you lean with the truck
   };
   // the truck goes back to its place and everything in the yard is put away
   const park = () => {
@@ -1116,7 +1176,16 @@ export async function stage(
         this.show([]);
         yard.setUp();
         yard.show(true);
-        ride = { at: parked(), yaw: 0, near: 1, input: { gas: 0, steer: 0, brake: false } };
+        ride = {
+          at: parked(),
+          yaw: 0,
+          near: 1,
+          input: { gas: 0, steer: 0, brake: false },
+          locked: false,
+          strap: null,
+          load: 0,
+        };
+        settle(ride.at, 0);
       }
       Object.assign(ride, { view, look: { a: 0, e: 0 }, idle: 0 });
       lens.to = lensFor(view, camera.aspect);
@@ -1129,7 +1198,27 @@ export async function stage(
       Object.assign(ride.input, input);
       wake();
     },
+    lock(on) {
+      if (ride) ride.locked = on;
+      wake();
+    },
+    // hook the strap to the nearest thing, or take it off. Returns whether it is on.
+    hook() {
+      if (!ride) return false;
+      ride.strap = ride.strap ? null : hookUp(ride.at, yard.things);
+      wake();
+      return !!ride.strap;
+    },
+    // straight to the start of the trail, or back to the yard
+    goTo(trail) {
+      if (!ride) return;
+      Object.assign(ride.at, parked(), { y: 0, tilt: { pitch: 0, roll: 0 } }, trail ? START : {});
+      settle(ride.at, 0);
+      Object.assign(ride, { yaw: ride.at.yaw, strap: null, look: { a: 0, e: 0 } });
+      wake();
+    },
     setUpYard() {
+      if (ride) ride.strap = null;
       yard.setUp();
       wake();
     },
