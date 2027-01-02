@@ -38,7 +38,9 @@ You are responsible for what you submit. Check every value before you open the p
 
 ## Add or correct a fluid
 
-Fluids live only in `fluids` in the vehicle file, so an amount is never written twice. Each entry in `amounts` and `use` names its source. If something is not known, leave it out and say so in `missing`.
+Fluids live only in `fluids` in the vehicle file, so an amount is never written twice. Each entry in `amounts` and `use` names its source. If something is not known, leave it out and say so in `missing`. `tools`, `parts`, `warn` and `job` fill in the rest of the card, so it reads like a recipe.
+
+Tire pressures live in `pressures`, one entry for each kind of tire. Every row names its source. If you worked a number out from a load table, show the working in `notes`. Leave out `front` and `rear` when nobody gives a number, and the page says it is not found yet.
 
 ## Add a job
 

@@ -771,7 +771,9 @@ button.row:hover b {
   font: 500 20px / 1 var(--cond);
 }
 .apart input {
-  width: 210px;
+  display: block;
+  width: 100%;
+  margin: 0;
   height: 32px;
   accent-color: var(--ink);
 }
@@ -906,8 +908,8 @@ button.row:hover b {
     left: var(--edge);
     bottom: calc(54% + 6px);
   }
-  .apart input {
-    width: 130px;
+  .apart .slider {
+    width: min(230px, 60vw);
   }
   .sheet .in {
     grid-template-columns: 1fr;
@@ -1186,7 +1188,7 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
   align-items: center;
   gap: 12px;
 }
-.whole button {
+.whole > button {
   min-height: 44px;
   min-width: 9.6em;
   padding: 0 12px;
@@ -1196,8 +1198,34 @@ body:not([data-view="home"]) :is(.units button:not([aria-pressed="true"]), .apar
   font: 500 20px / 1 var(--cond);
   text-decoration: none;
 }
+.slider {
+  width: 300px;
+}
+.stops {
+  display: flex;
+  justify-content: space-between;
+}
+.stops[hidden] {
+  display: none;
+}
+.stops button {
+  min-height: 28px;
+  color: var(--soft);
+  font: 500 16px / 1 var(--cond);
+}
+.stops button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--hot);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.stops button:hover {
+  color: var(--hot);
+}
 .ask .whole input {
-  width: 180px;
+  display: block;
+  width: 100%;
   height: 44px;
   padding: 0;
   border: 0;
@@ -1342,12 +1370,12 @@ a.row:hover b {
   .more a {
     flex: none;
   }
-  .whole button {
-    min-width: 8.2em;
+  /* the slider's own labels take it apart and put it back */
+  .whole > button {
+    display: none;
   }
-  .ask .whole input {
-    flex: 1 1 0;
-    width: 0;
+  .whole .slider {
+    flex: 0 0 100%;
     min-width: 0;
   }
   .which .truck {
@@ -1709,10 +1737,34 @@ body:is([data-wordless], [data-seated]) main {
   font: 600 28px / 1.1 var(--cond);
   margin: 2px 0 4px;
 }
-.fluid .much small {
-  display: block;
-  font: 400 15px / 1.3 var(--text);
+.fluid ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.fluid dl {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 5px 12px;
+  margin: 0;
+}
+.fluid dt {
   color: var(--soft);
+  font: 500 17px / 1.45 var(--cond);
+}
+.fluid dd {
+  margin: 0;
+}
+
+.panel :is(.fluid, .tires) .careful {
+  color: var(--ink);
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 3px solid var(--hot);
+}
+.fluid .whose {
+  margin-top: 6px;
+  font-size: 15px;
 }
 .fluid .much.none {
   color: var(--hot);
@@ -1724,7 +1776,6 @@ body:is([data-wordless], [data-seated]) main {
   color: var(--soft);
   cursor: pointer;
 }
-.plugs,
 .buy {
   list-style: none;
   padding: 0;
@@ -1755,6 +1806,97 @@ body:is([data-wordless], [data-seated]) main {
   .tabs {
     gap: 16px;
   }
+}
+
+.card {
+  position: fixed;
+  z-index: 4;
+  display: grid;
+  min-width: 190px;
+  padding: 10px 14px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 19px / 1.2 var(--cond);
+}
+.card[hidden] {
+  display: none;
+}
+.card b {
+  font-weight: 600;
+}
+.card button {
+  min-height: 40px;
+  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 759px) {
+  .card:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+    padding: 2px 12px;
+    font-size: 17px;
+  }
+}
+.card button:focus-visible {
+  outline: 2px solid var(--paper);
+}
+.moves button.back {
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.acts {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.acts button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  font: 500 20px / 1 var(--cond);
+  text-decoration: none;
+}
+.acts button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tires table {
+  width: 100%;
+  margin: 12px 0 6px;
+  border-collapse: collapse;
+}
+.tires :is(th, td) {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.tires thead th {
+  border: 0;
+  color: var(--soft);
+  font: 500 16px / 1.2 var(--cond);
+}
+.tires tbody th {
+  font-weight: 600;
+}
+.tires small {
+  display: block;
+  font: 400 15px / 1.35 var(--text);
+  color: var(--soft);
+}
+.tires td {
+  font: 600 24px / 1.1 var(--cond);
+  white-space: nowrap;
+}
+.tires td.none {
+  font-size: 17px;
+  color: var(--hot);
 }
 
 @media print {
@@ -1799,8 +1941,22 @@ body:is([data-wordless], [data-seated]) main {
     font-size: 16px;
     margin: 1px 0;
   }
-  .panel .fluid .much small,
-  .panel .fluid .soft {
+  .panel .fluid dt {
     font-size: 10px;
+  }
+  .panel .tires {
+    padding: 4px 0;
+    font-size: 12px;
+    line-height: 1.3;
+    break-inside: avoid;
+  }
+  .panel .tires :is(th, td) {
+    padding: 3px 8px 3px 0;
+  }
+  .panel .tires td {
+    font-size: 15px;
+  }
+  .panel .tires small {
+    font-size: 11px;
   }
 }

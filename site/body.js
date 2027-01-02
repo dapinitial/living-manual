@@ -1767,6 +1767,7 @@ export function buildBody(THREE, k) {
       [...oval, oval[0]].map(([u, z]) => [u, roofAt(u, z) - 1, z]),
       4,
       160,
+      6,
     );
   }
   for (const side of [1, -1])
@@ -1877,7 +1878,7 @@ export function buildBody(THREE, k) {
   shellOf.name = 'box';
   // the line where the lid meets the base, two ribs along the lid and a lock on each side
   const seam = steps(0.01, 0.99, 60);
-  pipe(carried, m.black, [...seam.map((v) => onBox(v, 0)), ...seam.toReversed().map((v) => onBox(v, PI))], 4, 160);
+  pipe(carried, m.black, [...seam.map((v) => onBox(v, 0)), ...seam.toReversed().map((v) => onBox(v, PI))], 4, 160, 6);
   for (const a of [1.2, PI - 1.2])
     pipe(
       carried,

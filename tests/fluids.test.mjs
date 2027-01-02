@@ -106,3 +106,13 @@ test('search finds fluids in the words people use', () => {
 test('no fluid amount is also kept as a fact', () => {
   for (const f of m.facts) assert.doesNotMatch(f.name, /^How much (oil|fluid|coolant)|^Engine oil amount/, f.name);
 });
+
+test('each fluid reads like a recipe: a plug to tighten comes with the tools to reach it', () => {
+  for (const f of m.fluids) {
+    for (const x of [...(f.tools || []), ...(f.parts || [])]) assert.ok(x.text && m.sources[x.source], f.id);
+    assert.ok(!f.job || m.jobs.some((j) => j.id === f.job), f.id);
+    if (f.torque) assert.ok(f.job || f.tools?.length, f.id);
+  }
+  assert.equal(fluid('engine-oil').job, 'oil-change');
+  assert.match(fluid('rear-diff-locker').warn, /Check with a dealer/, 'a warning is never folded away');
+});

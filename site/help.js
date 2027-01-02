@@ -34,6 +34,9 @@ export function needed(m, builds) {
       items: [
         ...m.jobs.filter((j) => j.needs.parts.some((p) => p.open)).map((j) => page('job', j)),
         ...m.fluids.filter((f) => f.missing).map((f) => ({ name: f.name, hash: 'fluids' })),
+        ...m.pressures.flatMap((t) =>
+          t.rows.filter((r) => !r.front).map((r) => ({ name: `Tire pressure: ${r.when}`, hash: 'tires' })),
+        ),
       ],
     },
     {

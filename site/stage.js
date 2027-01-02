@@ -29,10 +29,13 @@ import { gaze, pan, SEATS, step } from './move.js';
 import { buildParty, TURN } from './party.js';
 import { fresh, pose } from './pose.js';
 import { KAF, kafAt } from './stickers.js';
+import { faded, moved as movedTo, tierOf } from './tiers.js';
+import { touched } from './touch.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { buildSpray, LASTS as WASHED, washing } from './washers.js';
 import { buildWine, DONE } from './wine.js';
 
+const NOWHERE = { x: 0, y: 0, z: 0 };
 const FOV = 26; // the usual lens
 const EYES = 66; // what you see from a seat
 // a photo studio: one big soft light overhead, a long strip each side, dark below so the paint has something to turn into
@@ -306,6 +309,13 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     follow = null,
     shown = [];
   const anchor = new THREE.Vector3();
+  // the whole truck comes apart in stops: held is the part that stays put while the rest moves away from it
+  const tiers = tierOf(manual.diagrams || []);
+  // what was opened by hand since the page last pointed at a part: taking off the very part you asked about has to work
+  const asked = new Set();
+  const taken = new Set(); // parts taken off one at a time
+  let staged = false,
+    held = null;
   // the point on a shape nearest its middle, so a number's line ends on the part and not in the gap of a curved one
   const centerOf = (geo) => {
     geo.computeBoundingBox();
@@ -470,7 +480,11 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
         swingTo(
           g,
           s,
-          s.comes && shownAnyway(s, g.userData.id) ? 1 : s.goes && wanted(g.userData.id) ? 0 : openNow(id, swings),
+          s.comes && shownAnyway(s, g.userData.id)
+            ? 1
+            : s.goes && wanted(g.userData.id) && !asked.has(id)
+              ? 0
+              : openNow(id, swings),
           height.higher + height.tires + height.kneel * 0.23, // the boards stand by the rear door
         );
     for (const lift of lifts) lift.follow();
@@ -527,11 +541,20 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     }
     for (const p of live.values()) {
       for (const k2 of ['out', 'gone', 'hot', 'away']) ease(p, k2, p.to[k2]);
+      ease(p, 'taken', +taken.has(p.g.userData.id));
       const o = p.g.userData.off,
-        far2 = Math.max(p.out, open) + p.gone * 0.5;
+        tier = staged ? tiers.get(p.g.userData.id) : null,
+        far2 = Math.max(p.out, tier ? 0 : open) + (p.taken || 0) + (mode.startsWith('outside') ? 0 : p.gone * 0.5), // around the whole truck a part fades where it is, so nothing seems to move inside
+        gone = Math.max(p.gone, p.taken ** 2 || 0, faded(tier, open, held));
       p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
+      const went = tier && movedTo(tier, o, open);
+      if (went) p.g.position.add(anchor.set(went.x, went.y, went.z));
+      if (staged && held) {
+        const stay = movedTo(held, NOWHERE, open);
+        p.g.position.sub(anchor.set(stay.x, stay.y, stay.z));
+      }
       if (p.place) p.g.position.addScaledVector(p.place, p.away);
-      const wide = far2 + p.away * (p.spread || 0);
+      const wide = far2 + p.away * (p.spread || 0) + (went?.wide ?? 0);
       for (const wing of p.g.userData.wings || []) {
         wing.g.position.x = wing.x * wide;
         wing.g.position.y = (wing.y || 0) * wide + (wing.g.userData.drop || 0);
@@ -545,7 +568,7 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
         wing.g.matrixWorldNeedsUpdate = true;
       }
       p.g.visible =
-        p.gone <
+        gone <
         (style !== 'real' &&
         p.to.gone &&
         (corners.has(p.g.userData.id) || ['exhaust', 'tank'].includes(p.g.userData.id))
@@ -559,12 +582,12 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
         s.emissive.copy(own?.color ?? HOT).lerp(HOT, mix);
         s.emissiveIntensity = strength;
         if (keep < 1) s.color.multiplyScalar(keep);
-        const clear = p.gone > 0.01 || s.userData.solid < 1;
+        const clear = gone > 0.01 || s.userData.solid < 1;
         if (s.transparent !== clear) {
           s.transparent = clear;
           s.needsUpdate = true;
         }
-        s.opacity = s.userData.solid * (1 - p.gone);
+        s.opacity = s.userData.solid * (1 - gone);
       }
     }
     for (const { id, o, lamp, spill } of glows) {
@@ -591,9 +614,13 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
           (camera.aspect * (home || phone || alone ? 1 : 0.62)),
       ),
       close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') && !alone ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
-      fitted = now.r * wide * close * (1 + open * (phone && home ? 0.5 : home ? 0.7 : 0.55)),
+      spread =
+        staged && home
+          ? (phone ? 0.9 : 1.05) * Math.min(1, open * 3)
+          : open * (phone && home ? 0.5 : home ? 0.7 : 0.55),
+      fitted = now.r * wide * close * (1 + spread),
       r = fitted + (now.r - fitted) * lens.in, // through the chase camera you stand where it is, whatever the screen
-      lift = open * 0.14,
+      lift = staged ? (home ? (phone ? -0.8 : -0.35) * Math.min(1, open * 3) : 0) : open * 0.14,
       ride = sits.in * root.position.y; // a seat goes up and down with the body
     pixel = (2 * Math.max(r, 0.5) * Math.tan((lens.fov * Math.PI) / 360)) / hgt;
     // a narrow screen stands the camera a long way off, and nothing past its range is drawn
@@ -750,6 +777,7 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
   };
 
   // drag to turn, wheel or pinch to come closer, tap a part to ask about it
+  const hingeOf = new Map([...swings].flatMap(([name, s]) => s.groups.map((g) => [g, name])));
   const ray = new THREE.Raycaster(),
     pt = new THREE.Vector2(),
     fingers = new Map();
@@ -762,10 +790,20 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     ray.setFromCamera(pt, camera);
     // a ray also hits what is put away, like the roof box, so look at whether anything around it is hidden
     const shown = (o) => !o || (o.visible && shown(o.parent));
-    return ray.intersectObject(root, true).find((x) => {
+    const at = ray.intersectObject(root, true).find((x) => {
       const p = live.get(x.object.userData.part);
-      return p && p.to.gone < 0.5 && shown(x.object);
-    })?.object.userData.part;
+      return p && p.to.gone < 0.5 && !taken.has(x.object.userData.part) && shown(x.object);
+    });
+    if (!at) return undefined;
+    const names = [];
+    for (let o = at.object; o; o = o.parent) if (hingeOf.has(o)) names.push(hingeOf.get(o));
+    // in pieces, or close up on one job, nothing swings
+    const whole = mode.startsWith('outside') && openTo === 0;
+    return {
+      id: at.object.userData.part,
+      hinge: whole ? touched(names) : null,
+      x: root.worldToLocal(at.point).x * 0.001,
+    };
   };
   canvas.addEventListener('pointerdown', (e) => {
     land();
@@ -780,10 +818,11 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
   canvas.addEventListener('pointermove', (e) => {
     const was = fingers.get(e.pointerId);
     if (!was) {
-      const id = e.pointerType === 'mouse' ? hit(e) : null;
-      tag.classList.toggle('on', !!id);
-      if (id) {
-        tag.textContent = name(id);
+      const on = e.pointerType === 'mouse' ? hit(e) : null;
+      tag.classList.toggle('on', !!on);
+      canvas.style.cursor = on ? 'pointer' : '';
+      if (on) {
+        tag.textContent = name(on);
         tag.style.transform = `translate(${Math.min(e.clientX + 14, w - 190)}px, ${e.clientY + 16}px)`;
       }
       return;
@@ -810,8 +849,8 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     fingers.delete(e.pointerId);
     gap = 0;
     if (tap) {
-      const id = hit(e);
-      if (id !== null) pick(id, !!live.get(id)?.to.hot);
+      const on = hit(e);
+      if (on !== null) pick(on, !!live.get(on?.id)?.to.hot, e);
     }
   };
   canvas.addEventListener('pointerup', up);
@@ -936,7 +975,12 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
       style = v;
       wake();
     },
-    apart(v) {
+    // stops: in modules, then assemblies, then parts; without it, every part moves a little way out. hold is the part to stay with.
+    apart(v, { stops = false, hold = null } = {}) {
+      if (v > 0) {
+        staged = stops && tiers.size > 0;
+        held = tiers.get(hold) ?? null;
+      }
       openTo = v;
       wake();
     },
@@ -958,8 +1002,23 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
       const up = [...swings].filter(([, s]) => s.to).map(([id]) => id);
       for (const id of clashes(ids, on, up)) swings.get(id).to = 0;
       for (const id of needs(ids, on)) swings.get(id).to = 1;
-      for (const id of ids) swings.get(id).to = +on;
+      for (const id of ids) {
+        swings.get(id).to = +on;
+        asked.add(id);
+      }
       if (mode.startsWith('outside')) this.show();
+      wake();
+    },
+    // one part by itself, off the truck or back on it
+    take(id, off) {
+      if (off) taken.add(id);
+      else taken.delete(id);
+      wake();
+    },
+    isTaken: (id) => taken.has(id),
+    takenOff: () => [...taken],
+    putBack() {
+      taken.clear();
       wake();
     },
     isOpen: (ids) => ids.every((id) => swings.get(id).to === 1),
@@ -1059,6 +1118,7 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
       wake();
     },
     show(ids = shown) {
+      if (ids.join() !== shown.join()) asked.clear();
       shown = ids;
       const isNew = ids.some((id) => added.has(id) && !wearing.fitted.has(id));
       const isOld = ids.some((id) => wearing.replaced.has(id)); // asking about a stock part shows the stock truck

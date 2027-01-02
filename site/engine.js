@@ -1,6 +1,7 @@
 // engine.js: the 4.2 V8, its gearbox and what sits around it. Millimeters, same axes as driveline.js.
 // Bore, stroke, the 90 degree V, five valves per cylinder and what the timing belt drives come from VW Self-Study Program 341.
 // Every other size and position is an estimate until one is measured or photographed. The manifold is in intake.js and the timing belt in timing.js.
+import { buildAirbox } from './airbox.js';
 import { buildCover } from './cover.js';
 import { buildIntake } from './intake.js';
 import { buildTiming } from './timing.js';
@@ -341,46 +342,7 @@ export function buildEngine(THREE, k) {
     for (const z of [44, 356]) add(b, new THREE.SphereGeometry(8, 18, 12), m.black, -100, 366, z); // the covers snap on here
   });
   buildIntake(THREE, k, { inLine, banks, rod, along, wheel, CYL, MID });
-  // air goes in at the front corners and back along both sides to the throttle
-  const air = part('air-boxes', 0, 220, 260);
-  for (const side of [-1, 1]) {
-    add(air, extrude(round(190, 156, 58), 250, 10), cover, side * 480, 432, 2062);
-    add(air, extrude(round(200, 12, 5), 258, 3), m.plastic, side * 480, 436, 2062);
-    pipe(
-      air,
-      m.rubber,
-      [
-        [side * 452, 462, 2120],
-        [side * 438, 468, 2062],
-        [side * 404, 484, 2016],
-        [side * 372, 490, 1984],
-        [side * 366, 520, 1880],
-        [side * 372, 540, 1760],
-        [side * 360, 545, 1600],
-        [side * 272, 520, 1470],
-        [side * 120, 462, 1418],
-        [0, 430, 1414],
-      ],
-      29,
-      60,
-    );
-  }
-  pipe(
-    air,
-    m.rubber,
-    [
-      [0, 430, 1394],
-      [0, 427, 1434],
-      [0, 421, 1472],
-    ],
-    47,
-    12,
-  );
-  const maf = part('air-meters', 0, 260, 300);
-  for (const side of [-1, 1]) {
-    add(maf, along(37, 52), m.plastic, side * 364, 512, 1910);
-    add(maf, extrude(round(26, 34, 4), 30, 3), cover, side * 364, 556, 1910);
-  }
+  buildAirbox(THREE, k, { rod, along, profile });
   banks('exhaust-manifolds', -120, (b, side) => {
     for (const z of CYL) {
       add(b, extrude(round(10, 56, 4), 60, 2), m.hot, 76, 268, z);
@@ -725,16 +687,16 @@ export function buildEngine(THREE, k) {
 
   // the rest of the engine bay, and two things under the seats
   const radiator = part('radiator', 0, 0, 260);
-  add(radiator, extrude(round(700, 430, 8), 34, 3), fins, 0, 150, 2330);
-  for (let i = 0; i < 26; i++) add(radiator, new THREE.BoxGeometry(690, 2.5, 38), alu, 0, -48 + i * 16, 2330);
-  for (const s of [-1, 1]) add(radiator, extrude(round(48, 440, 12), 58, 5), m.plastic, s * 366, 150, 2330);
+  add(radiator, extrude(round(700, 430, 8), 34, 3), fins, 0, 210, 2215);
+  for (let i = 0; i < 26; i++) add(radiator, new THREE.BoxGeometry(690, 2.5, 38), alu, 0, 12 + i * 16, 2215);
+  for (const s of [-1, 1]) add(radiator, extrude(round(48, 440, 12), 58, 5), m.plastic, s * 366, 210, 2215);
   pipe(
     radiator,
     m.hose,
     [
-      [-330, 300, 2310],
-      [-250, 330, 2240],
-      [-130, 300, 2180],
+      [-330, 360, 2195],
+      [-250, 372, 2150],
+      [-130, 306, 2112],
       [-60, 270, 2060],
     ],
     19,
@@ -744,9 +706,9 @@ export function buildEngine(THREE, k) {
     radiator,
     m.hose,
     [
-      [330, 0, 2310],
-      [260, 0, 2240],
-      [140, 60, 2130],
+      [330, 60, 2195],
+      [260, 56, 2160],
+      [140, 100, 2100],
       [70, 190, 2040],
     ],
     19,
@@ -754,8 +716,8 @@ export function buildEngine(THREE, k) {
   );
   const fans = part('fans', 0, 0, 130);
   for (const s of [-1, 1]) {
-    add(fans, new THREE.TorusGeometry(166, 9, 8, 56), m.plastic, s * 176, 150, 2282);
-    add(fans, along(42, 40), m.plastic, s * 176, 150, 2278);
+    add(fans, new THREE.TorusGeometry(166, 9, 8, 56), m.plastic, s * 176, 210, 2167);
+    add(fans, along(42, 40), m.plastic, s * 176, 210, 2163);
     for (let i = 0; i < 7; i++) {
       const a = (i * PI * 2) / 7;
       const blade = add(
@@ -763,8 +725,8 @@ export function buildEngine(THREE, k) {
         new THREE.BoxGeometry(118, 44, 4),
         m.black,
         s * 176 + Math.cos(a) * 100,
-        150 + Math.sin(a) * 100,
-        2282,
+        210 + Math.sin(a) * 100,
+        2167,
       );
       blade.rotation.set(0, 0, a);
       blade.rotateX(0.45);

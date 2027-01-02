@@ -80,6 +80,48 @@
     "torque specs"
   ],
   "sources": {
+    "tirepressure": {
+      "name": "TirePressure.com, 2006 Touareg",
+      "kind": "reference",
+      "url": "https://tirepressure.com/2006-volkswagen-touareg-tire-pressure",
+      "note": "A tire site. The sticker on the driver's door frame wins."
+    },
+    "ltload": {
+      "name": "TirePressure.com, load table for LT265/65R18",
+      "kind": "reference",
+      "url": "https://tirepressure.com/lt265-65r18-tire-pressure",
+      "note": ""
+    },
+    "perfplus": {
+      "name": "Performance Plus Tire, LT tire pressure on lighter trucks",
+      "kind": "shop",
+      "url": "https://www.performanceplustire.com/Blog/lt-tire-pressure-half-ton",
+      "note": "Written for half-ton pickups."
+    },
+    "coopertire": {
+      "name": "Cooper Tires Australia, tire pressure guide",
+      "kind": "reference",
+      "url": "https://coopertires.com.au/general-advice/tyre-pressure-guide/",
+      "note": "For light truck tires only. Another brand, so a guide and not Pirelli's word."
+    },
+    "au4x4": {
+      "name": "4x4 Australia, how to manage tire pressures",
+      "kind": "reference",
+      "url": "https://www.4x4australia.com.au/gear/how-to-manage-tyre-pressures",
+      "note": "Written for light truck tires."
+    },
+    "recall17": {
+      "name": "NHTSA, recall 17V-583 (VW 20Ai), safety recall report",
+      "kind": "factory",
+      "url": "https://static.nhtsa.gov/odi/rcl/2017/RCLRPT-17V583-4978.PDF",
+      "note": "Filed by Volkswagen Group of America, September 2017."
+    },
+    "ifixitfuel": {
+      "name": "iFixit, fixing a Touareg gas leak, 2004 to 2010",
+      "kind": "owner",
+      "url": "https://www.ifixit.com/Guide/Fixing+Touareg+Gas+Leak/11326",
+      "note": ""
+    },
     "jxbvideo": {
       "name": "JXB Performance, install video",
       "kind": "maker",
@@ -336,7 +378,7 @@
       "name": "Automotive Tech Info, Supply and Demand (PDF)",
       "kind": "shop",
       "url": "https://automotivetechinfo.com/wp-content/uploads/2018/11/Supply-and-Demand.pdf",
-      "note": "Seen only in search results."
+      "note": "A trade magazine article that uses a 2006 Touareg as its example."
     },
     "tougperf": {
       "name": "2004 Touareg performance document on Scribd",
@@ -1532,14 +1574,14 @@
     {
       "id": "engine-oil",
       "name": "Engine oil",
-      "also": "motor oil capacity amount quarts liters 5w40 5w-40 sump fill",
+      "also": "motor oil capacity amount quarts liters 5w40 5w-40 sump fill filter",
       "amounts": [
         {
-          "text": "7.5 liters (7.9 quarts) with a new filter",
+          "text": "7.5 liters (7.9 quarts)",
           "source": "fluidchart"
         },
         {
-          "text": "7.6 liters (8 quarts) with a new filter",
+          "text": "7.6 liters (8 quarts)",
           "source": "vwbook"
         }
       ],
@@ -1550,7 +1592,8 @@
         }
       ],
       "note": "VW's tip so you do not overfill it: add half a liter less than the full amount, warm the engine up, turn it off and wait 3 minutes. Then check the dipstick and fill to the top mark.",
-      "torque": ["oil-drain", "oil-cap", "oil-cap-drain"]
+      "torque": ["oil-drain", "oil-cap", "oil-cap-drain"],
+      "job": "oil-change"
     },
     {
       "id": "coolant",
@@ -1572,8 +1615,15 @@
           "source": "fluidchart"
         }
       ],
-      "note": "Do not mix the green G11 with the pink G12. VW says G12+ can go in with either one, but not with both.",
-      "torque": ["coolant-drain"]
+      "torque": ["coolant-drain"],
+      "tools": [
+        {
+          "text": "Drain pan and funnel",
+          "source": "practice"
+        }
+      ],
+      "missing": "The size of the drain plug.",
+      "warn": "Do not mix the green G11 with the pink G12. VW says G12+ can go in with either one, but not with both."
     },
     {
       "id": "transmission",
@@ -1596,8 +1646,24 @@
         }
       ],
       "note": "A fluid change takes less, because some stays inside. VW sets the final level by temperature, through the check plug in the pan.",
-      "missing": "How much a normal fluid change takes.",
-      "torque": ["atf-drain", "atf-check"]
+      "missing": "How much a normal fluid change takes, and the size of the two plugs.",
+      "torque": ["atf-drain", "atf-check"],
+      "parts": [
+        {
+          "text": "New seal for the check plug",
+          "source": "vwmru"
+        }
+      ],
+      "tools": [
+        {
+          "text": "Scan tool, to read the fluid temperature",
+          "source": "vwmru"
+        },
+        {
+          "text": "Drain pan, and a hand pump to fill it from below",
+          "source": "practice"
+        }
+      ]
     },
     {
       "id": "transfer-case",
@@ -1619,7 +1685,14 @@
           "source": "vwbook"
         }
       ],
-      "torque": ["transfer-plug"]
+      "torque": ["transfer-plug"],
+      "tools": [
+        {
+          "text": "Drain pan, and a hand pump to fill it from below",
+          "source": "practice"
+        }
+      ],
+      "missing": "The size of the plugs."
     },
     {
       "id": "front-diff",
@@ -1646,7 +1719,17 @@
         }
       ],
       "note": "The two numbers differ only in the last letters. Ask the parts counter which one is current.",
-      "torque": ["diff-plugs"]
+      "torque": ["diff-plugs"],
+      "tools": [
+        {
+          "text": "8 mm hex bit",
+          "source": "blau"
+        },
+        {
+          "text": "Drain pan, and a hand pump to fill it from below",
+          "source": "practice"
+        }
+      ]
     },
     {
       "id": "rear-diff-locker",
@@ -1672,8 +1755,18 @@
           "source": "blau"
         }
       ],
-      "note": "A copy of VW's workshop manual gives G 052 145 A2 for every rear differential and does not mention the locker. Check with a dealer before you fill a locking one.",
-      "torque": ["diff-plugs"]
+      "torque": ["diff-plugs"],
+      "tools": [
+        {
+          "text": "8 mm hex bit",
+          "source": "blau"
+        },
+        {
+          "text": "Drain pan, and a hand pump to fill it from below",
+          "source": "practice"
+        }
+      ],
+      "warn": "A copy of VW's workshop manual gives G 052 145 A2 for every rear differential and does not mention the locker. Check with a dealer before you fill a locking one."
     },
     {
       "id": "rear-diff",
@@ -1703,7 +1796,17 @@
           "source": "blau"
         }
       ],
-      "torque": ["diff-plugs"]
+      "torque": ["diff-plugs"],
+      "tools": [
+        {
+          "text": "8 mm hex bit",
+          "source": "blau"
+        },
+        {
+          "text": "Drain pan, and a hand pump to fill it from below",
+          "source": "practice"
+        }
+      ]
     },
     {
       "id": "brake-fluid",
@@ -1716,7 +1819,13 @@
           "source": "wsmcopy"
         }
       ],
-      "missing": "How much the system holds."
+      "missing": "How much the system holds.",
+      "tools": [
+        {
+          "text": "Pressure bleeder, or a clear hose, a bottle and a helper",
+          "source": "practice"
+        }
+      ]
     },
     {
       "id": "power-steering",
@@ -1763,7 +1872,7 @@
           "source": "vwbook"
         }
       ],
-      "note": "VW says only trained technicians with recovery equipment should open this system."
+      "warn": "VW says only trained technicians with recovery equipment should open this system."
     },
     {
       "id": "compressor-oil",
@@ -1830,7 +1939,144 @@
       "note": "US pumps use a different scale, so the number on the pump is lower. Go by the label inside your fuel door."
     }
   ],
+  "pressures": [
+    {
+      "id": "lt",
+      "name": "265/65R18 light truck tires, load range E",
+      "part": "tires-at",
+      "also": "tire tyre pressure psi air inflation pirelli scorpion lt e load town highway interstate towing trailer passengers mud snow sand rocks gravel off road airing down",
+      "warn": "Read the sidewall first. These are only for tires marked LT, load range E, 80 psi max.",
+      "rows": [
+        {
+          "when": "Town and everyday",
+          "front": "45",
+          "rear": "50",
+          "sources": ["ltload", "perfplus"],
+          "road": true
+        },
+        {
+          "when": "Interstate speeds",
+          "front": "50",
+          "rear": "50",
+          "tip": "Low tires get hot at speed.",
+          "sources": ["ltload", "perfplus"],
+          "road": true
+        },
+        {
+          "when": "Full of people and gear",
+          "front": "50",
+          "rear": "55",
+          "sources": ["ltload", "perfplus"],
+          "road": true
+        },
+        {
+          "when": "Towing",
+          "front": "50",
+          "rear": "60",
+          "tip": "Weigh the rear axle with the trailer on to get it exact.",
+          "sources": ["ltload", "perfplus"],
+          "road": true
+        },
+        {
+          "when": "Gravel, smooth",
+          "front": "28 to 34",
+          "rear": "28 to 34",
+          "tip": "Slow down.",
+          "sources": ["coopertire"],
+          "dirt": true
+        },
+        {
+          "when": "Gravel and dirt, rough",
+          "front": "26 to 32",
+          "rear": "26 to 32",
+          "tip": "Slow down, and stay higher with a load.",
+          "sources": ["coopertire", "au4x4"],
+          "dirt": true
+        },
+        {
+          "when": "Mud",
+          "front": "22 to 28",
+          "rear": "22 to 28",
+          "tip": "Slow speeds only.",
+          "sources": ["coopertire", "au4x4"],
+          "dirt": true
+        },
+        {
+          "when": "Sand",
+          "front": "18 to 26",
+          "rear": "18 to 26",
+          "tip": "Slow speeds, and no sharp turns.",
+          "sources": ["coopertire"],
+          "dirt": true
+        },
+        {
+          "when": "Rocks",
+          "front": "22 to 28",
+          "rear": "22 to 28",
+          "tip": "Walking speed. Below about 20, a tire can come off the wheel.",
+          "sources": ["coopertire", "au4x4"],
+          "dirt": true
+        },
+        {
+          "when": "Snow or ice on a road",
+          "front": "45",
+          "rear": "50",
+          "tip": "Same as everyday. Check more often, because cold air lowers it.",
+          "sources": ["practice"],
+          "road": true
+        },
+        {
+          "when": "Deep snow, off road",
+          "tip": "The guides we read say to go lower, but none gives a number.",
+          "sources": ["au4x4"]
+        }
+      ],
+      "notes": [
+        "Air back up before you return to pavement or drive fast.",
+        "The road numbers are worked out for this manual. The stock tire carries up to 2,271 pounds. In the load table, one of these carries 2,180 pounds at 45 psi, 2,405 at 50, 2,510 at 55 and 2,670 at 60. That is why they need more air than the sticker on the door says.",
+        "Pirelli's US catalog and the shops we checked list this exact tire only as standard load, 114T, with a 44 psi maximum. If yours says that, do not use these road numbers and never go over 44 psi.",
+        "An ordinary rubber valve stem is rated to 65 psi."
+      ]
+    },
+    {
+      "id": "stock",
+      "name": "Stock 255/55R18 or 275/45R19",
+      "part": "tires",
+      "also": "tire tyre pressure psi air inflation factory stock",
+      "warn": "Use the sticker on the driver's door frame if it says something else.",
+      "rows": [
+        {
+          "when": "2006 V8",
+          "front": "41",
+          "rear": "45",
+          "sources": ["tirepressure"]
+        }
+      ],
+      "notes": ["This comes from a tire site. We have not seen VW's own sticker for the V8 yet."]
+    }
+  ],
   "facts": [
+    {
+      "name": "Fuel pump access",
+      "value": "Under the back seat, one cover on each side",
+      "also": "fuel pumps gas pump cushion inspection plate tank rear seat",
+      "source": "fuelnote",
+      "note": "The bottom of the back seat comes up or out, and so do the mounts for the seat backs. Those bolts are triple square. The driver's side pump feeds the engine, and the passenger's side pump moves fuel across the tank to it."
+    },
+    {
+      "name": "Fuel pump cover bolts",
+      "value": "Four bolts on each cover, 10 mm socket",
+      "also": "access plate fuel pumps gas tank",
+      "source": "ifixitfuel",
+      "note": "This owner also cut the carpet to reach them."
+    },
+    {
+      "name": "Fuel leak recall, 2004 to 2007",
+      "value": "NHTSA 17V-583, VW 20Ai",
+      "also": "fuel pumps gas smell leak filter flange crack fire safety recall",
+      "source": "recall17",
+      "note": "The flange on top of the fuel filter can crack and leak. If you smell fuel, call a dealer right away. Enter your VIN at nhtsa.gov/recalls to see if yours is still open. The repair is free."
+    },
     {
       "id": "rest",
       "name": "What the REST button does",
@@ -3478,6 +3724,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3525,6 +3774,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3547,6 +3799,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3591,6 +3846,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3635,6 +3893,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3677,6 +3938,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3699,6 +3963,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3718,6 +3985,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3738,6 +4008,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3760,6 +4033,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3779,6 +4055,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3816,6 +4095,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3835,6 +4117,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3856,6 +4141,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3876,6 +4164,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3895,6 +4186,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3915,6 +4209,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3939,6 +4236,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3960,6 +4260,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -3980,6 +4283,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4002,6 +4308,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4021,6 +4330,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4040,6 +4352,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4059,6 +4374,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4078,6 +4396,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4097,6 +4418,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4116,6 +4440,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4135,6 +4462,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4154,6 +4484,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4173,6 +4506,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4192,6 +4528,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4201,10 +4540,38 @@
     },
     {
       "id": "air-boxes",
-      "name": "Air filter boxes",
-      "about": "The engine has two intake tubes, with a filter box on each side. The size and exact position are estimates from photos.",
+      "name": "Air filter boxes, outer half",
+      "about": "One on each side, against the fender, with ribs all around. Fresh air comes in low at the front. Drawn from the parts drawing and photos, and not measured.",
       "source": "bay-photos",
-      "also": "airbox intake cleaner",
+      "also": "airbox intake cleaner housing",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "air-filters",
+      "name": "Air filters",
+      "about": "One tall paper filter in each box, between the two halves. Part number 7L0129620.",
+      "source": "partscopy",
+      "also": "engine air filter element airbox pleated dust",
+      "view": "bay",
+      "zone": "engine",
+      "behind": ["air-box-covers"]
+    },
+    {
+      "id": "air-box-covers",
+      "name": "Air filter boxes, inner half",
+      "about": "The smooth half on the engine side, with a round barrel along the top. Air leaves it through the sensor on the back. Steel clips hold the two halves together. Drawn from the parts drawing and photos, and not measured.",
+      "source": "bay-photos",
+      "also": "airbox intake cleaner housing lid cover",
+      "view": "bay",
+      "zone": "engine"
+    },
+    {
+      "id": "air-pipes",
+      "name": "Air pipes to the throttle",
+      "about": "One from each air box, with soft folds so the engine can move. They meet behind the engine and go into the throttle.",
+      "source": "partscopy",
+      "also": "intake hose duct tube boot y pipe airbox",
       "view": "bay",
       "zone": "engine"
     },
@@ -4229,6 +4596,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4248,6 +4618,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4267,6 +4640,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4293,6 +4669,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4319,6 +4698,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4345,6 +4727,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4372,6 +4757,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4391,6 +4779,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4417,6 +4808,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4436,6 +4830,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4455,6 +4852,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4474,6 +4874,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4493,6 +4896,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4513,6 +4919,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4533,6 +4942,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4552,6 +4964,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4571,6 +4986,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4590,6 +5008,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4609,6 +5030,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4628,6 +5052,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4642,6 +5069,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4662,6 +5092,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4687,6 +5120,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4706,6 +5142,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4720,6 +5159,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4740,6 +5182,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4775,6 +5220,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4796,6 +5244,9 @@
         "radiator",
         "fans",
         "air-boxes",
+        "air-box-covers",
+        "air-filters",
+        "air-pipes",
         "air-meters",
         "coolant-tank",
         "steering-tank",
@@ -4918,7 +5369,7 @@
     {
       "id": "fuel-pumps",
       "name": "Fuel pumps",
-      "about": "Two electric pumps, one in each side of the tank. The positions are estimates.",
+      "about": "Two electric pumps, one in each side of the tank. You reach them from inside, under the bottom of the back seat. The positions are estimates, and the covers over them are not drawn yet.",
       "source": "fuelnote",
       "also": "gas petrol sender filter in tank",
       "view": "tank",
@@ -7170,7 +7621,7 @@
           "title": "Remove the passenger side air box",
           "text": "It sits right above the alternator. dapinitial could reach the alternator once this was out.",
           "source": "owner",
-          "takes": ["air-boxes", "air-meters"],
+          "takes": ["air-pipes", "air-meters", "air-box-covers", "air-filters", "air-boxes"],
           "aim": [-0.6, 0.35, 3.6]
         },
         {
@@ -7232,7 +7683,15 @@
           "title": "Put it back together",
           "text": "Put new O-rings on the coolant pipe, because the old ones harden with age. Reconnect the pipe, connector, belt and air box, and compare the belt to your photo. Fill the coolant, lower the truck, then connect the battery last.",
           "source": "practice",
-          "fits": ["alternator-pipe", "drive-belt", "air-boxes", "air-meters"],
+          "fits": [
+            "alternator-pipe",
+            "drive-belt",
+            "air-boxes",
+            "air-filters",
+            "air-box-covers",
+            "air-meters",
+            "air-pipes"
+          ],
           "aim": [-0.6, 0.3, 3.4]
         },
         {
@@ -7367,7 +7826,7 @@
           "title": "Clear the way",
           "text": "Take off the engine covers, the air boxes with their tubes, and the air meters.",
           "source": "practice",
-          "takes": ["engine-cover", "air-boxes", "air-meters"]
+          "takes": ["engine-cover", "air-pipes", "air-meters", "air-box-covers", "air-filters", "air-boxes"]
         },
         {
           "title": "Take off the vacuum lines and valves",
@@ -7498,7 +7957,7 @@
           "title": "Put the covers and air boxes back",
           "text": "Connect the battery last.",
           "source": "practice",
-          "fits": ["air-meters", "air-boxes", "engine-cover"]
+          "fits": ["air-boxes", "air-filters", "air-box-covers", "air-meters", "air-pipes", "engine-cover"]
         },
         {
           "title": "Start it and look for leaks",
@@ -8216,12 +8675,11 @@
         {
           "part": "engine-cover"
         },
-        {
-          "part": "air-meters"
-        },
-        {
-          "part": "air-boxes"
-        },
+        { "part": "air-pipes", "count": 3 },
+        { "part": "air-meters", "count": 2 },
+        { "part": "air-box-covers", "count": 2 },
+        { "part": "air-filters", "count": 2 },
+        { "part": "air-boxes", "count": 2 },
         {
           "part": "coolant-tank"
         },

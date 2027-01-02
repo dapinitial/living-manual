@@ -42,7 +42,7 @@ test('the gearbox still meets the transfer case, and the air and exhaust pipes s
     tc = boxOf('transfer');
   assert.ok(tc.max.z >= box.min.z - 1, 'they touch');
   const throttle = boxOf('throttle'),
-    air = top(['air-boxes'], 0, 1440);
+    air = top(['air-pipes'], 0, 1440);
   assert.ok(air > throttle.min.y && air < throttle.max.y + 40, `duct ${air}, throttle ${throttle.max.y}`);
   const exhaust = boxOf('exhaust-manifolds'),
     cats = boxOf('catalysts');

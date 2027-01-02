@@ -75,7 +75,15 @@ test('the black panel over the radiator curves back along both sides, so the ope
 
 test('the hood closes over the engine cover, the air boxes and the strut towers', () => {
   const lid = [parts.get('hood')];
-  for (const id of ['engine-cover', 'air-boxes', 'air-meters', 'steering-tank', 'washer-filler']) {
+  for (const id of [
+    'engine-cover',
+    'air-boxes',
+    'air-box-covers',
+    'air-pipes',
+    'air-meters',
+    'steering-tank',
+    'washer-filler',
+  ]) {
     const b = box(id);
     for (const x of [b.min.x, 0, b.max.x])
       for (const z of [b.min.z, b.max.z]) {

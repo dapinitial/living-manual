@@ -29,6 +29,8 @@ import { buildMusic } from './music.js';
 import { merged, shopping } from './needs.js';
 import { both, diagramOf, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
+import { STOPS, stopAt } from './tiers.js';
+import { seatAt, TOUCH, words as touchWords } from './touch.js';
 
 const $ = (s, at = document) => at.querySelector(s);
 function h(tag, props = {}, ...kids) {
@@ -157,7 +159,9 @@ const jobRow = (j) =>
     h('b', {}, j.name),
     h('p', {}, `${j.line}. ${j.steps.length} steps, ${j.tools.length} tools.`),
   );
-const partRow = (p) => {
+// the one hinge a part is on by itself, like the hood or the engine covers
+const ownHinge = (p) => (p.opens?.length === 1 && TOUCH[p.opens[0]] ? p.opens[0] : null);
+const partRow = (p, bare = false) => {
   const row = h(
     'button',
     {
@@ -179,10 +183,43 @@ const partRow = (p) => {
       ? ['Put it on', 'Take it off']
       : pour
         ? ['Open the glove box', 'Close the glove box']
-        : ['Open it', 'Close it'];
+        : [touchWords(ownHinge(p) ?? 'hood', false), touchWords(ownHinge(p) ?? 'hood', true)];
   const toggle = p.opens && swing(p.opens, ...words);
+  if (bare === true && !p.puts && !pour) return row;
   return toggle ? h('div', { class: 'opens' }, row, toggle, pour) : row;
 };
+// take one part off the truck, or put it back
+function takeButton(id) {
+  const button = h('button', {
+    type: 'button',
+    class: 'see',
+    onclick: () => {
+      world?.take(id, !world.isTaken(id));
+      button.say();
+      sayMoves();
+    },
+  });
+  button.say = () => {
+    const it = /[^s]s$/.test(by(m.parts, id).name) ? 'them' : 'it';
+    button.textContent = world?.isTaken(id) ? `Put ${it} back` : `Take ${it} off`;
+  };
+  button.say();
+  return button;
+}
+// what you can do with the part a search found, above everything else
+function partActions(p) {
+  const [touch] = (p.opens || []).filter((id) => TOUCH[id]),
+    list = [];
+  if (p.puts || p.id === 'wine-bottle') return null; // these have their own buttons below
+  if (p.opens) {
+    const key = ownHinge(p) ?? touch;
+    list.push(swing(p.opens, ...(key ? [touchWords(key, false), touchWords(key, true)] : ['Open it', 'Close it'])));
+  }
+  if (!p.opens) list.push(takeButton(p.id));
+  const seat = TOUCH[touch]?.seat ?? seatAt(p.id, 1);
+  if (seat) list.push(h('button', { type: 'button', class: 'see', onclick: () => sit(seat) }, 'Get in'));
+  return list.length ? h('div', { class: 'acts' }, list) : null;
+}
 // a button that opens or shuts part of the body; turn faces the camera to it
 function swing(ids, open, shut = open, turn = null, also = []) {
   const button = h('button', {
@@ -244,10 +281,11 @@ const factRow = (f) =>
     source(f.source, f.page ? `Page ${f.page}` : ''),
   );
 
-// one fluid: how much, which kind, its plugs, and who says so
+// one fluid, laid out like a recipe: how much, which kind, what to have ready, and how tight the plugs go
 const fluidRow = (f) => {
   const much = merged(f.amounts),
-    apart = new Set(much.map((a) => a.sources.join())).size > 1; // the sources do not agree, so each amount says whose it is
+    job = by(m.jobs, f.job),
+    said = (list) => merged(list).map((x) => x.text);
   const plug = (t) =>
     h(
       'li',
@@ -255,58 +293,107 @@ const fluidRow = (f) => {
       h(
         'b',
         {},
-        numbers(t, 'nm', m.sources)
-          .map((nm) => `${both(nm).nm} Nm (${both(nm).lb} lb ft)`)
+        numbers(t, unit, m.sources)
+          .map((nm) => (unit === 'nm' ? `${both(nm).nm} Nm` : `${both(nm).lb} lb ft`))
           .join(' or '),
       ),
-      ` ${t.name}`,
-      standing(t, m.sources) === 'checked' ? '' : '. Not checked against the factory manual',
+      ` ${t.name.replace(/, 4\.2 V8.*$/, '')}`,
+      standing(t, m.sources) === 'checked' ? '' : ' (not checked against the factory manual)',
+    );
+  const line = (name, ...what) => [h('dt', {}, name), h('dd', {}, ...what)];
+  const list = (items) =>
+    h(
+      'ul',
+      {},
+      items.map((x) => (typeof x === 'string' ? h('li', {}, x) : x)),
     );
   return h(
     'article',
     { class: 'row fluid' },
     h('h2', {}, f.name),
-    much.map((a) =>
-      h(
-        'p',
-        { class: 'much' },
-        a.text,
-        apart ? h('small', {}, a.sources.map((id) => m.sources[id].name).join('. ')) : null,
-      ),
-    ),
-    much.length ? null : h('p', { class: 'much none' }, 'Amount not found yet'),
+    much.length
+      ? h('div', { class: 'much' }, list(much.map((a) => a.text)))
+      : h('p', { class: 'much none' }, 'Amount not found yet'),
     h(
-      'p',
+      'dl',
       {},
-      h('b', {}, 'Use '),
-      merged(f.use)
-        .map((u) => u.text)
-        .join(', or '),
+      line('Use', list(said(f.use))),
+      f.parts ? line('Parts', list(said(f.parts))) : null,
+      f.tools ? line('Tools', list(said(f.tools))) : null,
+      f.torque ? line('Tighten', list(f.torque.map((id) => plug(by(m.torque, id))))) : null,
+      job ? line('Steps', h('a', { href: `#job/${job.id}` }, job.name)) : null,
     ),
-    f.torque
-      ? h(
-          'ul',
-          { class: 'plugs' },
-          f.torque.map((id) => plug(by(m.torque, id))),
-        )
-      : null,
-    f.note ? h('p', { class: 'soft' }, f.note) : null,
-    f.missing && much.length ? h('p', { class: 'soft' }, `Not found yet: ${f.missing}`) : null,
+    f.warn ? h('p', { class: 'careful' }, f.warn) : null,
     h(
       'details',
       {},
-      h('summary', {}, 'Sources'),
-      [...new Set([...f.amounts, ...f.use].map((x) => x.source))].map((id) => source(id)),
+      h('summary', {}, f.note || f.missing ? 'Notes and sources' : 'Sources'),
+      f.note ? h('p', {}, f.note) : null,
+      f.missing ? h('p', {}, `Not found yet: ${f.missing}`) : null,
+      merged([...f.amounts, ...f.use, ...(f.parts || []), ...(f.tools || [])]).flatMap((x) => [
+        h('p', { class: 'whose' }, x.text),
+        ...x.sources.map((id) => source(id)),
+      ]),
     ),
   );
 };
+// tire pressure: one row for each kind of driving
+const pressureRow = (t) =>
+  h(
+    'article',
+    { class: 'row tires' },
+    h('h2', {}, t.name),
+    h('p', { class: 'careful' }, t.warn),
+    h(
+      'table',
+      {},
+      h(
+        'thead',
+        {},
+        h(
+          'tr',
+          {},
+          h('th', { scope: 'col' }, 'Cold, in psi'),
+          ['Front', 'Rear'].map((x) => h('th', { scope: 'col' }, x)),
+        ),
+      ),
+      h(
+        'tbody',
+        {},
+        t.rows.map((r) =>
+          h(
+            'tr',
+            {},
+            h('th', { scope: 'row' }, r.when, r.tip ? h('small', {}, r.tip) : null),
+            r.front
+              ? [h('td', {}, r.front), h('td', {}, r.rear)]
+              : h('td', { colSpan: 2, class: 'none' }, 'Not found yet'),
+          ),
+        ),
+      ),
+    ),
+    h(
+      'details',
+      {},
+      h('summary', {}, 'Notes and sources'),
+      t.notes.map((n) => h('p', {}, n)),
+      [...new Set(t.rows.flatMap((r) => r.sources))].map((id) => source(id)),
+    ),
+  );
+const tiresPage = () =>
+  plainPage(
+    h('h1', {}, 'Tire pressure'),
+    h('p', { class: 'soft' }, 'Check it cold, before you drive. Starting points, not limits.'),
+    h('button', { type: 'button', class: 'plain print', onclick: () => print() }, 'Print this page'),
+    h('div', {}, m.pressures.map(pressureRow)),
+  );
 const fluidsPage = () =>
   plainPage(
     h('h1', {}, 'Fluids'),
     h(
       'p',
       { class: 'soft' },
-      `How much, which kind, and how tight the plugs go, for the ${m.machine.year} ${m.machine.name} ${m.machine.engine}. VW changes its part numbers over time, so ask for the current one.`,
+      `${m.machine.year} ${m.machine.name} ${m.machine.engine}. Ask for the current VW number, because they change.`,
     ),
     h('button', { type: 'button', class: 'plain print', onclick: () => print() }, 'Print this page'),
     h('div', { class: 'fluids' }, m.fluids.map(fluidRow)),
@@ -369,7 +456,7 @@ function needsList(j) {
 
 // every page ends with a way to correct it
 function fill(...kids) {
-  panel.replaceChildren(...kids);
+  panel.replaceChildren(...kids.filter(Boolean));
   const words = ['h1', '.step h3, .step h2'].map((q) => $(q, panel)?.textContent).filter(Boolean);
   const where = words.join(', ') || input.value.trim() || 'Living Manual';
   const out = (form, text) =>
@@ -428,6 +515,8 @@ function results(q) {
   // the best kind of answer first: a number when one was asked for, otherwise the job
   const wantsNumber = /torque|spec|tight|nm\b|bolt|plug/i.test(q);
   if (!wantsNumber) add('Jobs', r.jobs, jobRow);
+  const wantsAir = /tire|tyre|psi|pressure|inflat/i.test(q);
+  if (wantsAir) add('Tire pressure', r.pressures, pressureRow);
   add('Fluids', r.fluids, fluidRow);
   const words = q.toLowerCase().split(/\s+/);
   const drawn = m.diagrams.filter(
@@ -439,7 +528,8 @@ function results(q) {
   add('Torque', r.torque, torqueRow);
   if (wantsNumber) add('Jobs', r.jobs, jobRow);
   add('Tools', r.tools, toolRow);
-  add('Parts', r.parts, partRow);
+  add('Parts', r.parts, (p, i) => partRow(p, i === 0)); // the first one has its buttons at the top
+  if (!wantsAir) add('Tire pressure', r.pressures, pressureRow);
   if (!r.count)
     out.push(
       h(
@@ -449,10 +539,16 @@ function results(q) {
         h('p', {}, 'Try one word, like “bearing”, “brace” or “torque”.'),
       ),
     );
-  fill(...out);
+  const [first] = r.parts;
+  // a cover you took off earlier is back on when you ask about it, so its button starts from the truth
+  if (first && ownHinge(first) && TOUCH[ownHinge(first)].says[1] !== 'Close it' && first.id !== holdingWas)
+    world?.open(first.opens, false);
+  holdingWas = first?.id ?? null;
+  fill(first && partActions(first), ...out);
   panel.scrollTop = 0;
   world?.look(r.parts[0]?.view || r.jobs[0]?.view || r.facts[0]?.view || 'find');
-  world?.show([...new Set([...r.parts.slice(0, 1).map((p) => p.id)])]);
+  holding = r.parts[0]?.id ?? null;
+  world?.show(holding ? [holding] : []);
   // a small part brings its own close-up
   if (r.parts[0]?.close) world?.turn(...r.parts[0].close);
 }
@@ -1176,9 +1272,27 @@ function levelPicker() {
 // How far apart the truck is, from 0 to 100. Each page keeps its own, so a repair never leaves the home page in pieces.
 const spreads = new Map();
 let page = 'home';
+let holdingWas = null; // the part the last search found
+let holding = null; // the part a search found: it stays put while the rest of the truck moves away
+const staged = () => ['home', 'find'].includes(body.dataset.view);
+function pullApart() {
+  world?.apart((spreads.get(page) || 0) / 100, { stops: staged(), hold: holding });
+}
 function spreadTo(v) {
   spreads.set(page, v);
-  world?.apart(v / 100);
+  pullApart();
+}
+// the names under the slider: press one to go to that stop
+function stopButtons(go) {
+  const row = h(
+    'div',
+    { class: 'stops', role: 'group', 'aria-label': 'How far to take it apart' },
+    STOPS.map((s) => h('button', { type: 'button', onclick: () => go(Math.round(s.at)) }, s.name)),
+  );
+  const say = (v) => {
+    for (const [i, b] of [...row.children].entries()) b.setAttribute('aria-pressed', String(STOPS[i] === stopAt(+v)));
+  };
+  return { row, say };
 }
 // the page goes dark with the truck's lights on, and only the home page does this
 const LIGHTS_TURN = [0.62, 0.13];
@@ -1538,7 +1652,13 @@ function wholeTruck() {
   });
   const say = () => {
     button.textContent = +range.value > 0 ? 'Put it back together' : 'Take it apart';
+    range.setAttribute('aria-valuetext', stopAt(+range.value).name);
+    stops.say(range.value);
   };
+  const stops = stopButtons((v) => {
+    range.value = v;
+    move(v);
+  });
   const move = (v) => {
     spreadTo(v);
     const out = world?.isOpen(BOARDS_OUT);
@@ -1556,7 +1676,7 @@ function wholeTruck() {
     move(0);
   };
   say();
-  return h('div', { class: 'whole' }, button, range);
+  return h('div', { class: 'whole' }, button, h('div', { class: 'slider' }, range, stops.row));
 }
 
 let around = 'outside'; // every truck opens with its body on
@@ -1570,7 +1690,9 @@ function openFor(j) {
 }
 function route() {
   const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  closeCard();
   const was = page;
+  holding = null;
   page = kind ? `${kind}/${a}` : 'home';
   if (page !== was) {
     // another page starts from its own view, with its words showing
@@ -1583,12 +1705,14 @@ function route() {
     setLights(false);
     if (world?.isParty()) setParty(false);
   }
+  if (!['home', 'find'].includes(kind || 'home')) world?.putBack(); // a repair starts with everything on
   if (!['home', 'find'].includes(kind || 'home') && world?.isOpen(BOARDS_OUT)) world.open(BOARDS_OUT, false);
   openFor(kind === 'job' && by(m.jobs, a));
   if (kind === 'job' && by(m.jobs, a)) job(by(m.jobs, a), b ? +b - 1 : null);
   else if (kind === 'diagram' && by(m.diagrams, a)) diagram(by(m.diagrams, a), b ? b - 1 : null);
   else if (kind === 'apart') assemblies();
   else if (kind === 'fluids') fluidsPage();
+  else if (kind === 'tires') tiresPage();
   else if (kind === 'needed') neededPage();
   else if (kind === 'corrections') correctionsPage();
   else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
@@ -1607,6 +1731,7 @@ function route() {
         'div',
         { class: 'more' },
         h('a', { href: '#fluids' }, 'Fluids and amounts'),
+        h('a', { href: '#tires' }, 'Tire pressure'),
         h('a', { href: `#build/${truck}` }, 'See what is on it'),
         h('a', { href: '#apart' }, 'One assembly at a time'),
         h('a', { href: '#needed' }, 'What we still need'),
@@ -1621,10 +1746,16 @@ function route() {
     layer.set([]);
     laidOut = '';
   }
-  $('.apart')?.toggleAttribute('hidden', onDiagram ? !!b : body.dataset.view !== 'job' || !!by(m.jobs, a)?.car);
+  const searched = kind === 'find' && !!holding;
+  $('.apart')?.toggleAttribute(
+    'hidden',
+    onDiagram ? !!b : !searched && (body.dataset.view !== 'job' || !!by(m.jobs, a)?.car),
+  );
+  slideStops.row.hidden = !searched;
   showOpeners();
   if (!onDiagram) slide.value = spreads.get(page) || 0;
-  world?.apart((spreads.get(page) || 0) / 100);
+  slideStops.say(slide.value);
+  pullApart();
 }
 const ask = (q) => {
   const t = q.trim().replaceAll('/', ' ');
@@ -1821,6 +1952,7 @@ function slideOn(on) {
   sayMoves();
 }
 function sit(id) {
+  closeCard();
   goAround('outside');
   if (page !== 'home') {
     location.hash = '';
@@ -1838,6 +1970,12 @@ const tools = {
   closer: tool('+', () => world?.zoom(0.8), { 'aria-label': 'Closer' }),
   farther: tool('\u2212', () => world?.zoom(1.25), { 'aria-label': 'Farther' }),
   reset: tool('Reset view', () => world?.reset()),
+  back: tool('', () => {
+    world.putBack();
+    closeCard();
+    sayAll(...panel.querySelectorAll('button'));
+    sayMoves();
+  }),
   sit: tool('Sit inside', () => {
     sit('driver');
     seats.firstChild.focus();
@@ -1864,6 +2002,7 @@ const moves = h(
     h('span', { class: 'pair' }, tools.farther, tools.closer),
     tools.sit,
     tools.reset,
+    tools.back,
   ),
   seats,
   hint,
@@ -1876,6 +2015,10 @@ function sayMoves() {
   tools.turn.setAttribute('aria-pressed', String(!sliding));
   tools.slide.setAttribute('aria-pressed', String(sliding));
   tools.reset.disabled = !world?.strayed();
+  const off = world?.takenOff().length ?? 0;
+  tools.back.classList.add('back');
+  tools.back.hidden = !off;
+  tools.back.textContent = `Put ${off} ${off === 1 ? 'part' : 'parts'} back`;
   tools.sit.hidden = tools.words.hidden = !!at;
   seats.hidden = hint.hidden = !at;
   for (const b of seats.children) if (b.dataset.seat) b.setAttribute('aria-pressed', String(b.dataset.seat === at));
@@ -1884,6 +2027,61 @@ function sayMoves() {
     : 'Drag to look around. Scroll to move, or use W, A, S and D.';
 }
 if (m.scene) body.append(moves);
+function askAbout(id) {
+  input.value = by(m.parts, id).name;
+  ask(input.value);
+}
+// a click on the truck does the obvious thing first, and a small card beside it has the rest
+const card = h('div', { class: 'card', role: 'group', hidden: true });
+body.append(card);
+function closeCard() {
+  card.hidden = true;
+}
+function openCard(id, hinge, e) {
+  const part = by(m.parts, id),
+    spot = TOUCH[hinge],
+    seat = spot?.seat && world.isOpen([hinge]) && spot.seat;
+  const act = hinge
+    ? h('button', { type: 'button', onclick: () => touch({ id, hinge }, e) }, touchWords(hinge, world.isOpen([hinge])))
+    : takeButton(id);
+  card.setAttribute('aria-label', spot?.name ?? part.name);
+  card.replaceChildren(
+    h('b', {}, spot?.name ?? part.name),
+    act,
+    ...(seat ? [h('button', { type: 'button', onclick: () => sit(seat) }, 'Get in')] : []),
+    ...(body.dataset.view === 'home'
+      ? [h('button', { type: 'button', onclick: () => askAbout(id) }, 'Parts and repairs')]
+      : []),
+  );
+  card.hidden = false;
+  // the same tap also lands a click where the card has just appeared, so its buttons wait for that to pass
+  card.inert = true;
+  setTimeout(() => {
+    card.inert = false;
+  }, 350);
+  const { width, height } = card.getBoundingClientRect();
+  card.style.left = `${Math.max(8, Math.min(e.clientX + 14, innerWidth - width - 8))}px`;
+  // it stays off the search box and the controls under it
+  const floor = body.dataset.view === 'home' ? input.getBoundingClientRect().top : innerHeight,
+    low = innerWidth < 760 ? floor : e.clientY + 14;
+  card.style.top = `${Math.max(8, Math.min(low, floor - height - 8))}px`;
+}
+addEventListener(
+  'pointerdown',
+  (e) => {
+    if (!card.contains(e.target)) closeCard();
+  },
+  true,
+);
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCard();
+});
+function touch({ id, hinge }, e) {
+  const on = world.isOpen([hinge]);
+  world.open(on ? [hinge] : (TOUCH[hinge].opens ?? [hinge]), !on);
+  sayAll(...panel.querySelectorAll('button'));
+  openCard(id, hinge, e);
+}
 sayMoves();
 // arrows turn the view, W A S D moves it, + and - come closer and go back, and 0 puts it back
 const KEYS = {
@@ -1914,13 +2112,21 @@ const slide = h('input', {
   max: 100,
   value: 0,
   'aria-label': 'Take it apart',
-  oninput: (e) =>
-    body.dataset.view === 'diagram' ? world?.spreadOut(e.target.value / 100) : spreadTo(+e.target.value),
+  oninput: () => slid(),
 });
+const slideStops = stopButtons((v) => {
+  slide.value = v;
+  slid();
+});
+function slid() {
+  slideStops.say(slide.value);
+  if (body.dataset.view === 'diagram') world?.spreadOut(slide.value / 100);
+  else spreadTo(+slide.value);
+}
 body.append(layer.svg);
 body.append(
   h(
-    'label',
+    'div',
     { class: 'apart', hidden: true },
     h(
       'span',
@@ -1934,7 +2140,7 @@ body.append(
           : 'Main dimensions from Audi. Shapes are estimated.',
       ),
     ),
-    slide,
+    h('div', { class: 'slider' }, slide, slideStops.row),
   ),
 );
 route();
@@ -1947,13 +2153,24 @@ try {
   world = await stage($('.stage'), m, {
     style: look,
     builds,
-    name: (id) => by(m.parts, id)?.name,
+    name: ({ id, hinge, x }) => {
+      const seat = world?.view().startsWith('outside') && body.dataset.view === 'home' ? seatAt(id, x) : null;
+      if (seat) return `${by(m.parts, id).name}. Click to sit here`;
+      if (!hinge) return by(m.parts, id)?.name;
+      return `${TOUCH[hinge].name}. Click to ${touchWords(hinge, world.isOpen([hinge])).toLowerCase()}`;
+    },
     // a tap on the part that is already orange, or beside the truck, lets go of it
-    pick: (id, hot) => {
-      if (body.dataset.view === 'diagram') return id && choosePiece(id);
-      if (!id || (hot && body.dataset.view === 'find')) return body.dataset.view === 'find' && goHome();
-      input.value = by(m.parts, id).name;
-      ask(input.value);
+    pick: (on, hot, e) => {
+      closeCard();
+      const view = body.dataset.view;
+      if (view === 'diagram') return on && choosePiece(on.id);
+      if (on?.hinge && (view === 'home' || view === 'find')) return touch(on, e);
+      if (!on || (hot && view === 'find')) return view === 'find' && goHome();
+      if (view === 'home') {
+        const seat = world.view().startsWith('outside') && seatAt(on.id, on.x);
+        return seat ? sit(seat) : openCard(on.id, null, e);
+      }
+      askAbout(on.id);
     },
     onView: () => sayMoves(),
     tag: $('.tag'),
