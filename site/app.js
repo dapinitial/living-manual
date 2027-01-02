@@ -1334,16 +1334,17 @@ function setParty(on, wine = false) {
   night();
 }
 // The quiet evening: the bottle comes out of the glove box, the hatch opens, and the tune plays until someone stops it
-// on a phone the heading covers more of the picture, so the camera aims lower there to keep the mug above it
+// on a wide screen the camera stands farther back, so the truck stays clear of the buttons around it
 const wineTurn = () =>
   innerWidth <= 760
     ? [2.93, 0.24, { x: -0.05, y: 0.45, z: -1.6, r: 3 }]
-    : [2.95, 0.34, { x: -0.05, y: 0.62, z: -1.6, r: 2.9 }];
+    : [2.95, 0.3, { x: -0.05, y: 0.9, z: -1.6, r: 5.9 }];
 const music = buildMusic();
 const offerWine = () => ['wine-bottle', 'camp-drinks', 'party-lights'].every(has);
 function openWine() {
   goAround('outside');
-  ask('');
+  history.replaceState(null, '', '#explore'); // the buttons for the music and for closing the bottle are there
+  route();
   putTogether();
   world?.open(['glove-box'], false);
   setParty(true, true);
