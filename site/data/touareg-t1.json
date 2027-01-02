@@ -7115,6 +7115,9 @@
         },
         {
           "title": "Raise and support the truck",
+          "raised": "front",
+          "view": "outside",
+          "aim": [-0.95, 0.1, 8.2],
           "text": "With air suspension, lower the truck all the way and turn on jack mode before you jack it up. Eurowise does it another way: set Normal height, then hold the height lever up for 10 seconds until the dash says the suspension is off. Set the parking brake, chock the rear wheels, and put stands under the lifting points behind the front wheels. To turn on jack mode, stand still with the ignition on and the parking brake set, then hold the lock button for more than 5 seconds.",
           "source": "practice",
           "danger": true,
@@ -7229,6 +7232,7 @@
         },
         {
           "title": "Wheels on",
+          "raised": "no",
           "text": "Start every wheel bolt by hand, then lower the truck and tighten them to 160 Nm in a star pattern.",
           "source": "vwbook",
           "fits": ["wheels", "tires", "wheel-bolts", "center-caps", "valve-stems", "valve-caps"],
@@ -7452,6 +7456,9 @@
         },
         {
           "title": "Raise and support the front",
+          "raised": "front",
+          "view": "outside",
+          "aim": [-0.95, 0.1, 8.2],
           "text": "With air suspension, lower the truck all the way, then turn on jack mode: stand still with the ignition on and the parking brake set, and hold the lock button for more than 5 seconds. Chock the rear wheels, jack up the front and set it on stands. Never get under a truck that is only on a jack.",
           "source": "practice",
           "danger": true,
@@ -7508,6 +7515,7 @@
         },
         {
           "title": "Check the level",
+          "raised": "no",
           "text": "Refit the cover and lower the truck. Run the engine until it is warm, turn it off and wait five minutes. Add a quarter quart at a time until the dipstick reads between the marks.",
           "source": "ecar"
         }
@@ -7610,15 +7618,18 @@
         },
         {
           "title": "Raise the front and turn the wheels",
+          "raised": "front",
+          "steer": "passenger",
+          "view": "outside",
           "text": "With air suspension, lower the truck all the way and turn on jack mode first. Set the parking brake, chock the rear wheels, raise the front and set it on stands. Turn the front wheels for more room to reach in.",
           "source": "owner",
           "danger": true,
-          "shows": ["wheels", "tires"],
           "tools": ["jack"],
-          "aim": [-0.7, 0.2, 5.4]
+          "aim": [-0.95, 0.1, 8.2]
         },
         {
           "title": "Remove the passenger side air box",
+          "side": "passenger",
           "text": "It sits right above the alternator. dapinitial could reach the alternator once this was out.",
           "source": "owner",
           "takes": ["air-pipes", "air-meters", "air-box-covers", "air-filters", "air-boxes"],
@@ -7680,19 +7691,30 @@
           "torque": ["alternator-bolts", "alternator-cable"]
         },
         {
-          "title": "Put it back together",
-          "text": "Put new O-rings on the coolant pipe, because the old ones harden with age. Reconnect the pipe, connector, belt and air box, and compare the belt to your photo. Fill the coolant, lower the truck, then connect the battery last.",
+          "title": "Reconnect the coolant pipe and belt",
+          "text": "Put new O-rings on the coolant pipe, because the old ones harden with age. Reconnect the pipe and the connector. Put the belt back on and compare it to your photo.",
           "source": "practice",
-          "fits": [
-            "alternator-pipe",
-            "drive-belt",
-            "air-boxes",
-            "air-filters",
-            "air-box-covers",
-            "air-meters",
-            "air-pipes"
-          ],
-          "aim": [-0.6, 0.3, 3.4]
+          "fits": ["alternator-pipe", "drive-belt"],
+          "aim": [-0.6, 0.2, 2.9]
+        },
+        {
+          "title": "Put the passenger side air box back",
+          "side": "passenger",
+          "text": "This is the one dapinitial took out to reach the alternator. Put the air box and its filter back, then the sensor and the air pipe. Make sure the pipe is tight, so no air gets in past the filter.",
+          "source": "practice",
+          "fits": ["air-boxes", "air-filters", "air-box-covers", "air-meters", "air-pipes"],
+          "aim": [-0.6, 0.35, 3.6]
+        },
+        {
+          "title": "Lower the truck and fill the coolant",
+          "raised": "no",
+          "steer": "straight",
+          "view": "outside",
+          "text": "Straighten the front wheels. Take out the stands, lower the truck, and then remove the chocks. Fill the coolant. Connect the battery last.",
+          "source": "practice",
+          "danger": true,
+          "tools": ["jack"],
+          "aim": [-0.95, 0.1, 8.2]
         },
         {
           "title": "Check the charging",

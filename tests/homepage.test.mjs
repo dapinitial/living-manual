@@ -2,15 +2,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { asked, POPULAR, room, TRAYS } from '../site/homepage.js';
+import { POPULAR, room, TRAYS } from '../site/homepage.js';
 import { HEADINGS } from '../site/menu.js';
 
 const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
-
-test('it is a preview: only ?home=new asks for it', () => {
-  assert.equal(asked('?home=new'), true);
-  for (const s of ['', '?home=', '?home=old', '?x=new']) assert.equal(asked(s), false, s);
-});
 
 test('the short list is three repairs that exist', () => {
   assert.equal(POPULAR.length, 3);

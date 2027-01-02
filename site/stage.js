@@ -28,7 +28,8 @@ import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
 import { gaze, pan, SEATS, step } from './move.js';
 import { buildParty, TURN } from './party.js';
-import { fresh, pose } from './pose.js';
+import { fresh, pose, setup } from './pose.js';
+import { buildStands, DROOP, jackedUp, LIFT, LOCK, rodSlide, steered } from './stands.js';
 import { KAF, kafAt } from './stickers.js';
 import { faded, moved as movedTo, tierOf } from './tiers.js';
 import { touched } from './touch.js';
@@ -89,6 +90,8 @@ const SEEN = [
   'cargo',
 ]; // views that look at the corners or the engine
 const TURNING = ['tires', 'tires-at', 'wheels', 'center-caps', 'valve-stems', 'valve-caps', 'wheel-bolts', 'rotors'];
+// what turns with the front wheels
+const STEERS = [...TURNING, 'knuckles', 'calipers', 'caliper-bolts', 'pads', 'pads-ebc'];
 const HOT = new THREE.Color(0xff4a12);
 export async function stage(canvas, manual, { name, pick, onView = () => {}, tag, calm, builds = [], style = 'line' }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -147,7 +150,11 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
   engine.add(root);
   root.scale.setScalar(0.001);
   if (!bare) engine.position.set(0, 0.36, 1.42);
-  scene.add(engine);
+  // the truck, and the stands and chocks around it
+  const shop = new THREE.Group(),
+    stands = buildStands(THREE);
+  shop.add(engine, stands.group);
+  scene.add(shop);
   const live = new Map();
   // What glows in the dark also lights the things beside it. Its lamp is always in the scene, off by day: adding one later
   // would stop the picture while every material is prepared again.
@@ -160,15 +167,25 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
       scene.add(lamp);
       glows.push({ id, o, lamp, spill });
     });
+  // parts a job takes off one side alone: each side fades and glows by itself
+  const sided = new Set(manual.jobs.flatMap((j) => j.steps.flatMap((s) => (s.side ? s.takes || [] : []))));
   for (const [id, g] of parts) {
     // each part owns its materials, so one can glow or fade alone
     const own = new Map();
-    g.traverse((o) => {
-      if (o.isMesh) {
-        if (!own.has(o.material)) own.set(o.material, o.material.clone());
-        o.material = own.get(o.material);
-      }
-    });
+    const keep = (from, side, mine) =>
+      from.traverse((o) => {
+        if (!o.isMesh || mine.has(o.material)) return;
+        const key = side ? `${side} ${o.material.uuid}` : o.material;
+        if (!own.has(key)) {
+          own.set(key, o.material.clone());
+          own.get(key).userData.side = side;
+          mine.add(own.get(key));
+        }
+        o.material = own.get(key);
+      });
+    const done = new Set();
+    if (sided.has(id)) for (const wing of g.userData.wings) keep(wing.g, wing.side, done);
+    keep(g, 0, done);
     for (const material of own.values()) {
       material.userData.own = material.color.clone();
       material.userData.shine = shineOf(material);
@@ -301,7 +318,19 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
   });
   const ground = buildGround(THREE),
     solid = new THREE.MeshBasicMaterial({ colorWrite: false });
-  const height = { higher: 0, to: 0, tires: 0, tiresTo: 0, kneel: 0, kneelTo: 0, jack: false },
+  const height = {
+      higher: 0,
+      to: 0,
+      tires: 0,
+      tiresTo: 0,
+      kneel: 0,
+      kneelTo: 0,
+      jack: false,
+      up: 0,
+      upTo: 0,
+      steer: 0,
+      steerTo: 0,
+    },
     // tires is how much taller the tires are than stock, and kneel how far the front has dropped
     LOW = Math.min(...manual.levels.map((l) => l.mm)) - manual.levels.find((l) => l.usual).mm,
     row = new THREE.Matrix4();
@@ -414,7 +443,7 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
         away,
       });
     if (inside)
-      pen.draw(scene, camera, engine, [car, floor], {
+      pen.draw(scene, camera, shop, [car, floor], {
         simple,
         soft: 0,
         fill: Math.min(1, now.ghost * 1.6),
@@ -503,9 +532,27 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     const sink = height.kneelTo - height.kneel;
     height.kneel = calm || Math.abs(sink) < 0.05 ? height.kneelTo : height.kneel + sink * (1 - Math.exp(-dt * 1.7));
     far = Math.max(far, Math.abs(height.kneelTo - height.kneel));
-    const stand = stance(height.higher, height.kneel);
+    const climb = height.upTo - height.up;
+    height.up = calm || Math.abs(climb) < 1e-3 ? height.upTo : height.up + climb * (1 - Math.exp(-dt * 2.2));
+    far = Math.max(far, Math.abs(height.upTo - height.up));
+    ease(height, 'steer', height.steerTo);
+    // it is lowered all the way before it is jacked up, and then the front wheels hang
+    const mixed = (a, b) => a + (b - a) * height.up,
+      stand = stance(mixed(height.higher, LOW), mixed(height.kneel, DROOP - LOW));
+    if (!trip) {
+      const at = jackedUp(height.up, height.tires);
+      engine.position.set(0, at.y * 0.001, at.z * 0.001);
+      engine.rotation.set(at.pitch, 0, 0);
+    }
     root.position.y = (stand.y + height.tires) * 0.001;
     root.rotation.x = stand.pitch;
+    root.updateWorldMatrix(true, false);
+    stands.set({
+      // close up on the engine, with the body out of sight, a stand would seem to hold up the engine
+      up: mode.startsWith('outside') || mode === 'front' ? height.up : 0,
+      tops: [-1, 1].map((s) => root.localToWorld(anchor.set(s * LIFT.x, LIFT.y, LIFT.z)).y),
+      tires: height.tires,
+    });
     ease(night, 'on', night.to);
     ease(night, 'dark', Math.max(night.to, party.to, dim));
     if (wash !== null) {
@@ -548,7 +595,11 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
         tier = staged ? tiers.get(p.g.userData.id) : null,
         far2 = Math.max(p.out, tier ? 0 : open) + (p.taken || 0) + (mode.startsWith('outside') ? 0 : p.gone * 0.5), // around the whole truck a part fades where it is, so nothing seems to move inside
         gone = Math.max(p.gone, p.taken ** 2 || 0, faded(tier, open, held));
-      p.g.position.set(o.x * far2, o.y * far2, o.z * far2);
+      // one side at a time: the other side stays where it is
+      if (p.to.side || p.to.gone || p.to.out || p.to.hot || p.gone + p.out < 0.01) p.side = p.to.side || 0;
+      const alone = p.side ? p.out + (mode.startsWith('outside') ? 0 : p.gone * 0.5) : 0,
+        both = far2 - alone;
+      p.g.position.set(o.x * both, o.y * both, o.z * both);
       const went = tier && movedTo(tier, o, open);
       if (went) p.g.position.add(anchor.set(went.x, went.y, went.z));
       if (staged && held) {
@@ -558,38 +609,53 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
       if (p.place) p.g.position.addScaledVector(p.place, p.away);
       const wide = far2 + p.away * (p.spread || 0) + (went?.wide ?? 0);
       for (const wing of p.g.userData.wings || []) {
-        wing.g.position.x = wing.x * wide;
-        wing.g.position.y = (wing.y || 0) * wide + (wing.g.userData.drop || 0);
-        const higher = wing.ahead ? stand.front : stand.rear;
-        if (!p.ride || (!higher && !wing.was)) continue;
-        wing.was = higher;
+        const mine = p.side && p.side === wing.side ? alone : 0,
+          across = wide - alone + mine;
+        wing.g.position.x = wing.x * across + o.x * mine;
+        wing.g.position.y = (wing.y || 0) * across + o.y * mine + (wing.g.userData.drop || 0);
+        if (wing.side) {
+          wing.g.position.z = o.z * mine;
+          wing.g.visible = p.side !== wing.side || p.gone < 0.98;
+        }
+        const higher = wing.ahead ? stand.front : stand.rear,
+          angle = wing.ahead ? height.steer * LOCK : 0;
+        if (!p.ride || (!higher && !angle && !wing.was)) continue;
+        wing.was = higher || angle;
         const [kx, ky, c] = rideRow(p.ride, higher);
         wing.g.matrixAutoUpdate = false;
         wing.g.updateMatrix();
         wing.g.matrix.multiply(row.set(1, 0, 0, 0, kx, 1 + ky, 0, c, 0, 0, 1, 0, 0, 0, 0, 1));
+        if (angle && STEERS.includes(p.g.userData.id))
+          wing.g.matrix.premultiply(steered(THREE, row, Math.sign(wing.g.scale.x), wing.g.position.z, angle));
+        else if (angle && p.g.userData.id.startsWith('tie-rod'))
+          wing.g.matrix.premultiply(row.makeTranslation(rodSlide(angle), 0, 0));
         wing.g.matrixWorldNeedsUpdate = true;
       }
+      const all = p.side ? Math.max(p.taken ** 2 || 0, faded(tier, open, held)) : gone;
       p.g.visible =
-        gone <
+        all <
         (style !== 'real' &&
         p.to.gone &&
         (corners.has(p.g.userData.id) || ['exhaust', 'tank'].includes(p.g.userData.id))
           ? 0.05
           : 0.98); // a fading shape would blank out the drawing behind it
       for (const s of p.mats) {
-        s.userData.hot = p.hot;
-        s.color.copy(s.userData.own).lerp(HOT, p.hot * 0.82);
+        const mine = !p.side || s.userData.side === p.side,
+          hot = mine ? p.hot : 0,
+          less = mine ? gone : all;
+        s.userData.hot = hot;
+        s.color.copy(s.userData.own).lerp(HOT, hot * 0.82);
         const own = s.userData.shine,
-          { mix, strength, keep } = emits(own, p.hot, night.dark);
+          { mix, strength, keep } = emits(own, hot, night.dark);
         s.emissive.copy(own?.color ?? HOT).lerp(HOT, mix);
         s.emissiveIntensity = strength;
         if (keep < 1) s.color.multiplyScalar(keep);
-        const clear = gone > 0.01 || s.userData.solid < 1;
+        const clear = less > 0.01 || s.userData.solid < 1;
         if (s.transparent !== clear) {
           s.transparent = clear;
           s.needsUpdate = true;
         }
-        s.opacity = s.userData.solid * (1 - gone);
+        s.opacity = s.userData.solid * (1 - less);
       }
     }
     for (const { id, o, lamp, spill } of glows) {
@@ -630,7 +696,10 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
       fitted = now.r * wide * close * (1 + spread),
       r = fitted + (now.r - fitted) * lens.in, // through the chase camera you stand where it is, whatever the screen
       lift = staged ? (home ? (phone && !open2 ? -0.8 : -0.35) * Math.min(1, open * 3) : 0) : open * 0.14,
-      ride = sits.in * root.position.y; // a seat goes up and down with the body
+      // a seat goes up and down with the body, and on stands the view goes up with the part of the truck it looks at
+      risen =
+        engine.position.y - now.z * Math.sin(engine.rotation.x) + root.position.y - now.z * Math.sin(root.rotation.x),
+      ride = Math.max(sits.in * root.position.y, trip ? 0 : height.up * risen);
     pixel = (2 * Math.max(r, 0.5) * Math.tan((lens.fov * Math.PI) / 360)) / hgt;
     // a narrow screen stands the camera a long way off, and nothing past its range is drawn
     const reach = Math.max(60, r + 20);
@@ -712,6 +781,8 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     height.higher = height.to;
     height.tires = height.tiresTo;
     height.kneel = height.kneelTo;
+    height.up = height.upTo;
+    height.steer = height.steerTo;
   };
   // full: the home page has no panel beside the 3D, so the truck sits in the middle
   // a phone is too narrow to come closer
@@ -778,8 +849,9 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
   };
   const each = (f) => {
     laid = [];
+    height.upTo = height.steerTo = 0; // only a job puts it on stands
     for (const [id, p] of live) {
-      p.to.away = 0;
+      p.to.away = p.to.side = 0;
       f(id, p.to);
     }
     wake();
@@ -1171,6 +1243,9 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     pose(steps, i, keeps = []) {
       const at = pose(steps, i);
       each((id, p) => Object.assign(p, at.get(id) ?? { gone: added.has(id) ? 1 : 0, out: 0, hot: 0 }));
+      const { raised, steer } = setup(steps, i);
+      height.upTo = +raised;
+      height.steerTo = steer;
       if (i >= 0) for (const id of steps[i].shows || []) if (live.has(id)) live.get(id).to.hot = 1;
       for (const id of ['exhaust', 'tank']) live.get(id).to.gone = +!live.get(id).to.hot;
       // a corner part shows when the job handles it, or when the job's own view shows that corner

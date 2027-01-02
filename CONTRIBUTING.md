@@ -45,7 +45,7 @@ Tire pressures live in `pressures`, one entry for each kind of tire. Every row n
 ## Add a job
 
 1. List its tools, including a `pinch` option and a `never` warning for any new tool.
-2. Write the steps. Each step names its source. `takes` removes parts, `brings` shows a new part, and `fits` installs it.
+2. Write the steps. Each step names its source. `takes` removes parts, `brings` shows a new part, and `fits` installs it. If the front of the truck goes up on stands, set `raised` to `front` on that step and to `no` on the step that lowers it. Set `steer` to `passenger`, `driver` or `straight` when the front wheels are turned, and `side` to `passenger` or `driver` when a part comes off one side only. `view` shows one step from a different place, such as `outside`.
 3. Fill in `needs`: the parts with their count and number, the fluids, and the time if someone has timed it. Set `open` on a part whose number we still need. Never guess one.
 4. Every bolt that comes off must go back on by the last step. A test checks this.
 

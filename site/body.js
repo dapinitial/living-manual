@@ -1379,7 +1379,7 @@ export function buildBody(THREE, k) {
     front.headlight(heads, side);
   }
 
-  buildWashers(THREE, { ...k, hang }, { nose, paint });
+  buildWashers(THREE, { ...k, hang, mesh }, { nose, paint, door: front.washerDoor });
 
   // the back: liftgate, plate, badges and the dark lower bumper
   const sheetSteel = mat(0xb4b6b5, 0.6, 0.5);

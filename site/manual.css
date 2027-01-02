@@ -1960,3 +1960,11 @@ body:is([data-wordless], [data-seated]) main {
     font-size: 11px;
   }
 }
+
+/* what an earlier step did to the truck that still holds */
+.panel .state {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+}

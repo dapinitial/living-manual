@@ -1,4 +1,5 @@
-/* homepage.css: the simpler home page at ?home=new. Every rule here waits for data-front, so the page without it is untouched. */
+/* homepage.css: the home page, and what it changes on the others. data-front is on every page: it puts these rules ahead of
+   manual.css. */
 .menu:not([open]) {
   display: none;
 }

@@ -9,15 +9,28 @@ export const washing = (t) => ({
   out: t < BACK ? clamp(t / OUT) : clamp(1 - (t - BACK) / (LASTS - BACK)),
   spray: t <= START || t >= STOP ? 0 : Math.min(1, (t - START) / 0.15, (STOP - t) / 0.25),
 });
-export const WASHER_HINGE = { at: [0, 0, 0], slide: [0, 0, 74], comes: true };
+const FAR = 74; // how far a nozzle slides out
+export const WASHER_HINGE = {
+  at: [0, 0, 0],
+  slide: [0, 0, FAR],
+  comes: true,
+  // the nozzle and its cover slide out, and the opening they leave stays where it is
+  moves(pivot, open) {
+    pivot.visible = open > 0.02;
+    pivot.position.z = FAR * open;
+    for (const o of pivot.children[0].children) if (o.userData.piece === 'opening') o.position.z = -FAR * open;
+  },
+};
 const PLACE = [2.49, 411], // where the small painted cover is, on the front of the truck
   LAMPS = [
     [2.35, 522],
     [3.34, 528],
   ];
 
-export function buildWashers(THREE, { part, add, hang, mat, m }, { nose, paint }) {
-  const g = hang(part('headlight-washers', 0, -60, 520), 'washers');
+export function buildWashers(THREE, { part, add, hang, mesh, mat, m }, { nose, paint, door }) {
+  const g = hang(part('headlight-washers', 0, -60, 520), 'washers'),
+    dark = mat(0x0b0c0d, 0, 1);
+  dark.side = THREE.DoubleSide;
   for (const side of [1, -1]) {
     const { p } = nose(PLACE[0] * side, PLACE[1], 0),
       on = (geo, material, y, z) => {
@@ -28,7 +41,15 @@ export function buildWashers(THREE, { part, add, hang, mat, m }, { nose, paint }
     on(new THREE.CylinderGeometry(9, 9, 96, 20).rotateX(PI / 2), m.steel, 0, -58);
     on(new THREE.BoxGeometry(44, 15, 24), mat(0x17191a, 0.1, 0.5), 2, -14);
     for (const x of [-12, 12]) on(new THREE.SphereGeometry(4, 10, 8), m.steel, 9, -10).position.x += x;
-    on(new THREE.BoxGeometry(48, 34, 3), paint, 0, 0); // the cover rides on the front of it
+    // the cover rides on the front of it: the piece of the bumper inside the outline, with a rim behind its edge
+    const line = door(side),
+      middle = [0, 1].map((k) => line.slice(1).reduce((n, at) => n + at[k], 0) / (line.length - 1)),
+      ring = (size, out) =>
+        line.map((at) => nose(...at.map((v, k) => middle[k] + (v - middle[k]) * size), out).p.toArray()),
+      turned = (rows) => (side > 0 ? rows : rows.map((row) => [...row].reverse()));
+    const cover = mesh(g, turned([ring(0, 1), ring(0.5, 1), ring(0.96, 1), ring(1, 0), ring(1, -9)]), paint);
+    cover.userData.piece = 'cover';
+    mesh(g, [ring(0, 0.6), ring(0.5, 0.6), ring(1, 0.6)], dark).userData.piece = 'opening';
   }
   // where the water leaves and where it lands
   g.userData.aims = [1, -1].flatMap((side) => {

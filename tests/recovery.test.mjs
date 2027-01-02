@@ -146,3 +146,22 @@ test('the cargo floor comes down before the liner goes back over it or the hatch
   assert.deepEqual(clashes(['liftgate'], false, ['mats', 'mats-cargo']), [], 'mats you took out stay out');
   assert.deepEqual(clashes(['mats'], false, ['cargo-floor']), [], 'the cabin mats are nowhere near it');
 });
+
+test('the cover on each washer nozzle has the shape of its outline in the bumper, and leaves an opening behind', () => {
+  swing('washers', 0);
+  for (const side of [1, -1]) {
+    const mine = (list) => list.filter((o) => Math.sign(boxOf(o).getCenter(new THREE.Vector3()).x) === side),
+      size = (list) => boxOf(...mine(list)),
+      line = size(pieces('grille', 'washer')),
+      cover = size(pieces('headlight-washers', 'cover')),
+      hole = size(pieces('headlight-washers', 'opening'));
+    for (const k of ['x', 'y'])
+      for (const end of ['min', 'max'])
+        for (const b of [cover, hole]) assert.ok(Math.abs(b[end][k] - line[end][k]) < 4, `${end} ${k}`);
+  }
+  const at = () => boxOf(...pieces('headlight-washers', 'opening')).max.z,
+    shut = at();
+  swing('washers', 1);
+  assert.ok(Math.abs(at() - shut) < 0.01, 'the opening stays in the bumper');
+  swing('washers', 0);
+});

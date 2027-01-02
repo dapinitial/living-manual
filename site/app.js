@@ -22,12 +22,13 @@ import { callouts } from './callouts.js';
 import { chaseView } from './cameras.js';
 import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
-import { asked, POPULAR, TRAYS } from './homepage.js';
+import { POPULAR, TRAYS } from './homepage.js';
 import { LOOKS } from './looks.js';
 import { HEADINGS, sections, turnTo } from './menu.js';
 import { SEATS } from './move.js';
 import { buildMusic } from './music.js';
 import { merged, shopping } from './needs.js';
+import { setup } from './pose.js';
 import { both, diagramOf, find, kept, leading, numbers, pull, standing } from './search.js';
 import { stage } from './stage.js';
 import { STOPS, stopAt } from './tiers.js';
@@ -665,6 +666,16 @@ function dial(deg) {
   return f;
 }
 
+// what an earlier step did to the truck that is still true: a close view of the engine cannot show it
+function stateOf(steps, i) {
+  const { raised, steer } = setup(steps, i);
+  if (!raised) return null;
+  return h(
+    'p',
+    { class: 'state' },
+    `The front is on stands and the rear wheels are chocked.${steer ? ' The front wheels are turned.' : ''}`,
+  );
+}
 function job(stock, n) {
   const j = { ...stock, steps: dress(stock.steps, m.diagrams, worn(changesOf(truck, builds, picked))) };
   body.dataset.view = 'job';
@@ -790,6 +801,7 @@ function job(stock, n) {
         h('p', {}, s.text),
         s.dial ? dial(s.dial) : null,
         source(s.source),
+        s.raised ? null : stateOf(j.steps, i),
         s.tools?.length
           ? h(
               'div',
@@ -812,7 +824,7 @@ function job(stock, n) {
         (s.torque || []).map((id) => torqueRow(by(m.torque, id))),
       ),
     );
-    world?.look(j.view || (j.car ? 'car' : 'engine'));
+    world?.look(s.view || j.view || (j.car ? 'car' : 'engine'));
     world?.aim?.(s.aim);
     if (m.scene) world?.pose(j.steps, i, j.keeps);
     else if (s.back)
@@ -1702,7 +1714,7 @@ function route() {
   closeCard();
   const was = page;
   holding = null;
-  const exploring = front && kind === 'explore',
+  const exploring = kind === 'explore',
     left = body.hasAttribute('data-explore') && !exploring;
   page = kind && !exploring ? `${kind}/${a}` : 'home';
   body.toggleAttribute('data-explore', exploring);
@@ -1804,8 +1816,7 @@ const goHome = (e) => {
   else route();
 };
 for (const a of document.querySelectorAll('.home, .back')) a.addEventListener('click', goHome);
-// The simpler home page. Without ?home=new none of this is on the page.
-const front = asked(location.search);
+// The home page: search and repairs first, and everything else behind Explore.
 const menu = h('dialog', { class: 'menu', 'aria-label': 'Menu' });
 const tray = h('div', { class: 'tray', role: 'group', hidden: true });
 const nudge = h('p', { class: 'nudge' });
@@ -1828,7 +1839,6 @@ function openTray(name) {
   makeRoom();
 }
 function fillTray() {
-  if (!front) return;
   for (const b of bar.children) b.setAttribute('aria-expanded', String(b.textContent === trayOpen));
   tray.hidden = !trayOpen;
   if (!trayOpen) return tray.replaceChildren();
@@ -1876,7 +1886,7 @@ function leaveExplore() {
 }
 // tell the camera how much of the screen the words cover, so the truck stands in the middle of the rest
 function makeRoom() {
-  if (!front || !world) return;
+  if (!world) return;
   const phone = innerWidth <= 760,
     explore = body.hasAttribute('data-explore'),
     top = $('header').getBoundingClientRect().bottom,
@@ -1892,8 +1902,7 @@ function makeRoom() {
   });
 }
 const main = $('main');
-if (front) {
-  body.dataset.front = '';
+{
   input.placeholder = 'Search a repair, part or torque';
   const group = (name, ...kids) => h('div', { class: 'set' }, h('h2', {}, name), ...kids);
   const [drawing, torqueIn] = document.querySelectorAll('header .units');
@@ -2234,7 +2243,7 @@ function openCard(id, hinge, e) {
   card.style.left = `${Math.max(8, Math.min(e.clientX + 14, innerWidth - width - 8))}px`;
   // it stays off the search box and the controls under it
   const over =
-      front && body.dataset.view === 'home'
+      body.dataset.view === 'home'
         ? body.hasAttribute('data-explore')
           ? $('.ask')
           : innerWidth <= 760

@@ -23,7 +23,7 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
       const w = new THREE.Group();
       w.userData = { id };
       g.add(w);
-      g.userData.wings.push({ g: w, x: side * spread });
+      g.userData.wings.push({ g: w, x: side * spread, side });
       draw(w, side);
     }
     return g;
@@ -129,19 +129,17 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
     add(w, rod(15, 26).rotateZ(PI / 2), m.rubber, side * (BARREL.x - 6), LOW + 92, Z + 20).userData.piece = 'mount';
   });
 
-  const maf = part('air-meters', 0, 260, 120);
-  for (const side of [-1, 1]) {
+  pair('air-meters', 260, 120, 0, (w, side) => {
     const z = Z - DEEP / 2 - 64;
-    add(maf, along(37, 46), m.plastic, side * BARREL.x, BARREL.y + 8, z);
-    add(maf, extrude(round(106, 30, 12), 8, 2), black, side * BARREL.x, BARREL.y + 8, z + 21); // the two ears it is screwed on by
-    add(maf, extrude(round(26, 34, 4), 30, 3), black, side * BARREL.x, BARREL.y + 52, z);
-  }
+    add(w, along(37, 46), m.plastic, side * BARREL.x, BARREL.y + 8, z);
+    add(w, extrude(round(106, 30, 12), 8, 2), black, side * BARREL.x, BARREL.y + 8, z + 21); // the two ears it is screwed on by
+    add(w, extrude(round(26, 34, 4), 30, 3), black, side * BARREL.x, BARREL.y + 52, z);
+  });
 
-  const pipes = part('air-pipes', 0, 260, -60);
-  for (const side of [-1, 1]) {
+  const pipes = pair('air-pipes', 260, -60, 0, (w, side) => {
     const start = Z - DEEP / 2 - 84;
     pipe(
-      pipes,
+      w,
       m.rubber,
       [
         [side * BARREL.x, BARREL.y + 8, start],
@@ -159,16 +157,9 @@ export function buildAirbox(THREE, k, { rod, along, profile }) {
     );
     // the soft folds near the sensor
     for (let i = 0; i < 5; i++)
-      add(
-        pipes,
-        new THREE.TorusGeometry(34, 4, 5, 18),
-        m.rubber,
-        side * (BARREL.x - 1),
-        BARREL.y + 11,
-        start - 22 - i * 9,
-      );
-    add(pipes, along(39, 9), m.zinc, side * BARREL.x, BARREL.y + 8, start - 8).userData.piece = 'clamp';
-  }
+      add(w, new THREE.TorusGeometry(34, 4, 5, 18), m.rubber, side * (BARREL.x - 1), BARREL.y + 11, start - 22 - i * 9);
+    add(w, along(39, 9), m.zinc, side * BARREL.x, BARREL.y + 8, start - 8).userData.piece = 'clamp';
+  });
   // both pipes meet here, in front of the wall behind the engine, and go into the throttle
   pipe(
     pipes,

@@ -168,7 +168,21 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
     return o;
   };
 
+  // the small painted door the headlight washer comes out of. It leans, with its bottom edge nearer the middle
+  const washerDoor = (side) =>
+    loopOf(
+      [
+        [2.24, 393],
+        [2.62, 393],
+        [2.74, 430],
+        [2.36, 430],
+      ].map(([s, y]) => [s * side, y]),
+      13,
+      3,
+    );
+
   return {
+    washerDoor,
     grille(g) {
       const mouth = [
         [-1.23, 408],
@@ -318,25 +332,7 @@ export function buildFront(THREE, { nose, spot, place, mesh, add, carve, find },
           disc(g, [s * side, 108], 12, 5, 4, trim, 'sensor');
           ring(g, [s * side, 108], 12, 1.4, 6, looks.wire);
         }
-        // the small painted door the headlight washer comes out of. It leans, with its bottom edge nearer the middle
-        band(
-          g,
-          loopOf(
-            at([
-              [2.24, 393],
-              [2.62, 393],
-              [2.74, 430],
-              [2.36, 430],
-            ]),
-            13,
-            3,
-          ),
-          2,
-          0.8,
-          trim,
-          'washer',
-          true,
-        );
+        band(g, washerDoor(side), 2, 0.8, trim, 'washer', true);
       }
     },
     headlight(g, side) {

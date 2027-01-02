@@ -1,6 +1,5 @@
-// homepage.js: the simpler home page, shown for now only at ?home=new. Search and repairs come first. Everything you can do to the
-// truck is one button away, in Explore. app.js makes the buttons, and homepage.css lays them out.
-export const asked = (search) => new URLSearchParams(search).get('home') === 'new';
+// homepage.js: the home page. Search and repairs come first. Everything you can do to the truck is one button away, in Explore.
+// app.js makes the buttons, and homepage.css lays them out.
 
 // the repairs listed on the home page; the rest are one tap away
 export const POPULAR = ['oil-change', 'alternator', 'center-bearing'];
