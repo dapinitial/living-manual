@@ -29,6 +29,11 @@ Corrections, tips, links and builds are welcome. [CONTRIBUTING.md](CONTRIBUTING.
 - `site/shifter.js`: the transfer case motor and the parts around it
 - `site/pose.js`: which parts are removed or installed at each step
 - `site/looks.js`: the Outline, Simple and Real drawing styles
+- `site/drive.js`, `yard.js`, `trail.js` and `driving.js`: driving the truck around. The speed, weight and grip are made up for fun
+- `tools/serve.mjs`: the local server
+- `tools/pages.mjs`: opens every page and looks for errors. It needs Playwright, and the file says how to get it
+- `tools/live.mjs`: compares the live site with your files
+- `tools/evidence.mjs`: checks a research file
 - `vercel.json`: deploys `site/` and sets the security headers
 
 Three.js is included under its MIT license (`site/vendor/three/LICENSE`).
