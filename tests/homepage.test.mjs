@@ -1,0 +1,40 @@
+// The simpler home page: what it shows first, and where everything else went.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { asked, POPULAR, room, TRAYS } from '../site/homepage.js';
+import { HEADINGS } from '../site/menu.js';
+
+const m = JSON.parse(fs.readFileSync(new URL('../site/data/touareg-t1.json', import.meta.url)));
+
+test('it is a preview: only ?home=new asks for it', () => {
+  assert.equal(asked('?home=new'), true);
+  for (const s of ['', '?home=', '?home=old', '?x=new']) assert.equal(asked(s), false, s);
+});
+
+test('the short list is three repairs that exist', () => {
+  assert.equal(POPULAR.length, 3);
+  for (const id of POPULAR)
+    assert.ok(
+      m.jobs.some((j) => j.id === id),
+      id,
+    );
+});
+
+test('every heading of the old menu is in one tray, so nothing was lost', () => {
+  assert.deepEqual(Object.keys(TRAYS), ['Open', 'Look', 'Gear', 'More']);
+  assert.deepEqual(Object.values(TRAYS).flat().sort(), [...HEADINGS].sort());
+});
+
+test('the truck sits in the middle of the space the words leave', () => {
+  const phone = room({ left: 0, right: 0, top: 50, bottom: 350 }, 400, 700);
+  assert.equal(phone.side, 0);
+  assert.ok(Math.abs(phone.drop - 150 / 700) < 1e-9, 'words below move it up');
+  const desk = room({ left: 400, right: 0, top: 0, bottom: 0 }, 1400, 900);
+  assert.ok(desk.side > 0, 'words on the left move it right');
+  assert.equal(desk.drop, 0);
+  assert.ok(
+    phone.far > room({ left: 0, right: 0, top: 50, bottom: 150 }, 400, 700).far - 1e-9,
+    'less space, farther back',
+  );
+});

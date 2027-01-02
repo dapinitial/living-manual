@@ -23,6 +23,7 @@ import { buildDust } from './dust.js';
 import { frameOf } from './frame.js';
 import { emits, shineOf } from './glow.js';
 import { buildGround, floorSeen } from './ground.js';
+import { room } from './homepage.js';
 import { buildLights, lampsOf } from './lights.js';
 import { drawn } from './looks.js';
 import { gaze, pan, SEATS, step } from './move.js';
@@ -314,6 +315,7 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
   // what was opened by hand since the page last pointed at a part: taking off the very part you asked about has to work
   const asked = new Set();
   const taken = new Set(); // parts taken off one at a time
+  let edges = null; // how much of each side of the screen the words cover, when the page says
   let staged = false,
     held = null;
   // the point on a shape nearest its middle, so a number's line ends on the part and not in the gap of a curved one
@@ -602,25 +604,32 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     const phone = w <= 760,
       home = whole || mode === 'inside',
       alone = noWords || !!sitting; // no words beside it
+    const open2 = edges && home && !alone ? room(edges, w, hgt) : null;
     const box2 = { side, drop };
-    ease(box2, 'side', home || phone || alone ? 0 : 0.2);
-    ease(box2, 'drop', alone ? 0 : home ? (!phone ? 0.1 : hgt > 700 ? 0.05 : -0.01) : phone ? 0.25 : 0);
+    ease(box2, 'side', open2 ? open2.side : home || phone || alone ? 0 : 0.2);
+    ease(
+      box2,
+      'drop',
+      open2 ? open2.drop : alone ? 0 : home ? (!phone ? 0.1 : hgt > 700 ? 0.05 : -0.01) : phone ? 0.25 : 0,
+    );
     side = box2.side;
     drop = box2.drop;
     camera.setViewOffset(w, hgt, -w * side, hgt * drop, w, hgt);
-    const wide = Math.max(
-        1,
-        (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
-          (camera.aspect * (home || phone || alone ? 1 : 0.62)),
-      ),
+    const wide =
+        open2?.far ??
+        Math.max(
+          1,
+          (bare && home ? 1.5 : home ? (phone ? 1.06 : 1.55) : mode === 'car' ? 1.3 : 1.05) /
+            (camera.aspect * (home || phone || alone ? 1 : 0.62)),
+        ),
       close = whole || !SEEN.includes(mode) ? 1 : phone ? 1.45 : mode.startsWith('outside') && !alone ? 1.25 : 1, // a phone gives the model half the screen, and the panel covers the nose of the whole truck
       spread =
         staged && home
-          ? (phone ? 0.9 : 1.05) * Math.min(1, open * 3)
+          ? (open2 && phone ? 0.85 : phone ? 0.9 : 1.05) * Math.min(1, open * 3)
           : open * (phone && home ? 0.5 : home ? 0.7 : 0.55),
       fitted = now.r * wide * close * (1 + spread),
       r = fitted + (now.r - fitted) * lens.in, // through the chase camera you stand where it is, whatever the screen
-      lift = staged ? (home ? (phone ? -0.8 : -0.35) * Math.min(1, open * 3) : 0) : open * 0.14,
+      lift = staged ? (home ? (phone && !open2 ? -0.8 : -0.35) * Math.min(1, open * 3) : 0) : open * 0.14,
       ride = sits.in * root.position.y; // a seat goes up and down with the body
     pixel = (2 * Math.max(r, 0.5) * Math.tan((lens.fov * Math.PI) / 360)) / hgt;
     // a narrow screen stands the camera a long way off, and nothing past its range is drawn
@@ -1013,6 +1022,11 @@ export async function stage(canvas, manual, { name, pick, onView = () => {}, tag
     take(id, off) {
       if (off) taken.add(id);
       else taken.delete(id);
+      wake();
+    },
+    // the sides of the screen the words cover, in pixels, or null for the usual place
+    leave(sides) {
+      edges = sides;
       wake();
     },
     isTaken: (id) => taken.has(id),

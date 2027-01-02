@@ -1,0 +1,365 @@
+/* homepage.css: the simpler home page at ?home=new. Every rule here waits for data-front, so the page without it is untouched. */
+.menu:not([open]) {
+  display: none;
+}
+body[data-front] header .menu-button,
+body[data-front] header .done {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  font: 500 18px / 1 var(--cond);
+}
+body[data-front] header .home {
+  margin-right: auto;
+}
+body[data-front]:not([data-explore]) .done,
+body[data-front][data-seated] .done {
+  display: none;
+}
+body[data-front] header .done {
+  margin-right: 10px;
+  background: var(--ink);
+  color: var(--lift);
+}
+
+/* the first screen: words on the left on a computer, and below the truck on a phone */
+body[data-front]:not([data-view="home"]) :is(.hello, .front, .which, .bar, .tray, .nudge),
+body[data-front][data-explore] :is(.hello, .front, .nudge, .ask > input, .try),
+body[data-front]:not([data-explore]) :is(.round, .which, .try, .bar, .tray),
+body[data-front][data-seated] :is(.nudge, .round) {
+  display: none;
+}
+/* away from Explore, the tools for moving the view wait until there is something to undo */
+body[data-front]:not([data-explore], [data-seated], [data-wordless]) .moves .tools > :not(.back),
+body[data-front][data-explore] .moves .words {
+  display: none;
+}
+body[data-front] .moves .back {
+  min-height: 44px;
+}
+body[data-front]:not([data-explore], [data-seated], [data-wordless]) .moves {
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+body[data-front][data-view="home"]:not([data-explore]) main {
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: clamp(360px, 34vw, 480px);
+  padding: 90px 0 32px var(--edge);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+body[data-front][data-seated] main,
+body[data-front][data-wordless] main {
+  display: none;
+}
+body[data-front][data-view="home"]:not([data-explore]) .ask {
+  position: static;
+}
+body[data-front][data-view="home"] .ask::before {
+  content: none;
+}
+.hello h1 {
+  font: 500 clamp(44px, 4.6vw, 68px) / 1 var(--cond);
+  letter-spacing: -0.015em;
+}
+.hello p {
+  margin: 12px 0 22px;
+  color: var(--soft);
+}
+body[data-front][data-view="home"] .ask input {
+  height: 54px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  background: var(--lift);
+  font: 400 18px / 1 var(--text);
+  letter-spacing: 0;
+}
+body[data-front][data-view="home"] .ask input::placeholder {
+  color: var(--soft);
+}
+body[data-front][data-view="home"] .ask input:focus {
+  border-color: var(--hot);
+}
+body[data-front] .ask input::placeholder {
+  font-size: 18px;
+}
+.front .top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.front h2 {
+  margin: 0;
+  font: 500 17px / 1.2 var(--cond);
+  color: var(--soft);
+}
+.front .top a {
+  padding: 8px 0 8px 16px;
+  font: 500 18px / 1.2 var(--cond);
+  text-underline-offset: 4px;
+}
+.front ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  font: 500 22px / 1.1 var(--cond);
+  text-decoration: none;
+}
+.front li a::after {
+  content: "\203A" / "";
+  color: var(--soft);
+}
+.front .quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.front :is(.quick a, .go) {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1.5px solid var(--ink);
+  font: 500 20px / 1 var(--cond);
+  text-decoration: none;
+}
+.front .go {
+  margin-top: 10px;
+  background: var(--ink);
+  color: var(--lift);
+}
+@media (hover: hover) {
+  .front li a:hover,
+  .front .top a:hover {
+    color: var(--hot);
+  }
+  .front .quick a:hover {
+    border-color: var(--hot);
+    color: var(--hot);
+  }
+  .front .go:hover {
+    background: var(--hot);
+  }
+}
+.nudge {
+  position: fixed;
+  z-index: 1;
+  color: var(--soft);
+  font: 500 17px / 1 var(--cond);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+body[data-front]:is([data-arriving], :not([data-ready]), [data-ready="flat"]) .nudge,
+body:has(.card:not([hidden])) .nudge {
+  visibility: hidden;
+}
+
+.home .is {
+  display: none;
+}
+
+/* Explore */
+body[data-front][data-explore] .which > :is(.truck, .more, .palette) {
+  display: none;
+}
+.bar,
+.tray {
+  display: none;
+}
+
+/* the menu */
+.menu {
+  width: min(380px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 20px 24px 40px;
+  border: 0;
+  background: var(--lift);
+  color: var(--ink);
+}
+.menu::backdrop {
+  background: rgb(19 20 21 / 0.35);
+}
+.menu .shut {
+  display: block;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  font: 500 19px / 1 var(--cond);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.menu .set {
+  margin-top: 22px;
+}
+.menu h2 {
+  margin: 0 0 8px;
+  font: 500 17px / 1.2 var(--cond);
+  color: var(--soft);
+}
+.menu .set .units {
+  position: static;
+  width: 100%;
+  margin: 0;
+  transform: none;
+}
+.menu .units button {
+  flex: 1;
+  min-height: 46px;
+  font-size: 19px;
+}
+.menu .set > a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  font: 500 21px / 1.1 var(--cond);
+  text-decoration: none;
+}
+.menu .set > a:hover {
+  color: var(--hot);
+}
+.menu .set > a + a {
+  border-top: 1px solid var(--line);
+}
+.menu .truck {
+  display: grid;
+  font-size: 0;
+}
+.menu .truck select {
+  width: 100%;
+  min-height: 46px;
+  font-size: 19px;
+}
+
+@media (max-width: 760px) {
+  body[data-front] header {
+    padding-block: 10px;
+  }
+  body[data-front] header .what {
+    display: none;
+  }
+  body[data-front][data-view="home"]:not([data-explore]) main {
+    inset: auto 0 0;
+    display: block;
+    width: auto;
+    max-height: 66dvh;
+    padding: 0 var(--edge) calc(14px + env(safe-area-inset-bottom));
+  }
+  .hello {
+    display: none;
+  }
+  body[data-front][data-view="home"]:not([data-explore], [data-seated]) .home .is {
+    display: inline;
+  }
+  .front .top {
+    margin-top: 8px;
+  }
+  .front li a {
+    min-height: 44px;
+    font-size: 21px;
+  }
+  /* "Hide text" and "Sit inside" covered the end of the search box */
+  body[data-front]:not([data-view="home"], [data-seated], [data-wordless]) .moves {
+    display: none;
+  }
+  body[data-front][data-view="home"]:not([data-seated]) .moves {
+    top: 68px;
+    right: auto;
+    left: var(--edge);
+  }
+  body[data-front][data-explore]:not([data-seated]) .moves .tools > :not(.back) {
+    display: none;
+  }
+  body[data-front][data-explore] .round {
+    display: none;
+  }
+  body[data-front][data-explore] .ask {
+    display: flex;
+    flex-direction: column;
+    bottom: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  body[data-front][data-explore] .which {
+    order: 1;
+    margin: 0;
+  }
+  body[data-front][data-explore] .which > .ride,
+  body[data-front][data-explore] .whole input {
+    display: none;
+  }
+  body[data-front][data-explore] .whole .stops {
+    min-height: 44px;
+    align-items: stretch;
+  }
+  body[data-front][data-explore] .whole .stops button {
+    min-height: 44px;
+    font-size: 18px;
+  }
+  body[data-front][data-explore] .bar {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .bar button {
+    min-height: 50px;
+    border: 1.5px solid var(--ink);
+    font: 500 20px / 1 var(--cond);
+    text-align: center;
+  }
+  .bar button[aria-expanded="true"] {
+    background: var(--ink);
+    color: var(--lift);
+  }
+  body[data-front][data-explore] .tray:not([hidden]) {
+    display: block;
+    max-height: 34dvh;
+    margin: 0 calc(-1 * var(--edge));
+    padding: 10px var(--edge) 12px;
+    overflow-y: auto;
+    border-top: 1.5px solid var(--ink);
+    background: var(--lift);
+  }
+  .tray h2 {
+    margin: 10px 0 6px;
+    font: 500 17px / 1.2 var(--cond);
+    color: var(--soft);
+  }
+  .tray .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tray :is(.list > *, .jack) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    font: 500 18px / 1.1 var(--cond);
+    text-decoration: none;
+  }
+  .tray :is(.list > *, .jack)[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--lift);
+  }
+}

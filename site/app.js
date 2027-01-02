@@ -22,6 +22,7 @@ import { callouts } from './callouts.js';
 import { chaseView } from './cameras.js';
 import { BOARDS_OUT } from './corners.js';
 import { needed, reportLink } from './help.js';
+import { asked, POPULAR, TRAYS } from './homepage.js';
 import { LOOKS } from './looks.js';
 import { HEADINGS, sections, turnTo } from './menu.js';
 import { SEATS } from './move.js';
@@ -480,6 +481,12 @@ function plainPage(...kids) {
   world?.look('truck');
   world?.show([]);
 }
+const repairsPage = () =>
+  plainPage(
+    h('h1', {}, 'All repairs'),
+    h('p', { class: 'soft' }, 'Each one has the tools, the parts and every step.'),
+    h('div', {}, m.jobs.map(jobRow)),
+  );
 const neededPage = () =>
   plainPage(
     h('h1', {}, 'What we still need'),
@@ -1568,11 +1575,13 @@ function outsideOpeners() {
 }
 // the menu beside the truck: a few headings, with one open at a time
 let heading = 'Open';
+const menuItems = () => ({
+  Angles: angles(),
+  ...(around === 'home' ? {} : around === 'cabin' ? cabinOpeners() : outsideOpeners()),
+});
 function showOpeners(pressed = null) {
-  const list = sections({
-    Angles: angles(),
-    ...(around === 'home' ? {} : around === 'cabin' ? cabinOpeners() : outsideOpeners()),
-  });
+  const list = sections(menuItems());
+  fillTray();
   heading = turnTo(
     heading,
     pressed,
@@ -1609,7 +1618,7 @@ function showOpeners(pressed = null) {
   if (focus) openers.querySelector(`[aria-controls="menu-${HEADINGS.indexOf(pressed)}"]`)?.focus();
 }
 const sayAll = (...also) => {
-  for (const b of [...also, ...openers.querySelectorAll('button')]) b.say?.();
+  for (const b of [...also, ...openers.querySelectorAll('button'), ...tray.querySelectorAll('button')]) b.say?.();
 };
 let putTogether = () => {}; // the home page sets this
 // the whole truck, taken apart and put back together on the home page
@@ -1693,7 +1702,13 @@ function route() {
   closeCard();
   const was = page;
   holding = null;
-  page = kind ? `${kind}/${a}` : 'home';
+  const exploring = front && kind === 'explore',
+    left = body.hasAttribute('data-explore') && !exploring;
+  page = kind && !exploring ? `${kind}/${a}` : 'home';
+  body.toggleAttribute('data-explore', exploring);
+  menu.close();
+  if (!exploring) trayOpen = '';
+  if (left) leaveExplore();
   if (page !== was) {
     // another page starts from its own view, with its words showing
     world?.getOut();
@@ -1714,6 +1729,7 @@ function route() {
   else if (kind === 'fluids') fluidsPage();
   else if (kind === 'tires') tiresPage();
   else if (kind === 'needed') neededPage();
+  else if (kind === 'repairs') repairsPage();
   else if (kind === 'corrections') correctionsPage();
   else if (kind === 'build') build(a === 'stock' || a === 'mine' || by(builds, a) ? a : builds[0].id);
   else if (kind === 'find' && a) {
@@ -1756,6 +1772,7 @@ function route() {
   if (!onDiagram) slide.value = spreads.get(page) || 0;
   slideStops.say(slide.value);
   pullApart();
+  makeRoom();
 }
 const ask = (q) => {
   const t = q.trim().replaceAll('/', ' ');
@@ -1778,7 +1795,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && !sheet.open && body.dataset.view !== 'home') {
     input.blur();
     location.hash = '';
-  }
+  } else if (e.key === 'Escape' && !sheet.open && !menu.open && body.hasAttribute('data-explore')) location.hash = '';
 });
 const goHome = (e) => {
   e?.preventDefault();
@@ -1787,6 +1804,160 @@ const goHome = (e) => {
   else route();
 };
 for (const a of document.querySelectorAll('.home, .back')) a.addEventListener('click', goHome);
+// The simpler home page. Without ?home=new none of this is on the page.
+const front = asked(location.search);
+const menu = h('dialog', { class: 'menu', 'aria-label': 'Menu' });
+const tray = h('div', { class: 'tray', role: 'group', hidden: true });
+const nudge = h('p', { class: 'nudge' });
+let trayOpen = ''; // which button of the bar is open
+const bar = h(
+  'div',
+  { class: 'bar', role: 'group', 'aria-label': 'What to do with the truck' },
+  Object.keys(TRAYS).map((name) =>
+    h('button', { type: 'button', 'aria-expanded': 'false', onclick: () => openTray(name) }, name),
+  ),
+);
+function openTray(name) {
+  trayOpen = trayOpen === name ? '' : name;
+  closeCard();
+  // from underneath there is nothing to open, so the buttons go back to the whole truck
+  if (trayOpen && trayOpen !== 'Look' && around === 'home') {
+    goAround('outside');
+    route();
+  } else showOpeners();
+  makeRoom();
+}
+function fillTray() {
+  if (!front) return;
+  for (const b of bar.children) b.setAttribute('aria-expanded', String(b.textContent === trayOpen));
+  tray.hidden = !trayOpen;
+  if (!trayOpen) return tray.replaceChildren();
+  const had = tray.contains(document.activeElement) ? document.activeElement.textContent : null,
+    items = menuItems();
+  tray.setAttribute('aria-label', trayOpen);
+  tray.replaceChildren(
+    ...(trayOpen === 'Look'
+      ? [
+          h(
+            'div',
+            { class: 'list' },
+            ...[...arounds.children].map((b) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'see',
+                  'aria-pressed': b.getAttribute('aria-pressed'),
+                  onclick: () => b.click(),
+                },
+                b.textContent,
+              ),
+            ),
+            h('button', { type: 'button', class: 'see', onclick: () => sit('driver') }, 'Sit inside'),
+          ),
+        ]
+      : []),
+    ...TRAYS[trayOpen].flatMap((name) => [
+      ...(TRAYS[trayOpen].length > 1 || trayOpen === 'Look' ? [h('h2', {}, name)] : []),
+      h('div', { class: 'list' }, ...(items[name] || [])),
+    ]),
+    ...(trayOpen === 'More' ? [h('h2', {}, 'Air suspension'), levelPicker()] : []),
+  );
+  if (had) [...tray.querySelectorAll('button')].find((b) => b.textContent === had)?.focus();
+}
+function leaveExplore() {
+  goAround('outside');
+  setLights(false);
+  if (world?.isParty()) setParty(false);
+  putTogether();
+  world?.getOut();
+  world?.reset();
+  hideWords(false);
+}
+// tell the camera how much of the screen the words cover, so the truck stands in the middle of the rest
+function makeRoom() {
+  if (!front || !world) return;
+  const phone = innerWidth <= 760,
+    explore = body.hasAttribute('data-explore'),
+    top = $('header').getBoundingClientRect().bottom,
+    words = (explore ? $('.ask') : main).getBoundingClientRect();
+  if (body.dataset.view !== 'home') return world.leave(null);
+  nudge.style.left = `${phone ? innerWidth / 2 : (words.right + innerWidth) / 2}px`;
+  nudge.style.bottom = `${phone ? innerHeight - words.top + 14 : 40}px`;
+  world.leave({
+    left: !phone && !explore ? words.right : 0,
+    right: !phone && explore ? 190 : 0,
+    top: phone ? top : 40,
+    bottom: phone ? innerHeight - words.top + (explore ? 10 : 34) : explore ? innerHeight - words.top : 40,
+  });
+}
+const main = $('main');
+if (front) {
+  body.dataset.front = '';
+  input.placeholder = 'Search a repair, part or torque';
+  const group = (name, ...kids) => h('div', { class: 'set' }, h('h2', {}, name), ...kids);
+  const [drawing, torqueIn] = document.querySelectorAll('header .units');
+  $('.home').append(h('span', { class: 'is' }, 'repair manual'));
+  const pickers = h('div', {});
+  const openMenu = () => {
+    pickers.replaceChildren(truckPicker(), ...(by(builds, truck) ? [] : [paintPicker()]));
+    menu.showModal();
+  };
+  menu.append(
+    h('button', { type: 'button', class: 'shut', onclick: () => menu.close() }, 'Close'),
+    group('Drawing', drawing),
+    group('Torque', torqueIn),
+    group('Truck', pickers, h('a', { href: `#build/${truck}`, class: 'on-it' }, 'See what is on it')),
+    group(
+      'The manual',
+      h('a', { href: '#repairs' }, 'All repairs'),
+      h('a', { href: '#apart' }, 'One assembly at a time'),
+      h('a', { href: '#needed' }, 'What we still need'),
+      h('a', { href: '#corrections' }, 'Corrections'),
+    ),
+  );
+  // the truck can change after this is made
+  $('.on-it', menu).addEventListener('click', (e) => {
+    e.currentTarget.href = `#build/${truck}`;
+  });
+  menu.addEventListener('click', (e) => {
+    if (e.target === menu || e.target.closest('a')) menu.close();
+  });
+  $('header').append(
+    h('button', { type: 'button', class: 'done', onclick: () => goHome() }, 'Done'),
+    h('button', { type: 'button', class: 'menu-button', 'aria-haspopup': 'dialog', onclick: openMenu }, 'Menu'),
+  );
+  body.append(menu);
+  const touchy = matchMedia('(pointer: coarse)').matches;
+  $('.ask').before(
+    h(
+      'div',
+      { class: 'hello' },
+      h('h1', {}, 'What are you fixing?'),
+      h('p', {}, 'Repair steps, part numbers and torque for the first Touareg.'),
+    ),
+  );
+  $('.ask').after(
+    h(
+      'div',
+      { class: 'front' },
+      h('div', { class: 'top' }, h('h2', {}, 'Popular repairs'), h('a', { href: '#repairs' }, `All ${m.jobs.length}`)),
+      h(
+        'ul',
+        {},
+        POPULAR.map((id) => h('li', {}, h('a', { href: `#job/${id}` }, by(m.jobs, id).name))),
+      ),
+      h('div', { class: 'quick' }, h('a', { href: '#fluids' }, 'Fluids'), h('a', { href: '#tires' }, 'Tire pressure')),
+      h('a', { href: '#explore', class: 'go' }, 'Explore the truck'),
+    ),
+  );
+  $('.ask').append(tray, bar);
+  nudge.textContent = `${touchy ? 'Tap' : 'Click'} any part of the truck`;
+  body.append(nudge);
+  addEventListener('resize', makeRoom);
+  new ResizeObserver(makeRoom).observe(main);
+  new ResizeObserver(makeRoom).observe($('.ask'));
+}
 const homeTruck = h('div', { class: 'which' });
 $('.try').before(homeTruck);
 $('.try').addEventListener('pointerdown', (e) => e.preventDefault()); // keeps the search box active, so the list stays
@@ -2062,7 +2233,15 @@ function openCard(id, hinge, e) {
   const { width, height } = card.getBoundingClientRect();
   card.style.left = `${Math.max(8, Math.min(e.clientX + 14, innerWidth - width - 8))}px`;
   // it stays off the search box and the controls under it
-  const floor = body.dataset.view === 'home' ? input.getBoundingClientRect().top : innerHeight,
+  const over =
+      front && body.dataset.view === 'home'
+        ? body.hasAttribute('data-explore')
+          ? $('.ask')
+          : innerWidth <= 760
+            ? main
+            : null
+        : input,
+    floor = body.dataset.view === 'home' && over ? over.getBoundingClientRect().top : innerHeight,
     low = innerWidth < 760 ? floor : e.clientY + 14;
   card.style.top = `${Math.max(8, Math.min(low, floor - height - 8))}px`;
 }
@@ -2177,6 +2356,7 @@ try {
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
   setTruck(truck);
+  makeRoom();
   world.follow((points) => {
     const phone = innerWidth <= 760,
       words = panel.getBoundingClientRect();
